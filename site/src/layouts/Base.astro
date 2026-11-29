@@ -876,6 +876,15 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
     }
   }
 
+  /*
+    With a script, the search's button and the theme toggle hold their places
+    while they wait for it, so nothing in the header moves when they show up.
+  */
+  :global(:root[data-menu]) :is(.search-button, .theme)[hidden] {
+    display: inline-grid;
+    visibility: hidden;
+  }
+
   @media (width < 40rem) {
     :global(:root[data-menu]) {
       .header > nav {
