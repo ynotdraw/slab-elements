@@ -22114,6 +22114,14 @@
               ]
             }
           ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "superclass": {
             "name": "LitElement",
             "package": "lit"
@@ -22476,6 +22484,14 @@
               ]
             }
           ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "superclass": {
             "name": "LitElement",
             "package": "lit"
@@ -22554,6 +22570,14 @@
                   }
                 }
               ]
+            }
+          ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
             }
           ],
           "superclass": {

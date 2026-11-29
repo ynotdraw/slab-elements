@@ -495,3 +495,48 @@ test(
     );
   },
 );
+
+test(
+  'puts check boxes in rows whose Head or Body is defined after them',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    // A page that loads each element's definition as it needs it, as the docs
+    // site does, can define a Table's rows before their Head and Body. The
+    // undefined tags here stand in for a Head and Body still loading.
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" multiple>
+          <late-table-head>
+            <slab-table-row>
+              <slab-table-column-header>Slab</slab-table-column-header>
+            </slab-table-row>
+          </late-table-head>
+          <late-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Garage</slab-table-cell>
+            </slab-table-row>
+          </late-table-body>
+        </slab-table>`,
+    );
+
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+
+    await page.evaluate(() => {
+      const TableHead = customElements.get('slab-table-head');
+      const TableBody = customElements.get('slab-table-body');
+
+      if (TableHead && TableBody) {
+        customElements.define('late-table-body', class extends TableBody {});
+        customElements.define('late-table-head', class extends TableHead {});
+      }
+    });
+
+    await expect(
+      page.getByRole('checkbox', { name: 'Select Garage' }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('checkbox', { name: 'Select all' }),
+    ).toBeVisible();
+  },
+);

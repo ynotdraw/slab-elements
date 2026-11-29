@@ -40,6 +40,24 @@ const loaders = new Map([
 document.addEventListener('astro:page-load', () => {
   setIndeterminate();
 
+  // `isDateUnavailable` is a function, so markup can't set it either. The
+  // examples' Calendars and pickers ask for one with `data-unavailable`,
+  // a list of "weekends" and the "yyyy-mm-dd" days that are booked.
+  for (const element of document.querySelectorAll<
+    HTMLElement & { isDateUnavailable?: (date: string) => boolean }
+  >('[data-unavailable]')) {
+    const unavailable = new Set(element.dataset.unavailable?.split(/\s+/));
+
+    element.isDateUnavailable = (date) => {
+      const day = new Date(date).getUTCDay();
+
+      return (
+        unavailable.has(date) ||
+        (unavailable.has('weekends') && (day === 0 || day === 6))
+      );
+    };
+  }
+
   const tags = new Set(
     [...document.querySelectorAll(':not(:defined)')].map(
       (element) => element.localName,
