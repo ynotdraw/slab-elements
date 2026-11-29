@@ -98,6 +98,7 @@ slab-checkbox:state(checked)::part(checkbox) {
 - Use `::part(name)` and `:state(name)`. Classes and selectors can't reach into the shadow root, so utility classes style only the host and what you slot in.
 - Prefer `:state(open)`, `:state(disabled)` and the rest over attribute selectors, since state can change without the attribute.
 - Hold space or hide slotted content until the element is defined with `:not(:defined)`.
+- A closed popup's part is `display: none`, as its native element is. To animate it in and out, put the transitions on the part, the open style under `:state(open)`, and where it opens from in `@starting-style`. Transition `display` and `overlay` with `allow-discrete`, so it stays shown and on top while it closes. [Animate opening and closing](https://slab-elements.dev/animation/) has the recipe for each element.
 - To make a design-system component, subclass the element, set `static styles`, and register it under your own tag. Import the class from its class module, so the `slab-` tag isn't registered too. Slab's functional styles, like a visually hidden label, survive yours:
 
 ```js
@@ -218,6 +219,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Date Picker](references/date-picker.md): `slab-date-picker`, built on `<input type=date>`. A Date Field with a button that opens a Calendar in a popover, so the picker is the same in every browser and yours to style.
 - [Date Range Field](references/date-range-field.md): `slab-date-range-field`, built on `<input type=date>`. A start and an end date, each on the native date input, linked so the end is never before the start.
 - [Date Range Picker](references/date-range-picker.md): `slab-date-range-picker`, built on `<input type=date>`. A Date Range Field with a button that opens a range Calendar in a popover, so both days are picked in one calendar that looks the same in every browser.
+- [Date Time Field](references/date-time-field.md): `slab-date-time-field`, built on `<input type=datetime-local>`. A date and time field built on the native datetime-local input, with a time zone select beside it.
 - [Editable](references/editable.md): `slab-editable`, built on `<button> + <input>`. Text that is edited in place, such as a title or a name: a button showing the value that becomes an input when pressed.
 - [Field](references/field.md): `slab-field`, built on `<label>`. A label wired up to a control of your own. Bring any input, select, or element you like.
 - [File Drop](references/file-drop.md): `slab-file-drop`, built on `<input type=file>`. A file input you can also drop files onto. One list of files, either way.

@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import ApiTables from '../../components/ApiTables.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import FrameworkTabs from '../../components/FrameworkTabs.astro';
+import OpenInStackBlitz from '../../components/OpenInStackBlitz.astro';
 import PageActions from '../../components/PageActions.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Base from '../../layouts/Base.astro';
@@ -12,6 +13,7 @@ import { styledFrameworks } from '../../lib/styled-frameworks.ts';
 import { frameworks } from '../../lib/frameworks.ts';
 import { exampleCode } from '../../lib/markdown.ts';
 import { paragraphs } from '../../lib/prose.ts';
+import { headlessProject, styledProject } from '../../lib/stackblitz.ts';
 
 export async function getStaticPaths() {
   const components = await getCollection('components');
@@ -38,6 +40,15 @@ const asItShips = example
     '$1="$2-as-it-ships"',
   );
 const files = styledFiles(tags);
+
+// Each tab's example as a project of its own, for "Open in StackBlitz". The
+// headless one keeps the example's own ids, since it's the only one there.
+const styledStackBlitz = styledProject(entry.id, title, example);
+const headlessStackBlitz = headlessProject(
+  entry.id,
+  title,
+  example.replaceAll('slab-styled-', 'slab-'),
+);
 const outside = styledFrameworks(tags);
 const base = import.meta.env.BASE_URL;
 
@@ -96,7 +107,7 @@ const tsconfig = `{
           headless element. <a href="#copy">Copy it and make it yours</a> at the
           bottom of this page. Switch to "As it ships" to see the same markup
           with the headless element and no CSS at all. That's your starting
-          point.
+          point. Open either one in StackBlitz to change it and watch it run.
         </p>
 
         <slab-tabs class="example-tabs" label="Example">
@@ -105,11 +116,13 @@ const tsconfig = `{
 
           <slab-tabs-panel name="styled">
             <div class="stage" set:html={example} />
+            <OpenInStackBlitz project={styledStackBlitz} />
             <CodeBlock code={exampleCode(example)} label="HTML" lang="html" />
           </slab-tabs-panel>
 
           <slab-tabs-panel name="as-it-ships">
             <div class="stage stage--as-it-ships" set:html={asItShips} />
+            <OpenInStackBlitz project={headlessStackBlitz} />
             <CodeBlock code={exampleCode(asItShips)} label="HTML" lang="html" />
           </slab-tabs-panel>
         </slab-tabs>

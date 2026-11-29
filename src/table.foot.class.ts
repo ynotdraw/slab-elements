@@ -27,6 +27,14 @@ export default class TableFoot extends LitElement {
     this.setAttribute('role', 'rowgroup');
   }
 
+  override firstUpdated() {
+    // Its Table tells its rows whether they're body, head or foot rows from
+    // the group they're in. A group whose definition loads after its rows
+    // upgrades in place, which isn't a change to the Table's child list, so
+    // it says so.
+    this.dispatchEvent(new Event('private-connected', { bubbles: true }));
+  }
+
   override render() {
     return html`<slot>
       <!--

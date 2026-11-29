@@ -33,7 +33,7 @@ const tldrSections = async (
     fixes,
     fixesTitle = 'Accessibility, everywhere',
     points,
-    spotlight,
+    spotlights = [],
     upgradeGuide = false,
   }: Tldr,
 ) => {
@@ -42,7 +42,7 @@ const tldrSections = async (
 
   return [
     ['## TL;DR', points.map((point) => `- ${point}`).join('\n')].join('\n\n'),
-    spotlight &&
+    ...spotlights.map((spotlight) =>
       [
         `## ${spotlight.title}`,
         spotlight.lede,
@@ -64,6 +64,7 @@ const tldrSections = async (
         ),
         fromHere(`[${spotlight.more}](${spotlight.href})`),
       ].join('\n\n'),
+    ),
     highlights.length > 0 &&
       [
         '## New components',

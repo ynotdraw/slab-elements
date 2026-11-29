@@ -8507,6 +8507,713 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/date-time-field.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DateTimeField",
+          "cssParts": [
+            {
+              "name": "label",
+              "description": "The label"
+            },
+            {
+              "name": "fields",
+              "description": "The input, and the select with its label"
+            },
+            {
+              "name": "input",
+              "description": "The input"
+            },
+            {
+              "name": "time-zone-field",
+              "description": "The select and its label"
+            },
+            {
+              "name": "time-zone-label",
+              "description": "The select's label"
+            },
+            {
+              "name": "time-zone",
+              "description": "The time zone select"
+            },
+            {
+              "name": "description",
+              "description": "Text about the field, and its validity message when it has one"
+            },
+            {
+              "name": "validity-message",
+              "description": "The validity message, which says why the value is invalid"
+            }
+          ],
+          "slots": [
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "label",
+              "reflects": true,
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "HTMLInputElement['autocomplete'] | undefined"
+              },
+              "attribute": "autocomplete",
+              "reflects": true,
+              "description": "What the browser may fill it with, as a native input's `autocomplete` says."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-label",
+              "reflects": true,
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest date and time allowed, as \"yyyy-mm-ddThh:mm\".",
+              "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest date and time allowed, as \"yyyy-mm-ddThh:mm\". Also where\n`step` counts from.",
+              "attribute": "min",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name",
+              "reflects": true,
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "readonly",
+              "reflects": true,
+              "description": "Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required",
+              "reflects": true,
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "In seconds, or \"any\". 60 when unset, so there's no seconds to fill in.\nCounted from `min` when there is one.",
+              "attribute": "step",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              },
+              "description": "An IANA time zone name, such as \"America/New_York\". The browser's own\nwhen unset, and when it's a time zone the browser doesn't know. Like\n`value`, the attribute is the default and the property is the current\none, so the attribute doesn't change as the person picks another.",
+              "attribute": "time-zone"
+            },
+            {
+              "kind": "field",
+              "name": "timeZoneLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The select's label, and so its accessible name along with `label`. \"Time\nzone\" in English when unset.",
+              "attribute": "time-zone-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "timeZoneName",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The name the time zone is submitted under. It isn't submitted when unset,\nas a native select without a `name` isn't.",
+              "attribute": "time-zone-name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "timeZones",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The time zones to choose from, as space-separated IANA names, in the order\nthey're listed. Every time zone the browser knows when unset. The current\none is always listed, even when it isn't one of these.",
+              "attribute": "time-zones",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A \"yyyy-mm-ddThh:mm\" string, with \":ss\" and \".sss\" when it has them. Like\na native input, the attribute is the default value and the property is\nthe current one, so the attribute doesn't change as the field is edited.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value it starts with, and goes back to when its form resets. It's the `value` attribute, as a native input's `defaultValue` is, so setting it sets the attribute, and `value` with it."
+            },
+            {
+              "kind": "field",
+              "name": "customValidity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "custom-validity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form it belongs to, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong, as the validity message says it: the message given to\n`setCustomValidity()` or `setValidity()`, or else the browser's own.\nEmpty while it's valid.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Its `ValidityState`, as a native control's."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether its validity is checked when its form submits. It isn't while it's disabled or read-only."
+            },
+            {
+              "kind": "field",
+              "name": "valueAsDate",
+              "type": {
+                "text": "Date | null"
+              },
+              "description": "The moment `value` is in `timeZone`, as a `Date`, or `null` when empty. A\nnative datetime-local input's is always `null`, since it has no time\nzone. A time that happens twice, when clocks go back, is the earlier one,\nand a time that never happens, when they go forward, is moved forward by\nthe gap. Setting it sets `value` to the `Date`'s wall-clock time in\n`timeZone`.",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. Dispatches \"invalid\" when it isn't, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "click",
+              "description": "Clicks it, as a native element's `click()` does."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isDisabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Called by the browser when an ancestor `<fieldset>` is disabled or enabled. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called by the browser when its form resets. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "description": "Called by the browser when it restores the value, such as after the back button. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. When it isn't, dispatches \"invalid\" and shows the validity message, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "resetValidityFeedback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Clears the validity feedback without changing `validity`."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "setValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "flags",
+                  "optional": true,
+                  "type": {
+                    "text": "ValidityStateFlags"
+                  }
+                },
+                {
+                  "name": "message",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`."
+            },
+            {
+              "kind": "method",
+              "name": "showPicker",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the browser's date and time picker, where it has one. It's the\nnative input's, so it throws where that one does, such as without a user\ngesture."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "label",
+              "required": true,
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "HTMLInputElement['autocomplete'] | undefined"
+              },
+              "fieldName": "autocomplete",
+              "description": "What the browser may fill it with, as a native input's `autocomplete` says."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLabel",
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest date and time allowed, as \"yyyy-mm-ddThh:mm\".",
+              "fieldName": "max"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest date and time allowed, as \"yyyy-mm-ddThh:mm\". Also where\n`step` counts from.",
+              "fieldName": "min"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "readonly",
+              "description": "Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "In seconds, or \"any\". 60 when unset, so there's no seconds to fill in.\nCounted from `min` when there is one.",
+              "fieldName": "step"
+            },
+            {
+              "name": "time-zone",
+              "type": {
+                "text": "string"
+              },
+              "description": "An IANA time zone name, such as \"America/New_York\". The browser's own\nwhen unset, and when it's a time zone the browser doesn't know. Like\n`value`, the attribute is the default and the property is the current\none, so the attribute doesn't change as the person picks another.",
+              "fieldName": "timeZone"
+            },
+            {
+              "name": "time-zone-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The select's label, and so its accessible name along with `label`. \"Time\nzone\" in English when unset.",
+              "fieldName": "timeZoneLabel"
+            },
+            {
+              "name": "time-zone-name",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The name the time zone is submitted under. It isn't submitted when unset,\nas a native select without a `name` isn't.",
+              "fieldName": "timeZoneName"
+            },
+            {
+              "name": "time-zones",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The time zones to choose from, as space-separated IANA names, in the order\nthey're listed. Every time zone the browser knows when unset. The current\none is always listed, even when it isn't one of these.",
+              "fieldName": "timeZones"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A \"yyyy-mm-ddThh:mm\" string, with \":ss\" and \".sss\" when it has them. Like\na native input, the attribute is the default value and the property is\nthe current one, so the attribute doesn't change as the field is edited.",
+              "fieldName": "value"
+            },
+            {
+              "name": "custom-validity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "customValidity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.",
+              "name": "error"
+            },
+            {
+              "description": "While it's read-only.",
+              "name": "readonly"
+            },
+            {
+              "description": "While it's required, for styles such as an asterisk.",
+              "name": "required"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-date-time-field",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "DateTimeField",
+            "module": "src/date-time-field.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/date-time-field.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/date-time-field.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/date-time-field.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-date-time-field",
+          "declaration": {
+            "module": "src/date-time-field.class.ts",
+            "name": "DateTimeField"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/date-time-field.class.ts",
+            "name": "DateTimeField"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/dialog.class.ts",
       "declarations": [
         {
@@ -22955,6 +23662,14 @@
               ]
             }
           ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "superclass": {
             "name": "LitElement",
             "package": "lit"
@@ -23542,6 +24257,14 @@
               ]
             }
           ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "superclass": {
             "name": "LitElement",
             "package": "lit"
@@ -23635,6 +24358,14 @@
                   }
                 }
               ]
+            }
+          ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
             }
           ],
           "superclass": {

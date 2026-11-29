@@ -70,6 +70,7 @@
     "./dist/date-picker.js",
     "./dist/date-range-field.js",
     "./dist/date-range-picker.js",
+    "./dist/date-time-field.js",
     "./dist/dialog.js",
     "./dist/disclosure.js",
     "./dist/drawer.js",

@@ -1,0 +1,62 @@
+---
+// "Open in StackBlitz": a form that posts the project's files to StackBlitz,
+// which opens them as a new project in a new tab. It's a form rather than a
+// script, so it works without JavaScript, and nothing is sent until it's
+// pressed.
+import type { Project } from '../lib/stackblitz.ts';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+const fields = [
+  ['project[title]', project.title],
+  ['project[description]', project.description],
+  ['project[template]', 'node'],
+  ...Object.entries(project.files).map(([path, code]) => [
+    `project[files][${path}]`,
+    code,
+  ]),
+];
+---
+
+<form
+  action="https://stackblitz.com/run?file=index.html"
+  class="stackblitz"
+  method="post"
+  target="_blank"
+>
+  {fields.map(([name, value]) => <input name={name} type="hidden" value={value} />)}
+  <button type="submit">
+    Open in StackBlitz<span class="visually-hidden"> (opens in a new tab)</span>
+  </button>
+</form>
+
+<style>
+  .stackblitz {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  button {
+    background-color: transparent;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.5rem 0.875rem;
+
+    &::after {
+      content: ' ↗' / '';
+    }
+
+    &:hover {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+  }
+</style>

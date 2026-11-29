@@ -1,0 +1,80 @@
+---
+import Guide from '../components/Guide.astro';
+import { sections, summary, title } from '../lib/animation.ts';
+
+// The examples keep to "Less motion" too, as it says they do.
+const lessMotion = sections.find(({ id }) => id === 'reduced-motion')?.code?.code;
+---
+
+<Guide markdown="animation.md" sections={sections} summary={summary} title={title} />
+
+<script>
+  import '../scripts/examples.ts';
+</script>
+
+<Fragment set:html={`<style>.stage { ${lessMotion} }</style>`} />
+
+<style is:global>
+  /*
+    The examples' look, which their CSS leaves out so it's only about the
+    animation. Their elements are headless, as they ship.
+  */
+  .stage {
+    button,
+    slab-disclosure::part(summary) {
+      background-color: var(--paper);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      cursor: pointer;
+      font: 600 1rem var(--font-body);
+      padding: 0.5rem 1rem;
+    }
+
+    slab-popover::part(popover),
+    slab-dialog::part(dialog) {
+      background-color: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ember);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.5;
+    }
+
+    slab-popover::part(popover) {
+      margin: 0.5rem;
+      max-inline-size: 20rem;
+      padding: 1rem 1.25rem;
+    }
+
+    slab-dialog::part(dialog) {
+      inline-size: min(28rem, 100% - 2rem);
+      padding: 0 1.5rem 1.5rem;
+    }
+
+    slab-dialog p {
+      margin-block: 0 1rem;
+    }
+
+    slab-dialog::part(label) {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      padding-block: 1rem 0.5rem;
+    }
+
+    slab-disclosure {
+      border: 3px solid var(--ink);
+      inline-size: 100%;
+    }
+
+    slab-disclosure::part(summary) {
+      border: 0;
+      display: block;
+      list-style: none;
+    }
+
+    slab-disclosure::part(content) {
+      padding: 0 1rem 1rem;
+    }
+  }
+</style>

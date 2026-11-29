@@ -3,6 +3,7 @@ import { comparisons } from '../lib/compare.ts';
 import { componentsByGroup, description } from '../lib/index-markdown.ts';
 import { announcements } from '../lib/releases.ts';
 import { GET as accessibility } from './accessibility.md.ts';
+import { GET as animation } from './animation.md.ts';
 import { GET as comparison } from './compare/[slug].md.ts';
 import { GET as componentsIndex } from './components.md.ts';
 import { GET as component } from './components/[slug].md.ts';
@@ -42,6 +43,7 @@ export const GET: APIRoute = async ({ site }) => {
     twin(index, 'index.md'),
     twin(getStarted, 'get-started.md'),
     twin(upgrade, 'upgrade.md'),
+    twin(animation, 'animation.md'),
     twin(accessibility, 'accessibility.md'),
     twin(llms, 'llms.md'),
     ...comparisons.map((entry) =>

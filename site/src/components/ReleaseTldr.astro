@@ -21,7 +21,7 @@ const {
   fixesLede = "From an accessibility audit of every component. A line each, and the components it's in.",
   fixesTitle = 'Accessibility, everywhere',
   points,
-  spotlight,
+  spotlights = [],
   upgradeGuide = false,
 } = tldr;
 const published = isPublished(version);
@@ -81,17 +81,20 @@ const groups = await Promise.all(
 
 // A live example's code, when it isn't given, is its markup as you'd write
 // it, with the headless tags.
-const demos = (spotlight?.examples ?? []).map((demo) => ({
-  ...demo,
-  code:
-    demo.code ??
-    (demo.example
-      ? {
-          code: demo.example.replaceAll('slab-styled-', 'slab-'),
-          label: 'index.html',
-          lang: 'html' as const,
-        }
-      : undefined),
+const spotlit = spotlights.map((spotlight) => ({
+  ...spotlight,
+  examples: spotlight.examples.map((demo) => ({
+    ...demo,
+    code:
+      demo.code ??
+      (demo.example
+        ? {
+            code: demo.example.replaceAll('slab-styled-', 'slab-'),
+            label: 'index.html',
+            lang: 'html' as const,
+          }
+        : undefined),
+  })),
 }));
 
 const fixed = new Set(fixes.flatMap((group) => group.fixes.flatMap((fix) => fix.components)));
@@ -164,7 +167,7 @@ const stats = [
   </section>
 
   {
-    spotlight && (
+    spotlit.map((spotlight) => (
       <section aria-labelledby={spotlight.id} class="block spotlight">
         <h2 id={spotlight.id}>{spotlight.title}</h2>
         <p class="lede" set:html={inline(spotlight.lede)} />
@@ -173,7 +176,7 @@ const stats = [
           <CodeBlock {...spotlight.after} />
         </div>
         <ul class="demos">
-          {demos.map(({ code, example, text, title, wide }) => (
+          {spotlight.examples.map(({ code, example, text, title, wide }) => (
             <li class:list={['demo', { wide: wide ?? !example }]}>
               {example && <div class="stage" set:html={example} />}
               <div class="caption">
@@ -188,7 +191,7 @@ const stats = [
           <a class="more" href={`${base}${spotlight.href}`}>{spotlight.more}</a>
         </p>
       </section>
-    )
+    ))
   }
 
   {
