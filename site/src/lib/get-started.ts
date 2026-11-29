@@ -3,6 +3,8 @@
 // the site's root, written as the page's URL ("components/form/", or "" for
 // the home page), and each renderer turns it into its own kind of link.
 
+import { version } from '../../../package.json';
+
 export type Section = {
   code?: {
     code: string;
@@ -50,7 +52,37 @@ import 'slab-elements/tabs.panel.js';`,
       label: 'main.js',
       lang: 'js',
     },
-    coda: 'Any bundler resolves the imports, or an import map does without one.',
+    coda: 'Any bundler resolves the imports, or an [import map](get-started/#cdn) does without one.',
+  },
+  {
+    id: 'cdn',
+    heading: 'Or skip the install',
+    text: 'To try Slab, or for a page with no build step, load it from a CDN. An import map tells the browser where `slab-elements` and Lit are, so the same imports work in a plain HTML file. Lit is four packages under the hood, so each gets a line.',
+    code: {
+      code: `<script type="importmap">
+  {
+    "imports": {
+      "slab-elements/": "https://cdn.jsdelivr.net/npm/slab-elements@1/dist/",
+      "lit": "https://cdn.jsdelivr.net/npm/lit@3/index.js",
+      "lit/": "https://cdn.jsdelivr.net/npm/lit@3/",
+      "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3/lit-html.js",
+      "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3/",
+      "lit-element/": "https://cdn.jsdelivr.net/npm/lit-element@4/",
+      "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2/reactive-element.js",
+      "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2/"
+    }
+  }
+</script>
+
+<script type="module">
+  import 'slab-elements/switch.js';
+</script>
+
+<slab-switch label="Notifications"></slab-switch>`,
+      label: 'index.html',
+      lang: 'html',
+    },
+    coda: `\`@1\` is the latest 1.x. Pin an exact version, like \`slab-elements@${version}\`, so a page doesn't change under you. Every [component's](components/) example has an "Open in StackBlitz" button too, for a project you can change and run in the browser.`,
   },
   {
     id: 'use',
