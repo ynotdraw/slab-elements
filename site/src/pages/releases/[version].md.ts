@@ -42,6 +42,16 @@ const tldrSections = async (
 
   return [
     ['## TL;DR', points.map((point) => `- ${point}`).join('\n')].join('\n\n'),
+    highlights.length > 0 &&
+      [
+        '## New components',
+        highlights
+          .map(
+            ({ component, text, title }) =>
+              `- [${title}](../components/${component}.md): ${text}`,
+          )
+          .join('\n'),
+      ].join('\n\n'),
     ...spotlights.map((spotlight) =>
       [
         `## ${spotlight.title}`,
@@ -65,16 +75,6 @@ const tldrSections = async (
         fromHere(`[${spotlight.more}](${spotlight.href})`),
       ].join('\n\n'),
     ),
-    highlights.length > 0 &&
-      [
-        '## New components',
-        highlights
-          .map(
-            ({ component, text, title }) =>
-              `- [${title}](../components/${component}.md): ${text}`,
-          )
-          .join('\n'),
-      ].join('\n\n'),
     [
       highlights.length > 0 ? '## Also new' : '## New features',
       additions

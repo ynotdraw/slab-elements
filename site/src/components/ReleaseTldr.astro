@@ -167,6 +167,31 @@ const stats = [
   </section>
 
   {
+    tiles.length > 0 && (
+  <section aria-labelledby="components" class="block">
+    <h2 id="components">New components</h2>
+    <p class="lede">Every one is live below, styled the way this site styles them.</p>
+    <ul class="tiles">
+      {
+        tiles.map(({ example, href, text, title, wide }) => (
+          <li class:list={['tile', { wide }]}>
+            <div class="stage" set:html={example} />
+            <div class="caption">
+              <h3>{title}</h3>
+              <p set:html={inline(text)} />
+              <a class="more" href={href}>
+                Docs<span class="visually-hidden"> for {title}</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+    )
+  }
+
+  {
     spotlit.map((spotlight) => (
       <section aria-labelledby={spotlight.id} class="block spotlight">
         <h2 id={spotlight.id}>{spotlight.title}</h2>
@@ -192,31 +217,6 @@ const stats = [
         </p>
       </section>
     ))
-  }
-
-  {
-    tiles.length > 0 && (
-  <section aria-labelledby="components" class="block">
-    <h2 id="components">New components</h2>
-    <p class="lede">Every one is live below, styled the way this site styles them.</p>
-    <ul class="tiles">
-      {
-        tiles.map(({ example, href, text, title, wide }) => (
-          <li class:list={['tile', { wide }]}>
-            <div class="stage" set:html={example} />
-            <div class="caption">
-              <h3>{title}</h3>
-              <p set:html={inline(text)} />
-              <a class="more" href={href}>
-                Docs<span class="visually-hidden"> for {title}</span>
-              </a>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-    )
   }
 
   <section aria-labelledby="also" class="block">
