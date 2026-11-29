@@ -45,7 +45,7 @@ const sidebar = [
       </header>
 
       {
-        sections.map(({ code, coda, heading, id, points, stats, text }, index) => (
+        sections.map(({ code, coda, example, heading, id, points, stats, text }, index) => (
           <section aria-labelledby={id} class="step">
             <h2 id={id}>
               <span>{String(index + 1).padStart(2, '0')}</span> {heading}
@@ -70,6 +70,15 @@ const sidebar = [
                   </li>
                 ))}
               </ul>
+            )}
+            {example && (
+              <>
+                {/* Nested in the stage, so it styles only what's in the example. */}
+                <Fragment set:html={`<style>.stage { ${example.css} }</style>`} />
+                <div class="stage" set:html={example.html} />
+                <CodeBlock code={example.css} label="CSS" lang="css" />
+                <CodeBlock code={example.html} label="HTML" lang="html" />
+              </>
             )}
             {code && <CodeBlock code={code.code} label={code.label} lang={code.lang} />}
             {coda && <p set:html={html(coda, base)} />}
@@ -190,6 +199,17 @@ const sidebar = [
       font-family: var(--font-mono);
       font-size: 0.8125rem;
     }
+  }
+
+  /* A live example, as on a component's page. */
+  .stage {
+    background-color: var(--paper);
+    border: 3px solid var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 2rem clamp(1rem, 4vw, 2.5rem);
   }
 
   /* Tiles, each a short title over a sentence. */

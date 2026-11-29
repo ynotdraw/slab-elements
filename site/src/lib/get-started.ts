@@ -11,6 +11,10 @@ export type Section = {
   };
   // Text after the code, if any.
   coda?: string;
+
+  // A live example after the text: markup the page renders, and the CSS that
+  // styles it, both shown under it. The page registers the elements in it.
+  example?: { css: string; html: string };
   heading: string;
   id: string;
 
@@ -155,6 +159,7 @@ slab-checkbox:state(checked)::part(checkbox) {
       label: 'styles.css',
       lang: 'css',
     },
+    coda: 'Popovers, menus and dialogs close to `display: none`, as their native elements do. [Animate opening and closing](animation/) shows how to transition them in and out anyway.',
   },
   {
     id: 'subclass',
@@ -349,7 +354,7 @@ export function guideMarkdown(guide: {
   return [
     `# ${title}`,
     `> ${summary}`,
-    ...sections.map(({ code, coda, heading, points, stats, text }) =>
+    ...sections.map(({ code, coda, example, heading, points, stats, text }) =>
       [
         `## ${heading}`,
         markdown(text),
@@ -361,6 +366,8 @@ export function guideMarkdown(guide: {
               .map(({ text, title }) => `- **${title}.** ${markdown(text)}`)
               .join('\n')
           : '',
+        example ? `\`\`\`css\n${example.css}\n\`\`\`` : '',
+        example ? `\`\`\`html\n${example.html}\n\`\`\`` : '',
         code ? `\`\`\`${code.lang}\n${code.code}\n\`\`\`` : '',
         coda ? markdown(coda) : '',
       ]
