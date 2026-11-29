@@ -176,12 +176,14 @@ export default test.extend<{
           //
           // If they were mapped to the latter, we wouldn't have to do any of this.
           for (const module of customElements.modules) {
-            const exportedComponent = module.exports.find(({ kind, name }) => {
+            const isDefinedHere = module.exports.some(({ kind, name }) => {
               return kind === 'custom-element-definition' && name === tag;
             });
 
-            if (exportedComponent) {
-              scriptPath = '/' + exportedComponent.declaration.module;
+            // The module with the definition registers the element. The
+            // definition's own `module` is the one its class is in.
+            if (isDefinedHere) {
+              scriptPath = '/' + module.path;
               break;
             }
           }

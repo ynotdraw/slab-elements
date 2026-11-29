@@ -32,7 +32,9 @@ import 'slab-elements/select.js';
 import 'slab-elements/option.js'; // <slab-option>, shared by Select, Combobox, Listbox and Command Palette
 ```
 
-The package exports only `slab-elements/<module>.js`, `slab-elements/custom-elements.json` and `slab-elements/package.json`. There's no barrel or default import of everything, and `slab-elements/library/*` is private.
+Every element's module has a class module beside it, `slab-elements/<module>.class.js`, which exports the same class and registers nothing. Use it to register your own tag names, in a scoped registry, or where two versions of Slab could share a page. It registers none of the element's parts either, so register those too. Default to the registering modules.
+
+The package exports only `slab-elements/<module>.js`, `slab-elements/<module>.class.js`, `slab-elements/custom-elements.json` and `slab-elements/package.json`. There's no barrel or default import of everything, and `slab-elements/library/*` is private.
 
 ## Native conventions
 
@@ -97,10 +99,10 @@ slab-checkbox:state(checked)::part(checkbox) {
 - Prefer `:state(open)`, `:state(disabled)` and the rest over attribute selectors, since state can change without the attribute.
 - Hold space or hide slotted content until the element is defined with `:not(:defined)`.
 - A closed popup's part is `display: none`, as its native element is. To animate it in and out, put the transitions on the part, the open style under `:state(open)`, and where it opens from in `@starting-style`. Transition `display` and `overlay` with `allow-discrete`, so it stays shown and on top while it closes. [Animate opening and closing](https://slab-elements.dev/animation/) has the recipe for each element.
-- To make a design-system component, subclass the element, set `static styles`, and register it under your own tag. Slab's functional styles, like a visually hidden label, survive yours:
+- To make a design-system component, subclass the element, set `static styles`, and register it under your own tag. Import the class from its class module, so the `slab-` tag isn't registered too. Slab's functional styles, like a visually hidden label, survive yours:
 
 ```js
-import Checkbox from 'slab-elements/checkbox.js';
+import Checkbox from 'slab-elements/checkbox.class.js';
 import { css } from 'lit';
 
 customElements.define(

@@ -91,3 +91,37 @@ test(
     ).rejects.toThrow();
   },
 );
+
+test(
+  'registers nothing when imported from its class module',
+  { tag: '@miscellaneous' },
+  async ({ page }) => {
+    await page.goto(viteUrl);
+
+    await page.evaluate(async () => {
+      // In a variable rather than written inline: TypeScript resolves a
+      // literal specifier as a module, and this is a path the dev server
+      // serves rather than one TypeScript can resolve.
+      const path = '/src/checkbox.class.ts';
+
+      const { default: Checkbox } = (await import(path)) as {
+        default: CustomElementConstructor;
+      };
+
+      if (window.customElements.get('slab-checkbox')) {
+        throw new Error('"slab-checkbox" is registered.');
+      }
+
+      window.customElements.define('acme-checkbox', Checkbox);
+
+      document.body.innerHTML = `<acme-checkbox label='Label'></acme-checkbox>`;
+    });
+
+    await page.getByRole('checkbox', { name: 'Label' }).click();
+
+    await expect(page.locator('acme-checkbox')).toHaveJSProperty(
+      'checked',
+      true,
+    );
+  },
+);

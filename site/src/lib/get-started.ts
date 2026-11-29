@@ -196,9 +196,9 @@ slab-checkbox:state(checked)::part(checkbox) {
   {
     id: 'subclass',
     heading: 'Make it your own',
-    text: "To go further, subclass it, set `styles`, and register it under a tag of your own. Slab's functional styles, like a label that's hidden but still read, survive yours.",
+    text: "To go further, subclass it, set `styles`, and register it under a tag of your own. Slab's functional styles, like a label that's hidden but still read, survive yours. Import the class from its class module, so `slab-checkbox` isn't registered along with yours.",
     code: {
-      code: `import Checkbox from 'slab-elements/checkbox.js';
+      code: `import Checkbox from 'slab-elements/checkbox.class.js';
 import { css } from 'lit';
 
 customElements.define(
@@ -213,6 +213,23 @@ customElements.define(
       lang: 'js',
     },
     coda: "Every [component's page](components/) has a styled version to start from, with its source to copy and change.",
+  },
+  {
+    id: 'register',
+    heading: 'Register your own tags',
+    text: 'Importing `slab-elements/tabs.js` registers `slab-tabs`. For a micro-frontend, a scoped registry, or a page that might load two versions of Slab, import `slab-elements/tabs.class.js` instead. It exports the same class and registers nothing, so the tag names and the registry are yours. Every element has one, beside the module that registers it.',
+    code: {
+      code: `import Tabs from 'slab-elements/tabs.class.js';
+import Tab from 'slab-elements/tabs.tab.class.js';
+import Panel from 'slab-elements/tabs.panel.class.js';
+
+customElements.define('acme-tabs', Tabs);
+customElements.define('acme-tab', Tab);
+customElements.define('acme-tab-panel', Panel);`,
+      label: 'main.js',
+      lang: 'js',
+    },
+    coda: 'Register the parts too, since a class module registers none of them. Elements find their parts by class rather than by tag, so any names work. Date Picker and Date Range Picker render a Calendar in their shadow roots, from a registry of their own in browsers with scoped registries: Chrome 146, Safari 26 and Firefox 159. In older ones, register Calendar from `slab-elements/calendar.class.js` as `slab-calendar` too.',
   },
   {
     id: 'words',
@@ -291,7 +308,7 @@ import type {} from 'slab-elements/react.js';`,
   {
     id: 'api',
     heading: 'What you can count on',
-    text: "Everything a component's page lists is public: its tag, attributes, properties, methods, events, slots, parts, states and custom properties. So are `registerStrings()` and the framework types. From 1.0, changing any of them waits for a major version. A minor version adds to them, and a patch fixes them without changing what they are.",
+    text: "Everything a component's page lists is public: its module and class module, its tag, attributes, properties, methods, events, slots, parts, states and custom properties. So are `registerStrings()` and the framework types. From 1.0, changing any of them waits for a major version. A minor version adds to them, and a patch fixes them without changing what they are.",
     coda: "Everything else is Slab's own and can change in any release: a member or event whose name starts with `private`, anything marked `@internal`, `slab-elements/library/*`, and whatever is in a shadow root other than its parts. Coming from 0.x? [Upgrade to 1.0](upgrade/) lists what changed.",
   },
   {
