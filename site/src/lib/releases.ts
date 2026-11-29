@@ -68,10 +68,10 @@ export interface Check {
 export interface Sample {
   code: string;
   label: string;
-  lang: 'html' | 'js' | 'jsx';
+  lang: 'css' | 'html' | 'js' | 'jsx';
 }
 
-// One feature of a TL;DR told at length, after the short version: how it was
+// A feature of a TL;DR told at length, after the short version: how it was
 // done before, how it's done now, and examples of it, live.
 export interface Spotlight {
   after: Sample;
@@ -120,7 +120,8 @@ export interface Tldr {
   // in `checks`, and "Before you upgrade" links to each of its sections.
   upgradeGuide?: boolean;
 
-  spotlight?: Spotlight;
+  // Features told at length after the short version, in order.
+  spotlights?: Spotlight[];
 }
 
 // A release dedicated to someone, at the top of its page.
@@ -156,6 +157,372 @@ export interface Announcement {
 }
 
 export const announcements: Announcement[] = [
+  {
+    version: '1.2.0',
+    summary:
+      'Row selection in Table, currency, percent and unit formats in Number, and unavailable days and more than one month in Calendar.',
+    intro:
+      "1.2.0 brings three features that used to take script of your own. Tables select rows, with a check box in each and one for them all. Number shows money, percents and units, and reads them back as numbers. Calendar keeps weekends and booked days from being picked, shows more than one month, and Date Picker and Date Range Picker pass both on. It's a minor release, so nothing needs changing.",
+    tldr: {
+      points: [
+        'Table selects rows: `selectable` for one, `multiple` for more, a check box in each row, and "change" with `selectedRows`.',
+        'Number takes `format-options`, `Intl.NumberFormat`\'s options, and shows "$1,234.50", "15%" or "40 km/h" while `value` stays a number.',
+        "Calendar's `isDateUnavailable` keeps days such as weekends from being picked, and `months` shows several side by side.",
+        'Date Picker and Date Range Picker pass `months` and `isDateUnavailable` to their Calendar.',
+        "Nothing to change: it's all additions, and styles that select Calendar's parts work as before.",
+      ],
+      additions: [
+        {
+          title: 'Selecting rows',
+          href: 'components/table/#selecting-rows',
+          text: 'A `selectable` or `multiple` Table starts each body row with a native check box, named "Select" and the row\'s header. With `multiple`, the head row selects them all, and Shift with a click selects a range.',
+        },
+        {
+          title: 'Currency, percent and unit',
+          href: 'components/number/#currency-percent-and-unit',
+          text: 'Number formats its value with `format-options` in the language of the nearest `lang`, and reads what\'s typed back. Text that isn\'t a number is `badInput`, "Enter a number."',
+        },
+        {
+          title: 'Unavailable days',
+          href: 'components/calendar/#unavailable-dates',
+          text: "`isDateUnavailable` is a function of a day that returns `true` for one that can't be picked. It can still be focused, it's `aria-disabled` and `::part(unavailable)`, and a range can't span it.",
+        },
+        {
+          title: 'More than one month',
+          href: 'components/calendar/#more-than-one-month',
+          text: '`months` shows that many months side by side, each with its own grid and `::part(month-heading)`, laid out with `::part(months)` and `::part(month)`.',
+        },
+        {
+          title: 'In the pickers',
+          href: 'components/date-range-picker/',
+          text: 'Date Picker and Date Range Picker take `months` and `isDateUnavailable` and pass them to their Calendar, and export its new parts.',
+        },
+      ],
+      fixes: [],
+      checks: [],
+      spotlights: [
+        {
+          id: 'row-selection',
+          title: 'Rows you can select',
+          lede: 'Until now, a Table that selected rows was a Checkbox in each, a name for every one, and a select-all kept in step by hand. Now it\'s an attribute. `selectable` allows one row, and `multiple` more than one, as on Grid List. Each check box is named by its row\'s header, so a screenreader hears "Select Garage" rather than a column of "checkbox, not checked". It\'s still a table, read rather than moved through with the arrow keys, so text in it can be selected and links in it work as they do.',
+          before: {
+            label: '1.1: a Checkbox in each row, kept in step by hand',
+            lang: 'js',
+            code: `const table = document.querySelector('slab-table');
+const all = table.querySelector('slab-table-head slab-checkbox');
+const boxes = [...table.querySelectorAll('slab-table-body slab-checkbox')];
+
+const sync = () => {
+  const checked = boxes.filter((box) => box.checked).length;
+
+  all.checked = checked === boxes.length;
+  all.indeterminate = checked > 0 && checked < boxes.length;
+};
+
+all.addEventListener('change', () => {
+  for (const box of boxes) {
+    box.checked = all.checked;
+  }
+
+  sync();
+});
+
+for (const box of boxes) {
+  box.addEventListener('change', sync);
+}`,
+          },
+          after: {
+            label: '1.2: markup',
+            lang: 'html',
+            code: `<slab-table aria-label="Pours" multiple>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row selected>…</slab-table-row>
+    <slab-table-row>…</slab-table-row>
+    <slab-table-row disabled>…</slab-table-row>
+  </slab-table-body>
+</slab-table>`,
+          },
+          examples: [
+            {
+              title: 'Select a few, or all',
+              wide: true,
+              text: 'Check a row, or the head row for every one. Check one and Shift-click another to select the rows between. The poured slab is `disabled`, so selecting every row leaves it out.',
+              example: `<slab-styled-table aria-label="Pours" multiple>
+  <slab-styled-table-head>
+    <slab-styled-table-row>
+      <slab-styled-table-column-header>Slab</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Yards</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Crew</slab-styled-table-column-header>
+    </slab-styled-table-row>
+  </slab-styled-table-head>
+  <slab-styled-table-body>
+    <slab-styled-table-row selected>
+      <slab-styled-table-cell row-header>Garage</slab-styled-table-cell>
+      <slab-styled-table-cell>18</slab-styled-table-cell>
+      <slab-styled-table-cell>North</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>Driveway</slab-styled-table-cell>
+      <slab-styled-table-cell>12</slab-styled-table-cell>
+      <slab-styled-table-cell>North</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>Patio</slab-styled-table-cell>
+      <slab-styled-table-cell>8</slab-styled-table-cell>
+      <slab-styled-table-cell>South</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row disabled>
+      <slab-styled-table-cell row-header>Footings</slab-styled-table-cell>
+      <slab-styled-table-cell>6</slab-styled-table-cell>
+      <slab-styled-table-cell>Poured</slab-styled-table-cell>
+    </slab-styled-table-row>
+  </slab-styled-table-body>
+</slab-styled-table>`,
+            },
+            {
+              title: 'One at a time',
+              text: "`selectable` without `multiple` allows one row. Checking another unchecks the first, and there's no select-all.",
+              example: `<slab-styled-table aria-label="Crews" selectable>
+  <slab-styled-table-head>
+    <slab-styled-table-row>
+      <slab-styled-table-column-header>Crew</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Lead</slab-styled-table-column-header>
+    </slab-styled-table-row>
+  </slab-styled-table-head>
+  <slab-styled-table-body>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>North</slab-styled-table-cell>
+      <slab-styled-table-cell>Sam</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>South</slab-styled-table-cell>
+      <slab-styled-table-cell>Ana</slab-styled-table-cell>
+    </slab-styled-table-row>
+  </slab-styled-table-body>
+</slab-styled-table>`,
+            },
+            {
+              title: 'What was picked',
+              text: 'The Table dispatches "change" when the user changes the selection. `selectedRows` are the selected body rows, in order, and `selectedRow` is the first.',
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `const table = document.querySelector('slab-table');
+
+table.addEventListener('change', () => {
+  const slabs = table.selectedRows.map(
+    (row) => row.querySelector('[row-header]').textContent,
+  );
+
+  console.log(slabs); // ["Garage", "Patio"]
+});`,
+              },
+            },
+          ],
+          href: 'components/table/#selecting-rows',
+          more: 'Read about selecting rows',
+        },
+        {
+          id: 'number-formats',
+          title: 'Money, percents and units',
+          lede: 'A native number input can\'t show a currency symbol or a unit, so a price was a Text Field and a parser of your own, with stepping, `min` and `max` left to you. Now Number takes `format-options`, the options `Intl.NumberFormat` takes, and shows its value formatted in the page\'s language. It reads what\'s typed back, so "$1,234.50", "1234.5" and "1,234.5" are all 1234.5. `value` and what the form submits stay a plain number, and `min`, `max`, `step` and their validity are a number input\'s own.',
+          before: {
+            label: '1.1: a Text Field and a parser',
+            lang: 'js',
+            code: `const field = document.querySelector('slab-text-field');
+
+const format = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+});
+
+field.addEventListener('change', () => {
+  const value = Number(field.value.replace(/[^\\d.-]/g, ''));
+
+  field.value = Number.isNaN(value) ? '' : format.format(value);
+});
+
+// …and min, max, step, the arrow keys and a number
+// for the form are yours to do too.`,
+          },
+          after: {
+            label: '1.2: markup',
+            lang: 'html',
+            code: `<slab-number
+  format-options='{"style":"currency","currency":"USD"}'
+  label="Price per yard"
+  min="0"
+  name="price"
+  step="0.01"
+  value="165"
+></slab-number>`,
+          },
+          examples: [
+            {
+              title: 'Currency',
+              text: 'Type "1234.5" or "$1,234.50" and leave the field, and it shows "$1,234.50". The arrow keys step by a cent.',
+              example: `<slab-styled-number
+  format-options='{"style":"currency","currency":"USD"}'
+  label="Price per yard"
+  min="0"
+  step="0.01"
+  value="165"
+></slab-styled-number>`,
+            },
+            {
+              title: 'Percent',
+              text: "A percent's value is a fraction, as `Intl` formats one, so this field's `value` is 0.15. It steps by 1% unless `step` says otherwise.",
+              example: `<slab-styled-number
+  format-options='{"style":"percent"}'
+  label="Overage"
+  max="1"
+  min="0"
+  value="0.15"
+></slab-styled-number>`,
+            },
+            {
+              title: 'Units',
+              text: 'Any unit `Intl` knows, short or spelled out, such as yards or kilometers per hour.',
+              example: `<slab-styled-number
+  format-options='{"style":"unit","unit":"kilometer-per-hour"}'
+  label="Truck speed limit"
+  min="0"
+  value="40"
+></slab-styled-number>`,
+            },
+            {
+              title: 'In your language',
+              text: 'The format follows the nearest `lang`, so in German this is "1.234,50 €", and "1.234,5" is read back as 1234.5.',
+              example: `<div lang="de">
+  <slab-styled-number
+    format-options='{"style":"currency","currency":"EUR"}'
+    label="Preis"
+    min="0"
+    step="0.01"
+    value="1234.5"
+  ></slab-styled-number>
+</div>`,
+            },
+          ],
+          href: 'components/number/#currency-percent-and-unit',
+          more: 'Read about formats in Number',
+        },
+        {
+          id: 'calendar-days',
+          title: "Calendars that know what's booked",
+          lede: "`min` and `max` kept days out of reach, but only at the ends. A weekend or a day that's already booked could be picked, and the best you could do was undo it on \"change\". Now `isDateUnavailable` says which days can't be picked. They can still be focused, so the arrow keys move across them as across any other, and they're `aria-disabled` for screenreaders. With `range`, a range can't span one. And `months` shows more than one month, for a range that runs across two. Date Picker and Date Range Picker take both too.",
+          before: {
+            label: '1.1: undo it after it was picked',
+            lang: 'js',
+            code: `const calendar = document.querySelector('slab-calendar');
+
+calendar.addEventListener('change', () => {
+  const day = new Date(calendar.value).getUTCDay();
+
+  if (day === 0 || day === 6) {
+    // It was picked, and shown as picked. Now take it back,
+    // and tell the user why.
+    calendar.value = '';
+  }
+});`,
+          },
+          after: {
+            label: '1.2: say which days are unavailable',
+            lang: 'html',
+            code: `<slab-calendar months="2" range></slab-calendar>
+
+<script type="module">
+  const booked = new Set(['2026-12-09', '2026-12-10']);
+
+  document.querySelector('slab-calendar').isDateUnavailable = (date) => {
+    const day = new Date(date).getUTCDay();
+    return day === 0 || day === 6 || booked.has(date);
+  };
+</script>`,
+          },
+          examples: [
+            {
+              title: 'Two months, weekdays only',
+              wide: true,
+              text: "The snippet above, live. Weekends and the two booked days can't be picked, and once a range is started, it can't run past a booked day.",
+              example: `<slab-styled-calendar
+  data-unavailable="weekends 2026-12-09 2026-12-10"
+  months="2"
+  range
+  value="2026-12-14/2026-12-18"
+></slab-styled-calendar>`,
+              code: {
+                label: 'index.html',
+                lang: 'html',
+                code: `<slab-calendar
+  months="2"
+  range
+  value="2026-12-14/2026-12-18"
+></slab-calendar>
+
+<script type="module">
+  const booked = new Set(['2026-12-09', '2026-12-10']);
+
+  document.querySelector('slab-calendar').isDateUnavailable = (date) => {
+    const day = new Date(date).getUTCDay();
+    return day === 0 || day === 6 || booked.has(date);
+  };
+</script>`,
+              },
+            },
+            {
+              title: 'In a picker',
+              text: 'Date Picker and Date Range Picker pass `months` and `isDateUnavailable` to their Calendar. Open this one, and weekends are out.',
+              example: `<slab-styled-date-range-picker
+  data-unavailable="weekends"
+  end-label="Latest"
+  label="Pour window"
+  months="2"
+  start-label="Earliest"
+></slab-styled-date-range-picker>`,
+              code: {
+                label: 'index.html',
+                lang: 'html',
+                code: `<slab-date-range-picker
+  end-label="Latest"
+  label="Pour window"
+  months="2"
+  start-label="Earliest"
+></slab-date-range-picker>
+
+<script type="module">
+  const weekend = (date) => [0, 6].includes(new Date(date).getUTCDay());
+
+  document.querySelector('slab-date-range-picker').isDateUnavailable = weekend;
+</script>`,
+              },
+            },
+            {
+              title: 'Laying out the months',
+              text: 'Each month has its own grid in `::part(month)`, inside `::part(months)`, so they can sit side by side, wrap, or stack. Unavailable days are `::part(unavailable)`.',
+              code: {
+                label: 'index.css',
+                lang: 'css',
+                code: `slab-calendar::part(months) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+slab-calendar::part(unavailable) {
+  text-decoration: line-through;
+}`,
+              },
+            },
+          ],
+          href: 'components/calendar/#unavailable-dates',
+          more: 'Read about unavailable days and months',
+        },
+      ],
+    },
+    highlights: [],
+  },
   {
     version: '1.1.0',
     summary:
@@ -262,14 +629,15 @@ export const announcements: Announcement[] = [
         },
       ],
       checks: [],
-      spotlight: {
-        id: 'validation-errors',
-        title: 'Validation errors, your way',
-        lede: "1.0 gave every form control the native validation API, `setCustomValidity()`, `reportValidity()` and `validationMessage`, with `required` and `pattern` where a native control has them, and the browser's own wording. All of that still works. But rewording an error, or showing one from your server, took script. 1.1 makes it markup: a `validity-message` slot for your own words, and a `custom-validity` attribute for an error you already know about. They work on every form control, in every framework, and the message is still the control's accessible description.",
-        before: {
-          label: '1.0: script to reword a required field',
-          lang: 'js',
-          code: `const field = document.querySelector('slab-text-field');
+      spotlights: [
+        {
+          id: 'validation-errors',
+          title: 'Validation errors, your way',
+          lede: "1.0 gave every form control the native validation API, `setCustomValidity()`, `reportValidity()` and `validationMessage`, with `required` and `pattern` where a native control has them, and the browser's own wording. All of that still works. But rewording an error, or showing one from your server, took script. 1.1 makes it markup: a `validity-message` slot for your own words, and a `custom-validity` attribute for an error you already know about. They work on every form control, in every framework, and the message is still the control's accessible description.",
+          before: {
+            label: '1.0: script to reword a required field',
+            lang: 'js',
+            code: `const field = document.querySelector('slab-text-field');
 
 const check = () => {
   field.setCustomValidity('');
@@ -283,41 +651,41 @@ const check = () => {
 
 check();
 field.addEventListener('input', check);`,
-        },
-        after: {
-          label: '1.1: markup',
-          lang: 'html',
-          code: `<slab-text-field label="Job name" required>
+          },
+          after: {
+            label: '1.1: markup',
+            lang: 'html',
+            code: `<slab-text-field label="Job name" required>
   <span slot="validity-message">
     Give the job a name so the crew can find it.
   </span>
 </slab-text-field>`,
-        },
-        examples: [
-          {
-            title: 'Your own words',
-            text: "The snippet above, live. Tab into the field and away again, and your message shows in place of the browser's.",
-            example: `<slab-styled-text-field label="Job name" required>
+          },
+          examples: [
+            {
+              title: 'Your own words',
+              text: "The snippet above, live. Tab into the field and away again, and your message shows in place of the browser's.",
+              example: `<slab-styled-text-field label="Job name" required>
   <span slot="validity-message">
     Give the job a name so the crew can find it.
   </span>
 </slab-styled-text-field>`,
-          },
-          {
-            title: 'Errors from your server',
-            text: "`custom-validity` is `setCustomValidity()` as an attribute, so a page rendered on a server can say what's wrong. It shows at once, with no script. Set it to an empty string to clear it.",
-            example: `<slab-styled-text-field
+            },
+            {
+              title: 'Errors from your server',
+              text: "`custom-validity` is `setCustomValidity()` as an attribute, so a page rendered on a server can say what's wrong. It shows at once, with no script. Set it to an empty string to clear it.",
+              example: `<slab-styled-text-field
   label="Email"
   type="email"
   value="sam@example.com"
   custom-validity="That email already has an account."
 ></slab-styled-text-field>`,
-          },
-          {
-            title: 'Every control',
-            wide: true,
-            text: "Checkbox, Select and the rest of the form controls take the slot too, so a whole form's errors read the same. Tab through both and away.",
-            example: `<slab-styled-checkbox
+            },
+            {
+              title: 'Every control',
+              wide: true,
+              text: "Checkbox, Select and the rest of the form controls take the slot too, so a whole form's errors read the same. Tab through both and away.",
+              example: `<slab-styled-checkbox
   label="I've read the safety notes"
   required
 >
@@ -337,14 +705,14 @@ field.addEventListener('input', check);`,
     Pick a crew for this job.
   </span>
 </slab-styled-select>`,
-          },
-          {
-            title: 'A message for each problem',
-            text: 'The slot is markup, so it can hold a link or your page\'s own language, and you can change it. Pick the words on "invalid", which fires just before the message shows, and `validity` says what\'s wrong.',
-            code: {
-              label: 'index.js',
-              lang: 'js',
-              code: `const field = document.querySelector('slab-text-field');
+            },
+            {
+              title: 'A message for each problem',
+              text: 'The slot is markup, so it can hold a link or your page\'s own language, and you can change it. Pick the words on "invalid", which fires just before the message shows, and `validity` says what\'s wrong.',
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `const field = document.querySelector('slab-text-field');
 const message = field.querySelector('[slot="validity-message"]');
 
 field.addEventListener('invalid', () => {
@@ -352,12 +720,13 @@ field.addEventListener('invalid', () => {
     ? 'Enter an email so we can send the schedule.'
     : "That doesn't look like an email. Check for typos?";
 });`,
+              },
             },
-          },
-        ],
-        href: 'components/form/#validation',
-        more: 'Read the validation guide, in every framework',
-      },
+          ],
+          href: 'components/form/#validation',
+          more: 'Read the validation guide, in every framework',
+        },
+      ],
     },
     highlights: [],
   },

@@ -369,6 +369,11 @@
     "eyebrow": "What's new",
     "heading": "1.1.0"
   },
+  "releases/1.2.0": {
+    "description": "Row selection in Table, currency, percent and unit formats in Number, and unavailable days and more than one month in Calendar.",
+    "eyebrow": "What's new",
+    "heading": "1.2.0"
+  },
   "showcase": {
     "description": "The same headless Slab elements under completely different designs. Each theme is one stylesheet of ::part() and :state() selectors.",
     "eyebrow": "Showcase",
