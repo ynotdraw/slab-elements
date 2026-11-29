@@ -10,10 +10,13 @@ short version, plus the things that trip agents up.
 
 ## Layout
 
-- `src/<name>.ts` is a component. Its functional CSS is `src/<name>.styles.ts`,
-  its tests are `src/<name>.test.<suite>.ts`, and its Storybook stories are
+- `src/<name>.class.ts` is a component's class, and `src/<name>.ts` registers
+  its tag and re-exports it. Its functional CSS is `src/<name>.styles.ts`, its
+  tests are `src/<name>.test.<suite>.ts`, and its Storybook stories are
   `src/<name>.stories.ts`. Parts of a component are named after it, like
-  `src/tabs.tab.ts`.
+  `src/tabs.tab.ts`. A class module imports other class modules, never
+  registering ones. See
+  [CONTRIBUTING.md](CONTRIBUTING.md#a-class-module-and-a-registering-module).
 - `src/library/` holds shared controllers and helpers.
 - `src/styled/` holds the styled subclasses (`slab-styled-*`) that the docs
   site's examples use.
@@ -109,6 +112,8 @@ These are generated and committed, and CI fails when they're out of date:
   heading, eyebrow or description, needs `pnpm --filter slab-site og`. It
   draws only missing and out-of-date cards, and needs Playwright's Chromium.
   `pnpm lint` fails until it's run.
+- `sideEffects` in `package.json`, the registering modules, from the
+  manifest.
 - `skills/slab/references/*.md` and the component index in
   `skills/slab/SKILL.md`, from the manifest, the JSDoc and the docs site's
   component pages. The rest of `SKILL.md` is written by hand, and nothing
@@ -122,6 +127,7 @@ pnpm exec tsc --noCheck --outDir ./dist
 pnpm exec cem analyze --config ./custom-elements.config.js --quiet
 pnpm exec tsx ./src/ts-morph/run.ts
 pnpm exec tsx ./src/build/skill.ts
+pnpm exec tsx ./src/build/side-effects.ts
 ```
 
 Run them in that order after changing a component's API or JSDoc, and commit

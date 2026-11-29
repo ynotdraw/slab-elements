@@ -67,15 +67,34 @@ export interface Page {
   usage: string;
 }
 
+// `path` is the module that registers the element, like "src/tabs.tab.ts",
+// which is what a consumer imports. `source` is the one its class is in, like
+// "src/tabs.tab.class.ts".
 export const elements = new Map<
   string,
-  { declaration: Declaration; path: string }
+  { declaration: Declaration; path: string; source: string }
 >();
 
 for (const module of manifest.modules) {
-  for (const declaration of (module.declarations ?? []) as Declaration[]) {
-    if (declaration.tagName) {
-      elements.set(declaration.tagName, { declaration, path: module.path });
+  for (const exported of module.exports ?? []) {
+    const target = exported.declaration;
+
+    if (exported.kind !== 'custom-element-definition' || !('name' in target)) {
+      continue;
+    }
+
+    const source = target.module;
+
+    const declaration = manifest.modules
+      .find(({ path }) => path === source)
+      ?.declarations?.find(({ name }) => name === target.name);
+
+    if (declaration && 'tagName' in declaration && declaration.tagName) {
+      elements.set(declaration.tagName, {
+        declaration,
+        path: module.path,
+        source,
+      });
     }
   }
 }
@@ -149,8 +168,8 @@ export async function pages(): Promise<Page[]> {
  * tag, as Markdown paragraphs.
  */
 export async function behavior(tag: string) {
-  const source = await readFile(new URL(find(tag).path, root), 'utf8');
-  const end = source.indexOf('@customElement(');
+  const source = await readFile(new URL(find(tag).source, root), 'utf8');
+  const end = source.indexOf('export default class ');
   const start = source.lastIndexOf('/**', end);
   const prose: string[] = [];
 

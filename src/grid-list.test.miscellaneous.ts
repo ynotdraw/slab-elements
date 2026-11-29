@@ -337,3 +337,125 @@ test(
     ).rejects.toThrow();
   },
 );
+
+test(
+  'takes controls out of the Tab order once they are defined in a scoped registry',
+  { tag: '@miscellaneous' },
+  async ({ page }) => {
+    await page.goto(viteUrl);
+
+    const isSupported = await page.evaluate(() => {
+      try {
+        new CustomElementRegistry();
+        return true;
+      } catch {
+        return false;
+      }
+    });
+
+    test.skip(
+      !isSupported,
+      'Scoped custom element registries are unsupported.',
+    );
+
+    await page.evaluate(async () => {
+      // In variables rather than written inline: TypeScript resolves a literal
+      // specifier as a module, and these are paths the dev server serves
+      // rather than ones TypeScript can resolve.
+      const gridListPath = '/src/grid-list.class.ts';
+      const itemPath = '/src/grid-list.item.class.ts';
+
+      interface Module {
+        default: typeof HTMLElement;
+      }
+
+      const { default: GridList } = (await import(gridListPath)) as Module;
+      const { default: Item } = (await import(itemPath)) as Module;
+
+      const registry = new CustomElementRegistry();
+
+      registry.define('acme-grid-list', GridList);
+      registry.define('acme-grid-list-item', Item);
+
+      const host = document.createElement('div');
+
+      document.body.append(host);
+
+      host.attachShadow({
+        customElementRegistry: registry,
+        mode: 'open',
+      }).innerHTML =
+        `<acme-grid-list label='Label'><acme-grid-list-item label='One'>One <acme-control></acme-control><acme-control></acme-control></acme-grid-list-item></acme-grid-list>`;
+
+      // A tick, so the Grid List Item has looked for its controls before
+      // they're defined.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      registry.define(
+        'acme-control',
+        class extends HTMLElement {
+          constructor() {
+            super();
+
+            this.attachShadow({
+              delegatesFocus: true,
+              mode: 'open',
+            }).innerHTML = '<button type="button">Control</button>';
+          }
+        },
+      );
+    });
+
+    await expect(page.locator('acme-control').first()).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
+
+    await expect(page.locator('acme-control').last()).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
+  },
+);
+
+test(
+  'takes controls out of the Tab order once they are defined where scoped registries are unsupported',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await page.addInitScript(() => {
+      delete (Element.prototype as { customElementRegistry?: unknown })
+        .customElementRegistry;
+    });
+
+    await render(
+      () =>
+        html`<slab-grid-list label="Label">
+          <slab-grid-list-item label="One">
+            One
+            <acme-control></acme-control>
+          </slab-grid-list-item>
+        </slab-grid-list>`,
+    );
+
+    await page.evaluate(() => {
+      window.customElements.define(
+        'acme-control',
+        class extends HTMLElement {
+          constructor() {
+            super();
+
+            this.attachShadow({
+              delegatesFocus: true,
+              mode: 'open',
+            }).innerHTML = '<button type="button">Control</button>';
+          }
+        },
+      );
+    });
+
+    await expect(page.locator('acme-control')).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
+  },
+);

@@ -32,7 +32,9 @@ import 'slab-elements/select.js';
 import 'slab-elements/option.js'; // <slab-option>, shared by Select, Combobox, Listbox and Command Palette
 ```
 
-The package exports only `slab-elements/<module>.js`, `slab-elements/custom-elements.json` and `slab-elements/package.json`. There's no barrel or default import of everything, and `slab-elements/library/*` is private.
+Every element's module has a class module beside it, `slab-elements/<module>.class.js`, which exports the same class and registers nothing. Use it to register your own tag names, in a scoped registry, or where two versions of Slab could share a page. It registers none of the element's parts either, so register those too. Default to the registering modules.
+
+The package exports only `slab-elements/<module>.js`, `slab-elements/<module>.class.js`, `slab-elements/custom-elements.json` and `slab-elements/package.json`. There's no barrel or default import of everything, and `slab-elements/library/*` is private.
 
 ## Native conventions
 
@@ -96,10 +98,10 @@ slab-checkbox:state(checked)::part(checkbox) {
 - Use `::part(name)` and `:state(name)`. Classes and selectors can't reach into the shadow root, so utility classes style only the host and what you slot in.
 - Prefer `:state(open)`, `:state(disabled)` and the rest over attribute selectors, since state can change without the attribute.
 - Hold space or hide slotted content until the element is defined with `:not(:defined)`.
-- To make a design-system component, subclass the element, set `static styles`, and register it under your own tag. Slab's functional styles, like a visually hidden label, survive yours:
+- To make a design-system component, subclass the element, set `static styles`, and register it under your own tag. Import the class from its class module, so the `slab-` tag isn't registered too. Slab's functional styles, like a visually hidden label, survive yours:
 
 ```js
-import Checkbox from 'slab-elements/checkbox.js';
+import Checkbox from 'slab-elements/checkbox.class.js';
 import { css } from 'lit';
 
 customElements.define(

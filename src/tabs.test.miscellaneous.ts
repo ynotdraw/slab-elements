@@ -361,3 +361,44 @@ test(
     await expect(page.locator('slab-tabs-panel[name="two"]')).toBeHidden();
   },
 );
+
+test(
+  'registers nothing, its Tabs and Panels included, when imported from its class modules',
+  { tag: '@miscellaneous' },
+  async ({ page }) => {
+    await page.goto(viteUrl);
+
+    await page.evaluate(async () => {
+      // In variables rather than written inline: TypeScript resolves a literal
+      // specifier as a module, and these are paths the dev server serves
+      // rather than ones TypeScript can resolve.
+      const tabsPath = '/src/tabs.class.ts';
+      const tabPath = '/src/tabs.tab.class.ts';
+      const panelPath = '/src/tabs.panel.class.ts';
+
+      interface Module {
+        default: CustomElementConstructor;
+      }
+
+      const { default: Tabs } = (await import(tabsPath)) as Module;
+      const { default: Tab } = (await import(tabPath)) as Module;
+      const { default: Panel } = (await import(panelPath)) as Module;
+
+      for (const tag of ['slab-tabs', 'slab-tabs-tab', 'slab-tabs-panel']) {
+        if (window.customElements.get(tag)) {
+          throw new Error(`"${tag}" is registered.`);
+        }
+      }
+
+      window.customElements.define('acme-tabs', Tabs);
+      window.customElements.define('acme-tab', Tab);
+      window.customElements.define('acme-panel', Panel);
+
+      document.body.innerHTML = `<acme-tabs label='Label'><acme-tab panel='one'>One</acme-tab><acme-tab panel='two'>Two</acme-tab><acme-panel name='one'>One</acme-panel><acme-panel name='two'>Two</acme-panel></acme-tabs>`;
+    });
+
+    await page.getByRole('tab').nth(1).click();
+    await expect(page.locator('acme-panel').nth(1)).toBeVisible();
+    await expect(page.locator('acme-panel').nth(0)).toBeHidden();
+  },
+);

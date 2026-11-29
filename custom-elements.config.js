@@ -1,6 +1,7 @@
 // The analyzer expects plugins to be JavaScript. But writing plugins in
 // JavaScript is unruly and error prone. So we write them in TypeScript,
 // then compile and import them as JavaScript.
+import addDefinitions from './dist/cem-analyzer-plugins/add-definitions.js';
 import addCssParts from './dist/cem-analyzer-plugins/add-css-parts.js';
 import addCssStates from './dist/cem-analyzer-plugins/add-css-states.js';
 import addCustomProperties from './dist/cem-analyzer-plugins/add-custom-properties.js';
@@ -30,6 +31,8 @@ export default {
   // `writePublishedManifest()` writes, so the analyzer mustn't overwrite it.
   packagejson: false,
   plugins: [
+    // First, so the plugins after it know which classes are elements.
+    addDefinitions(),
     removeBlockComments(),
     removePrivateMembers(),
     addCssParts(),

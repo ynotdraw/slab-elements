@@ -78,11 +78,12 @@ slab-checkbox:state(checked)::part(checkbox) {
 ```
 
 To go further than that, subclass the component, set `styles`, and register
-your subclass under a tag of your own. The component's functional styles
+your subclass under a tag of your own. Import the class from its class module,
+`<name>.class.js`, which registers nothing. The component's functional styles
 survive yours:
 
 ```js
-import Checkbox from 'slab-elements/checkbox.js';
+import Checkbox from 'slab-elements/checkbox.class.js';
 import { css } from 'lit';
 
 customElements.define(

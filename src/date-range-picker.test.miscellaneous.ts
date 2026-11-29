@@ -474,3 +474,87 @@ test(
     }
   },
 );
+
+test(
+  'renders its Calendar from a registry of its own, with nothing registered globally',
+  { tag: '@miscellaneous' },
+  async ({ callMethod, page }) => {
+    await page.goto(viteUrl);
+
+    const isSupported = await page.evaluate(() => {
+      try {
+        new CustomElementRegistry();
+        return true;
+      } catch {
+        return false;
+      }
+    });
+
+    // Where scoped registries aren't supported, its Calendar is the global
+    // registry's, as the test below has it.
+    test.skip(
+      !isSupported,
+      'Scoped custom element registries are unsupported.',
+    );
+
+    await page.evaluate(async () => {
+      // In a variable rather than written inline: TypeScript resolves a
+      // literal specifier as a module, and this is a path the dev server
+      // serves rather than one TypeScript can resolve.
+      const path = '/src/date-range-picker.class.ts';
+
+      const { default: Picker } = (await import(path)) as {
+        default: CustomElementConstructor;
+      };
+
+      window.customElements.define('acme-date-range-picker', Picker);
+
+      document.body.innerHTML = `<acme-date-range-picker label='Label' start-value='2026-09-14' end-value='2026-09-18'></acme-date-range-picker>`;
+    });
+
+    await callMethod(page.locator('acme-date-range-picker'), 'showPicker');
+
+    await expect(page.locator('[data-date="2026-09-14"]')).toBeFocused();
+
+    expect(
+      await page.evaluate(() => window.customElements.get('slab-calendar')),
+    ).toBeUndefined();
+  },
+);
+
+test(
+  'renders its Calendar from the global registry where scoped registries are unsupported',
+  { tag: '@miscellaneous' },
+  async ({ callMethod, render, page }) => {
+    await page.addInitScript(() => {
+      window.CustomElementRegistry = class {
+        constructor() {
+          throw new TypeError('Illegal constructor');
+        }
+      } as unknown as typeof CustomElementRegistry;
+    });
+
+    await render(
+      () =>
+        html`<slab-date-range-picker
+          label="Label"
+          start-value="2026-09-14"
+          end-value="2026-09-18"
+        ></slab-date-range-picker>`,
+    );
+
+    await callMethod(page.locator('slab-date-range-picker'), 'showPicker');
+
+    await expect(page.locator('[data-date="2026-09-14"]')).toBeFocused();
+
+    const isGlobal = await page
+      .locator('slab-date-range-picker')
+      .evaluate(
+        (element) =>
+          element.shadowRoot?.querySelector('[part="calendar"]')
+            ?.constructor === window.customElements.get('slab-calendar'),
+      );
+
+    expect(isGlobal).toBe(true);
+  },
+);

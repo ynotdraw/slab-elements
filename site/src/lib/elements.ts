@@ -47,12 +47,34 @@ const styledSources = import.meta.glob<string>('../../../src/styled/*.ts', {
   query: '?raw',
 });
 
-const elements = new Map<string, { declaration: Declaration; path: string }>();
+// `path` is the module that registers the element, like "src/tabs.tab.ts",
+// which is what a consumer imports. `source` is the one its class is in, like
+// "src/tabs.tab.class.ts".
+const elements = new Map<
+  string,
+  { declaration: Declaration; path: string; source: string }
+>();
 
 for (const module of manifest.modules) {
-  for (const declaration of (module.declarations ?? []) as Declaration[]) {
-    if (declaration.tagName) {
-      elements.set(declaration.tagName, { declaration, path: module.path });
+  for (const exported of module.exports ?? []) {
+    const target = exported.declaration;
+
+    if (exported.kind !== 'custom-element-definition' || !('name' in target)) {
+      continue;
+    }
+
+    const source = target.module;
+
+    const declaration = manifest.modules
+      .find(({ path }) => path === source)
+      ?.declarations?.find(({ name }) => name === target.name);
+
+    if (declaration && 'tagName' in declaration && declaration.tagName) {
+      elements.set(declaration.tagName, {
+        declaration: declaration as Declaration,
+        path: module.path,
+        source,
+      });
     }
   }
 }
@@ -82,9 +104,8 @@ export function importPath(tag: string): string {
  * tag, as Markdown paragraphs.
  */
 export function behavior(tag: string): string {
-  const { path } = find(tag);
-  const source = sources[`../../../${path}`] ?? '';
-  const end = source.indexOf('@customElement(');
+  const source = sources[`../../../${find(tag).source}`] ?? '';
+  const end = source.indexOf('export default class ');
   const start = source.lastIndexOf('/**', end);
   const lines = source.slice(start + 3, end).split('\n');
   const prose: string[] = [];
