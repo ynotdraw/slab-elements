@@ -1,0 +1,107 @@
+// What the docs' examples do beyond their markup, as the page around them
+// would. It's in a module of its own, with nothing from the docs site in it,
+// so that "Open in StackBlitz" can copy it into each example's project as is.
+
+/**
+ * `indeterminate` is a property only, as on a native checkbox, so markup
+ * can't set it. The examples' Checkboxes ask for it with
+ * `data-indeterminate`.
+ */
+export function setIndeterminate(): void {
+  for (const checkbox of document.querySelectorAll<
+    HTMLElement & { indeterminate: boolean }
+  >('[data-indeterminate]')) {
+    checkbox.indeterminate = true;
+  }
+}
+
+/**
+ * The examples' buttons, and their Tables' sorting. Listened for on the
+ * document, so they work for whatever examples are on the page.
+ */
+export function listen(): void {
+  // Each button names the element it acts on by `id`, so the markup shown
+  // under an example reads like the markup that runs it.
+  document.addEventListener('click', (event) => {
+    const button =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>(
+            '[data-open], [data-show], [data-show-modal], [data-announce]',
+          )
+        : null;
+
+    if (!button) {
+      return;
+    }
+
+    const { announce, message, open, show, showModal } = button.dataset;
+
+    if (open) {
+      document.getElementById(open)?.setAttribute('open', '');
+    }
+
+    if (showModal) {
+      const dialog = document.getElementById(showModal) as
+        (HTMLElement & { showModal(): void }) | null;
+
+      dialog?.showModal();
+    }
+
+    if (show) {
+      const toast = document.getElementById(show) as
+        (HTMLElement & { show(): Promise<void> }) | null;
+
+      void toast?.show();
+    }
+
+    if (announce) {
+      const alert = document.getElementById(announce);
+
+      if (alert) {
+        alert.hidden = false;
+        alert.textContent = message ?? '';
+      }
+    }
+  });
+
+  // Tables sort their rows by the column the user sorts. Slab leaves sorting
+  // the rows to the page, as a page that renders them from data would. Each
+  // row's Cells are in the same order as the Column Headers.
+  document.addEventListener('sort', (event) => {
+    const header = event.target as HTMLElement & { sort: string };
+    const row = header.parentElement;
+    const table = row?.closest('slab-styled-table, slab-table');
+    const body = table?.querySelector(
+      'slab-styled-table-body, slab-table-body',
+    );
+
+    if (!row || !body) {
+      return;
+    }
+
+    const column = [...row.children].indexOf(header);
+    const direction = header.sort === 'descending' ? -1 : 1;
+
+    // A Cell's `data-sort`, when it has one, is what it sorts by, such as
+    // "-0.38" for "−0.38%". Numbers sort as numbers, and the rest as text.
+    const value = (row: Element) => {
+      const cell = row.children[column] as HTMLElement | undefined;
+
+      return cell?.dataset.sort ?? cell?.textContent?.trim() ?? '';
+    };
+
+    const compare = (a: string, b: string) =>
+      a !== '' &&
+      b !== '' &&
+      !Number.isNaN(Number(a)) &&
+      !Number.isNaN(Number(b))
+        ? Number(a) - Number(b)
+        : a.localeCompare(b, undefined, { numeric: true });
+
+    const rows = [...body.children].toSorted(
+      (a, b) => direction * compare(value(a), value(b)),
+    );
+
+    body.append(...rows);
+  });
+}
