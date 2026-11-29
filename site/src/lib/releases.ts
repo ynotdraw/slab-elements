@@ -160,15 +160,18 @@ export const announcements: Announcement[] = [
   {
     version: '1.2.0',
     summary:
-      'Row selection in Table, currency, percent and unit formats in Number, and unavailable days and more than one month in Calendar.',
+      'Date Time Field with time zones, row selection in Table, currency and unit formats in Number, unavailable days in Calendar, and class-only imports.',
     intro:
-      "1.2.0 brings three features that used to take script of your own. Tables select rows, with a check box in each and one for them all. Number shows money, percents and units, and reads them back as numbers. Calendar keeps weekends and booked days from being picked, shows more than one month, and Date Picker and Date Range Picker pass both on. It's a minor release, so nothing needs changing.",
+      "1.2.0 brings a new component, Date Time Field, for a date and time in a time zone the person can pick. Three features that used to take script of your own come with it. Tables select rows, with a check box in each and one for them all. Number shows money, percents and units, and reads them back as numbers. Calendar keeps weekends and booked days from being picked, shows more than one month, and Date Picker and Date Range Picker pass both on. Every element can now be imported without registering it, and the docs open any example in StackBlitz. It's a minor release, so nothing needs changing.",
     tldr: {
       points: [
+        'Date Time Field is a native `datetime-local` input with a select of time zones beside it, and submits both.',
         'Table selects rows: `selectable` for one, `multiple` for more, a check box in each row, and "change" with `selectedRows`.',
         'Number takes `format-options`, `Intl.NumberFormat`\'s options, and shows "$1,234.50", "15%" or "40 km/h" while `value` stays a number.',
         "Calendar's `isDateUnavailable` keeps days such as weekends from being picked, and `months` shows several side by side.",
         'Date Picker and Date Range Picker pass `months` and `isDateUnavailable` to their Calendar.',
+        '`slab-elements/<name>.class.js` exports an element without registering it, for tags of your own, scoped registries, or two versions of Slab on one page.',
+        'Every example opens in StackBlitz, Get started has an import map for a page with no build step, and a new guide animates opening and closing.',
         "Nothing to change: it's all additions, and styles that select Calendar's parts work as before.",
       ],
       additions: [
@@ -196,6 +199,26 @@ export const announcements: Announcement[] = [
           title: 'In the pickers',
           href: 'components/date-range-picker/',
           text: 'Date Picker and Date Range Picker take `months` and `isDateUnavailable` and pass them to their Calendar, and export its new parts.',
+        },
+        {
+          title: 'Class-only imports',
+          href: 'get-started/#register',
+          text: 'Every element has a class module beside its registering one, such as `slab-elements/tabs.class.js`. It exports the same class and registers nothing, not even its parts, so the tag names and the registry are yours. Import from it to subclass, too.',
+        },
+        {
+          title: 'Open in StackBlitz',
+          href: 'components/date-time-field/',
+          text: 'Each component page opens its example, styled or as it ships, in StackBlitz, to change it and watch it run.',
+        },
+        {
+          title: 'No build step',
+          href: 'get-started/#cdn',
+          text: 'Get started has an import map that loads Slab and Lit from a CDN, so the same imports work in a plain HTML file.',
+        },
+        {
+          title: 'Animate opening and closing',
+          href: 'animation/',
+          text: 'A new guide animates popovers, dialogs, disclosures and toasts on their `open` state, closing as well as opening, and keeps it gentle for someone who asks for less motion.',
         },
       ],
       fixes: [],
@@ -521,7 +544,14 @@ slab-calendar::part(unavailable) {
         },
       ],
     },
-    highlights: [],
+    highlights: [
+      {
+        component: 'date-time-field',
+        title: 'Date Time Field',
+        wide: true,
+        text: "A native `datetime-local` input, with a select of time zones beside it, each with its offset at the value's date. `value` stays the input's wall-clock time, the time zone is submitted under `time-zone-name`, and `valueAsDate` is the moment they make together.",
+      },
+    ],
   },
   {
     version: '1.1.0',

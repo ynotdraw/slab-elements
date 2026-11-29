@@ -380,7 +380,7 @@
     "heading": "1.1.0"
   },
   "releases/1.2.0": {
-    "description": "Row selection in Table, currency, percent and unit formats in Number, and unavailable days and more than one month in Calendar.",
+    "description": "Date Time Field with time zones, row selection in Table, currency and unit formats in Number, unavailable days in Calendar, and class-only imports.",
     "eyebrow": "What's new",
     "heading": "1.2.0"
   },
