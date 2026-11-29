@@ -35,6 +35,7 @@ const components = [
   ['slab-copy-button', 'button'],
   ['slab-date-field', 'input'],
   ['slab-date-range-field', '[role="group"]'],
+  ['slab-date-time-field', 'input'],
   ['slab-disclosure', 'summary'],
   ['slab-editable', 'button'],
   ['slab-file-drop', 'input'],

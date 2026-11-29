@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 60 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 61 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "60 elements"
+    "heading": "61 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -108,6 +108,11 @@
     "description": "A Date Range Field with a button that opens a range Calendar in a popover, so both days are picked in one calendar that looks the same in every browser.",
     "eyebrow": "Form",
     "heading": "Date Range Picker"
+  },
+  "components/date-time-field": {
+    "description": "A date and time field built on the native datetime-local input, with a time zone select beside it.",
+    "eyebrow": "Form",
+    "heading": "Date Time Field"
   },
   "components/dialog": {
     "description": "A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert — the platform does the heavy lifting.",

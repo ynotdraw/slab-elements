@@ -225,6 +225,14 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       start: 'The fields for the start date',
     },
   },
+  'slab-date-time-field': {
+    events: {
+      change:
+        "When the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it.",
+      input:
+        "As the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it.",
+    },
+  },
   'slab-dialog': {
     events: {
       cancel:
