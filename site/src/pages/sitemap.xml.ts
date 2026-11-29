@@ -49,6 +49,7 @@ export const GET: APIRoute = async ({ site }) => {
     ['', ['site/src/pages/index.astro']],
     ['get-started/', guide('get-started')],
     ['upgrade/', guide('upgrade')],
+    ['animation/', guide('animation')],
     ['accessibility/', guide('accessibility')],
     ['llms/', guide('llms')],
     ...comparisons.map(({ slug }): [string, string[]] => [
