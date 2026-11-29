@@ -46,6 +46,7 @@ export interface Strings {
   dateRangeFieldEnd: string;
   dateRangeFieldStart: string;
   dateRangePickerButton: string;
+  dateTimeFieldTimeZone: string;
   fileDropAdded: (count: number) => string;
   fileDropNotAccepted: (count: number) => string;
   fileDropTooMany: string;
@@ -132,6 +133,7 @@ const english: Strings = {
   dateRangeFieldEnd: 'End',
   dateRangeFieldStart: 'Start',
   dateRangePickerButton: 'Choose dates',
+  dateTimeFieldTimeZone: 'Time zone',
   fileDropAdded: (count) =>
     count === 1 ? '1 file added' : `${count} files added`,
   fileDropNotAccepted: (count) =>
