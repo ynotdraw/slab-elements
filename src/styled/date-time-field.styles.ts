@@ -25,8 +25,33 @@ export default css`
     text-transform: uppercase;
   }
 
+  /*
+    The select's own chevron is the browser's, and sits wherever the browser
+    puts it. It's drawn here instead, as two strokes of the text color, so it
+    lines up with the input's calendar icon and follows dark mode and forced
+    colors.
+  */
   [part~='time-zone'] {
+    appearance: none;
     background-color: var(--paper);
+    background-image:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 1px),
+        currentcolor calc(50% - 1px) calc(50% + 1px),
+        transparent calc(50% + 1px)
+      ),
+      linear-gradient(
+        to top left,
+        transparent calc(50% - 1px),
+        currentcolor calc(50% - 1px) calc(50% + 1px),
+        transparent calc(50% + 1px)
+      );
+    background-position:
+      right 1.375rem center,
+      right 1rem center;
+    background-repeat: no-repeat;
+    background-size: 0.375rem 0.375rem;
     block-size: 3rem;
     border: var(--border);
     border-radius: 0;
@@ -36,7 +61,8 @@ export default css`
     font: inherit;
     inline-size: 100%;
     min-inline-size: 0;
-    padding: 0 0.75rem;
+    padding-block: 0;
+    padding-inline: 0.75rem 2.5rem;
     transition:
       border-color 100ms,
       box-shadow 100ms,
