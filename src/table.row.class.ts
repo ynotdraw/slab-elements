@@ -13,10 +13,11 @@ import TableCell from './table.cell.class.js';
 import styles from './table.row.styles.js';
 
 /**
- * @internal What its Table has a row put before its Cells while the Table is
+ * What its Table has a row put before its Cells while the Table is
  * selectable: a check box in a body row, the select-all check box or a named
  * header in a head row, and an empty Cell in a foot row, so the columns line
- * up. Not public API.
+ * up. Not public API. Not `@internal` either, since `privateSetSelection()`
+ * names it in the published types, and `stripInternal` would leave it out.
  */
 export type TableRowSelection =
   | { kind: 'cell' }

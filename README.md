@@ -26,7 +26,7 @@ job does it use an ARIA role instead. The design is yours, through `::part()` an
 The four apps above use the same elements, each styled by one stylesheet of
 `::part()` and `:state()` selectors. [Try them](https://slab-elements.dev/showcase/).
 
-- **60 components**, from Checkbox and Dialog to Combobox, Calendar, Tree and
+- **61 components**, from Checkbox and Dialog to Combobox, Calendar, Tree and
   Command Palette.
 - **Any framework, or none.** One package works in React, Vue, Svelte, Ember, a
   server-rendered template or a plain HTML file, with types for each.
