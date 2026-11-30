@@ -1,5 +1,29 @@
 import { defineConfig, fontProviders } from 'astro/config';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import codeTheme from './src/lib/code-theme.ts';
+
+// The package's `sideEffects` names its registering modules in `dist`, so the
+// same modules in the repository's `src`, which the site imports, look free of
+// side effects to the bundler, and their `customElement()` calls are dropped.
+// This marks them as having side effects, so importing one registers its tag.
+const repository = fileURLToPath(new URL('..', import.meta.url));
+
+const registering = new Set(
+  JSON.parse(readFileSync(`${repository}package.json`, 'utf8')).sideEffects.map(
+    (path) =>
+      `${repository}${path.replace(/^\.\/dist\//, 'src/').replace(/\.js$/, '.ts')}`,
+  ),
+);
+
+const registeringModules = {
+  name: 'slab-registering-modules',
+  transform(code, id) {
+    return registering.has(id.split('?')[0])
+      ? { code, map: null, moduleSideEffects: true }
+      : null;
+  },
+};
 
 // The site is static, served from the root of slab-elements.dev. `site` makes
 // llms.txt's links, the canonical links and the sitemap absolute. Every
@@ -68,6 +92,7 @@ export default defineConfig({
   },
 
   vite: {
+    plugins: [registeringModules],
     server: {
       // The live examples import Slab's styled components from the repository's
       // `src`, outside this package.

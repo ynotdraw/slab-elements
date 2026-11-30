@@ -322,8 +322,9 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
 <script>
   import type Dialog from '../../../src/dialog.ts';
 
-  // The menu is a Slab Dialog. Imported for its registration alone, which a
-  // plain `import` would lose, since `src` isn't in the package's side effects.
+  // The menu is a Slab Dialog, imported for its registration alone. The
+  // site's Vite config marks `src`'s registering modules as having side
+  // effects, which `package.json` says only of their copies in `dist`.
   void import('../../../src/dialog.ts');
 
   // The OS's preference until someone presses the toggle, then theirs, kept
@@ -873,6 +874,15 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
     .menu {
       transition: none;
     }
+  }
+
+  /*
+    With a script, the search's button and the theme toggle hold their places
+    while they wait for it, so nothing in the header moves when they show up.
+  */
+  :global(:root[data-menu]) :is(.search-button, .theme)[hidden] {
+    display: inline-grid;
+    visibility: hidden;
   }
 
   @media (width < 40rem) {
