@@ -1,5 +1,36 @@
 # slab-elements
 
+## 1.2.0
+
+### Minor Changes
+
+- [#230](https://github.com/ynotdraw/slab-elements/pull/230) [`33d8327`](https://github.com/ynotdraw/slab-elements/commit/33d8327d1f5caa1b05e48c7625be93c1f03cc585) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Calendar can now mark days as unavailable and show more than one month at a time. Date Picker and Date Range Picker pass both to their Calendar.
+
+  - `isDateUnavailable` is a function of a "yyyy-mm-dd" day that returns `true` for a day that can't be picked, such as a weekend or a day that's already booked. An unavailable day can still be focused, so the arrow keys move across it, but it can't be selected. It's `aria-disabled` and `::part(unavailable)`. With `range`, a range can't span an unavailable day. Set a new function when what it returns changes.
+  - `months` shows that many months side by side. Each has its own grid and `::part(month-heading)`, and the heading between the buttons names them all. The months shown follow the focused day, and the previous and next buttons move them a month at a time.
+
+  Calendar's grid is now inside two new parts, `::part(months)` and `::part(month)`, which you can use to lay out several months. Styles that select Calendar's parts work as before.
+
+- [#236](https://github.com/ynotdraw/slab-elements/pull/236) [`0a83458`](https://github.com/ynotdraw/slab-elements/commit/0a8345822833872a7dd7403cf63fefd61bdb9f28) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Every element has a class module beside its registering one, such as `slab-elements/tabs.class.js` beside `slab-elements/tabs.js`. It exports the same class and registers nothing, so you can register the element under a tag of your own, in a scoped custom element registry, or on a page that might load two versions of Slab. A class module registers none of the element's parts either, so register those too. Elements find their parts by class, so any tag names work. Nothing changes for `slab-elements/<name>.js`, which still registers its tag and its parts' tags.
+
+  When you subclass an element, import the class from its class module, so the `slab-` tag isn't registered along with yours.
+
+  Date Picker and Date Range Picker now render their Calendar from a scoped registry of their own where the browser supports one, so they don't need `slab-calendar` registered globally. In browsers without scoped registries, register Calendar as `slab-calendar` when you use their class modules.
+
+  `sideEffects` in package.json now lists the registering modules by name, so bundlers can drop an imported class module that goes unused.
+
+- [#235](https://github.com/ynotdraw/slab-elements/pull/235) [`89b5df8`](https://github.com/ynotdraw/slab-elements/commit/89b5df8deaf35e6abfd24cd060d6f5bf439d7bd8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - New component: Date Time Field (`slab-date-time-field`), a date and time field around a native `<input type="datetime-local">`, with a native select of time zones beside it.
+
+  - `value` is the native input's "yyyy-mm-ddThh:mm" wall-clock time, and `min`, `max`, `step` and validity are the input's own.
+  - `time-zone` is an IANA name, such as "America/Chicago", and the browser's own when unset. The person can change it from the select, which lists every time zone the browser knows, or those in `time-zones`, each with its offset from UTC at the value's date. Changing it dispatches "input" and "change" and keeps the value.
+  - The value is submitted under `name`, and the time zone under `time-zone-name` when it's set.
+  - `valueAsDate` is the moment the value is in its time zone, and setting it writes that moment's wall-clock time.
+  - Name the select with `time-zone-label`, or with `dateTimeFieldTimeZone` in `registerStrings()`.
+
+- [#229](https://github.com/ynotdraw/slab-elements/pull/229) [`8113106`](https://github.com/ynotdraw/slab-elements/commit/8113106ace6c85d449d9107a09f7e291b5a8bcde) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Number has a `format-options` attribute, and a `formatOptions` property, that take `Intl.NumberFormat` options for a currency, a percent or a unit, such as `format-options='{"style":"currency","currency":"USD"}'`. The field shows its value formatted in the language of the nearest `lang`, and reads what's typed, such as "$1,234.50" or "12 %", back into a number. `value` and the submitted value stay a plain number, and a percent's is a fraction, as `Intl` formats one, so 0.12 shows as 12%. Text that isn't a number is `badInput`, with the message "Enter a number.", which `registerStrings()` translates as `numberBadInput`. Without `format-options`, Number is the native number input it was.
+
+- [#228](https://github.com/ynotdraw/slab-elements/pull/228) [`f073737`](https://github.com/ynotdraw/slab-elements/commit/f073737cdb0f14ba889e2b7ab9f3b4363e673f8d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Table rows can be selected. Set `selectable` on a Table for one row at a time, or `multiple` for more than one, and each body row starts with a check box that selects it, named "Select" and its row header's text. With `multiple`, the head row gets a check box that selects every row, or none, and Shift with a click selects a range. Table dispatches "change" when the user changes the selection, and has `selectedRow` and `selectedRows`. Table Row has `selected` and `disabled`, `:state(selected)`, `:state(selectable)` and `:state(disabled)`, and `checkbox` and `selection-cell` parts. Name the check boxes with `select-all-label`, `selection-label` and `selectRowLabel`, or with `tableSelectAll`, `tableSelectRow` and `tableSelection` in `registerStrings()`.
+
 ## 1.1.0
 
 ### Minor Changes
