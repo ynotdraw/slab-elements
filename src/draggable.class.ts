@@ -12,7 +12,7 @@ import announce from './library/announce.js';
 import required from './library/required.js';
 import StringsController from './library/strings.js';
 import registry, {
-  DragDataTransfer,
+  createDataTransfer,
   type DropZoneHandle,
 } from './library/drag-and-drop.js';
 import styles from './draggable.styles.js';
@@ -607,7 +607,7 @@ export default class Draggable extends LitElement {
   // pointer's starts where the press did. Returns the drag, if it started.
   #start({ point, press }: { point?: Point; press?: Press } = {}):
     Drag | undefined {
-    const dataTransfer = new DragDataTransfer();
+    const dataTransfer = createDataTransfer();
     dataTransfer.setData('text/plain', String(this.label));
 
     const zones = registry();

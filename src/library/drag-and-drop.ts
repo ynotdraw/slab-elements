@@ -33,44 +33,52 @@ interface Registry {
 }
 
 // A `DataTransfer` made with `new` ignores `effectAllowed` and `dropEffect`
-// outside a native drag, so these keep their own, starting where a native
-// drag's do.
-export class DragDataTransfer extends DataTransfer {
-  override get dropEffect(): DataTransfer['dropEffect'] {
-    return this.#dropEffect;
-  }
+// outside a native drag, so this makes one that keeps its own, starting where
+// a native drag's do. The class is made on the first call rather than when
+// the module loads, since a server, which imports a module to render it, has
+// no `DataTransfer`.
+let DragDataTransfer: (new () => DataTransfer) | undefined;
 
-  override set dropEffect(value: DataTransfer['dropEffect']) {
-    if (['copy', 'link', 'move', 'none'].includes(value)) {
-      this.#dropEffect = value;
+export function createDataTransfer(): DataTransfer {
+  DragDataTransfer ??= class extends DataTransfer {
+    override get dropEffect(): DataTransfer['dropEffect'] {
+      return this.#dropEffect;
     }
-  }
 
-  override get effectAllowed(): DataTransfer['effectAllowed'] {
-    return this.#effectAllowed;
-  }
-
-  override set effectAllowed(value: DataTransfer['effectAllowed']) {
-    if (
-      [
-        'all',
-        'copy',
-        'copyLink',
-        'copyMove',
-        'link',
-        'linkMove',
-        'move',
-        'none',
-        'uninitialized',
-      ].includes(value)
-    ) {
-      this.#effectAllowed = value;
+    override set dropEffect(value: DataTransfer['dropEffect']) {
+      if (['copy', 'link', 'move', 'none'].includes(value)) {
+        this.#dropEffect = value;
+      }
     }
-  }
 
-  #dropEffect: DataTransfer['dropEffect'] = 'none';
+    override get effectAllowed(): DataTransfer['effectAllowed'] {
+      return this.#effectAllowed;
+    }
 
-  #effectAllowed: DataTransfer['effectAllowed'] = 'uninitialized';
+    override set effectAllowed(value: DataTransfer['effectAllowed']) {
+      if (
+        [
+          'all',
+          'copy',
+          'copyLink',
+          'copyMove',
+          'link',
+          'linkMove',
+          'move',
+          'none',
+          'uninitialized',
+        ].includes(value)
+      ) {
+        this.#effectAllowed = value;
+      }
+    }
+
+    #dropEffect: DataTransfer['dropEffect'] = 'none';
+
+    #effectAllowed: DataTransfer['effectAllowed'] = 'uninitialized';
+  };
+
+  return new DragDataTransfer();
 }
 
 const holder = globalThis as typeof globalThis & { [key]?: Registry };
