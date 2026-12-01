@@ -802,8 +802,14 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
     align-items: baseline;
     border-inline-start: 4px solid transparent;
     cursor: pointer;
+    column-gap: 0.75rem;
     display: flex;
-    gap: 0.75rem;
+
+    /*
+      Where it is drops under the title when both don't fit, as on a phone,
+      rather than squeezing a name like "start-label" onto two lines.
+    */
+    flex-wrap: wrap;
     justify-content: space-between;
     padding: 0.5rem 1rem 0.5rem 0.75rem;
   }

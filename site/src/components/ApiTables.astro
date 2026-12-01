@@ -1,7 +1,7 @@
 ---
 // One element's API, from the elements manifest: a table for each kind of
 // thing it has, and none for what it doesn't.
-import { api } from '../lib/elements.ts';
+import { anchor, api } from '../lib/elements.ts';
 import { inline } from '../lib/prose.ts';
 
 interface Props {
@@ -18,7 +18,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
 ---
 
 <section class="api">
-  <h3><code>&lt;{tag}&gt;</code></h3>
+  <h3 id={tag}><code>&lt;{tag}&gt;</code></h3>
 
   {
     attributes.length > 0 && (
@@ -35,7 +35,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
           </thead>
           <tbody>
             {attributes.map((attribute) => (
-              <tr>
+              <tr id={anchor(tag, 'attribute', attribute.name)}>
                 <th scope="row">
                   <code>{attribute.name}</code>
                   {attribute.required && <span class="required">Required</span>}
@@ -68,7 +68,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
           </thead>
           <tbody>
             {properties.map((property) => (
-              <tr>
+              <tr id={anchor(tag, 'property', property.name)}>
                 <th scope="row">
                   <code>{property.name}</code>
                   {property.readonly && <span class="required">Read-only</span>}
@@ -99,7 +99,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
           </thead>
           <tbody>
             {methods.map((method) => (
-              <tr>
+              <tr id={anchor(tag, 'method', method.signature)}>
                 <th scope="row">
                   <code>{method.signature}</code>
                   {method.deprecated !== undefined && (
@@ -129,7 +129,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
           </thead>
           <tbody>
             {events.map((event) => (
-              <tr>
+              <tr id={anchor(tag, 'event', event.name)}>
                 <th scope="row">
                   <code>{event.name}</code>
                 </th>
@@ -157,7 +157,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
           </thead>
           <tbody>
             {slots.map((slot) => (
-              <tr>
+              <tr id={anchor(tag, 'slot', slot.name)}>
                 <th scope="row">
                   <code>{slot.name}</code>
                 </th>
@@ -184,7 +184,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
           </thead>
           <tbody>
             {parts.map((part) => (
-              <tr>
+              <tr id={anchor(tag, 'part', part.name)}>
                 <th scope="row">
                   <code>{part.name}</code>
                 </th>
@@ -210,7 +210,7 @@ const { attributes, events, methods, parts, properties, slots, states } =
           </thead>
           <tbody>
             {states.map((state) => (
-              <tr>
+              <tr id={anchor(tag, 'state', state.name)}>
                 <th scope="row">
                   <code>:state({state.name})</code>
                 </th>
@@ -271,6 +271,14 @@ const { attributes, events, methods, parts, properties, slots, states } =
     font-size: 0.75rem;
     font-weight: 500;
     white-space: nowrap;
+  }
+
+  /*
+    The row a link went to, such as one from the site's search, stands out
+    from the rest.
+  */
+  tr:target {
+    background-color: color-mix(in srgb, var(--ember) 14%, transparent);
   }
 
   tbody th {

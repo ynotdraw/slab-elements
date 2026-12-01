@@ -304,3 +304,17 @@ export function styledFiles(tags: string[]): { code: string; name: string }[] {
     name,
   }));
 }
+
+export type ApiKind =
+  'attribute' | 'event' | 'method' | 'part' | 'property' | 'slot' | 'state';
+
+/**
+ * The id of a row in an element's API tables, so the site's search can link
+ * straight to it: "slab-tabs-tab-part-label". A method is named without its
+ * parameters, and the default slot is "default".
+ */
+export function anchor(tag: string, kind: ApiKind, name: string): string {
+  const bare = name === '(default)' ? 'default' : name.replace(/\(.*$/, '');
+
+  return `${tag}-${kind}-${bare}`;
+}
