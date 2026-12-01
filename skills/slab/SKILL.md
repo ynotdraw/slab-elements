@@ -48,6 +48,7 @@ These hold for every element. Follow them rather than habits from React componen
 - **Dialogs are `<dialog>`.** `showModal()` opens Dialog, Alert Dialog, Drawer and Command Palette as a modal. `show()` or setting `open` opens a non-modal one, as on `<dialog>`. Add Slab's `modal` attribute when `open` is bound declaratively (as a framework does) and you want a modal. `close(returnValue)`, `requestClose()`, `<form method="dialog">` and the `cancel` and `close` events work as natively.
 - **Choices are `multiple` and `values`.** Listbox, Select, Combobox, Tree, Tags Input, Toggle Group and Checkbox Group take `multiple`. `values` is the array, and `value` is the first of them.
 - **Numbers match the native element.** Meter and Progress take numbers. Slider and Number take strings, like `<input type=range>`, and add `valueAsNumber`. Number's `format-options` takes `Intl.NumberFormat` options as JSON, for a currency, percent or unit. Its value is still a plain number string, and a percent's is a fraction, so 0.12 shows as 12%.
+- **Drag and drop has the native events.** Draggable dispatches `dragstart` and `dragend`, and Drop Zones get `dragenter`, `dragover`, `dragleave` and `drop`, as `DragEvent`s with a `DataTransfer`, whether the drag is by mouse, touch or keyboard. Set data with `event.dataTransfer.setData()` in `dragstart`, and read it in `drop`. Slab never moves anything on a drop: your `drop` listener does. To reorder within one list, use Sortable List instead.
 - **`readonly` only where native has it**: fields that take typing, Combobox, Tags Input and Rating. Checkbox, Select and Slider don't have it.
 - **Toggle buttons aren't form controls.** For a set of choices in a form, use Checkbox Group or Radio Group, not Toggle Group.
 
@@ -241,6 +242,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 ### Data
 
 - [Calendar](references/calendar.md): `slab-calendar`, built on `<table role=grid>`. A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.
+- [Draggable](references/draggable.md): `slab-draggable`, `slab-drop-zone`, built on `handle <button> + [role=group]`. Something the user drags onto a drop zone, by its handle or with the keyboard, with the same drag events native drag and drop has.
 - [Feed](references/feed.md): `slab-feed`, built on `[role=feed] + <article>s`. A list of articles that grows as the user scrolls, like a timeline. Page Down and Page Up move between articles, and a screenreader hears where each one is.
 - [Grid List](references/grid-list.md): `slab-grid-list`, `slab-grid-list-item`, built on `[role=grid] + rows`. A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.
 - [Meter](references/meter.md): `slab-meter`, built on `<meter>`. A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.

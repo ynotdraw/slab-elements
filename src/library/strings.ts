@@ -47,6 +47,18 @@ export interface Strings {
   dateRangeFieldStart: string;
   dateRangePickerButton: string;
   dateTimeFieldTimeZone: string;
+  draggableCanceled: (label: string) => string;
+  draggableDropped: (label: string, target: string) => string;
+  draggableGrabbed: (label: string) => string;
+  draggableHandle: (label: string) => string;
+  draggableInstructions: string;
+  draggableNoDropZones: (label: string) => string;
+  draggableOver: (
+    label: string,
+    target: string,
+    position: number,
+    total: number,
+  ) => string;
   fileDropAdded: (count: number) => string;
   fileDropNotAccepted: (count: number) => string;
   fileDropTooMany: string;
@@ -134,6 +146,15 @@ const english: Strings = {
   dateRangeFieldStart: 'Start',
   dateRangePickerButton: 'Choose dates',
   dateTimeFieldTimeZone: 'Time zone',
+  draggableCanceled: (label) => `Drag canceled. ${label} wasn't dropped`,
+  draggableDropped: (label, target) => `${label} dropped on ${target}`,
+  draggableGrabbed: (label) => `${label} picked up`,
+  draggableHandle: (label) => `Drag ${label}`,
+  draggableInstructions:
+    'Press Space to pick it up. Then use the arrow keys to choose where it goes, Space to drop it, and Escape to cancel.',
+  draggableNoDropZones: (label) => `Nowhere to drop ${label}`,
+  draggableOver: (label, target, position, total) =>
+    `${label} over ${target}, ${position} of ${total}`,
   fileDropAdded: (count) =>
     count === 1 ? '1 file added' : `${count} files added`,
   fileDropNotAccepted: (count) =>

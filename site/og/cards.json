@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 61 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 62 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "61 elements"
+    "heading": "62 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -123,6 +123,11 @@
     "description": "Show and hide content behind a summary. It's a native `<details>` with a few extras.",
     "eyebrow": "Disclosure",
     "heading": "Disclosure"
+  },
+  "components/draggable": {
+    "description": "Something the user drags onto a drop zone, by its handle or with the keyboard, with the same drag events native drag and drop has.",
+    "eyebrow": "Data",
+    "heading": "Draggable"
   },
   "components/drawer": {
     "description": "A dialog for a side panel. Non-modal by default, so the page behind it stays usable, or modal through `showModal()`.",

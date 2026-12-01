@@ -9745,6 +9745,257 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/draggable.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Draggable",
+          "cssParts": [
+            {
+              "name": "handle",
+              "description": "The button that drags it"
+            },
+            {
+              "name": "content",
+              "description": "Holds the content"
+            }
+          ],
+          "slots": [
+            {
+              "name": "handle",
+              "description": "Shown in the handle, such as a grip icon",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "",
+              "description": "Its content",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names it, in its handle's name, in what screenreaders are told as it\nmoves, and as the \"text/plain\" it starts out carrying.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "canceledLabel",
+              "type": {
+                "text": "(label: string) => string"
+              },
+              "description": "What screenreaders are told when a drag is canceled, from its label.\n\"Drag canceled…\" in English when unset."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Stops it being dragged, and disables its handle.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "droppedLabel",
+              "type": {
+                "text": "(label: string, target: string) => string"
+              },
+              "description": "What screenreaders are told when it's dropped, from its label and the\nDrop Zone's. \"Pour dropped on Done\" and so on in English when unset."
+            },
+            {
+              "kind": "field",
+              "name": "grabbedLabel",
+              "type": {
+                "text": "(label: string) => string"
+              },
+              "description": "What screenreaders are told when it's picked up with the keyboard, from\nits label. \"Pour picked up\" and so on in English when unset."
+            },
+            {
+              "kind": "field",
+              "name": "handleLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the handle. \"Drag\" and `label` in English when unset.",
+              "attribute": "handle-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the handle to screenreaders. \"Press Space to pick it up…\" in\nEnglish when unset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "noDropZonesLabel",
+              "type": {
+                "text": "(label: string) => string"
+              },
+              "description": "What screenreaders are told when it's picked up with the keyboard and no\nDrop Zone takes it, from its label. \"Nowhere to drop Pour\" and so on in\nEnglish when unset."
+            },
+            {
+              "kind": "field",
+              "name": "overLabel",
+              "type": {
+                "text": "OverAnnouncement"
+              },
+              "description": "What screenreaders are told when it's moved to a Drop Zone with the\nkeyboard, from its label, the Drop Zone's, and where that is among the\nones that take it, from 1. \"Pour over Done, 2 of 3\" and so on in English\nwhen unset."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "dragend",
+              "type": {
+                "text": "DragEvent"
+              },
+              "description": "When the drag ends, as a `DragEvent`, dropped or not. Its `dataTransfer.dropEffect` is the Drop Zone's `drop-effect` when it was dropped, and \"none\" when it wasn't."
+            },
+            {
+              "name": "dragstart",
+              "type": {
+                "text": "DragEvent"
+              },
+              "description": "When a drag starts, as a `DragEvent`. Set what's dragged with its `dataTransfer.setData()`, or cancel it to stop the drag."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names it, in its handle's name, in what screenreaders are told as it\nmoves, and as the \"text/plain\" it starts out carrying.",
+              "fieldName": "label",
+              "required": true
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Stops it being dragged, and disables its handle.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "handle-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the handle. \"Drag\" and `label` in English when unset.",
+              "fieldName": "handleLabel"
+            },
+            {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the handle to screenreaders. \"Press Space to pick it up…\" in\nEnglish when unset.",
+              "fieldName": "instructionsLabel"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's picked up or dragged.",
+              "name": "grabbed"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-draggable",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Draggable",
+            "module": "src/draggable.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/draggable.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/draggable.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/draggable.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-draggable",
+          "declaration": {
+            "module": "src/draggable.class.ts",
+            "name": "Draggable"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/draggable.class.ts",
+            "name": "Draggable"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/drawer.class.ts",
       "declarations": [
         {
@@ -10141,6 +10392,230 @@
           "declaration": {
             "module": "src/drawer.class.ts",
             "name": "Drawer"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/drop-zone.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DropZone",
+          "cssParts": [
+            {
+              "name": "zone",
+              "description": "Holds what's in it"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "What's in it",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names it, as a group, and in what screenreaders are told as a Draggable\nis moved to it with the keyboard.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "accept",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The data types it takes a drop of, comma-separated, such as\n\"application/x-task\" or \"text/*\". Anything when unset.",
+              "attribute": "accept",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Stops it being dropped on.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dropEffect",
+              "type": {
+                "text": "'copy' | 'link' | 'move'"
+              },
+              "default": "'move'",
+              "description": "What a drop on it does, set as the drag's `dropEffect`, so the\nDraggable's \"dragend\" can tell whether to remove what was moved.",
+              "attribute": "drop-effect",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "dragenter",
+              "type": {
+                "text": "DragEvent"
+              },
+              "description": "When a drag it would take comes over it, as a `DragEvent`."
+            },
+            {
+              "name": "dragleave",
+              "type": {
+                "text": "DragEvent"
+              },
+              "description": "When a drag it would take leaves it, or ends over it without a drop, as a `DragEvent`."
+            },
+            {
+              "name": "dragover",
+              "type": {
+                "text": "DragEvent"
+              },
+              "description": "While a drag it would take is over it, as a `DragEvent`."
+            },
+            {
+              "name": "drop",
+              "type": {
+                "text": "DragEvent"
+              },
+              "description": "When what's dragged is dropped on it, as a `DragEvent`. Read what it is from its `dataTransfer`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names it, as a group, and in what screenreaders are told as a Draggable\nis moved to it with the keyboard.",
+              "fieldName": "label",
+              "required": true
+            },
+            {
+              "name": "accept",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The data types it takes a drop of, comma-separated, such as\n\"application/x-task\" or \"text/*\". Anything when unset.",
+              "fieldName": "accept"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Stops it being dropped on.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "drop-effect",
+              "type": {
+                "text": "'copy' | 'link' | 'move'"
+              },
+              "default": "'move'",
+              "description": "What a drop on it does, set as the drag's `dropEffect`, so the\nDraggable's \"dragend\" can tell whether to remove what was moved.",
+              "fieldName": "dropEffect"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While a Draggable it would take is dragged.",
+              "name": "droppable"
+            },
+            {
+              "description": "While a drag it would take is over it.",
+              "name": "over"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-drop-zone",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "DropZone",
+            "module": "src/drop-zone.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/drop-zone.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/drop-zone.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/drop-zone.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-drop-zone",
+          "declaration": {
+            "module": "src/drop-zone.class.ts",
+            "name": "DropZone"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/drop-zone.class.ts",
+            "name": "DropZone"
           }
         }
       ]
