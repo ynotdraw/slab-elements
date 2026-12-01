@@ -4,6 +4,7 @@ import {
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
+  type TemplateResult,
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
@@ -369,6 +370,13 @@ export default class DateTimeField extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
+  // Date Time Picker sets its own states on it, and an element's internals
+  // can only be attached once.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get internals(): ElementInternals {
+    return this.#internals;
+  }
+
   get form(): HTMLFormElement | null {
     return this.#internals.form;
   }
@@ -497,24 +505,26 @@ export default class DateTimeField extends LitElement {
 
       <div part="fields">
         <!-- The input, and the select with its label -->
-        <input
-          aria-describedby="description"
-          aria-invalid=${this.#isShowValidationFeedback ? 'true' : 'false'}
-          data-test="input"
-          id="input"
-          max=${ifDefined(this.max)}
-          min=${ifDefined(this.min)}
-          part="input"
-          type="datetime-local"
-          ?disabled=${this.#isDisabled}
-          ?readonly=${this.readonly}
-          ?required=${this.required}
-          @blur=${this.#onInputBlur}
-          @change=${this.#onInputChangeOrInput}
-          @input=${this.#onInputChangeOrInput}
-          @keydown=${this.#onInputKeydown}
-          ${ref(this.#inputElementRef)}
-        />
+        ${this.renderControl(
+          html`<input
+            aria-describedby="description"
+            aria-invalid=${this.#isShowValidationFeedback ? 'true' : 'false'}
+            data-test="input"
+            id="input"
+            max=${ifDefined(this.max)}
+            min=${ifDefined(this.min)}
+            part="input"
+            type="datetime-local"
+            ?disabled=${this.#isDisabled}
+            ?readonly=${this.readonly}
+            ?required=${this.required}
+            @blur=${this.#onInputBlur}
+            @change=${this.#onInputChangeOrInput}
+            @input=${this.#onInputChangeOrInput}
+            @keydown=${this.#onInputKeydown}
+            ${ref(this.#inputElementRef)}
+          />`,
+        )}
 
         <div part="time-zone-field">
           <!-- The select and its label -->
@@ -564,6 +574,14 @@ export default class DateTimeField extends LitElement {
             </span>`,
         )}
       </div>`;
+  }
+
+  // What's in the input's place, given the input. Date Time Picker overrides
+  // it to put a button beside the input and a calendar in a popover, and
+  // inherits everything else.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected renderControl(input: TemplateResult): TemplateResult {
+    return input;
   }
 
   reportValidity(): boolean {

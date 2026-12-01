@@ -220,6 +220,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Date Range Field](references/date-range-field.md): `slab-date-range-field`, built on `<input type=date>`. A start and an end date, each on the native date input, linked so the end is never before the start.
 - [Date Range Picker](references/date-range-picker.md): `slab-date-range-picker`, built on `<input type=date>`. A Date Range Field with a button that opens a range Calendar in a popover, so both days are picked in one calendar that looks the same in every browser.
 - [Date Time Field](references/date-time-field.md): `slab-date-time-field`, built on `<input type=datetime-local>`. A date and time field built on the native datetime-local input, with a time zone select beside it.
+- [Date Time Picker](references/date-time-picker.md): `slab-date-time-picker`, built on `<input type=datetime-local>`. A Date Time Field with a button that opens a Calendar and a time input in a popover, so the picker is the same in every browser and yours to style.
 - [Editable](references/editable.md): `slab-editable`, built on `<button> + <input>`. Text that is edited in place, such as a title or a name: a button showing the value that becomes an input when pressed.
 - [Field](references/field.md): `slab-field`, built on `<label>`. A label wired up to a control of your own. Bring any input, select, or element you like.
 - [File Drop](references/file-drop.md): `slab-file-drop`, built on `<input type=file>`. A file input you can also drop files onto. One list of files, either way.
