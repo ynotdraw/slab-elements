@@ -277,6 +277,30 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         "Opens it as a modal, as a native dialog's `showModal()` does, with a backdrop and the rest of the page inert.",
     },
   },
+  'slab-draggable': {
+    cssStates: {
+      grabbed: "While it's picked up or dragged.",
+    },
+    events: {
+      dragend:
+        'When the drag ends, as a `DragEvent`, dropped or not. Its `dataTransfer.dropEffect` is the Drop Zone\'s `drop-effect` when it was dropped, and "none" when it wasn\'t.',
+      dragstart:
+        "When a drag starts, as a `DragEvent`. Set what's dragged with its `dataTransfer.setData()`, or cancel it to stop the drag.",
+    },
+  },
+  'slab-drop-zone': {
+    cssStates: {
+      droppable: 'While a Draggable it would take is dragged.',
+      over: 'While a drag it would take is over it.',
+    },
+    events: {
+      dragenter: 'When a drag it would take comes over it, as a `DragEvent`.',
+      dragleave:
+        'When a drag it would take leaves it, or ends over it without a drop, as a `DragEvent`.',
+      dragover: 'While a drag it would take is over it, as a `DragEvent`.',
+      drop: "When what's dragged is dropped on it, as a `DragEvent`. Read what it is from its `dataTransfer`.",
+    },
+  },
   'slab-editable': {
     cssStates: {
       editing: "While it's being edited.",

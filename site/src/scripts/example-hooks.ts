@@ -64,6 +64,34 @@ export function listen(): void {
     }
   });
 
+  // Drop Zones with `data-move` take the Draggable dropped on them, as a
+  // board moves a card from one column to another. Slab leaves what a drop
+  // means to the page.
+  let dragged: Element | undefined;
+
+  document.addEventListener('dragstart', (event) => {
+    dragged =
+      event.target instanceof Element &&
+      event.target.matches('slab-styled-draggable, slab-draggable')
+        ? event.target
+        : undefined;
+  });
+
+  document.addEventListener('dragend', () => {
+    dragged = undefined;
+  });
+
+  document.addEventListener('drop', (event) => {
+    const zone =
+      event.target instanceof Element
+        ? event.target.closest('[data-move]')
+        : null;
+
+    if (zone && dragged && dragged.parentElement !== zone) {
+      zone.append(dragged);
+    }
+  });
+
   // Tables sort their rows by the column the user sorts. Slab leaves sorting
   // the rows to the page, as a page that renders them from data would. Each
   // row's Cells are in the same order as the Column Headers.
