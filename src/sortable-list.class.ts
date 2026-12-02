@@ -15,9 +15,19 @@ import styles from './sortable-list.styles.js';
 
 type Announcement = (label: string, position: number, total: number) => string;
 
+type ListAnnouncement = (
+  label: string,
+  list: string,
+  position: number,
+  total: number,
+) => string;
+
 interface Grab {
   from: number;
   item: SortableListItem;
+
+  // The list it was picked up from, where it goes back to when it's put back.
+  origin: SortableList;
 
   // Only a drag's.
   pointerId?: number;
@@ -42,14 +52,21 @@ interface Grab {
  * always the list's. It dispatches "change" when an item is dropped somewhere
  * new, and `items` is the new order.
  *
+ * Sortable Lists with the same `group` trade items, such as the columns of a
+ * board. Drag an item over another list in the group to move it there, or
+ * press the left and right arrow keys while it's picked up to move it to the
+ * previous or next list in the group, in the order they're in the page. When
+ * an item is dropped in another list, both lists dispatch "change".
+ *
  * @attr {string} label - Names the list.
+ * @attr {string} [group] - Lets it trade items with every other Sortable List with the same `group`.
  * @attr {string} [instructions-label] - Describes each handle to screenreaders. "Press Space to pick it up…" in English when unset.
  *
  * @slot {SortableListItem} - The items, in order
  *
  * @csspart list - The items
  *
- * @fires {Event} change - When the user moves an item somewhere else in the list.
+ * @fires {Event} change - When the user moves an item somewhere else in the list, or drops one in it from, or into, another list in its `group`.
  *
  * @prop {Announcement} canceledLabel - What screenreaders are told when an item is put back, from its label and where it is, from 1. "Reorder canceled…" in English when unset.
  * @prop {Announcement} droppedLabel - What screenreaders are told when an item is dropped, from its label and where it is, from 1. "Pour dropped at position 2 of 3" and so on in English when unset.
@@ -59,6 +76,7 @@ interface Grab {
  * @prop {SortableListItem[]} items - Its items, in order.
  *
  * @prop {Announcement} movedLabel - What screenreaders are told when a picked up item is moved, from its label and where it is, from 1. "Pour moved to position 2 of 3" and so on in English when unset.
+ * @prop {ListAnnouncement} movedToListLabel - What screenreaders are told when a picked up item is moved to another list in its `group`, from its label, that list's, and where it is, from 1. "Pour moved to Done, position 2 of 3" and so on in English when unset.
  */
 export default class SortableList extends LitElement {
   /**
@@ -95,6 +113,13 @@ export default class SortableList extends LitElement {
     this.#strings.value.sortableListGrabbed(...arguments_);
 
   /**
+   * Lets it trade items with every other Sortable List with the same
+   * `group`.
+   */
+  @property({ reflect: true })
+  group?: string;
+
+  /**
    * Describes each handle to screenreaders. "Press Space to pick it up…" in
    * English when unset.
    */
@@ -110,6 +135,15 @@ export default class SortableList extends LitElement {
   movedLabel: Announcement = (...arguments_) =>
     this.#strings.value.sortableListMoved(...arguments_);
 
+  /**
+   * What screenreaders are told when a picked up item is moved to another
+   * list in its `group`, from its label, that list's, and where it is, from
+   * 1. "Pour moved to Done, position 2 of 3" and so on in English when unset.
+   */
+  @property({ attribute: false })
+  movedToListLabel: ListAnnouncement = (...arguments_) =>
+    this.#strings.value.sortableListMovedToList(...arguments_);
+
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
   readonly version: string = slab.version;
@@ -120,6 +154,16 @@ export default class SortableList extends LitElement {
     return [...this.children].filter(
       (element) => element instanceof SortableListItem,
     );
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    SortableList.#lists.add(this);
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    SortableList.#lists.delete(this);
   }
 
   override render() {
@@ -161,6 +205,13 @@ export default class SortableList extends LitElement {
     this.addEventListener('private-connected', this.#onConnected);
   }
 
+  // Every connected Sortable List, for finding those in a group.
+  static #lists = new Set<SortableList>();
+
+  // While an item is moved to another list. Moving it takes focus from its
+  // handle, which would otherwise put it back.
+  static #isTransferring = false;
+
   // The item that's picked up or dragged, where it was, and how: by the
   // keyboard, or by a pointer.
   #grab?: Grab;
@@ -183,12 +234,14 @@ export default class SortableList extends LitElement {
   };
 
   // Moving the other items around the picked up one, rather than it, keeps
-  // its handle focused, so this is only ever the user leaving.
+  // its handle focused, so this is only ever the user leaving, unless the
+  // item itself is moving to another list.
   #onFocusout = (event: FocusEvent) => {
     const grab = this.#grab;
 
     if (
       grab &&
+      !SortableList.#isTransferring &&
       grab.pointerId === undefined &&
       this.#isHandleEvent(event, grab.item)
     ) {
@@ -242,6 +295,41 @@ export default class SortableList extends LitElement {
       return;
     }
 
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const lists = this.#groupLists();
+
+      // Right is later in the page, unless the text runs right to left.
+      const isLater =
+        (event.key === 'ArrowRight') !==
+        (getComputedStyle(this).direction === 'rtl');
+
+      const list = lists[lists.indexOf(this) + (isLater ? 1 : -1)];
+
+      if (list) {
+        // So the page doesn't scroll as well.
+        event.preventDefault();
+
+        this.#move(item, {
+          list,
+          onMoved: () => {
+            list.#announce(
+              (label, position, total) =>
+                list.movedToListLabel(
+                  label,
+                  String(list.label),
+                  position,
+                  total,
+                ),
+              item,
+            );
+          },
+          to: Math.min(this.items.indexOf(item), list.items.length),
+        });
+      }
+
+      return;
+    }
+
     const items = this.items;
     const index = items.indexOf(item);
 
@@ -261,8 +349,11 @@ export default class SortableList extends LitElement {
       event.preventDefault();
 
       if (to >= 0 && to < items.length && to !== index) {
-        this.#move(item, to, () => {
-          this.#announce(this.movedLabel, item);
+        this.#move(item, {
+          onMoved: () => {
+            this.#announce(this.movedLabel, item);
+          },
+          to,
         });
       }
 
@@ -284,7 +375,12 @@ export default class SortableList extends LitElement {
   #onLostPointerCapture = (event: PointerEvent) => {
     const grab = this.#grab;
 
-    if (grab?.pointerId === event.pointerId) {
+    // An item moved to another list loses its capture and takes it again,
+    // and that isn't the end of the drag.
+    if (
+      grab?.pointerId === event.pointerId &&
+      !grab.item.hasPointerCapture(event.pointerId)
+    ) {
       this.#afterMoving(() => this.#drop(grab));
     }
   };
@@ -315,6 +411,7 @@ export default class SortableList extends LitElement {
     this.#grab = {
       from: this.items.indexOf(item),
       item,
+      origin: this,
       pointerId: event.pointerId,
     };
 
@@ -331,7 +428,21 @@ export default class SortableList extends LitElement {
 
     const { item } = this.#grab;
 
-    const to = this.items.filter((other) => {
+    // Another list in its group, when the pointer is over one.
+    const list =
+      this.#groupLists().find((other) => {
+        const { bottom, left, right, top } = other.getBoundingClientRect();
+
+        return (
+          other !== this &&
+          event.clientX >= left &&
+          event.clientX < right &&
+          event.clientY >= top &&
+          event.clientY < bottom
+        );
+      }) ?? this;
+
+    const to = list.items.filter((other) => {
       if (other === item) {
         return false;
       }
@@ -341,8 +452,8 @@ export default class SortableList extends LitElement {
       return event.clientY > top + height / 2;
     }).length;
 
-    if (to !== this.items.indexOf(item)) {
-      this.#move(item, to);
+    if (list !== this || to !== this.items.indexOf(item)) {
+      this.#move(item, { list, to });
     }
   };
 
@@ -377,26 +488,72 @@ export default class SortableList extends LitElement {
     });
   }
 
+  // Puts the item back where it was, in the list it was picked up from.
+  // Called on the list it's in, which may not be that one.
   #cancel(grab: Grab) {
-    this.#grab = undefined;
-    grab.item.grabbed = false;
+    const { item, origin } = grab;
+    const current = item.parentElement;
 
-    this.#move(grab.item, grab.from, () => {
-      this.#announce(this.canceledLabel, grab.item);
+    // After a move to another list that was waiting on its view transition.
+    if (current !== this && current instanceof SortableList) {
+      current.#cancel(grab);
+      return;
+    }
+
+    this.#grab = undefined;
+    item.grabbed = false;
+
+    this.#move(item, {
+      list: origin,
+      onMoved: () => {
+        origin.#announce(origin.canceledLabel, item);
+      },
+      to: grab.from,
     });
   }
 
+  // Called on the list it's in. When that's another list than the one it was
+  #dispatchChange() {
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  }
+
+// picked up from, both have changed.
   #drop(grab: Grab) {
-    this.#grab = undefined;
-    grab.item.grabbed = false;
+    const { item, origin } = grab;
+    const current = item.parentElement;
 
-    this.#announce(this.droppedLabel, grab.item);
-
-    if (this.items.indexOf(grab.item) !== grab.from) {
-      this.dispatchEvent(
-        new Event('change', { bubbles: true, composed: true }),
-      );
+    // After a move to another list that was waiting on its view transition.
+    if (current !== this && current instanceof SortableList) {
+      current.#drop(grab);
+      return;
     }
+
+    this.#grab = undefined;
+    item.grabbed = false;
+
+    this.#announce(this.droppedLabel, item);
+
+    if (origin !== this) {
+      origin.#dispatchChange();
+    }
+
+    if (origin !== this || this.items.indexOf(item) !== grab.from) {
+      this.#dispatchChange();
+    }
+  }
+
+  
+
+  // The lists in its group, in the order they're in the page, or none
+  // without a group.
+  #groupLists() {
+    return [...SortableList.#lists]
+      .filter((list) => this.group && list.group === this.group)
+      .toSorted((a, b) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+          ? -1
+          : 1,
+      );
   }
 
   #handleOf(item: SortableListItem) {
@@ -421,15 +578,51 @@ export default class SortableList extends LitElement {
   // the consumer's choice, in their styles, and it's skipped for those who'd
   // rather have less motion. The move is then made a frame later, once the
   // browser has a picture of the items where they were.
-  #move(item: SortableListItem, to: number, onMoved?: () => void) {
+  //
+  // To another list in its group, `list`, the item itself has to move. It
+  // takes its capture back, its handle takes focus back, and the drag goes
+  // with it.
+  #move(
+    item: SortableListItem,
+    {
+      list = this,
+      onMoved,
+      to,
+    }: { list?: SortableList; onMoved?: () => void; to: number },
+  ) {
     const update = () => {
-      const items = this.items;
-      const from = items.indexOf(item);
+      // Where it is once a move that was waiting has been made.
+      const current = item.parentElement;
 
-      if (to > from) {
-        item.before(...items.slice(from + 1, to + 1));
-      } else if (to < from) {
-        item.after(...items.slice(to, from));
+      if (current === list) {
+        const items = list.items;
+        const from = items.indexOf(item);
+
+        if (to > from) {
+          item.before(...items.slice(from + 1, to + 1));
+        } else if (to < from) {
+          item.after(...items.slice(to, from));
+        }
+      } else if (current instanceof SortableList) {
+        const grab = current.#grab;
+        const isFocused = item.matches(':focus-within');
+
+        SortableList.#isTransferring = true;
+        list.insertBefore(item, list.items.at(to) ?? null);
+        SortableList.#isTransferring = false;
+
+        if (grab) {
+          current.#grab = undefined;
+          list.#grab = grab;
+
+          if (grab.pointerId !== undefined) {
+            item.setPointerCapture(grab.pointerId);
+          }
+        }
+
+        if (isFocused) {
+          list.#handleOf(item)?.focus({ preventScroll: true });
+        }
       }
 
       onMoved?.();
@@ -450,13 +643,18 @@ export default class SortableList extends LitElement {
         if (this.#moving === moving) {
           this.#moving = undefined;
         }
+
+        if (list.#moving === moving) {
+          list.#moving = undefined;
+        }
       });
 
     this.#moving = moving;
+    list.#moving = moving;
   }
 
   #pickUp(item: SortableListItem) {
-    this.#grab = { from: this.items.indexOf(item), item };
+    this.#grab = { from: this.items.indexOf(item), item, origin: this };
     item.grabbed = true;
     this.#announce(this.grabbedLabel, item);
   }
@@ -466,7 +664,10 @@ export default class SortableList extends LitElement {
   #sync() {
     for (const item of this.items) {
       item.instructions =
-        this.instructionsLabel ?? this.#strings.value.sortableListInstructions;
+        this.instructionsLabel ??
+        (this.group
+          ? this.#strings.value.sortableListGroupInstructions
+          : this.#strings.value.sortableListInstructions);
 
       if (!item.hasAttribute('role')) {
         item.setAttribute('role', 'listitem');

@@ -23627,6 +23627,16 @@
             },
             {
               "kind": "field",
+              "name": "group",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Lets it trade items with every other Sortable List with the same\n`group`.",
+              "attribute": "group",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "instructionsLabel",
               "type": {
                 "text": "string | undefined"
@@ -23642,6 +23652,14 @@
                 "text": "Announcement"
               },
               "description": "What screenreaders are told when a picked up item is moved, from its\nlabel and where it is, from 1. \"Pour moved to position 2 of 3\" and so on\nin English when unset."
+            },
+            {
+              "kind": "field",
+              "name": "movedToListLabel",
+              "type": {
+                "text": "ListAnnouncement"
+              },
+              "description": "What screenreaders are told when a picked up item is moved to another\nlist in its `group`, from its label, that list's, and where it is, from\n1. \"Pour moved to Done, position 2 of 3\" and so on in English when unset."
             },
             {
               "kind": "field",
@@ -23679,7 +23697,7 @@
               "type": {
                 "text": "Event"
               },
-              "description": "When the user moves an item somewhere else in the list."
+              "description": "When the user moves an item somewhere else in the list, or drops one in it from, or into, another list in its `group`."
             }
           ],
           "attributes": [
@@ -23691,6 +23709,14 @@
               "description": "Names the list.",
               "fieldName": "label",
               "required": true
+            },
+            {
+              "name": "group",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Lets it trade items with every other Sortable List with the same\n`group`.",
+              "fieldName": "group"
             },
             {
               "name": "instructions-label",

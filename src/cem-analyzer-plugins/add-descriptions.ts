@@ -490,7 +490,8 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   },
   'slab-sortable-list': {
     events: {
-      change: 'When the user moves an item somewhere else in the list.',
+      change:
+        'When the user moves an item somewhere else in the list, or drops one in it from, or into, another list in its `group`.',
     },
     members: { items: 'Its items, in order.' },
   },

@@ -304,3 +304,161 @@ test(
     await expect(handle).toHaveAttribute('aria-pressed', 'true');
   },
 );
+
+// The items' labels in each list, in order.
+function getLists(page: import('@playwright/test').Page) {
+  return page
+    .locator('slab-sortable-list')
+    .evaluateAll((elements) =>
+      (elements as SortableList[]).map((element) =>
+        element.items.map(({ label }) => label),
+      ),
+    );
+}
+
+test(
+  'moves an item to another list in its group when it is dragged there',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div style="display: flex; gap: 2rem">
+          <slab-sortable-list label="To do" group="board" style="flex: 1">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+            <slab-sortable-list-item label="Two">Two</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board" style="flex: 1">
+            <slab-sortable-list-item label="Three"
+              >Three</slab-sortable-list-item
+            >
+            <slab-sortable-list-item label="Four">Four</slab-sortable-list-item>
+          </slab-sortable-list>
+        </div>`,
+    );
+
+    await page.evaluate(() => {
+      const changed: string[] = [];
+
+      Object.assign(globalThis, { changed });
+
+      document.addEventListener('change', (event) => {
+        changed.push((event.target as SortableList).label ?? '');
+      });
+    });
+
+    const handle = page.getByRole('button', { name: 'Reorder One' });
+    const item = page.locator('slab-sortable-list-item[label="One"]');
+    const start = await getCenter(handle);
+    const three = await getCenter(page.getByText('Three'));
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+
+    // Over Done, past the middle of Three.
+    await page.mouse.move(three.x, three.y + 5, { steps: 5 });
+
+    expect(await getLists(page)).toStrictEqual([
+      ['Two'],
+      ['Three', 'One', 'Four'],
+    ]);
+
+    // Still dragged, by the same pointer.
+    expect(
+      await item.evaluate((element) => element.matches(':state(grabbed)')),
+    ).toBe(true);
+
+    await expect(handle).toBeFocused();
+
+    // Above Three now.
+    await page.mouse.move(three.x, three.y - 15, { steps: 3 });
+
+    expect(await getLists(page)).toStrictEqual([
+      ['Two'],
+      ['One', 'Three', 'Four'],
+    ]);
+
+    await page.mouse.up();
+
+    expect(
+      await item.evaluate((element) => element.matches(':state(grabbed)')),
+    ).toBe(false);
+
+    expect(
+      await page.evaluate(
+        () => (globalThis as unknown as { changed: string[] }).changed,
+      ),
+    ).toStrictEqual(['To do', 'Done']);
+  },
+);
+
+test(
+  'puts an item dragged to another list back on Escape',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div style="display: flex; gap: 2rem">
+          <slab-sortable-list label="To do" group="board" style="flex: 1">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+            <slab-sortable-list-item label="Two">Two</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board" style="flex: 1">
+            <slab-sortable-list-item label="Three"
+              >Three</slab-sortable-list-item
+            >
+          </slab-sortable-list>
+        </div>`,
+    );
+
+    const start = await getCenter(
+      page.getByRole('button', { name: 'Reorder One' }),
+    );
+
+    const three = await getCenter(page.getByText('Three'));
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(three.x, three.y + 5, { steps: 5 });
+
+    expect(await getLists(page)).toStrictEqual([['Two'], ['Three', 'One']]);
+
+    await page.keyboard.press('Escape');
+
+    expect(await getLists(page)).toStrictEqual([['One', 'Two'], ['Three']]);
+
+    await page.mouse.up();
+
+    expect(await getLists(page)).toStrictEqual([['One', 'Two'], ['Three']]);
+  },
+);
+
+test(
+  'does not move an item to a list in another group',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div style="display: flex; gap: 2rem">
+          <slab-sortable-list label="To do" group="a" style="flex: 1">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="b" style="flex: 1">
+            <slab-sortable-list-item label="Two">Two</slab-sortable-list-item>
+          </slab-sortable-list>
+        </div>`,
+    );
+
+    const start = await getCenter(
+      page.getByRole('button', { name: 'Reorder One' }),
+    );
+
+    const two = await getCenter(page.getByText('Two'));
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(two.x, two.y + 5, { steps: 5 });
+    await page.mouse.up();
+
+    expect(await getLists(page)).toStrictEqual([['One'], ['Two']]);
+  },
+);

@@ -429,3 +429,235 @@ test(
       ]);
   },
 );
+
+// The items' labels in each list, in order.
+function getLists(page: import('@playwright/test').Page) {
+  return page
+    .locator('slab-sortable-list')
+    .evaluateAll((elements) =>
+      (elements as SortableList[]).map((element) =>
+        element.items.map(({ label }) => label),
+      ),
+    );
+}
+
+test(
+  'moves an item to the other lists in its group with the left and right arrow keys',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="To do" group="board">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+            <slab-sortable-list-item label="Two">Two</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Doing" group="board">
+            <slab-sortable-list-item label="Three"
+              >Three</slab-sortable-list-item
+            >
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board"></slab-sortable-list>`,
+    );
+
+    await page.evaluate(recordAnnouncements);
+
+    const lists = page.locator('slab-sortable-list');
+    const handle = page.getByRole('button', { name: 'Reorder Two' });
+
+    await handle.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+
+    // At the same position, or the end when the list is shorter.
+    expect(await getLists(page)).toStrictEqual([['One'], ['Three', 'Two'], []]);
+
+    await expect(handle).toBeFocused();
+    await expect(handle).toHaveAttribute('aria-pressed', 'true');
+
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+
+    // Within its new list.
+    await page.keyboard.press('ArrowDown');
+
+    // The last in the group, so nowhere further.
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+
+    expect(await getLists(page)).toStrictEqual([['One'], ['Three'], ['Two']]);
+
+    await expect(lists.first()).toDispatchEvents(
+      () => page.keyboard.press('Space'),
+      [{ type: 'change', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    await expect(handle).toHaveAttribute('aria-pressed', 'false');
+    await expect(handle).toBeFocused();
+
+    expect(await page.evaluate(getAnnouncements)).toStrictEqual([
+      'Two picked up at position 2 of 2',
+      'Two moved to Doing, position 2 of 2',
+      'Two moved to Done, position 1 of 1',
+      'Two moved to Doing, position 1 of 2',
+      'Two moved to position 2 of 2',
+      'Two moved to Done, position 1 of 1',
+      'Two dropped at position 1 of 1',
+    ]);
+  },
+);
+
+test(
+  'dispatches "change" on both lists when an item is dropped in another',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="To do" group="board">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board"></slab-sortable-list>`,
+    );
+
+    await page.evaluate(() => {
+      const changed: string[] = [];
+
+      Object.assign(globalThis, { changed });
+
+      document.addEventListener('change', (event) => {
+        changed.push((event.target as SortableList).label ?? '');
+      });
+    });
+
+    await page.getByRole('button', { name: 'Reorder One' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+
+    expect(
+      await page.evaluate(
+        () => (globalThis as unknown as { changed: string[] }).changed,
+      ),
+    ).toStrictEqual(['To do', 'Done']);
+  },
+);
+
+test(
+  'puts an item moved to another list back where it was on Escape',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="To do" group="board">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+            <slab-sortable-list-item label="Two">Two</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board"></slab-sortable-list>`,
+    );
+
+    await page.evaluate(recordAnnouncements);
+
+    const handle = page.getByRole('button', { name: 'Reorder One' });
+
+    await handle.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+
+    expect(await getLists(page)).toStrictEqual([['Two'], ['One']]);
+
+    await expect(
+      page.locator('slab-sortable-list').first(),
+    ).not.toDispatchEvents(
+      () => page.keyboard.press('Escape'),
+      [{ type: 'change' }],
+    );
+
+    expect(await getLists(page)).toStrictEqual([['One', 'Two'], []]);
+    await expect(handle).toBeFocused();
+
+    const announcements = await page.evaluate(getAnnouncements);
+
+    expect(announcements.at(-1)).toBe(
+      'Reorder canceled. One is back at position 1 of 2',
+    );
+  },
+);
+
+test(
+  'puts an item moved to another list back when focus leaves it',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="To do" group="board">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board"></slab-sortable-list>
+          <button>After</button>`,
+    );
+
+    await page.getByRole('button', { name: 'Reorder One' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('button', { name: 'After' }).focus();
+
+    expect(await getLists(page)).toStrictEqual([['One'], []]);
+  },
+);
+
+test(
+  'does not move an item to another list without a group, or to one in another group',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="One">
+            <slab-sortable-list-item label="Alone"
+              >Alone</slab-sortable-list-item
+            >
+          </slab-sortable-list>
+          <slab-sortable-list label="Two" group="a">
+            <slab-sortable-list-item label="A">A</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Three" group="b"></slab-sortable-list>`,
+    );
+
+    await page.getByRole('button', { name: 'Reorder Alone' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+
+    await page.getByRole('button', { name: 'Reorder A', exact: true }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space');
+
+    expect(await getLists(page)).toStrictEqual([['Alone'], ['A'], []]);
+  },
+);
+
+test(
+  'swaps the left and right arrow keys when text runs right to left',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div dir="rtl">
+          <slab-sortable-list label="To do" group="board">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board"></slab-sortable-list>
+        </div>`,
+    );
+
+    await page.getByRole('button', { name: 'Reorder One' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+
+    expect(await getLists(page)).toStrictEqual([['One'], []]);
+
+    await page.keyboard.press('ArrowLeft');
+
+    expect(await getLists(page)).toStrictEqual([[], ['One']]);
+  },
+);

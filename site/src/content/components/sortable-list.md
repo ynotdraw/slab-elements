@@ -30,14 +30,17 @@ Screenreaders hear where the item is at each step, such as "Walls picked up at p
 
 Sortable List moves the items in the DOM itself, so their order there is always the list's, and dispatches "change" when an item is dropped somewhere new. Read the new order from `items`. In a framework that renders the items from an array, set the array from `items` on "change" and key each item, so the framework's order and the list's agree. An item has `:state(grabbed)` while it's picked up or dragged.
 
+Give Sortable Lists the same `group` and they trade items, like the columns of a board. Drag an item over another list in the group and it moves there, landing among that list's items where the pointer is. With the keyboard, Left Arrow and Right Arrow move a picked up item to the previous or next list in the group, in page order, swapped when text runs right to left. Screenreaders hear "Walls moved to Done, position 1 of 2", from `movedToListLabel`. When an item is dropped in another list, both lists dispatch "change", so read `items` from each. Escape puts it back in the list it came from. Give an empty list some height, such as `min-block-size`, so there's somewhere to drag onto. To drop onto something that isn't a list, such as a trash can, use [Draggable](/components/draggable/) instead.
+
 For motion, give the items a `view-transition-name`, such as `view-transition-name: match-element`, and each move happens in a view transition, so the items glide to their new places, as in the example above. Style the animation with `::view-transition-group()` in your page's CSS. The items move at once when they have no name, in a browser without view transitions, or for someone who prefers reduced motion.
 
 ## Keyboard
 
-| Key                  | What it does                                                    |
-| -------------------- | --------------------------------------------------------------- |
-| Tab                  | Moves to each item's handle, then to what's in the item.        |
-| Space, Enter         | On a handle, picks its item up. While it's picked up, drops it. |
-| Up Arrow, Down Arrow | Moves a picked up item one place earlier or later.              |
-| Home, End            | Moves a picked up item to the start or the end of the list.     |
-| Escape               | Puts a picked up or dragged item back where it was.             |
+| Key                     | What it does                                                         |
+| ----------------------- | -------------------------------------------------------------------- |
+| Tab                     | Moves to each item's handle, then to what's in the item.             |
+| Space, Enter            | On a handle, picks its item up. While it's picked up, drops it.      |
+| Up Arrow, Down Arrow    | Moves a picked up item one place earlier or later.                   |
+| Left Arrow, Right Arrow | With a `group`, moves a picked up item to the previous or next list. |
+| Home, End               | Moves a picked up item to the start or the end of the list.          |
+| Escape                  | Puts a picked up or dragged item back where it was.                  |
