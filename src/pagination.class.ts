@@ -8,7 +8,7 @@ import {
 import { property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import slab from './library/version.js';
-import StringsController from './library/strings.js';
+import StringsController, { paginationStrings } from './library/strings.js';
 import required from './library/required.js';
 import styles from './pagination.styles.js';
 
@@ -170,7 +170,7 @@ export default class Pagination extends LitElement {
 
   #internals = this.attachInternals();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, paginationStrings);
 
   get #isFirst() {
     return this.page <= 1;

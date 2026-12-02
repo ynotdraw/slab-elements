@@ -10,7 +10,7 @@ import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
-import StringsController from './library/strings.js';
+import StringsController, { calendarStrings } from './library/strings.js';
 import announce from './library/announce.js';
 import styles from './calendar.styles.js';
 
@@ -388,7 +388,7 @@ export default class Calendar extends LitElement {
 
   #monthsElementRef = createRef<HTMLDivElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, calendarStrings);
 
   // The tabbable day: where the user or `value` moved it, or else today,
   // always between `min` and `max`.

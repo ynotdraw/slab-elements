@@ -19,7 +19,7 @@ import styles from './command-palette.styles.js';
 const announceDelay = 500;
 import isComposing from './library/is-composing.js';
 import announce from './library/announce.js';
-import StringsController from './library/strings.js';
+import StringsController, { commandPaletteStrings } from './library/strings.js';
 
 /**
  * A command palette with no visual styles: a Combobox's input and listbox in a
@@ -324,7 +324,7 @@ export default class CommandPalette extends Dialog {
 
   #slotElementRef = createRef<HTMLSlotElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, commandPaletteStrings);
 
   // The Options that match what's been typed. All of them until something is.
   get #visible() {

@@ -1,5 +1,6 @@
 import { html } from 'lit';
 import { expect, test } from '../playwright/test.js';
+import * as tables from './strings.js';
 import type { Strings } from './strings.js';
 
 // In a variable rather than written inline: TypeScript resolves a literal
@@ -186,5 +187,29 @@ test(
     });
 
     expect(text).toBe('Dismiss');
+  },
+);
+
+// Each element's English strings are a table of their own, named for it.
+type English = (typeof tables)[keyof typeof tables & `${string}Strings`];
+type KeysOf<T> = T extends unknown ? keyof T : never;
+
+// Fails to typecheck when a string has no English.
+const isEveryStringEnglish: [Exclude<keyof Strings, KeysOf<English>>] extends [
+  never,
+]
+  ? true
+  : false = true;
+
+test(
+  'has English for every string, in one table each',
+  { tag: '@miscellaneous' },
+  () => {
+    const keys = Object.entries(tables)
+      .filter(([name]) => name.endsWith('Strings'))
+      .flatMap(([, table]) => Object.keys(table));
+
+    expect(isEveryStringEnglish).toBe(true);
+    expect(keys).toHaveLength(new Set(keys).size);
   },
 );

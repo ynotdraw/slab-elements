@@ -9,7 +9,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
-import StringsController from './library/strings.js';
+import StringsController, { copyButtonStrings } from './library/strings.js';
 import required from './library/required.js';
 import styles from './copy-button.styles.js';
 
@@ -169,7 +169,7 @@ export default class CopyButton extends LitElement {
 
   #internals: ElementInternals;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, copyButtonStrings);
 
   #timeoutId?: ReturnType<typeof setTimeout>;
 

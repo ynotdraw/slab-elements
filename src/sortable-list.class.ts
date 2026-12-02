@@ -9,7 +9,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import slab from './library/version.js';
 import announce from './library/announce.js';
 import required from './library/required.js';
-import StringsController from './library/strings.js';
+import StringsController, { sortableListStrings } from './library/strings.js';
 import SortableListItem from './sortable-list.item.class.js';
 import styles from './sortable-list.styles.js';
 
@@ -223,7 +223,7 @@ export default class SortableList extends LitElement {
   // A move that's waiting on its view transition.
   #moving?: Promise<void>;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, sortableListStrings);
 
   // An item whose definition loads after its Sortable List's upgrades in
   // place, and an upgrade isn't a change to the list's child list.
@@ -517,7 +517,7 @@ export default class SortableList extends LitElement {
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 
-// picked up from, both have changed.
+  // picked up from, both have changed.
   #drop(grab: Grab) {
     const { item, origin } = grab;
     const current = item.parentElement;
@@ -541,8 +541,6 @@ export default class SortableList extends LitElement {
       this.#dispatchChange();
     }
   }
-
-  
 
   // The lists in its group, in the order they're in the page, or none
   // without a group.

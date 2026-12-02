@@ -11,7 +11,10 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import Calendar from './calendar.class.js';
 import DateTimeField from './date-time-field.class.js';
 import afterReflection from './library/after-reflection.js';
-import StringsController, { langOf } from './library/strings.js';
+import StringsController, {
+  langOf,
+  dateTimePickerStrings,
+} from './library/strings.js';
 import styles from './date-time-picker.styles.js';
 import assertCanShowPicker from './library/assert-can-show-picker.js';
 import scopedRegistry from './library/scoped-registry.js';
@@ -415,7 +418,7 @@ export default class DateTimePicker extends DateTimeField {
 
   #popoverElementRef = createRef<HTMLDivElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, dateTimePickerStrings);
 
   #timeElementRef = createRef<HTMLInputElement>();
 

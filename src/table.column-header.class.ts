@@ -8,7 +8,9 @@ import {
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
 import announce from './library/announce.js';
-import StringsController from './library/strings.js';
+import StringsController, {
+  tableColumnHeaderStrings,
+} from './library/strings.js';
 import styles from './table.column-header.styles.js';
 
 /**
@@ -153,7 +155,7 @@ export default class TableColumnHeader extends LitElement {
 
   #internals = this.attachInternals();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, tableColumnHeaderStrings);
 
   #onClick = () => {
     const sort = this.sort === 'ascending' ? 'descending' : 'ascending';

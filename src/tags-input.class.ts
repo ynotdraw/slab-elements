@@ -13,7 +13,7 @@ import slab from './library/version.js';
 import announce from './library/announce.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import handleLabelClicks from './library/label-click.js';
-import StringsController from './library/strings.js';
+import StringsController, { tagsInputStrings } from './library/strings.js';
 import afterReflection from './library/after-reflection.js';
 import isFormCheckingValidity from './library/is-form-checking-validity.js';
 import {
@@ -559,7 +559,7 @@ export default class TagsInput extends LitElement {
 
   #invalidEvent?: Event;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, tagsInputStrings);
 
   #tags = new TagsController(this, {
     input: () => this.#inputElementRef.value,

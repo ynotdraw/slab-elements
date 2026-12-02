@@ -22,7 +22,7 @@ import styles from './number.styles.js';
 import afterReflection from './library/after-reflection.js';
 import isComposing from './library/is-composing.js';
 import NumberFormat from './library/number-format.js';
-import StringsController, { langOf } from './library/strings.js';
+import StringsController, { langOf, numberStrings } from './library/strings.js';
 
 /**
  * A number field with no visual styles, around a native `<input type=number>`,
@@ -641,7 +641,7 @@ export default class NumberField extends LitElement {
 
   #numberFormatCache?: NumberFormat;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, numberStrings);
 
   get #isDisabled() {
     return this.disabled || this.isFormDisabled;
