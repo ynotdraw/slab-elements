@@ -599,3 +599,180 @@ test(
     expect(order).toStrictEqual(['Two', 'One']);
   },
 );
+
+// The items' labels in each list, in order.
+function getLists(page: import('@playwright/test').Page) {
+  return page
+    .locator('slab-sortable-list')
+    .evaluateAll((elements) =>
+      (elements as SortableList[]).map((element) =>
+        element.items.map(({ label }) => label),
+      ),
+    );
+}
+
+test(
+  'moves an item to another list through a view transition, and puts it back after one',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-sortable-list-item {
+              view-transition-name: match-element;
+            }
+          </style>
+
+          <slab-sortable-list label="To do" group="board">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board"></slab-sortable-list>`,
+    );
+
+    const handle = page.getByRole('button', { name: 'Reorder One' });
+
+    await handle.focus();
+    await page.keyboard.press('Space');
+
+    // Focus leaves in the same task as the move.
+    await handle.evaluate((element) => {
+      element.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          key: 'ArrowRight',
+        }),
+      );
+
+      (element as HTMLElement).blur();
+    });
+
+    await expect.poll(() => getLists(page)).toStrictEqual([['One'], []]);
+  },
+);
+
+test(
+  'drops an item dragged to another list after a move that is waiting on its view transition',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-sortable-list-item {
+              view-transition-name: match-element;
+            }
+          </style>
+
+          <div style="display: flex; gap: 2rem">
+            <slab-sortable-list label="To do" group="board" style="flex: 1">
+              <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+            </slab-sortable-list>
+            <slab-sortable-list label="Done" group="board" style="flex: 1">
+              <slab-sortable-list-item label="Two">Two</slab-sortable-list-item>
+            </slab-sortable-list>
+          </div>`,
+    );
+
+    await page.evaluate(recordAnnouncements);
+
+    // Synthetic, so the move and the drop come in the same task. The capture
+    // is never really taken, so "lostpointercapture" is dispatched too.
+    await page
+      .locator('slab-sortable-list-item')
+      .first()
+      .evaluate((item) => {
+        const handle = item.shadowRoot?.querySelector('[part~="handle"]');
+        const done = document.querySelectorAll('slab-sortable-list')[1];
+
+        const { bottom, left } = done?.getBoundingClientRect() ?? {
+          bottom: 0,
+          left: 0,
+        };
+
+        const dispatch = (target: Element | null | undefined, type: string) => {
+          target?.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              button: 0,
+              clientX: left + 10,
+              clientY: bottom - 2,
+              composed: true,
+              isPrimary: true,
+              pointerId: 1,
+            }),
+          );
+        };
+
+        // `setPointerCapture()` throws for a pointer that isn't down.
+        Object.defineProperty(item, 'setPointerCapture', {
+          value: Function.prototype,
+        });
+
+        dispatch(handle, 'pointerdown');
+        dispatch(item, 'pointermove');
+        dispatch(item, 'lostpointercapture');
+      });
+
+    await expect.poll(() => getLists(page)).toStrictEqual([[], ['Two', 'One']]);
+
+    await expect
+      .poll(() => page.evaluate(getAnnouncements))
+      .toStrictEqual(['One dropped at position 2 of 2']);
+  },
+);
+
+test(
+  'trades items only with the lists in its group that are on the page, in page order',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="To do" group="board">
+            <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+          </slab-sortable-list>
+          <slab-sortable-list label="Done" group="board"></slab-sortable-list>`,
+    );
+
+    await page.evaluate(() => {
+      const [first, last] = document.querySelectorAll('slab-sortable-list');
+
+      // Added after the others, but before them on the page.
+      const backlog = document.createElement('slab-sortable-list');
+      backlog.label = 'Backlog';
+      backlog.group = 'board';
+      first?.before(backlog);
+
+      // Gone from the page.
+      last?.remove();
+    });
+
+    await page.getByRole('button', { name: 'Reorder One' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space');
+
+    expect(await getLists(page)).toStrictEqual([['One'], []]);
+  },
+);
+
+test(
+  'describes each handle with how to move its item to another list in its group',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="To do" group="board">
+          <slab-sortable-list-item label="One">One</slab-sortable-list-item>
+        </slab-sortable-list>`,
+    );
+
+    await expect(
+      page.getByRole('button', { name: 'Reorder One' }),
+    ).toHaveAccessibleDescription(
+      'Press Space to pick it up. Then use the up and down arrow keys to move it, the left and right arrow keys to move it to another list, Space to drop it, and Escape to cancel.',
+    );
+  },
+);

@@ -89,9 +89,16 @@ export interface Strings {
     position: number,
     total: number,
   ) => string;
+  sortableListGroupInstructions: string;
   sortableListHandle: (label: string) => string;
   sortableListInstructions: string;
   sortableListMoved: (label: string, position: number, total: number) => string;
+  sortableListMovedToList: (
+    label: string,
+    list: string,
+    position: number,
+    total: number,
+  ) => string;
   stepsComplete: string;
   tableSelectAll: string;
   tableSelectRow: (row: string) => string;
@@ -182,11 +189,15 @@ const english: Strings = {
     `${label} dropped at position ${position} of ${total}`,
   sortableListGrabbed: (label, position, total) =>
     `${label} picked up at position ${position} of ${total}`,
+  sortableListGroupInstructions:
+    'Press Space to pick it up. Then use the up and down arrow keys to move it, the left and right arrow keys to move it to another list, Space to drop it, and Escape to cancel.',
   sortableListHandle: (label) => `Reorder ${label}`,
   sortableListInstructions:
     'Press Space to pick it up. Then use the arrow keys to move it, Space to drop it, and Escape to cancel.',
   sortableListMoved: (label, position, total) =>
     `${label} moved to position ${position} of ${total}`,
+  sortableListMovedToList: (label, list, position, total) =>
+    `${label} moved to ${list}, position ${position} of ${total}`,
   stepsComplete: 'Completed',
   tableSelectAll: 'Select all',
   tableSelectRow: (row) => `Select ${row}`,
