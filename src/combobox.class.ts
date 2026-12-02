@@ -13,7 +13,7 @@ import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import handleLabelClicks from './library/label-click.js';
-import StringsController from './library/strings.js';
+import StringsController, { comboboxStrings } from './library/strings.js';
 import assertSlot from './library/assert-slot.js';
 import afterReflection from './library/after-reflection.js';
 import assertCanShowPicker from './library/assert-can-show-picker.js';
@@ -888,7 +888,7 @@ export default class Combobox extends LitElement {
 
   #spacerBeforeElementRef = createRef<HTMLDivElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, comboboxStrings);
 
   #tags = new TagsController(this, {
     input: () => this.#inputElementRef.value,

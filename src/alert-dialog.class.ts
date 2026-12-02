@@ -8,7 +8,7 @@ import {
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import Dialog from './dialog.class.js';
-import StringsController from './library/strings.js';
+import StringsController, { alertDialogStrings } from './library/strings.js';
 import styles from './alert-dialog.styles.js';
 
 /**
@@ -164,7 +164,7 @@ export default class AlertDialog extends Dialog {
 
   #cancelElementRef = createRef<HTMLButtonElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, alertDialogStrings);
 
   #onCancelClick = () => {
     this.close('');

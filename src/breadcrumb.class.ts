@@ -7,7 +7,7 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import slab from './library/version.js';
-import StringsController from './library/strings.js';
+import StringsController, { breadcrumbStrings } from './library/strings.js';
 import styles from './breadcrumb.styles.js';
 
 /**
@@ -119,7 +119,7 @@ export default class Breadcrumb extends LitElement {
 
   #observer = new MutationObserver(this.#assign.bind(this));
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, breadcrumbStrings);
 
   #onSlotChange = () => {
     this.#assign();

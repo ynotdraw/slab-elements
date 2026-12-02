@@ -10,7 +10,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import slab from './library/version.js';
-import StringsController from './library/strings.js';
+import StringsController, { carouselStrings } from './library/strings.js';
 import required from './library/required.js';
 import styles from './carousel.styles.js';
 
@@ -351,7 +351,7 @@ export default class Carousel extends LitElement {
 
   #slidesElementRef = createRef<HTMLDivElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, carouselStrings);
 
   get #isFirst() {
     return !this.loop && this.index === 0;

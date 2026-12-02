@@ -19,7 +19,10 @@ import {
   preventValidationBubble,
 } from './library/validation-bubble.js';
 import required from './library/required.js';
-import StringsController, { langOf } from './library/strings.js';
+import StringsController, {
+  langOf,
+  dateTimeFieldStrings,
+} from './library/strings.js';
 import styles from './date-time-field.styles.js';
 import afterReflection from './library/after-reflection.js';
 
@@ -801,7 +804,7 @@ export default class DateTimeField extends LitElement {
 
   #selectElementRef = createRef<HTMLSelectElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, dateTimeFieldStrings);
 
   get #isDisabled() {
     return this.disabled || this.isFormDisabled;

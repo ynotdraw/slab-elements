@@ -10,7 +10,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
 import announce from './library/announce.js';
 import required from './library/required.js';
-import StringsController from './library/strings.js';
+import StringsController, { draggableStrings } from './library/strings.js';
 import registry, {
   createDataTransfer,
   type DropZoneHandle,
@@ -292,7 +292,7 @@ export default class Draggable extends LitElement {
   // A press on the handle that hasn't gone far enough to be a drag yet.
   #press?: Press;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, draggableStrings);
 
   #translateRule?: CSSStyleRule;
 

@@ -19,7 +19,7 @@ import CustomValidity from './library/custom-validity.js';
 import handleLabelClicks from './library/label-click.js';
 import required from './library/required.js';
 import RovingTabindex from './library/roving-tabindex.js';
-import StringsController from './library/strings.js';
+import StringsController, { colorPickerStrings } from './library/strings.js';
 import styles from './color-picker.styles.js';
 
 type Control = 'alpha' | 'area' | 'hue';
@@ -699,7 +699,7 @@ export default class ColorPicker extends LitElement {
     orientation: () => 'both',
   });
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, colorPickerStrings);
 
   get #isDisabled() {
     return this.disabled || this.isFormDisabled;

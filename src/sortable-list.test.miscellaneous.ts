@@ -629,6 +629,8 @@ test(
           <slab-sortable-list label="Done" group="board"></slab-sortable-list>`,
     );
 
+    await page.evaluate(recordAnnouncements);
+
     const handle = page.getByRole('button', { name: 'Reorder One' });
 
     await handle.focus();
@@ -648,7 +650,17 @@ test(
       (element as HTMLElement).blur();
     });
 
-    await expect.poll(() => getLists(page)).toStrictEqual([['One'], []]);
+    // Until it's back, it's where it started, so that alone doesn't tell
+    // it was put back.
+    await expect
+      .poll(() => page.evaluate(getAnnouncements))
+      .toStrictEqual([
+        'One picked up at position 1 of 1',
+        'One moved to Done, position 1 of 1',
+        'Reorder canceled. One is back at position 1 of 1',
+      ]);
+
+    expect(await getLists(page)).toStrictEqual([['One'], []]);
   },
 );
 

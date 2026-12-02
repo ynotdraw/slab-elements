@@ -8,7 +8,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import slab from './library/version.js';
-import StringsController from './library/strings.js';
+import StringsController, { stepsStrings } from './library/strings.js';
 import ListItemSlots from './library/list-item-slots.js';
 import required from './library/required.js';
 import Step from './steps.step.class.js';
@@ -159,7 +159,7 @@ export default class Steps extends LitElement {
 
   #listItemSlots = new ListItemSlots(this);
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, stepsStrings);
 
   // A Step whose definition loads after its Steps' upgrades in place, and an
   // upgrade isn't a change to Steps' child list.

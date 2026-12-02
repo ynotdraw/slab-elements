@@ -7,7 +7,7 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
-import StringsController from './library/strings.js';
+import StringsController, { tableStrings } from './library/strings.js';
 import TableBody from './table.body.class.js';
 import TableColumnHeader from './table.column-header.class.js';
 import TableHead from './table.head.class.js';
@@ -191,7 +191,7 @@ export default class Table extends LitElement {
     this.requestUpdate();
   });
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, tableStrings);
 
   // Its own body rows, in order.
   get #bodyRows() {

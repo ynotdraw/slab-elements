@@ -8,7 +8,9 @@ import {
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
 import required from './library/required.js';
-import StringsController from './library/strings.js';
+import StringsController, {
+  sortableListItemStrings,
+} from './library/strings.js';
 import styles from './sortable-list.item.styles.js';
 
 /**
@@ -134,7 +136,7 @@ export default class SortableListItem extends LitElement {
 
   #internals = this.attachInternals();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, sortableListItemStrings);
 
   // iOS Safari can scroll the page during a drag despite `touch-action:
   // none`, unless the touch itself is canceled.

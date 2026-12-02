@@ -11,7 +11,10 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import Calendar from './calendar.class.js';
 import DateField from './date-field.class.js';
 import afterReflection from './library/after-reflection.js';
-import StringsController, { langOf } from './library/strings.js';
+import StringsController, {
+  langOf,
+  datePickerStrings,
+} from './library/strings.js';
 import styles from './date-picker.styles.js';
 import assertCanShowPicker from './library/assert-can-show-picker.js';
 import scopedRegistry from './library/scoped-registry.js';
@@ -337,7 +340,7 @@ export default class DatePicker extends DateField {
 
   #popoverElementRef = createRef<HTMLDivElement>();
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, datePickerStrings);
 
   get #isButtonDisabled() {
     return this.disabled || this.isDisabledByForm || this.readonly;

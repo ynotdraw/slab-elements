@@ -4,6 +4,10 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 // page button's name. Each one an element shows can also be set on the
 // element, through an attribute or a property, which wins over these.
 //
+// The English ones are kept in a table for each element rather than one for
+// all of them, so an element bundles only its own: an app that imports one
+// element doesn't ship every other element's words.
+//
 // English is built in. Other languages are registered with `registerStrings()`
 // from "slab-elements/strings.js", and an element picks the table for the
 // nearest `lang`, the way Calendar picks its `Intl` locale: "fr-CA" first,
@@ -109,7 +113,7 @@ export interface Strings {
   tagsInputRemoved: (text: string) => string;
 }
 
-const english: Strings = {
+export const activeItemStrings = {
   activeItem: (text, { checked, expanded, selected }) =>
     [
       text,
@@ -120,14 +124,29 @@ const english: Strings = {
     ]
       .filter(Boolean)
       .join(', '),
-  alertDialogCancel: 'Cancel',
+} satisfies Partial<Strings>;
+
+export const alertStrings = {
   alertDismiss: 'Dismiss',
+} satisfies Partial<Strings>;
+
+export const alertDialogStrings = {
+  alertDialogCancel: 'Cancel',
+} satisfies Partial<Strings>;
+
+export const breadcrumbStrings = {
   breadcrumb: 'Breadcrumb',
+} satisfies Partial<Strings>;
+
+export const calendarStrings = {
   calendarNextMonth: 'Next month',
   calendarPreviousMonth: 'Previous month',
   calendarRangeSelected: (range) => `${range} selected`,
   calendarRangeStarted: (date) => `${date} starts the range. Pick its end.`,
   calendarSelected: (date) => `${date} selected`,
+} satisfies Partial<Strings>;
+
+export const carouselStrings = {
   carouselMarker: (index) => `Slide ${index + 1}`,
   carouselNext: 'Next slide',
   carouselPrevious: 'Previous slide',
@@ -135,6 +154,9 @@ const english: Strings = {
   carouselSlideRole: 'slide',
   carouselStart: 'Start slide rotation',
   carouselStop: 'Stop slide rotation',
+} satisfies Partial<Strings>;
+
+export const colorPickerStrings = {
   colorPickerAlpha: 'Alpha',
   colorPickerArea: 'Saturation and brightness',
   colorPickerBrightness: 'Brightness',
@@ -142,21 +164,48 @@ const english: Strings = {
   colorPickerHue: 'Hue',
   colorPickerSaturation: 'Saturation',
   colorPickerSwatches: 'Swatches',
+} satisfies Partial<Strings>;
+
+export const comboboxStrings = {
   comboboxRemove: (text) => `Remove ${text}`,
   comboboxRemoved: (text) => `${text} removed`,
   comboboxResults: (count) =>
     count === 0 ? 'No results' : count === 1 ? '1 result' : `${count} results`,
+} satisfies Partial<Strings>;
+
+export const commandPaletteStrings = {
   commandPaletteResults: (count) =>
     count === 0 ? 'No results' : count === 1 ? '1 result' : `${count} results`,
+} satisfies Partial<Strings>;
+
+export const copyButtonStrings = {
   copyButtonCopied: 'Copied',
   copyButtonFailed: "Couldn't copy",
+} satisfies Partial<Strings>;
+
+export const datePickerStrings = {
   datePickerButton: 'Choose date',
+} satisfies Partial<Strings>;
+
+export const dateRangeFieldStrings = {
   dateRangeFieldEnd: 'End',
   dateRangeFieldStart: 'Start',
+} satisfies Partial<Strings>;
+
+export const dateRangePickerStrings = {
   dateRangePickerButton: 'Choose dates',
+} satisfies Partial<Strings>;
+
+export const dateTimeFieldStrings = {
   dateTimeFieldTimeZone: 'Time zone',
+} satisfies Partial<Strings>;
+
+export const dateTimePickerStrings = {
   dateTimePickerButton: 'Choose date and time',
   dateTimePickerTime: 'Time',
+} satisfies Partial<Strings>;
+
+export const draggableStrings = {
   draggableCanceled: (label) => `Drag canceled. ${label} wasn't dropped`,
   draggableDropped: (label, target) => `${label} dropped on ${target}`,
   draggableGrabbed: (label) => `${label} picked up`,
@@ -166,6 +215,9 @@ const english: Strings = {
   draggableNoDropZones: (label) => `Nowhere to drop ${label}`,
   draggableOver: (label, target, position, total) =>
     `${label} over ${target}, ${position} of ${total}`,
+} satisfies Partial<Strings>;
+
+export const fileDropStrings = {
   fileDropAdded: (count) =>
     count === 1 ? '1 file added' : `${count} files added`,
   fileDropNotAccepted: (count) =>
@@ -173,16 +225,37 @@ const english: Strings = {
       ? "1 file isn't an accepted type"
       : `${count} files aren't an accepted type`,
   fileDropTooMany: 'Only one file can be added',
+} satisfies Partial<Strings>;
+
+export const numberStrings = {
   numberBadInput: 'Enter a number.',
+} satisfies Partial<Strings>;
+
+export const paginationStrings = {
   pagination: 'Pagination',
   paginationNext: 'Next',
   paginationPage: (page) => `Page ${page}`,
   paginationPrevious: 'Previous',
+} satisfies Partial<Strings>;
+
+export const passwordFieldStrings = {
   passwordFieldShow: 'Show password',
+} satisfies Partial<Strings>;
+
+export const pinInputStrings = {
   pinInputCharacter: (position, length) => `Character ${position} of ${length}`,
+} satisfies Partial<Strings>;
+
+export const rangeSliderStrings = {
   rangeSliderMaximum: 'Maximum',
   rangeSliderMinimum: 'Minimum',
+} satisfies Partial<Strings>;
+
+export const searchFieldStrings = {
   searchFieldClear: 'Clear search',
+} satisfies Partial<Strings>;
+
+export const sortableListStrings = {
   sortableListCanceled: (label, position, total) =>
     `Reorder canceled. ${label} is back at position ${position} of ${total}`,
   sortableListDropped: (label, position, total) =>
@@ -191,22 +264,37 @@ const english: Strings = {
     `${label} picked up at position ${position} of ${total}`,
   sortableListGroupInstructions:
     'Press Space to pick it up. Then use the up and down arrow keys to move it, the left and right arrow keys to move it to another list, Space to drop it, and Escape to cancel.',
-  sortableListHandle: (label) => `Reorder ${label}`,
   sortableListInstructions:
     'Press Space to pick it up. Then use the arrow keys to move it, Space to drop it, and Escape to cancel.',
   sortableListMoved: (label, position, total) =>
     `${label} moved to position ${position} of ${total}`,
   sortableListMovedToList: (label, list, position, total) =>
     `${label} moved to ${list}, position ${position} of ${total}`,
+} satisfies Partial<Strings>;
+
+export const sortableListItemStrings = {
+  sortableListHandle: (label) => `Reorder ${label}`,
+} satisfies Partial<Strings>;
+
+export const stepsStrings = {
   stepsComplete: 'Completed',
+} satisfies Partial<Strings>;
+
+export const tableStrings = {
   tableSelectAll: 'Select all',
   tableSelectRow: (row) => `Select ${row}`,
   tableSelection: 'Selection',
+} satisfies Partial<Strings>;
+
+export const tableColumnHeaderStrings = {
   tableSorted: (column, sort) => `Sorted by ${column}, ${sort}`,
+} satisfies Partial<Strings>;
+
+export const tagsInputStrings = {
   tagsInputAdded: (text) => `${text} added`,
   tagsInputRemove: (text) => `Remove ${text}`,
   tagsInputRemoved: (text) => `${text} removed`,
-};
+} satisfies Partial<Strings>;
 
 // Kept under a registered symbol rather than in this module, so more than one
 // copy of Slab on a page shares the tables registered with any of them.
@@ -254,8 +342,14 @@ export function langOf(element: Element) {
   return '';
 }
 
-/** The strings for an element, from the table for its nearest `lang`. */
-export function stringsFor(element: Element): Strings {
+/**
+ * The strings for an element, from the table for its nearest `lang`, and from
+ * `english`, its own English ones, for any that table leaves out.
+ */
+export function stringsFor<T extends Partial<Strings>>(
+  element: Element,
+  english: T,
+): T {
   const lang = langOf(element);
   const [language] = lang.split('-', 1);
 
@@ -268,11 +362,14 @@ export function stringsFor(element: Element): Strings {
 
 /**
  * Gives its host the strings for its nearest `lang`, and renders it again when
- * a table is registered.
+ * a table is registered. `english` is the host's own English strings, such as
+ * `alertStrings`.
  */
-export default class StringsController implements ReactiveController {
-  get value(): Strings {
-    return stringsFor(this.#host);
+export default class StringsController<
+  T extends Partial<Strings>,
+> implements ReactiveController {
+  get value(): T {
+    return stringsFor(this.#host, this.#english);
   }
 
   hostConnected() {
@@ -283,10 +380,13 @@ export default class StringsController implements ReactiveController {
     globalThis.removeEventListener('slab-strings-change', this.#onChange);
   }
 
-  constructor(host: ReactiveControllerHost & Element) {
+  constructor(host: ReactiveControllerHost & Element, english: T) {
     this.#host = host;
+    this.#english = english;
     host.addController(this);
   }
+
+  #english: T;
 
   #host: ReactiveControllerHost & Element;
 

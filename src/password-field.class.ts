@@ -12,7 +12,7 @@ import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import handleLabelClicks from './library/label-click.js';
-import StringsController from './library/strings.js';
+import StringsController, { passwordFieldStrings } from './library/strings.js';
 import isFormCheckingValidity from './library/is-form-checking-validity.js';
 import {
   isInvalidCancelled,
@@ -653,7 +653,7 @@ export default class PasswordField extends LitElement {
 
   #invalidEvent?: Event;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, passwordFieldStrings);
 
   get #isDisabled() {
     return this.disabled || this.isFormDisabled;

@@ -11,9 +11,8 @@ import { expect, test } from '../playwright/test.js';
 // Raise a budget on purpose, in the same pull request as what needs it.
 const budget = {
   // Combobox, the largest, was about 15 KB when this was written, and about
-  // 18 KB once Draggable and Sortable List's groups had added their English
-  // strings, which every element carries.
-  element: 19_000,
+  // 17 KB once each element carried only its own English strings.
+  element: 18_000,
 
   // Every element together, sharing what they share. About 89 KB for 79
   // elements when this was written, so a new element may need it raised.

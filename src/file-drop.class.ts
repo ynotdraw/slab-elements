@@ -21,7 +21,7 @@ import required from './library/required.js';
 import styles from './file-drop.styles.js';
 import afterReflection from './library/after-reflection.js';
 import announce from './library/announce.js';
-import StringsController from './library/strings.js';
+import StringsController, { fileDropStrings } from './library/strings.js';
 
 /**
  * A file input with no visual styles that files can also be dropped onto,
@@ -522,7 +522,7 @@ export default class FileDrop extends LitElement {
 
   #invalidEvent?: Event;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, fileDropStrings);
 
   get #isDisabled() {
     return this.disabled || this.isFormDisabled;

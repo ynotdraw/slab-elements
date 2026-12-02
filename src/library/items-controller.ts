@@ -1,6 +1,6 @@
 import { type ReactiveController, type ReactiveControllerHost } from 'lit';
 import announce from './announce.js';
-import { stringsFor } from './strings.js';
+import { activeItemStrings, stringsFor } from './strings.js';
 
 export type ItemsControllerHost = ReactiveControllerHost &
   HTMLElement & { renderRoot: HTMLElement | DocumentFragment };
@@ -489,7 +489,7 @@ export default class ItemsController<
         const expanded = item.getAttribute('aria-expanded');
 
         announce(
-          stringsFor(this.#host).activeItem(item.text, {
+          stringsFor(this.#host, activeItemStrings).activeItem(item.text, {
             checked: item.getAttribute('aria-checked') === 'true',
             expanded: expanded === null ? undefined : expanded === 'true',
             selected: selected === true,

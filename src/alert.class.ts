@@ -7,7 +7,7 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
-import StringsController from './library/strings.js';
+import StringsController, { alertStrings } from './library/strings.js';
 import styles from './alert.styles.js';
 
 /**
@@ -101,7 +101,7 @@ export default class Alert extends LitElement {
   // A weak reference so a removed element can be collected.
   #previouslyFocused?: WeakRef<HTMLElement>;
 
-  #strings = new StringsController(this);
+  #strings = new StringsController(this, alertStrings);
 
   // Hidden rather than removed. Removing it would pull it out from under
   // whatever rendered it. And a hidden alert is still on the page, so it can
