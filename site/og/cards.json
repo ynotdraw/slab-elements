@@ -394,6 +394,11 @@
     "eyebrow": "What's new",
     "heading": "1.2.0"
   },
+  "releases/1.3.0": {
+    "description": "Date Time Picker, drag and drop beyond reordering with Draggable and Drop Zone, Sortable Lists that trade items, and smaller bundles.",
+    "eyebrow": "What's new",
+    "heading": "1.3.0"
+  },
   "showcase": {
     "description": "The same headless Slab elements under completely different designs. Each theme is one stylesheet of ::part() and :state() selectors.",
     "eyebrow": "Showcase",

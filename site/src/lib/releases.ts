@@ -158,6 +158,165 @@ export interface Announcement {
 
 export const announcements: Announcement[] = [
   {
+    version: '1.3.0',
+    summary:
+      'Date Time Picker, drag and drop beyond reordering with Draggable and Drop Zone, Sortable Lists that trade items, and smaller bundles.',
+    intro:
+      "1.3.0 brings drag and drop beyond reordering, and a picker for a date and a time. Date Time Picker opens a Calendar and a time input from a Date Time Field, so a day and then a time can be picked in one go. Draggable and Drop Zone drag anything onto anything, such as a card from one column of a board to the next, with a mouse, a finger or the keyboard, and dispatch the drag events native drag and drop does however the drag is made. Sortable Lists with the same `group` trade items, each element now ships only its own English strings, and the docs' search finds every row of every API table. It's a minor release, so nothing needs changing.",
+    tldr: {
+      points: [
+        'Date Time Picker is Date Time Field with a button that opens a Calendar and a time input, and stays open after a day is picked so a time can follow.',
+        'Draggable and Drop Zone drag something onto a place that takes it, by its handle with a mouse or a finger, or with Space, Enter and the arrow keys.',
+        'However the drag is made, they dispatch "dragstart", "dragenter", "dragover", "dragleave", "drop" and "dragend" as `DragEvent`s with a `DataTransfer`, so one "drop" listener covers them all.',
+        'A Drop Zone takes what matches its `accept`, native drags from other windows too, and has `:state(droppable)` and `:state(over)` to show where things can go.',
+        'Sortable Lists with the same `group` trade items, by dragging or with Left Arrow and Right Arrow, and both lists dispatch "change".',
+        'Each element bundles only its own English strings, so an app ships about 1 KB less, gzipped, for each element it imports.',
+        "The docs' search finds every attribute, property, method, event, slot, part and state, and the release notes.",
+        "Nothing to change: it's all additions.",
+      ],
+      additions: [
+        {
+          title: 'Sortable List groups',
+          href: 'components/sortable-list/',
+          text: 'Give Sortable Lists the same `group` and an item dragged over another list moves there, landing where the pointer is. Left Arrow and Right Arrow move a picked up item to the previous or next list, and screenreaders hear "Walls moved to Done, position 1 of 2".',
+        },
+        {
+          title: 'Native drags, from anywhere',
+          href: 'components/draggable/',
+          text: 'Drop Zones take native drags from outside Slab, such as a link or some text from another window, by the same `accept`, so the same "drop" listener handles them. Files are still for File Drop.',
+        },
+        {
+          title: 'Smaller bundles',
+          href: 'get-started/#size',
+          text: "Every element used to bundle every element's English strings. Now each has only its own, so Combobox, for one, is about 940 bytes smaller gzipped. `registerStrings()` and the `Strings` type are unchanged.",
+        },
+        {
+          title: 'Search the API',
+          href: 'components/',
+          text: 'Ctrl+K, Command+K or "/" opens the search, which now finds each attribute, property, method, event, slot, part and state, such as `showModal()` or `:state(open)`, beside its element, and each release.',
+        },
+      ],
+      fixes: [],
+      checks: [],
+      spotlights: [
+        {
+          id: 'drag-and-drop',
+          title: "Drag and drop, however it's done",
+          lede: 'Native drag and drop is a `draggable` attribute and a few events, but only for a mouse. It does nothing for the keyboard, its support on touch screens varies, and Firefox won\'t start a drag from a `<button>`. Draggable and Drop Zone keep the native events and make the rest work. A Draggable is picked up by its handle with a mouse, a finger, or Space and the arrow keys, and every way of dragging dispatches the same `DragEvent`s, with a `DataTransfer` you fill in "dragstart" and read in "drop". Neither element moves anything, as native drag and drop doesn\'t, so what a drop means stays yours.',
+          before: {
+            label: '1.2: native drag and drop, for a mouse',
+            lang: 'html',
+            code: `<div draggable="true" id="footings">Footings</div>
+<div id="done">Done</div>
+
+<script type="module">
+  const card = document.querySelector('#footings');
+  const done = document.querySelector('#done');
+
+  card.addEventListener('dragstart', (event) => {
+    event.dataTransfer.setData('application/x-task', card.id);
+  });
+
+  done.addEventListener('dragover', (event) => event.preventDefault());
+
+  done.addEventListener('drop', (event) => {
+    const id = event.dataTransfer.getData('application/x-task');
+    done.append(document.getElementById(id));
+  });
+
+  // …and a keyboard, touch screens and screenreaders are yours to do.
+</script>`,
+          },
+          after: {
+            label: '1.3: the same events, from every way of dragging',
+            lang: 'html',
+            code: `<slab-draggable id="footings" label="Footings">Footings</slab-draggable>
+<slab-drop-zone accept="application/x-task" label="Done"></slab-drop-zone>
+
+<script type="module">
+  const card = document.querySelector('#footings');
+  const done = document.querySelector('slab-drop-zone');
+
+  card.addEventListener('dragstart', (event) => {
+    event.dataTransfer.setData('application/x-task', card.id);
+  });
+
+  done.addEventListener('drop', (event) => {
+    const id = event.dataTransfer.getData('application/x-task');
+    done.append(document.getElementById(id));
+  });
+</script>`,
+          },
+          examples: [
+            {
+              title: 'Lists that trade items',
+              wide: true,
+              text: 'Sortable Lists with the same `group` move items between them by themselves, and still put them in order. With the keyboard, Left Arrow and Right Arrow change lists.',
+              example: `<div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))">
+  <slab-styled-sortable-list group="pours" label="This week" style="min-block-size: 8rem">
+    <slab-styled-sortable-list-item label="Footings">Footings</slab-styled-sortable-list-item>
+    <slab-styled-sortable-list-item label="Walls">Walls</slab-styled-sortable-list-item>
+  </slab-styled-sortable-list>
+  <slab-styled-sortable-list group="pours" label="Next week" style="min-block-size: 8rem">
+    <slab-styled-sortable-list-item label="Driveway">Driveway</slab-styled-sortable-list-item>
+  </slab-styled-sortable-list>
+</div>`,
+            },
+            {
+              title: 'Only what fits',
+              text: "A Drop Zone takes a drop only of what matches its `accept`, and of anything when it's unset. While something it takes is dragged, it's `:state(droppable)`, so the places it can go stand out, and `:state(over)` while it's over it.",
+              code: {
+                label: 'index.html',
+                lang: 'html',
+                code: `<slab-drop-zone accept="application/x-task, text/uri-list" label="Archive">
+</slab-drop-zone>
+
+<style>
+  slab-drop-zone:state(droppable) {
+    outline: 2px dashed;
+  }
+
+  slab-drop-zone:state(over) {
+    background: lightyellow;
+  }
+</style>`,
+              },
+            },
+            {
+              title: 'Was it dropped?',
+              text: 'Each Drop Zone\'s `drop-effect`, "move" to start, becomes the drag\'s `dropEffect`, so "dragend" says what happened, and "none" means it wasn\'t dropped at all, or was canceled with Escape.',
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `card.addEventListener('dragend', (event) => {
+  if (event.dataTransfer.dropEffect === 'none') {
+    console.log('Footings stayed where it was.');
+  }
+});`,
+              },
+            },
+          ],
+          href: 'components/draggable/',
+          more: 'Read about Draggable and Drop Zone',
+        },
+      ],
+    },
+    highlights: [
+      {
+        component: 'date-time-picker',
+        title: 'Date Time Picker',
+        wide: true,
+        text: 'Date Time Field, with a button that opens a Calendar and a native time input in a popover. Picking a day keeps the time and the picker open, so a time can follow, and `months`, `week-start` and `isDateUnavailable` work as on Date Picker.',
+      },
+      {
+        component: 'draggable',
+        title: 'Draggable and Drop Zone',
+        wide: true,
+        text: 'A Draggable is dragged by its handle, with a mouse, a finger or the keyboard, onto a Drop Zone that takes what matches its `accept`. Both dispatch native drag events, and what a drop means is up to the page, which here moves the card to the column.',
+      },
+    ],
+  },
+  {
     version: '1.2.0',
     summary:
       'Date Time Field with time zones, row selection in Table, currency and unit formats in Number, unavailable days in Calendar, and class-only imports.',

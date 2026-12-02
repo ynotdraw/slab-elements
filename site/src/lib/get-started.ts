@@ -229,7 +229,7 @@ customElements.define('acme-tab-panel', Panel);`,
       label: 'main.js',
       lang: 'js',
     },
-    coda: 'Register the parts too, since a class module registers none of them. Elements find their parts by class rather than by tag, so any names work. Date Picker and Date Range Picker render a Calendar in their shadow roots, from a registry of their own in browsers with scoped registries: Chrome 146, Safari 26 and Firefox 159. In older ones, register Calendar from `slab-elements/calendar.class.js` as `slab-calendar` too.',
+    coda: 'Register the parts too, since a class module registers none of them. Elements find their parts by class rather than by tag, so any names work. Date Picker, Date Range Picker and Date Time Picker render a Calendar in their shadow roots, from a registry of their own in browsers with scoped registries: Chrome 146, Safari 26 and Firefox 159. In older ones, register Calendar from `slab-elements/calendar.class.js` as `slab-calendar` too.',
   },
   {
     id: 'words',
