@@ -47,6 +47,8 @@ export interface Strings {
   dateRangeFieldStart: string;
   dateRangePickerButton: string;
   dateTimeFieldTimeZone: string;
+  dateTimePickerButton: string;
+  dateTimePickerTime: string;
   draggableCanceled: (label: string) => string;
   draggableDropped: (label: string, target: string) => string;
   draggableGrabbed: (label: string) => string;
@@ -146,6 +148,8 @@ const english: Strings = {
   dateRangeFieldStart: 'Start',
   dateRangePickerButton: 'Choose dates',
   dateTimeFieldTimeZone: 'Time zone',
+  dateTimePickerButton: 'Choose date and time',
+  dateTimePickerTime: 'Time',
   draggableCanceled: (label) => `Drag canceled. ${label} wasn't dropped`,
   draggableDropped: (label, target) => `${label} dropped on ${target}`,
   draggableGrabbed: (label) => `${label} picked up`,

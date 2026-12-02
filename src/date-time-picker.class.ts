@@ -1,0 +1,565 @@
+import {
+  html,
+  type CSSResultGroup,
+  type CSSResultOrNative,
+  type PropertyValues,
+  type TemplateResult,
+} from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { createRef, ref } from 'lit/directives/ref.js';
+import Calendar from './calendar.class.js';
+import DateTimeField from './date-time-field.class.js';
+import afterReflection from './library/after-reflection.js';
+import StringsController, { langOf } from './library/strings.js';
+import styles from './date-time-picker.styles.js';
+import assertCanShowPicker from './library/assert-can-show-picker.js';
+import scopedRegistry from './library/scoped-registry.js';
+
+// Its Calendar is in a registry of its own where the browser supports that,
+// so it works when `slab-calendar` isn't registered, as with a class-only
+// import, or is another version's.
+const calendarRegistry = scopedRegistry({ 'slab-calendar': Calendar });
+
+// "yyyy-mm-dd" from "yyyy-mm-ddThh:mm", or an empty string from one.
+function dateOf(dateTime: string) {
+  return dateTime.split('T', 1).join('');
+}
+
+// "hh:mm", with ":ss" and ".sss" when it has them, from "yyyy-mm-ddThh:mm",
+// or an empty string from an empty one.
+function timeOf(dateTime: string) {
+  return dateTime.split('T', 2)[1] ?? '';
+}
+
+/**
+ * A date and time picker with no visual styles: a Date Time Field, with a
+ * button beside its input that opens a Calendar and a time input in a popover,
+ * as Date Picker does for a date.
+ *
+ * It's Date Time Field, so everything a Date Time Field does it does too: the
+ * native `<input type="datetime-local">` to type into, its value, its time
+ * zone select, `min`, `max`, `step`, `required`, validity, and taking part in
+ * a form. Only the picker is different. The browser's own is hidden where it
+ * can be, and a Calendar and a native `<input type="time">` are used instead,
+ * so the picker is the same in every browser and can be styled. Firefox keeps
+ * an icon of its own in the input, which can't be hidden.
+ *
+ * The button opens and closes a non-modal `role="dialog"`, named by the
+ * field's label, with a Calendar and a time input in it. The button says
+ * "Choose date and time" unless `button-label` is set, and is `aria-expanded`
+ * while the picker is open. Alt+ArrowDown in the input opens it too. Opening
+ * it focuses the selected day, or else today, kept between the days of `min`
+ * and `max`.
+ *
+ * Picking a day sets the value's date and keeps its time, or takes the time
+ * input's, or midnight when that's empty too. Changing the time sets the
+ * value's time once there's a day, as a native datetime-local input has no
+ * value until it has both. Each dispatches "input" and "change" as typing
+ * does. The picker stays open, so a day and then a time can be picked, and
+ * Escape and a click outside close it, the way a native popover closes.
+ * Focus goes back to the button when it closes from inside.
+ *
+ * `week-start`, `months` and `isDateUnavailable` are passed to the Calendar,
+ * and so are the days of `min` and `max`, so days outside them can't be
+ * picked. A time outside them on the first or last day can, and is a
+ * `rangeUnderflow` or `rangeOverflow`, as on the input. `step` is passed to
+ * the time input. The Calendar's language is the field's nearest `lang`.
+ *
+ * `open` reflects whether the picker is open, and setting it opens or closes
+ * the picker, as `showPicker()` and `hidePicker()` do.
+ *
+ * Style the field through Date Time Field's parts and states, the button
+ * through `::part(button)` and `:host([open])`, the popover through
+ * `::part(popover)`, the time input through `::part(time)`, and the Calendar
+ * through its own parts, which are exported with the same names.
+ *
+ * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
+ * @attr {HTMLInputElement['autocomplete']} [autocomplete] - What the browser may fill it with, as a native input's `autocomplete` says.
+ * @attr {string} [button-label] - The button's text and so its accessible name. "Choose date and time" in English when unset.
+ * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
+ * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
+ * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
+ * @attr {string} [max] - The latest date and time allowed, as "yyyy-mm-ddThh:mm".
+ * @attr {string} [min] - The earliest date and time allowed, as "yyyy-mm-ddThh:mm". Also where `step` counts from.
+ * @attr {number} [months=1] - How many months the Calendar shows side by side.
+ * @attr {string} [name=''] - The name its value is submitted under, as a native control's `name`.
+ * @attr {boolean} [open=false] - Whether the picker is open, however it got there or went away. Setting it opens or closes the picker.
+ * @attr {boolean} [readonly=false] - Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted.
+ * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
+ * @attr {string} [step] - In seconds, or "any". 60 when unset, so there's no seconds to fill in. Counted from `min` when there is one.
+ * @attr {string} [time-label] - The time input's label, and so its accessible name. "Time" in English when unset.
+ * @attr {string} [time-zone] - An IANA time zone name, such as "America/New_York". The browser's own when unset, and when it's a time zone the browser doesn't know. Like `value`, the attribute is the default and the property is the current one, so the attribute doesn't change as the person picks another.
+ * @attr {string} [time-zone-label] - The select's label, and so its accessible name along with `label`. "Time zone" in English when unset.
+ * @attr {string} [time-zone-name] - The name the time zone is submitted under. It isn't submitted when unset, as a native select without a `name` isn't.
+ * @attr {string} [time-zones] - The time zones to choose from, as space-separated IANA names, in the order they're listed. Every time zone the browser knows when unset. The current one is always listed, even when it isn't one of these.
+ * @attr {string} [value=''] - A "yyyy-mm-ddThh:mm" string, with ":ss" and ".sss" when it has them. Like a native input, the attribute is the default value and the property is the current one, so the attribute doesn't change as the field is edited.
+ * @attr {number} [week-start=0] - The day the Calendar's weeks start on, from 0 for Sunday to 6 for Saturday.
+ *
+ * @slot {Element | string} [description] - Text that describes it, such as a hint or what the validity message means. It's its accessible description.
+ * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
+ *
+ * @csspart button - Opens and closes the picker
+ * @csspart calendar - The Calendar in the popover
+ * @csspart control - The input and the button
+ * @csspart description - Text about the field, and its validity message when it has one
+ * @csspart fields - The input, and the select with its label
+ * @csspart input - The input
+ * @csspart label - The label
+ * @csspart popover - The popover the Calendar and the time input are in
+ * @csspart time - The time input
+ * @csspart time-field - The time input and its label
+ * @csspart time-label - The time input's label
+ * @csspart time-zone - The time zone select
+ * @csspart time-zone-field - The select and its label
+ * @csspart time-zone-label - The select's label
+ * @csspart validity-message - The validity message, which says why the value is invalid
+ *
+ * @cssstate disabled - While it's disabled.
+ * @cssstate error - While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.
+ * @cssstate open - While it's open.
+ * @cssstate readonly - While it's read-only.
+ * @cssstate required - While it's required, for styles such as an asterisk.
+ *
+ * @fires {ToggleEvent} beforetoggle - Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed.
+ * @fires {Event} change - When the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it.
+ * @fires {Event} input - As the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it.
+ * @fires {Event} invalid - When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is.
+ * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
+ *
+ * @prop {string} defaultValue - The value it starts with, and goes back to when its form resets. It's the `value` attribute, as a native input's `defaultValue` is, so setting it sets the attribute, and `value` with it.
+ *
+ * @readonly
+ * @prop {HTMLFormElement | null} form - The form it belongs to, or `null`.
+ *
+ * @prop {(date: string) => boolean | undefined} isDateUnavailable - Whether a day can't be picked in the Calendar, from that day as "yyyy-mm-dd", for days such as weekends or ones already booked. It's passed to the Calendar. A day typed into the input isn't checked against it, as validity is the native input's.
+ *
+ * @readonly
+ * @prop {NodeList} labels - The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it.
+ *
+ * @readonly
+ * @prop {string} validationMessage - What's wrong, as the validity message says it: the message given to `setCustomValidity()` or `setValidity()`, or else the browser's own. Empty while it's valid.
+ *
+ * @readonly
+ * @prop {ValidityState} validity - Its `ValidityState`, as a native control's.
+ *
+ * @prop {Date | null} valueAsDate - The moment `value` is in `timeZone`, as a `Date`, or `null` when empty. A native datetime-local input's is always `null`, since it has no time zone. A time that happens twice, when clocks go back, is the earlier one, and a time that never happens, when they go forward, is moved forward by the gap. Setting it sets `value` to the `Date`'s wall-clock time in `timeZone`.
+ *
+ * @readonly
+ * @prop {boolean} willValidate - Whether its validity is checked when its form submits. It isn't while it's disabled or read-only.
+ *
+ * @method checkValidity - Whether its value is valid. Dispatches "invalid" when it isn't, as a native control's does.
+ * @returns boolean
+ *
+ * @method formDisabledCallback - Called by the browser when an ancestor `<fieldset>` is disabled or enabled. Not for calling yourself.
+ * @param {boolean} isDisabled
+ *
+ * @method formResetCallback - Called by the browser when its form resets. Not for calling yourself.
+ *
+ * @method formStateRestoreCallback - Called by the browser when it restores the value, such as after the back button. Not for calling yourself.
+ * @param {string | File | FormData | null} state
+ *
+ * @method hidePicker - Closes the picker.
+ *
+ * @method reportValidity - Whether its value is valid. When it isn't, dispatches "invalid" and shows the validity message, as a native control's does.
+ * @returns boolean
+ *
+ * @method resetValidityFeedback - Clears the validity feedback without changing `validity`.
+ *
+ * @method setCustomValidity - Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does.
+ * @param {string} message
+ *
+ * @method setValidity - Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`.
+ * @param {ValidityStateFlags} [flags]
+ * @param {string} [message]
+ *
+ * @method showPicker - Opens the picker and focuses the Calendar's tabbable day. As a native input's, it throws without a user gesture, or while it's disabled or read-only.
+ */
+export default class DateTimePicker extends DateTimeField {
+  static override shadowRootOptions: ShadowRootInit = {
+    ...DateTimeField.shadowRootOptions,
+    ...calendarRegistry.shadowRootOptions,
+  };
+
+  /**
+   * The button's text and so its accessible name. "Choose date and time" in
+   * English when unset.
+   */
+  @property({ attribute: 'button-label', reflect: true })
+  buttonLabel?: string;
+
+  /**
+   * Whether a day can't be picked in the Calendar, from that day as
+   * "yyyy-mm-dd", for days such as weekends or ones already booked. It's
+   * passed to the Calendar. A day typed into the input isn't checked against
+   * it, as validity is the native input's.
+   */
+  @property({ attribute: false })
+  isDateUnavailable?: (date: string) => boolean;
+
+  /**
+   * How many months the Calendar shows side by side.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  months = 1;
+
+  /**
+   * Whether the picker is open, however it got there or went away. Setting it
+   * opens or closes the picker.
+   */
+  @property({ reflect: true, type: Boolean })
+  open = false;
+
+  /**
+   * The time input's label, and so its accessible name. "Time" in English
+   * when unset.
+   */
+  @property({ attribute: 'time-label', reflect: true })
+  timeLabel?: string;
+
+  /**
+   * The day the Calendar's weeks start on, from 0 for Sunday to 6 for
+   * Saturday.
+   */
+  @property({
+    attribute: 'week-start',
+    reflect: true,
+    type: Number,
+    useDefault: true,
+  })
+  weekStart = 0;
+
+  override formDisabledCallback(isDisabled: boolean): void {
+    super.formDisabledCallback(isDisabled);
+
+    afterReflection(() => {
+      this.isDisabledByForm = isDisabled;
+    });
+  }
+
+  /**
+   * Closes the picker.
+   */
+  hidePicker(): void {
+    const popover = this.#popoverElementRef.value;
+
+    if (popover?.matches(':popover-open')) {
+      popover.hidePopover();
+    }
+  }
+
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected override renderControl(input: TemplateResult): TemplateResult {
+    return html`<div part="control" @keydown=${this.#onControlKeydown}>
+        <!-- The input and the button -->
+        ${input}
+
+        <button
+          aria-controls="popover"
+          aria-expanded=${this.open ? 'true' : 'false'}
+          aria-haspopup="dialog"
+          data-test="button"
+          part="button"
+          type="button"
+          ?disabled=${this.#isButtonDisabled}
+          ${ref(this.#buttonElementRef)}
+        >
+          <!-- Opens and closes the picker -->
+          ${this.buttonLabel ?? this.#strings.value.dateTimePickerButton}
+        </button>
+      </div>
+
+      <div
+        aria-label=${ifDefined(this.label)}
+        data-test="popover"
+        id="popover"
+        part="popover"
+        .popover=${'auto'}
+        role="dialog"
+        @beforetoggle=${this.#onPopoverBeforeToggle}
+        @toggle=${this.#onPopoverToggle}
+        ${ref(this.#popoverElementRef)}
+      >
+        <!-- The popover the Calendar and the time input are in -->
+        <slab-calendar
+          data-test="calendar"
+          exportparts="day, disabled, empty, grid, header, heading, month, month-heading, months, next, previous, selected, today, unavailable, weekday"
+          lang=${ifDefined(langOf(this) || undefined)}
+          max=${ifDefined(this.max && dateOf(this.max))}
+          min=${ifDefined(this.min && dateOf(this.min))}
+          months=${this.months}
+          part="calendar"
+          week-start=${this.weekStart}
+          .isDateUnavailable=${this.isDateUnavailable}
+          .value=${dateOf(this.value)}
+          @change=${this.#onCalendarChange}
+          ${ref(this.#calendarElementRef)}
+        ></slab-calendar>
+
+        <div part="time-field">
+          <!-- The time input and its label -->
+          <label for="time" part="time-label">
+            <!-- The time input's label -->
+            ${this.timeLabel ?? this.#strings.value.dateTimePickerTime}
+          </label>
+
+          <input
+            data-test="time"
+            id="time"
+            part="time"
+            type="time"
+            @change=${this.#onTimeChangeOrInput}
+            @input=${this.#onTimeChangeOrInput}
+            ${ref(this.#timeElementRef)}
+          />
+        </div>
+      </div>`;
+  }
+
+  /**
+   * Opens the picker and focuses the Calendar's tabbable day. As a native
+   * input's, it throws without a user gesture, or while it's disabled or
+   * read-only.
+   */
+  override showPicker(): void {
+    assertCanShowPicker({ isMutable: !this.#isButtonDisabled });
+    this.#showPicker();
+  }
+
+  override updated(changes: PropertyValues) {
+    super.updated(changes);
+
+    const button = this.#buttonElementRef.value;
+    const popover = this.#popoverElementRef.value;
+    const time = this.#timeElementRef.value;
+
+    // Set here rather than in the template because lit-analyzer doesn't know
+    // `popovertarget` reaches an element by reference. With it, the platform
+    // treats the button as part of the popover: a click on it toggles the
+    // popover rather than light dismiss closing it first, and focus goes back
+    // to it when the popover closes.
+    /* v8 ignore next 3 */
+    if (button && popover) {
+      button.popoverTargetElement = popover;
+    }
+
+    /* v8 ignore next 3 */
+    if (!time) {
+      return;
+    }
+
+    // Also set here rather than in the template: lit-analyzer types `step` as
+    // a number, and the platform also takes "any".
+    if (this.step === undefined) {
+      time.removeAttribute('step');
+    } else {
+      time.setAttribute('step', this.step);
+    }
+
+    // Only when the value changes, so a time picked before a day, which
+    // leaves the value empty, stays in the time input until a day is picked.
+    if (changes.has('value') && time.value !== timeOf(this.value)) {
+      time.value = timeOf(this.value);
+    }
+
+    // A picker left open can't be picked from once the field can't change.
+    if (this.#isButtonDisabled) {
+      this.hidePicker();
+    }
+
+    // The popover can't be opened before it's rendered, so an `open` set
+    // before then is acted on here.
+    if (changes.has('open')) {
+      if (this.open) {
+        this.#showPicker();
+      } else {
+        this.hidePicker();
+      }
+
+      // A disabled or readonly one stays closed, so `open` goes back to the
+      // popover's word for it.
+      this.open = popover?.matches(':popover-open') === true;
+    }
+
+    if (this.open) {
+      this.internals.states.add('open');
+    } else {
+      this.internals.states.delete('open');
+    }
+  }
+
+  // Functional styles go in here rather than in `styles`, so a subclass that
+  // sets its own `styles` keeps them.
+  protected static override finalizeStyles(
+    subclassStyles?: CSSResultGroup,
+  ): CSSResultOrNative[] {
+    return super.finalizeStyles([styles, subclassStyles ?? []]);
+  }
+
+  constructor() {
+    super();
+
+    if (calendarRegistry.creationScope) {
+      this.renderOptions.creationScope = calendarRegistry.creationScope;
+    }
+  }
+
+  // Date Time Field's own is private, and the button is disabled along with
+  // the input.
+  @state()
+  private isDisabledByForm = false;
+
+  #buttonElementRef = createRef<HTMLButtonElement>();
+
+  #calendarElementRef = createRef<Calendar>();
+
+  #popoverElementRef = createRef<HTMLDivElement>();
+
+  #strings = new StringsController(this);
+
+  #timeElementRef = createRef<HTMLInputElement>();
+
+  get #isButtonDisabled() {
+    return this.disabled || this.isDisabledByForm || this.readonly;
+  }
+
+  #onCalendarChange = (event: Event) => {
+    // The Calendar's "change" composes, and would otherwise leave the host
+    // alongside the one dispatched below.
+    event.stopPropagation();
+
+    // The Calendar is the only thing in here that dispatches one.
+    /* v8 ignore next 3 */
+    if (!(event.target instanceof Calendar)) {
+      return;
+    }
+
+    // The value's time, or else the one picked before a day was, or else
+    // midnight. The time input always shows the value's when it has one.
+    /* v8 ignore next */
+    const time = this.#timeElementRef.value?.value ?? '';
+
+    this.value = `${event.target.value}T${time === '' ? '00:00' : time}`;
+
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  };
+
+  // Alt+ArrowDown is what opens the picker of a native datetime-local input
+  // and of a combobox, so it opens this one, and not the browser's.
+  #onControlKeydown = (event: KeyboardEvent) => {
+    if (event.altKey && event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.#showPicker();
+    }
+  };
+
+  // The platform gives focus back to the button when the popover closes with
+  // focus inside it. But "inside" means inside the popover's own tree, and the
+  // focused day is in the Calendar's shadow root, so it never counts. This
+  // does what the platform would, before the popover closes and takes focus
+  // with it.
+  #onPopoverBeforeToggle = (event: ToggleEvent) => {
+    // Chromium lets the popover's own "beforetoggle" out of the shadow root,
+    // where Firefox and WebKit don't. Stopped so there's only ever the host's,
+    // where a consumer can cancel an opening, as on a native popover.
+    event.stopPropagation();
+
+    const isCancelled = !this.dispatchEvent(
+      new ToggleEvent('beforetoggle', {
+        cancelable: event.cancelable,
+        newState: event.newState,
+        oldState: event.oldState,
+      }),
+    );
+
+    if (isCancelled) {
+      event.preventDefault();
+
+      return;
+    }
+
+    const popover = this.#popoverElementRef.value;
+    const focused = this.shadowRoot?.activeElement;
+
+    if (event.newState === 'closed' && focused && popover?.contains(focused)) {
+      this.#buttonElementRef.value?.focus();
+    }
+  };
+
+  #onPopoverToggle = async (event: ToggleEvent) => {
+    // A popover's "toggle" doesn't leave the shadow root in every browser, so
+    // it's dispatched again from the host.
+    event.stopPropagation();
+
+    // `aria-expanded` follows it. The platform would compute that from
+    // `popovertarget`, but Playwright's role queries and ARIA snapshots, and
+    // Axe, only read attributes.
+    this.open = event.newState === 'open';
+
+    this.dispatchEvent(
+      new ToggleEvent('toggle', {
+        newState: event.newState,
+        oldState: event.oldState,
+      }),
+    );
+
+    if (this.open) {
+      // The Calendar may render its tabbable day anew for the current value.
+      await this.#calendarElementRef.value?.updateComplete;
+      this.#calendarElementRef.value?.focus();
+    }
+  };
+
+  // A native datetime-local input has no value until it has a date and a
+  // time, so a time picked before a day waits in the time input for one. An
+  // emptied time leaves the value's as it was, and the time input shows it
+  // again once it's left.
+  #onTimeChangeOrInput = (event: Event) => {
+    // "input" composes, and would otherwise leave the host alongside the one
+    // dispatched below.
+    event.stopPropagation();
+
+    const time = this.#timeElementRef.value;
+    const date = dateOf(this.value);
+
+    /* v8 ignore next 3 */
+    if (!time) {
+      return;
+    }
+
+    if (date === '' || time.value === '') {
+      if (event.type === 'change' && date !== '') {
+        time.value = timeOf(this.value);
+      }
+
+      return;
+    }
+
+    this.value = `${date}T${time.value}`;
+
+    // Dispatched by name, as Date Time Field's are, so the analyzer finds
+    // them.
+    if (event.type === 'input') {
+      this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    } else {
+      this.dispatchEvent(
+        new Event('change', { bubbles: true, composed: true }),
+      );
+    }
+  };
+
+  // Without `showPicker()`'s checks, for `open` and the keyboard. Alt+ArrowDown
+  // is a user gesture, but `open` needn't be set from one.
+  #showPicker(): void {
+    const popover = this.#popoverElementRef.value;
+
+    if (
+      popover &&
+      !this.#isButtonDisabled &&
+      !popover.matches(':popover-open')
+    ) {
+      popover.showPopover({ source: this.#buttonElementRef.value });
+    }
+  }
+}

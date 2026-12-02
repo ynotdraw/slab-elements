@@ -233,6 +233,18 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         "As the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it.",
     },
   },
+  'slab-date-time-picker': {
+    cssParts: {
+      calendar: 'The Calendar in the popover',
+      time: 'The time input',
+    },
+    events: {
+      change:
+        "When the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it.",
+      input:
+        "As the user changes its value or its time zone, as a native control's does. Setting either from code doesn't dispatch it.",
+    },
+  },
   'slab-dialog': {
     events: {
       cancel:
