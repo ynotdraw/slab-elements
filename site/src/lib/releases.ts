@@ -162,7 +162,7 @@ export const announcements: Announcement[] = [
     summary:
       'Date Time Picker, drag and drop beyond reordering with Draggable and Drop Zone, Sortable Lists that trade items, and smaller bundles.',
     intro:
-      "1.3.0 brings drag and drop beyond reordering, and a picker for a date and a time. Date Time Picker opens a Calendar and a time input from a Date Time Field, so a day and then a time can be picked in one go. Draggable and Drop Zone drag anything onto anything, such as a card from one column of a board to the next, with a mouse, a finger or the keyboard, and dispatch the drag events native drag and drop does however the drag is made. Sortable Lists with the same `group` trade items, each element now ships only its own English strings, and the docs' search finds every row of every API table. It's a minor release, so nothing needs changing.",
+      "1.3.0 brings drag and drop beyond reordering, and a picker for a date and a time. Date Time Picker opens a Calendar and a time input from a Date Time Field, so a day and then a time can be picked in one go. Draggable and Drop Zone drag something onto a place that takes it, such as a card from one column of a board to the next, with a mouse, a finger or the keyboard, and dispatch the drag events native drag and drop does however the drag is made. Sortable Lists with the same `group` trade items, each element now ships only its own English strings, and the docs' search finds every row of every API table. It's a minor release, so nothing needs changing.",
     tldr: {
       points: [
         'Date Time Picker is Date Time Field with a button that opens a Calendar and a time input, and stays open after a day is picked so a time can follow.',
@@ -170,7 +170,7 @@ export const announcements: Announcement[] = [
         'However the drag is made, they dispatch "dragstart", "dragenter", "dragover", "dragleave", "drop" and "dragend" as `DragEvent`s with a `DataTransfer`, so one "drop" listener covers them all.',
         'A Drop Zone takes what matches its `accept`, native drags from other windows too, and has `:state(droppable)` and `:state(over)` to show where things can go.',
         'Sortable Lists with the same `group` trade items, by dragging or with Left Arrow and Right Arrow, and both lists dispatch "change".',
-        'Each element bundles only its own English strings, so an app ships about 1 KB less, gzipped, for each element it imports.',
+        "Each element bundles only its own English strings rather than every element's, which takes up to about 1 KB, gzipped, off an app.",
         "The docs' search finds every attribute, property, method, event, slot, part and state, and the release notes.",
         "Nothing to change: it's all additions.",
       ],
@@ -188,7 +188,7 @@ export const announcements: Announcement[] = [
         {
           title: 'Smaller bundles',
           href: 'get-started/#size',
-          text: "Every element used to bundle every element's English strings. Now each has only its own, so Combobox, for one, is about 940 bytes smaller gzipped. `registerStrings()` and the `Strings` type are unchanged.",
+          text: "Every element used to bundle every element's English strings. Now each has only its own, which takes up to about 1 KB, gzipped, off an app, however many elements it imports. `registerStrings()` and the `Strings` type are unchanged.",
         },
         {
           title: 'Search the API',
@@ -202,9 +202,9 @@ export const announcements: Announcement[] = [
         {
           id: 'drag-and-drop',
           title: "Drag and drop, however it's done",
-          lede: 'Native drag and drop is a `draggable` attribute and a few events, but only for a mouse. It does nothing for the keyboard, its support on touch screens varies, and Firefox won\'t start a drag from a `<button>`. Draggable and Drop Zone keep the native events and make the rest work. A Draggable is picked up by its handle with a mouse, a finger, or Space and the arrow keys, and every way of dragging dispatches the same `DragEvent`s, with a `DataTransfer` you fill in "dragstart" and read in "drop". Neither element moves anything, as native drag and drop doesn\'t, so what a drop means stays yours.',
+          lede: 'Native drag and drop is a `draggable` attribute and a few events. It does nothing for the keyboard or screenreaders, its support on touch screens varies, and Firefox won\'t start a drag from a `<button>`. Draggable and Drop Zone keep the native events and make the rest work. A Draggable is dragged by its handle with a mouse or a finger, or picked up with Space or Enter and moved with the arrow keys, and every way of dragging dispatches the same `DragEvent`s, with a `DataTransfer` you fill in "dragstart" and read in "drop". Neither element moves anything, as native drag and drop doesn\'t, so what a drop means stays yours.',
           before: {
-            label: '1.2: native drag and drop, for a mouse',
+            label: '1.2: native drag and drop, with no keyboard',
             lang: 'html',
             code: `<div draggable="true" id="footings">Footings</div>
 <div id="done">Done</div>
@@ -224,7 +224,7 @@ export const announcements: Announcement[] = [
     done.append(document.getElementById(id));
   });
 
-  // …and a keyboard, touch screens and screenreaders are yours to do.
+  // …and a keyboard and screenreaders are yours to do.
 </script>`,
           },
           after: {
