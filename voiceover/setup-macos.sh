@@ -78,7 +78,12 @@ defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 defaults write com.apple.Safari WebKitTabToLinksPreferenceKey -bool true
 defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2TabsToLinks -bool true
 
-# 4. Start VoiceOver. The first start writes its local preferences, which
+# 4. Open Safari on the page. Its first launch is slow, and VoiceOver was
+# seen to stop when Safari first opened under it, so Safari opens first.
+open -a Safari "${1:-http://localhost:6010/}"
+sleep 10
+
+# 5. Start VoiceOver. The first start writes its local preferences, which
 # can reset the AppleScript setting, so it's started, stopped, set again and
 # started for good.
 starter=/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOverStarter
@@ -103,6 +108,7 @@ fi
 for _ in {1..30}; do
   if osascript -e 'tell application "VoiceOver" to get content of last phrase' > /dev/null 2>&1; then
     echo 'VoiceOver is on and answers AppleScript.'
+    pgrep -lf VoiceOver
     exit 0
   fi
 

@@ -207,6 +207,8 @@ const markdown = (results) =>
 
 function run(argv) {
   if (!voiceOver.running()) {
+    log(app.doShellScript('/usr/bin/pgrep -lf VoiceOver || true'));
+
     throw new Error(
       'VoiceOver is off. Turn it on with Command-F5, then run this again.',
     );
