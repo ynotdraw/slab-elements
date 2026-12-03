@@ -175,9 +175,14 @@ const screenshot = (path) => {
 
 // Through `open`, rather than by scripting Safari, which needs no permission
 // to control Safari and works the first time Safari opens. Each page opens in
-// a new tab, in front, with its Start button focused.
+// a new tab, in front, with its Start button focused. The last page's tab is
+// closed first, because VoiceOver can stay in a tab that's no longer in front.
 const load = (component) => {
   log(`${component}: loading`);
+  app.doShellScript('/usr/bin/open -a Safari');
+  delay(1);
+  events.keystroke('w', { using: ['command down'] });
+  delay(1);
   app.doShellScript(`/usr/bin/open -a Safari '${PAGE}${component}'`);
   delay(LOAD_MS / 1000);
 
