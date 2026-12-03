@@ -172,7 +172,7 @@ export const announcements: Announcement[] = [
         'Sortable Lists with the same `group` trade items, by dragging or with Left Arrow and Right Arrow, and both lists dispatch "change".',
         "Each element bundles only its own English strings rather than every element's, which takes up to about 1 KB, gzipped, off an app.",
         "The docs' search finds every attribute, property, method, event, slot, part and state, and the release notes.",
-        "Nothing to change: it's all additions.",
+        "Nothing to change: it's additions and a fix to Table's types.",
       ],
       additions: [
         {
@@ -196,7 +196,19 @@ export const announcements: Announcement[] = [
           text: 'Ctrl+K, Command+K or "/" opens the search, which now finds each attribute, property, method, event, slot, part and state, such as `showModal()` or `:state(open)`, beside its element, and each release.',
         },
       ],
-      fixes: [],
+      fixesTitle: 'Fixes',
+      fixesLede: "A line each, and the components it's in.",
+      fixes: [
+        {
+          title: 'Types',
+          fixes: [
+            {
+              text: "Table Row's published types declare `TableRowSelection` again, so a project that type-checks with `skipLibCheck: false` no longer fails in `table.row.class.d.ts`.",
+              components: ['table'],
+            },
+          ],
+        },
+      ],
       checks: [],
       spotlights: [
         {
