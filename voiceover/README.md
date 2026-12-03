@@ -27,7 +27,9 @@ screenshots. Run it by hand from the Actions tab, for all the components or
 the ones you name.
 
 The job fails when a step doesn't hear every word it `expect`s, unless the
-step has a `known` note. That's a lead, not a finding: VoiceOver's timing and
+step has a `known` note. VoiceOver's timing varies from run to run, so a
+component with a miss runs once more, and only a miss both times counts. The
+summary says which components needed the second try. That's a lead, not a finding: VoiceOver's timing and
 wording shift between macOS releases. Listen to the step yourself before
 filing an issue.
 

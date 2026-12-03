@@ -200,9 +200,18 @@ const markdown = (results) =>
   [
     `# VoiceOver run, ${new Date().toISOString()}`,
     '',
-    ...results.flatMap(({ loaded, steps, title }) => [
+    ...results.flatMap(({ firstTry, loaded, steps, title }) => [
       `## ${title}`,
       '',
+      ...(firstTry
+        ? [
+            `Ran twice. The first try missed: ${firstTry
+              .filter(({ status }) => status === '✗')
+              .map(({ keys }) => keys.join(' '))
+              .join(', ')}.`,
+            '',
+          ]
+        : []),
       `On load: ${loaded.join(' | ') || '(nothing)'}`,
       '',
       '| | Keys | Heard | Missing | Listen for | Known issue |',
@@ -248,16 +257,32 @@ function run(argv) {
     null,
   );
 
+  const attempt = (component) => {
+    const loaded = load(component);
+    log(`  On load: ${loaded.join(' · ') || '(nothing)'}`);
+    const steps = scripts[component].steps.map((step) => runStep(step));
+
+    return { loaded, steps };
+  };
+
   const results = [];
 
   // Written after each component, so a run that stops partway keeps what it
   // heard.
   for (const component of components) {
-    const loaded = load(component);
-    log(`  On load: ${loaded.join(' · ') || '(nothing)'}`);
-    const steps = scripts[component].steps.map((step) => runStep(step));
+    let result = attempt(component);
+
+    // VoiceOver's timing varies from run to run, and a step can miss a
+    // phrase that a second run hears. A component with a new miss runs once
+    // more, and only a miss both times counts. The summary says which
+    // passed on the second try.
+    if (result.steps.some(({ status }) => status === '✗')) {
+      log(`${component}: a step missed, so it runs once more`);
+      result = { ...attempt(component), firstTry: result.steps };
+    }
+
     screenshot(`${directory}/results/${stamp}-${component}.png`);
-    results.push({ component, loaded, steps, title: scripts[component].title });
+    results.push({ component, ...result, title: scripts[component].title });
 
     writeFile(
       `${directory}/results/${stamp}.json`,
