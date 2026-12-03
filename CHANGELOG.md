@@ -1,5 +1,37 @@
 # slab-elements
 
+## 1.3.0
+
+### Minor Changes
+
+- [#242](https://github.com/ynotdraw/slab-elements/pull/242) [`c7d9c83`](https://github.com/ynotdraw/slab-elements/commit/c7d9c837d3b800bc62cda60c7368dba566f8ea34) Thanks [@ynotdraw](https://github.com/ynotdraw)! - New component: Date Time Picker (`slab-date-time-picker`), a Date Time Field with a button that opens a Calendar and a time input in a popover, as Date Picker does for a date.
+
+  - It's Date Time Field, so the value, the time zone select, validity and the form work the same.
+  - Picking a day keeps the value's time, and changing the time keeps its day. The picker stays open until Escape or a click outside.
+  - `open`, `showPicker()`, `hidePicker()`, "beforetoggle" and "toggle" work as on Date Picker, and so do `months`, `week-start` and `isDateUnavailable`.
+  - Name the button with `button-label` and the time input with `time-label`, or with `dateTimePickerButton` and `dateTimePickerTime` in `registerStrings()`.
+
+- [#243](https://github.com/ynotdraw/slab-elements/pull/243) [`04a9247`](https://github.com/ynotdraw/slab-elements/commit/04a924700a6136ab047967748ed08fd6d7ce9547) Thanks [@ynotdraw](https://github.com/ynotdraw)! - New components: Draggable (`slab-draggable`) and Drop Zone (`slab-drop-zone`), for drag and drop beyond reordering, such as moving a card between the columns of a board.
+
+  - Drag a Draggable by its handle, a `<button>`, with a mouse or a finger, and it follows the pointer. Or press Space or Enter on the handle to pick it up, the arrow keys to move between the Drop Zones that take it, Space or Enter to drop it, and Escape to cancel. Screenreaders hear each step.
+  - Both dispatch the drag events native drag and drop does, as `DragEvent`s with a `DataTransfer`, however the drag is made: "dragstart" and "dragend" on the Draggable, and "dragenter", "dragover", "dragleave" and "drop" on Drop Zones. Set what's dragged with `dataTransfer.setData()` in "dragstart", and read it with `getData()` in "drop".
+  - Neither moves anything. Do what a drop means in the Drop Zone's "drop". "dragend"'s `dataTransfer.dropEffect` says whether the Draggable was dropped.
+  - A Drop Zone takes what matches its `accept`, a comma-separated list of data types such as "application/x-task" or "text/*", and sets its `drop-effect` ("move", "copy" or "link") as the drag's `dropEffect`. It also takes native drags from outside Slab, such as a link from another window. Style it with `:state(droppable)` and `:state(over)`, and a Draggable with `:state(grabbed)`.
+  - Word what screenreaders hear with `instructions-label` and the `grabbedLabel`, `overLabel`, `droppedLabel`, `canceledLabel` and `noDropZonesLabel` functions, or with the `draggable*` strings in `registerStrings()`.
+
+- [#245](https://github.com/ynotdraw/slab-elements/pull/245) [`e7a9973`](https://github.com/ynotdraw/slab-elements/commit/e7a99738af3a74c21e543a465e0eec7ffff15cdd) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Sortable List has a `group` attribute. Sortable Lists with the same `group` trade items, like the columns of a board.
+
+  - Drag an item over another list in the group and it moves there, landing where the pointer is among that list's items.
+  - With the keyboard, Left Arrow and Right Arrow move a picked up item to the previous or next list in the group, in page order. They're swapped when text runs right to left.
+  - When an item is dropped in another list, both lists dispatch "change". Escape puts it back in the list it came from.
+  - Screenreaders hear "Walls moved to Done, position 1 of 2" and so on, which you can reword with `movedToListLabel`, or with `sortableListMovedToList` in `registerStrings()`. A grouped list's handles are described with the left and right arrow keys too (`sortableListGroupInstructions`).
+
+### Patch Changes
+
+- [#246](https://github.com/ynotdraw/slab-elements/pull/246) [`a7b8db6`](https://github.com/ynotdraw/slab-elements/commit/a7b8db6fadc35852af7a6fab8de4fabc5a6fcdf8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Each element now bundles only its own English strings, rather than every element's, which takes up to about 1 KB, gzipped, off an app, however many elements it imports. `registerStrings()` and the `Strings` type are unchanged.
+
+- [#247](https://github.com/ynotdraw/slab-elements/pull/247) [`c6386c5`](https://github.com/ynotdraw/slab-elements/commit/c6386c51df4ccd8e2b8be30d121fd61be09401d0) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Table Row's published types declare `TableRowSelection` again. 1.2.0 left it out of `table.row.class.d.ts` while `privateSetSelection()` still named it, so a project that type-checks with `skipLibCheck: false` failed with "Cannot find name 'TableRowSelection'".
+
 ## 1.2.0
 
 ### Minor Changes
