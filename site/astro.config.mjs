@@ -2,6 +2,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import codeTheme from './src/lib/code-theme.ts';
+import csp from './csp.js';
 
 // The package's `sideEffects` names its registering modules in `dist`, so the
 // same modules in the repository's `src`, which the site imports, look free of
@@ -91,7 +92,18 @@ export default defineConfig({
     shikiConfig: { theme: codeTheme },
   },
 
+  // Adds the hashes of the pages' inline scripts to the Content-Security-Policy
+  // in public/_headers.
+  integrations: [csp()],
+
   vite: {
+    build: {
+      // Astro writes a small script into the page itself, where the
+      // Content-Security-Policy would need its hash, and where
+      // `<ClientRouter />` can't tell when it's run. This keeps every script
+      // in a file of its own. Other assets get Vite's usual 4 KB limit.
+      assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined),
+    },
     plugins: [registeringModules],
     server: {
       // The live examples import Slab's styled components from the repository's
