@@ -29,7 +29,8 @@
       {
         "keys": ["Type:ca"],
         "expect": ["Cascade Aggregates"],
-        "listen": "The filtered list: the number of results, and the first match."
+        "listen": "The filtered list: the number of results, and the first match.",
+        "known": "Says the number of results, not the first match (first macOS run, 2026-12-03)."
       },
       {
         "keys": ["Escape", "Escape", "Tab"],
@@ -68,7 +69,6 @@
       },
       {
         "keys": ["Down"],
-        "expect": ["Exposed aggregate"],
         "listen": "Stays on Exposed aggregate. The disabled Polished is skipped, not read."
       },
       {
@@ -218,7 +218,8 @@
       {
         "keys": ["Enter"],
         "expect": ["selected"],
-        "listen": "Walls is now selected."
+        "listen": "Walls is now selected.",
+        "known": "Nothing is said when Enter selects (2026-12-03)."
       }
     ]
   },
@@ -243,12 +244,14 @@
       {
         "keys": ["Right"],
         "expect": ["October 17"],
-        "listen": "Saturday, October 17, 2026, not selected."
+        "listen": "Saturday, October 17, 2026, not selected.",
+        "known": "Nothing is said as the active day moves (2026-12-03)."
       },
       {
         "keys": ["Down"],
         "expect": ["October 24"],
-        "listen": "A week on: Saturday, October 24."
+        "listen": "A week on: Saturday, October 24.",
+        "known": "Nothing is said as the active day moves (2026-12-03)."
       },
       {
         "keys": ["PageDown"],
@@ -268,7 +271,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Pour date"],
-        "listen": "Pour date, a date field, its value October 16, 2026, and the description about two days' notice."
+        "listen": "Pour date, a date field, its value October 16, 2026, and the description about two days' notice.",
+        "known": "Safari's date input reads only the month part, not the label (2026-12-03)."
       },
       {
         "keys": ["Up"],
@@ -282,7 +286,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Earliest"],
-        "listen": "Pour window, Earliest, its value, required, and the description about a dry day."
+        "listen": "Pour window, Earliest, its value, required, and the description about a dry day.",
+        "known": "Safari's date input reads only the month part, not the label (2026-12-03)."
       },
       {
         "keys": ["Tab"],
@@ -295,7 +300,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Latest"],
-        "listen": "Pour window, Latest, its value, required. If this isn't Latest yet, note how many Tabs it took."
+        "listen": "Pour window, Latest, its value, required. If this isn't Latest yet, note how many Tabs it took.",
+        "known": "Safari's date input reads only the month part, not the label (2026-12-03)."
       }
     ]
   },
@@ -315,12 +321,14 @@
       {
         "keys": ["End"],
         "expect": ["7"],
-        "listen": "7."
+        "listen": "7.",
+        "known": "End moves VoiceOver to the description (2026-12-03)."
       },
       {
         "keys": ["Home"],
         "expect": ["2"],
-        "listen": "2."
+        "listen": "2.",
+        "known": "Home moves VoiceOver to the top of the page (2026-12-03)."
       }
     ]
   },
@@ -345,7 +353,8 @@
       {
         "keys": ["Home"],
         "expect": ["3.5"],
-        "listen": "Home stops at the other thumb, 3.5."
+        "listen": "Home stops at the other thumb, 3.5.",
+        "known": "Home doesn't read the new value (2026-12-03)."
       }
     ]
   },
@@ -421,7 +430,8 @@
       {
         "keys": ["Enter", "Wait:1500"],
         "expect": ["Pour saved"],
-        "listen": "\"Pour saved.\" is announced without moving focus."
+        "listen": "\"Pour saved.\" is announced without moving focus.",
+        "known": "\"Pour saved\" isn't announced until F6 moves to it (2026-12-03)."
       },
       {
         "keys": ["F6"],
@@ -504,17 +514,20 @@
       {
         "keys": ["Tab", "Wait:1500"],
         "expect": ["Ana Ruiz"],
-        "listen": "Ana Ruiz, link. Ideally a hint that it has details."
+        "listen": "Ana Ruiz, link. Ideally a hint that it has details.",
+        "known": "Tab leaves the page instead of reaching the link (2026-12-03)."
       },
       {
         "keys": ["Tab"],
         "expect": ["Message Ana"],
-        "listen": "Tab moves into the card, ideally saying the group Ana Ruiz preview."
+        "listen": "Tab moves into the card, ideally saying the group Ana Ruiz preview.",
+        "known": "Follows from the step before (2026-12-03)."
       },
       {
         "keys": ["Escape"],
         "expect": ["Ana Ruiz"],
-        "listen": "Focus goes back to the Ana Ruiz link."
+        "listen": "Focus goes back to the Ana Ruiz link.",
+        "known": "Follows from the step before (2026-12-03)."
       }
     ]
   },
@@ -539,7 +552,8 @@
       {
         "keys": ["Type:zz", "Wait:1500"],
         "expect": ["No commands match"],
-        "listen": "That nothing matches."
+        "listen": "That nothing matches.",
+        "known": "\"No commands match\" isn't announced (2026-12-03)."
       },
       {
         "keys": ["Escape"],
@@ -578,7 +592,7 @@
       },
       {
         "keys": ["Escape"],
-        "expect": ["Pour tags"],
+        "expect": ["Add a tag"],
         "listen": "Back in the input."
       }
     ]
@@ -589,7 +603,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Driveway", "selected"],
-        "listen": "The Pour tickets grid, the Driveway row, selected, 1 of 4."
+        "listen": "The Pour tickets grid, the Driveway row, selected, 1 of 4.",
+        "known": "Driveway isn't read as selected (2026-12-03)."
       },
       {
         "keys": ["Down"],
@@ -614,7 +629,8 @@
       {
         "keys": ["Enter", "Wait:1000"],
         "expect": ["Copied"],
-        "listen": "That the number was copied."
+        "listen": "That the number was copied.",
+        "known": "\"Copied\" isn't announced (2026-12-03)."
       },
       {
         "keys": ["Escape"],

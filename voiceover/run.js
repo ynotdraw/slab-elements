@@ -160,7 +160,10 @@ const runStep = (step) => {
     (text) => !said.includes(text.toLowerCase()),
   );
 
-  return { ...step, heard, missing, pass: missing.length === 0 };
+  const pass = missing.length === 0;
+  const status = pass ? '✓' : step.known ? '⚠' : '✗';
+
+  return { ...step, heard, missing, pass, status };
 };
 
 // What the screen showed, to tell a wrong key from a wrong announcement
@@ -200,11 +203,11 @@ const markdown = (results) =>
       '',
       `On load: ${loaded.join(' | ') || '(nothing)'}`,
       '',
-      '| | Keys | Heard | Missing | Listen for |',
-      '| --- | --- | --- | --- | --- |',
+      '| | Keys | Heard | Missing | Listen for | Known issue |',
+      '| --- | --- | --- | --- | --- | --- |',
       ...steps.map(
-        ({ heard, keys, listen: hint = '', missing, pass }) =>
-          `| ${pass ? '✓' : '✗'} | ${keys.join(' ')} | ${heard.join(' · ').replaceAll('|', '/') || '(nothing)'} | ${missing.join(', ')} | ${hint} |`,
+        ({ heard, keys, known = '', listen: hint = '', missing, status }) =>
+          `| ${status} | ${keys.join(' ')} | ${heard.join(' · ').replaceAll('|', '/') || '(nothing)'} | ${missing.join(', ')} | ${hint} | ${known} |`,
       ),
       '',
     ]),

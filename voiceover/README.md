@@ -26,9 +26,10 @@ Each run's summary has what VoiceOver said for every step, and its
 screenshots. Run it by hand from the Actions tab, for all the components or
 the ones you name.
 
-The job fails when a step doesn't hear every word it `expect`s. That's a lead,
-not a finding: VoiceOver's timing and wording shift between macOS releases.
-Listen to the step yourself before filing an issue.
+The job fails when a step doesn't hear every word it `expect`s, unless the
+step has a `known` note. That's a lead, not a finding: VoiceOver's timing and
+wording shift between macOS releases. Listen to the step yourself before
+filing an issue.
 
 ## On your Mac
 
@@ -76,7 +77,12 @@ osascript -l JavaScript voiceover/run.js menu tabs tree
 
 ## Reading the results
 
-A ✓ means every `expect` word was heard. It doesn't mean the step is right:
+A ✓ means every `expect` word was heard, and a ⚠ that a step with a `known`
+note still doesn't hear them. A step's `known` note says what was heard
+instead, and when. Take it off once the issue is fixed, so the step fails
+again if it comes back.
+
+Even a ✓ doesn't mean the step is right:
 "Heard" is the record, and "Listen for" says what a person should check, such
 as a missing state or position. A ✗ is a lead, not a finding, until someone
 listens to that step by ear. Each real problem becomes an issue with the
