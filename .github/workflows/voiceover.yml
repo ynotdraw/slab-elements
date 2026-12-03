@@ -59,6 +59,13 @@ jobs:
       - name: Set up VoiceOver
         run: voiceover/setup-macos.sh
 
+      # Safari's first launch is slow, so it happens before the first
+      # component's timing starts.
+      - name: Open Safari
+        run: |
+          open -a Safari http://localhost:6010/
+          sleep 10
+
       - name: Run the scripts
         env:
           COMPONENTS: ${{ inputs.components }}

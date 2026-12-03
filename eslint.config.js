@@ -461,10 +461,12 @@ export default defineConfig([
         $: 'readonly',
         Application: 'readonly',
         ObjC: 'readonly',
+        console: 'readonly',
         delay: 'readonly',
       },
     },
     rules: {
+      'no-console': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { varsIgnorePattern: '^run$' },

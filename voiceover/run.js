@@ -51,7 +51,6 @@ const app = Application.currentApplication();
 app.includeStandardAdditions = true;
 
 const events = Application('System Events');
-const safari = Application('Safari');
 const voiceOver = Application('VoiceOver');
 
 const here = () => {
@@ -129,6 +128,10 @@ const press = (key) => {
   events.keyCode(code, using.length > 0 ? { using } : {});
 };
 
+// Progress, in the terminal or the job's log, so a run that stops partway
+// shows where. JavaScript for Automation writes it to standard error.
+const log = (message) => console.log(`${new Date().toISOString()} ${message}`);
+
 const runStep = (step) => {
   const heard = [];
 
@@ -149,6 +152,8 @@ const runStep = (step) => {
     heard.push(...listen(LISTEN_MS, before));
   }
 
+  log(`  ${step.keys.join(' ')}: ${heard.join(' · ') || '(nothing)'}`);
+
   const said = heard.join(' | ').toLowerCase();
 
   const missing = (step.expect ?? []).filter(
@@ -168,9 +173,12 @@ const screenshot = (path) => {
   }
 };
 
+// Through `open`, rather than by scripting Safari, which needs no permission
+// to control Safari and works the first time Safari opens. Each page opens in
+// a new tab, in front, with its Start button focused.
 const load = (component) => {
-  safari.activate();
-  safari.windows[0].currentTab.url = `${PAGE}${component}`;
+  log(`${component}: loading`);
+  app.doShellScript(`/usr/bin/open -a Safari '${PAGE}${component}'`);
   delay(LOAD_MS / 1000);
 
   // Whatever VoiceOver says as the page loads, ending, if all went well,
@@ -213,10 +221,6 @@ function run(argv) {
     throw new Error(`No script for ${unknown.join(', ')}.`);
   }
 
-  if (safari.windows.length === 0) {
-    safari.Document().make();
-  }
-
   const stamp = new Date()
     .toISOString()
     .replaceAll(':', '-')
@@ -229,20 +233,24 @@ function run(argv) {
     null,
   );
 
-  const results = components.map((component) => {
+  const results = [];
+
+  // Written after each component, so a run that stops partway keeps what it
+  // heard.
+  for (const component of components) {
     const loaded = load(component);
+    log(`  On load: ${loaded.join(' · ') || '(nothing)'}`);
     const steps = scripts[component].steps.map((step) => runStep(step));
     screenshot(`${directory}/results/${stamp}-${component}.png`);
+    results.push({ component, loaded, steps, title: scripts[component].title });
 
-    return { component, loaded, steps, title: scripts[component].title };
-  });
+    writeFile(
+      `${directory}/results/${stamp}.json`,
+      JSON.stringify(results, null, 2),
+    );
 
-  writeFile(
-    `${directory}/results/${stamp}.json`,
-    JSON.stringify(results, null, 2),
-  );
-
-  writeFile(`${directory}/results/${stamp}.md`, markdown(results));
+    writeFile(`${directory}/results/${stamp}.md`, markdown(results));
+  }
 
   const passed = results
     .flatMap(({ steps }) => steps)
