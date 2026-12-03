@@ -83,6 +83,20 @@ await Promise.all([...tags].map((tag) => loaders.get(tag)?.()));
 setIndeterminate();
 listen();
 
+// VoiceOver reads a page as it loads, and focus follows what it reads, so
+// the example would have focus before the first key. It's inert until the
+// first key on Start, so focus stays there, and that key's Tab goes into it.
+const start = document.querySelector('#start');
+container.inert = true;
+
+start.addEventListener(
+  'keydown',
+  () => {
+    container.inert = false;
+  },
+  { once: true },
+);
+
 // Ready, for `check-steps.js`, which waits for this before its first step.
 document.documentElement.dataset.ready = '';
-document.querySelector('#start').focus();
+start.focus();
