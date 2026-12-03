@@ -214,9 +214,12 @@ const markdown = (results) =>
   ].join('\n');
 
 function run(argv) {
-  if (!voiceOver.running()) {
-    log(app.doShellScript('/usr/bin/pgrep -lf VoiceOver || true'));
+  // By its process: `running()` was seen to say no while VoiceOver was on.
+  const on = app.doShellScript(
+    "/usr/bin/pgrep -f 'VoiceOver.app/Contents/MacOS/VoiceOver' || true",
+  );
 
+  if (!on) {
     throw new Error(
       'VoiceOver is off. Turn it on with Command-F5, then run this again.',
     );
