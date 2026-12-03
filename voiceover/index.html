@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VoiceOver checks</title>
+    <style>
+      body {
+        background: var(--page);
+        color: var(--ink);
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+        margin: 0;
+        padding: 2rem;
+      }
+
+      main {
+        display: grid;
+        gap: 2rem;
+        justify-items: start;
+      }
+    </style>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main>
+      <!--
+        Focused on load, so every script starts here. Its first Tab goes into
+        the example, and the last thing VoiceOver says before the script runs
+        is "Start, button".
+      -->
+      <button autofocus class="styled-button" id="start" type="button">
+        Start
+      </button>
+      <div id="example"></div>
+    </main>
+  </body>
+</html>

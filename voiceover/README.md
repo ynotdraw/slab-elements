@@ -1,0 +1,89 @@
+# VoiceOver checks
+
+Scripts that walk each component with VoiceOver in Safari and write down what
+VoiceOver says, using only what ships with macOS: `osascript` (JavaScript for
+Automation), System Events for the keys, and VoiceOver's own AppleScript
+support for what it said. Nothing to install.
+
+They run nightly on a GitHub-hosted Mac, in the
+[VoiceOver workflow](../.github/workflows/voiceover.yml), and on pull requests
+that change them. It isn't a required check.
+
+- `index.html` and `main.js` render one component's docs example, the
+  `example` in its page's frontmatter in `site/src/content/components/`, after
+  a focused Start button: `http://localhost:6010/?c=combobox`.
+- `scripts.json` has, for each component, the keys to press, words VoiceOver
+  should say (`expect`), and what a person should listen for (`listen`).
+- `run.js` runs them and writes `results/<time>.md` and `.json`, and a
+  screenshot of each component as its script ended.
+- `setup-macos.sh` does the one-time setup below in commands, for CI only.
+- `check-steps.js` walks the scripts' keys in Chromium, without VoiceOver.
+
+## In CI
+
+Each run's summary has what VoiceOver said for every step, and its
+`voiceover-results` artifact has the same as Markdown and JSON, with the
+screenshots. Run it by hand from the Actions tab, for all the components or
+the ones you name.
+
+The job fails when a step doesn't hear every word it `expect`s. That's a lead,
+not a finding: VoiceOver's timing and wording shift between macOS releases.
+Listen to the step yourself before filing an issue.
+
+## On your Mac
+
+### One-time setup
+
+All of these can be switched back off after the run. Don't run
+`setup-macos.sh` on your own Mac: it grants the shell and `osascript` control
+of the computer.
+
+1. **VoiceOver Utility** (Command-F5 to turn VoiceOver on, then
+   Control-Option-F8 to open it), General: turn on **Allow VoiceOver to be
+   controlled with AppleScript**.
+2. **System Settings, Privacy & Security, Accessibility**: allow the app the
+   runner is started from (Terminal, or whatever runs `osascript`), so System
+   Events can press keys. macOS asks the first time if it isn't allowed.
+3. **System Settings, Keyboard**: turn on **Keyboard navigation**.
+4. **Safari, Settings, Advanced**: turn on **Press Tab to highlight each item
+   on a webpage**. Without it, Tab skips buttons and links.
+5. VoiceOver's **Quick Nav** off (press Left and Right arrows together to
+   toggle it), so arrow keys reach the page.
+
+### Run it
+
+From the repository's root, in one terminal, serve the page:
+
+```sh
+pnpm exec vite --config voiceover/vite.config.js
+```
+
+Open http://localhost:6010/?c=combobox in Safari once so Vite builds the
+modules, then turn VoiceOver on and, in another terminal:
+
+```sh
+osascript -l JavaScript voiceover/run.js combobox
+```
+
+Leave the Mac alone while it runs: it types into the front window. Run one
+component first and check its "On load" line ends with "Start, button". Then
+run the rest, or name several:
+
+```sh
+osascript -l JavaScript voiceover/run.js
+osascript -l JavaScript voiceover/run.js menu tabs tree
+```
+
+## Reading the results
+
+A ✓ means every `expect` word was heard. It doesn't mean the step is right:
+"Heard" is the record, and "Listen for" says what a person should check, such
+as a missing state or position. A ✗ is a lead, not a finding, until someone
+listens to that step by ear. Each real problem becomes an issue with the
+accessibility label.
+
+## Changing a script
+
+With the page served, `node voiceover/check-steps.js tabs` walks a script's
+keys in Chromium with the repository's Playwright and prints what has focus
+after each step, which catches a wrong key before a VoiceOver run.

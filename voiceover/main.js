@@ -1,0 +1,88 @@
+// One page for every component: `?c=combobox` renders Combobox's docs
+// example, the `example` in its page's frontmatter, after a Start button. The
+// elements load the way the docs site loads them, a styled one from
+// `src/styled` and a headless one from `src`, and the examples' buttons work
+// the way they do there.
+import '../site/src/styles/global.css';
+import '../site/src/styles/examples.css';
+import { listen, setIndeterminate } from '../site/src/scripts/example-hooks.ts';
+
+const pages = import.meta.glob('../site/src/content/components/*.md', {
+  import: 'default',
+  query: '?raw',
+});
+
+const styled = import.meta.glob([
+  '../src/styled/*.ts',
+  '!../src/styled/*.styles.ts',
+]);
+
+const headless = import.meta.glob([
+  '../src/*.ts',
+  '!../src/*.stories.ts',
+  '!../src/*.styles.ts',
+  '!../src/*.test.*.ts',
+]);
+
+// "tree.item.ts" defines `slab-tree-item`, so a module's tag is its file name
+// with its dots made dashes.
+const tagFor = (prefix, path) =>
+  `${prefix}${path.split('/').at(-1).replace(/\.ts$/, '').replaceAll('.', '-')}`;
+
+const loaders = new Map([
+  ...Object.entries(styled).map(([path, load]) => [
+    tagFor('slab-styled-', path),
+    load,
+  ]),
+  ...Object.entries(headless).map(([path, load]) => [
+    tagFor('slab-', path),
+    load,
+  ]),
+]);
+
+// The frontmatter's `example: |`, a YAML block scalar: the lines after it
+// that are indented, with the indentation taken off.
+const exampleIn = (page) => {
+  const lines = page.split('\n');
+  const start = lines.indexOf('example: |');
+
+  if (start === -1) {
+    return;
+  }
+
+  const end = lines.findIndex(
+    (line, index) => index > start && line !== '' && !line.startsWith('  '),
+  );
+
+  return lines
+    .slice(start + 1, end)
+    .map((line) => line.slice(2))
+    .join('\n');
+};
+
+const component = new URLSearchParams(location.search).get('c') ?? '';
+const page = await pages[`../site/src/content/components/${component}.md`]?.();
+const example = page ? exampleIn(page) : undefined;
+const container = document.querySelector('#example');
+
+if (example) {
+  document.title = `${component} · VoiceOver checks`;
+  container.innerHTML = example;
+} else {
+  container.textContent = `No example named "${component}".`;
+}
+
+const tags = new Set(
+  [...document.querySelectorAll(':not(:defined)')].map(
+    ({ localName }) => localName,
+  ),
+);
+
+await Promise.all([...tags].map((tag) => loaders.get(tag)?.()));
+
+setIndeterminate();
+listen();
+
+// Ready, for `check-steps.js`, which waits for this before its first step.
+document.documentElement.dataset.ready = '';
+document.querySelector('#start').focus();

@@ -1,0 +1,626 @@
+{
+  "combobox": {
+    "title": "Combobox",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Supplier", "combo box"],
+        "listen": "Name, combo box role, and the placeholder or that it's empty."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Alder Ready-Mix"],
+        "listen": "The listbox opening and the first Option, with its position (1 of 5)."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Basalt Concrete Co."],
+        "listen": "The next Option is read as it becomes active."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Basalt Concrete Co."],
+        "listen": "The chosen value is read back, and the listbox closes."
+      },
+      {
+        "keys": ["Escape", "Escape"],
+        "listen": "The value is cleared. Nothing confusing is said."
+      },
+      {
+        "keys": ["Type:ca"],
+        "expect": ["Cascade Aggregates"],
+        "listen": "The filtered list: the number of results, and the first match."
+      },
+      {
+        "keys": ["Escape", "Escape", "Tab"],
+        "expect": ["Crews", "combo box"],
+        "listen": "The multiple Combobox: its name, and ideally its two selected tags."
+      },
+      {
+        "keys": ["Left"],
+        "expect": ["Finishers"],
+        "listen": "Focus moves to the last tag, \"Remove Finishers\", button."
+      },
+      {
+        "keys": ["Escape", "Down"],
+        "expect": ["North Yard", "selected"],
+        "listen": "An Option that's already chosen says it's selected."
+      }
+    ]
+  },
+  "select": {
+    "title": "Select",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Finish"],
+        "listen": "Name, pop-up button or combo box role, and \"Pick a finish\" or that nothing is chosen."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["Broom"],
+        "listen": "It opens, and the first Option is read, with its position."
+      },
+      {
+        "keys": ["Down", "Down", "Down"],
+        "expect": ["Exposed aggregate"],
+        "listen": "Each Option as it becomes active."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Exposed aggregate"],
+        "listen": "Stays on Exposed aggregate. The disabled Polished is skipped, not read."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Exposed aggregate"],
+        "listen": "It closes and the new value is read."
+      },
+      {
+        "keys": ["Type:b"],
+        "expect": ["Broom"],
+        "listen": "Typing while closed selects Broom, and the change is read."
+      }
+    ]
+  },
+  "listbox": {
+    "title": "Listbox",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Crew", "Ana, finisher"],
+        "listen": "The list's name, that it's a list box (ideally that it's multi-select), and Ana as selected."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Ben, pump operator"],
+        "listen": "Ben, not selected, 2 of 5."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["selected"],
+        "listen": "That Ben is now selected."
+      },
+      {
+        "keys": ["Space"],
+        "listen": "That Ben is no longer selected. Silence here is a finding."
+      },
+      {
+        "keys": ["End"],
+        "expect": ["Dee, laborer"],
+        "listen": "End lands on Dee, since Eli is disabled."
+      }
+    ]
+  },
+  "menu": {
+    "title": "Menu",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Actions", "button"],
+        "listen": "Actions, menu button or pop-up button, collapsed."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Schedule a pour"],
+        "listen": "The menu opens (\"menu\", maybe its item count) at Schedule a pour, menu item."
+      },
+      {
+        "keys": ["Down", "Down"],
+        "expect": ["Export report"],
+        "listen": "Export report, with \"submenu\" or that it has a pop-up."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["PDF"],
+        "listen": "The submenu opens at PDF."
+      },
+      {
+        "keys": ["Left"],
+        "expect": ["Export report"],
+        "listen": "Back on Export report."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Day shift"],
+        "listen": "Call the inspector is skipped. Day shift, a checked or ticked radio menu item, ideally in a group named Crew."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Night shift"],
+        "listen": "Night shift, not checked."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Actions"],
+        "listen": "The menu closes and focus is back on Actions, collapsed."
+      }
+    ]
+  },
+  "tabs": {
+    "title": "Tabs",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour", "tab"],
+        "listen": "Pour, selected, tab, 1 of 3. Ideally the tab list's name, Foundation."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Cure", "tab"],
+        "listen": "Cure, selected, tab, 2 of 3."
+      },
+      {
+        "keys": ["Right", "Right"],
+        "expect": ["Pour"],
+        "listen": "Wraps from Notes back to Pour."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour"],
+        "listen": "Focus moves to the Pour panel, read as a tab panel, maybe with its text."
+      }
+    ]
+  },
+  "tree": {
+    "title": "Tree",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["House slab"],
+        "listen": "Tab lands on the selected item, House slab, selected, level 2. Ideally the tree's name, Site plan."
+      },
+      {
+        "keys": ["Up", "Up"],
+        "expect": ["Foundation", "expanded"],
+        "listen": "Foundation, expanded, level 1."
+      },
+      {
+        "keys": ["Left"],
+        "expect": ["collapsed"],
+        "listen": "Foundation collapses, and \"collapsed\" is said."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Framing", "collapsed"],
+        "listen": "Framing, collapsed. The disabled Driveway is skipped later."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["expanded"],
+        "listen": "Framing expands."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Walls"],
+        "listen": "Moves into Walls, level 2."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["selected"],
+        "listen": "Walls is now selected."
+      }
+    ]
+  },
+  "calendar": {
+    "title": "Calendar",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Previous month"],
+        "listen": "Previous month, button, dimmed. The first month is the earliest allowed, so it's disabled but still focusable."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Next month"],
+        "listen": "Next month, button."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["October 16"],
+        "listen": "The selected day: Friday, October 16, 2026, selected. Ideally the grid's name, October 2026."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["October 17"],
+        "listen": "Saturday, October 17, 2026, not selected."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["October 24"],
+        "listen": "A week on: Saturday, October 24."
+      },
+      {
+        "keys": ["PageDown"],
+        "expect": ["November"],
+        "listen": "November 24, and ideally that the month changed to November 2026."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["selected"],
+        "listen": "November 24 is now selected."
+      }
+    ]
+  },
+  "date-field": {
+    "title": "Date Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour date"],
+        "listen": "Pour date, a date field, its value October 16, 2026, and the description about two days' notice."
+      },
+      {
+        "keys": ["Up"],
+        "listen": "The part being edited changes, and the new value is read."
+      }
+    ]
+  },
+  "date-range-field": {
+    "title": "Date Range Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Earliest"],
+        "listen": "Pour window, Earliest, its value, required, and the description about a dry day."
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "Safari may stop at each part of the date (month, day, year). Each part should be read with its value."
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "As above."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Latest"],
+        "listen": "Pour window, Latest, its value, required. If this isn't Latest yet, note how many Tabs it took."
+      }
+    ]
+  },
+  "slider": {
+    "title": "Slider",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Slump", "4"],
+        "listen": "Slump, 4, slider, and the description about inches."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["4.5"],
+        "listen": "4.5."
+      },
+      {
+        "keys": ["End"],
+        "expect": ["7"],
+        "listen": "7."
+      },
+      {
+        "keys": ["Home"],
+        "expect": ["2"],
+        "listen": "2."
+      }
+    ]
+  },
+  "range-slider": {
+    "title": "Range Slider",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Minimum", "3"],
+        "listen": "Slump Minimum, 3, slider. Ideally the group name and description."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["3.5"],
+        "listen": "3.5."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Maximum", "5"],
+        "listen": "Slump Maximum, 5, slider."
+      },
+      {
+        "keys": ["Home"],
+        "expect": ["3.5"],
+        "listen": "Home stops at the other thumb, 3.5."
+      }
+    ]
+  },
+  "color-picker": {
+    "title": "Color Picker",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Saturation"],
+        "listen": "Stain, Saturation and brightness, and a value that makes sense."
+      },
+      {
+        "keys": ["Right"],
+        "listen": "The new saturation, as a value that makes sense."
+      },
+      {
+        "keys": ["Up"],
+        "listen": "Brightness changes, and the new brightness is read."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Hue"],
+        "listen": "Hue slider and its value."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Hex"],
+        "listen": "Hex, text field, and its value."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["#8a5a3c"],
+        "listen": "The swatches list, Swatches, and a swatch. It's not selected any more, since the color changed."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["#a0522d"],
+        "listen": "The next swatch, selected. A hex code is what's there to read."
+      }
+    ]
+  },
+  "splitter": {
+    "title": "Splitter",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Mixes", "35"],
+        "listen": "Mixes, 35, slider or splitter. Ideally that it resizes panes."
+      },
+      {
+        "keys": ["Right"],
+        "listen": "The new position."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["20"],
+        "listen": "Collapsed to 20."
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "Restored to where it was."
+      }
+    ]
+  },
+  "toast": {
+    "title": "Toast",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Save pour"],
+        "listen": "Save pour, button. \"Pour saved.\" must NOT be read before the toast is shown."
+      },
+      {
+        "keys": ["Enter", "Wait:1500"],
+        "expect": ["Pour saved"],
+        "listen": "\"Pour saved.\" is announced without moving focus."
+      },
+      {
+        "keys": ["F6"],
+        "expect": ["Pour saved"],
+        "listen": "F6 moves focus into the toast."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Save pour"],
+        "listen": "Escape dismisses it and focus is back on Save pour."
+      }
+    ]
+  },
+  "dialog": {
+    "title": "Dialog",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Strip forms"],
+        "listen": "Strip forms, button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Strip the forms?"],
+        "listen": "The dialog's name, Strip the forms?, that it's a dialog, and the first focused control."
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "Focus stays inside the dialog."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Strip forms"],
+        "listen": "It closes and focus is back on Strip forms."
+      }
+    ]
+  },
+  "popover": {
+    "title": "Popover",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Who's on site?"],
+        "listen": "Who's on site?, button, collapsed."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["expanded"],
+        "listen": "Expanded. The popover's content is reachable next."
+      },
+      {
+        "keys": ["VO+Right"],
+        "expect": ["Ana and Chen"],
+        "listen": "The VoiceOver cursor reaches the popover's text right after the button."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["collapsed"],
+        "listen": "It closes, and the button says collapsed."
+      }
+    ]
+  },
+  "tooltip": {
+    "title": "Tooltip",
+    "steps": [
+      {
+        "keys": ["Tab", "Wait:1500"],
+        "expect": ["About slump", "Slump is how far"],
+        "listen": "About slump, button, then the tooltip text as its description (it can come after a pause)."
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "The tooltip closes. Nothing else is said."
+      }
+    ]
+  },
+  "hover-card": {
+    "title": "Hover Card",
+    "steps": [
+      {
+        "keys": ["Tab", "Wait:1500"],
+        "expect": ["Ana Ruiz"],
+        "listen": "Ana Ruiz, link. Ideally a hint that it has details."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Message Ana"],
+        "listen": "Tab moves into the card, ideally saying the group Ana Ruiz preview."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Ana Ruiz"],
+        "listen": "Focus goes back to the Ana Ruiz link."
+      }
+    ]
+  },
+  "command-palette": {
+    "title": "Command Palette",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Search commands"],
+        "listen": "Search commands, button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Commands"],
+        "listen": "The dialog or palette named Commands, and its input."
+      },
+      {
+        "keys": ["Type:cr"],
+        "expect": ["Assign a crew"],
+        "listen": "The number of results, and the first match, Assign a crew."
+      },
+      {
+        "keys": ["Type:zz", "Wait:1500"],
+        "expect": ["No commands match"],
+        "listen": "That nothing matches."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Search commands"],
+        "listen": "It closes and focus is back on Search commands."
+      }
+    ]
+  },
+  "tags-input": {
+    "title": "Tags Input",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour tags"],
+        "listen": "Pour tags, text field, and ideally the two tags and the description."
+      },
+      {
+        "keys": ["Type:rebar", "Enter", "Wait:1000"],
+        "expect": ["rebar"],
+        "listen": "That rebar was added."
+      },
+      {
+        "keys": ["Backspace", "Wait:1000"],
+        "expect": ["rebar"],
+        "listen": "That rebar was removed."
+      },
+      {
+        "keys": ["Left"],
+        "expect": ["east wing"],
+        "listen": "Remove east wing, button."
+      },
+      {
+        "keys": ["Left"],
+        "expect": ["footing"],
+        "listen": "Remove footing, button."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Pour tags"],
+        "listen": "Back in the input."
+      }
+    ]
+  },
+  "grid-list": {
+    "title": "Grid List",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Driveway", "selected"],
+        "listen": "The Pour tickets grid, the Driveway row, selected, 1 of 4."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Garage"],
+        "listen": "Garage row, not selected."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["selected"],
+        "listen": "Garage is now selected."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Ticket"],
+        "listen": "Ticket, link, inside the row."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Copy number"],
+        "listen": "Copy number, button."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["Copied"],
+        "listen": "That the number was copied."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Garage"],
+        "listen": "Back on the Garage row."
+      }
+    ]
+  }
+}
