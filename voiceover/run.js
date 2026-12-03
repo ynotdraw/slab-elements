@@ -16,9 +16,11 @@ const PAGE = 'http://localhost:6010/?c=';
 
 // How long to listen after each key, and how often to check what VoiceOver
 // last said while listening. VoiceOver keeps only its last phrase, so checking
-// often is how a step that says two things gets both.
-const LISTEN_MS = 1500;
-const POLL_MS = 100;
+// often is how a step that says two things gets both. At 1.5 seconds and
+// every 100 milliseconds, runs on GitHub's Macs missed a different few steps
+// each time.
+const LISTEN_MS = 2500;
+const POLL_MS = 50;
 const LOAD_MS = 4000;
 
 const KEY_CODES = {
