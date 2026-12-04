@@ -762,3 +762,105 @@ test(
       ]);
   },
 );
+
+test(
+  'tells screenreaders in WebKit when the active item is selected or deselected',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label" multiple>
+          <slab-tree-item>One</slab-tree-item>
+          <slab-tree-item>Two</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    // As above. A selection is announced only when it changes.
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      for (const prototype of [Element.prototype, Document.prototype]) {
+        Object.defineProperty(prototype, 'ariaNotify', {
+          configurable: true,
+          value(message: string) {
+            announcements.push(message);
+          },
+        });
+      }
+    });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Shift+Space');
+    await page.keyboard.press('Shift+Space');
+
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (globalThis as unknown as { announcements: string[] })
+              .announcements,
+        ),
+      )
+      .toStrictEqual(['One', 'One, selected', 'One', 'One, selected']);
+  },
+);
+
+test(
+  "doesn't tell screenreaders in WebKit about a selection that doesn't change",
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label">
+          <slab-tree-item>One</slab-tree-item>
+          <slab-tree-item>Two</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      for (const prototype of [Element.prototype, Document.prototype]) {
+        Object.defineProperty(prototype, 'ariaNotify', {
+          configurable: true,
+          value(message: string) {
+            announcements.push(message);
+          },
+        });
+      }
+    });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (globalThis as unknown as { announcements: string[] })
+              .announcements,
+        ),
+      )
+      .toStrictEqual(['One', 'Two', 'Two, selected']);
+  },
+);

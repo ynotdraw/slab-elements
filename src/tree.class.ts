@@ -297,12 +297,20 @@ export default class Tree extends LitElement {
         return;
       }
 
+      const wasSelected = active.selected;
+
       if (this.multiple && event.shiftKey && event.key === ' ') {
         this.#selectRange(this.#anchor ?? active, active);
       } else if (this.multiple) {
         this.#toggle(active);
       } else {
         this.#select(active);
+      }
+
+      // In WebKit, which doesn't pass the active item on to screenreaders, so
+      // "selected" is said, or the item is read without it once it isn't.
+      if (active.selected !== wasSelected) {
+        this.#items.announceActiveItem();
       }
 
       return;
