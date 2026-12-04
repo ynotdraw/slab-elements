@@ -45,6 +45,8 @@ What it copies is `value`, or, when `from` is set, what's in the element with th
 
 Once the text is copied, `copied-label` is announced and the host matches `:state(copied)` for `feedback-duration`, which is when a design shows it. The clipboard can refuse, in a page that isn't served securely or in a frame without permission. Then `failed-label` is announced, the host matches `:state(failed)`, and "copy-error" is dispatched instead of "copied".
 
+Safari's VoiceOver doesn't read the status region these are announced from, so in Safari, and every browser on iOS, they're also announced through an announcement of their own.
+
 The label is text rather than a slot, as Disclosure's is: a button's name is flattened to text regardless. An icon goes on through `::part(button)`.
 
 #### Attributes
