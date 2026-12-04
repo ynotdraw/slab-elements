@@ -11,7 +11,9 @@ that change them. It isn't a required check.
 
 - `index.html` and `main.js` render one component's docs example, the
   `example` in its page's frontmatter in `site/src/content/components/`, after
-  a focused Start button: `http://localhost:6010/?c=combobox`.
+  a focused Start button: `http://localhost:6010/?c=combobox`. A few native
+  elements, like `?c=native-range`, render instead to compare a component
+  with: what VoiceOver does to both is Safari's or VoiceOver's, not Slab's.
 - `scripts.json` has, for each component, the keys to press, words VoiceOver
   should say (`expect`), and what a person should listen for (`listen`).
 - `run.js` runs them and writes `results/<time>.md` and `.json`, and a
