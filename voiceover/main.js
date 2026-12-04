@@ -65,6 +65,12 @@ const page = await pages[`../site/src/content/components/${component}.md`]?.();
 const example = page ? exampleIn(page) : undefined;
 const container = document.querySelector('#example');
 
+// Hidden until its elements are defined. Before then, what's in a closed
+// Dialog is plain content that VoiceOver reads as the page loads, and its
+// cursor is left on an element that's hidden once the Dialog upgrades. Then
+// opening the Dialog says nothing.
+container.hidden = true;
+
 if (example) {
   document.title = `${component} · VoiceOver checks`;
   container.innerHTML = example;
@@ -88,6 +94,7 @@ listen();
 // first key on Start, so focus stays there, and that key's Tab goes into it.
 const start = document.querySelector('#start');
 container.inert = true;
+container.hidden = false;
 
 start.addEventListener(
   'keydown',
