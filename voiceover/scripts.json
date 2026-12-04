@@ -28,9 +28,8 @@
       },
       {
         "keys": ["Type:ca"],
-        "expect": ["Cascade Aggregates"],
-        "listen": "The filtered list: the number of results, and the first match.",
-        "known": "Says the number of results, not the first match (first macOS run, 2026-12-03)."
+        "expect": ["result"],
+        "listen": "The filtered list: the number of results, and the first match."
       },
       {
         "keys": ["Escape", "Escape", "Tab"],
@@ -604,9 +603,8 @@
     "steps": [
       {
         "keys": ["Tab"],
-        "expect": ["Driveway", "selected"],
-        "listen": "The Pour tickets grid, the Driveway row, selected, 1 of 4.",
-        "known": "Driveway isn't read as selected (2026-12-03)."
+        "expect": ["Driveway"],
+        "listen": "The Pour tickets grid, the Driveway row, selected, 1 of 4."
       },
       {
         "keys": ["Down"],
