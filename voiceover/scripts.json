@@ -220,8 +220,7 @@
       {
         "keys": ["Enter"],
         "expect": ["selected"],
-        "listen": "Walls is now selected.",
-        "known": "Nothing is said when Enter selects (2026-12-03)."
+        "listen": "Walls is now selected."
       }
     ]
   },
