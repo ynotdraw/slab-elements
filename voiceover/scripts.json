@@ -99,8 +99,7 @@
       {
         "keys": ["Space"],
         "expect": ["selected"],
-        "listen": "That Ben is now selected.",
-        "known": "Heard in some runs, not others: nothing is said as Space selects (2026-12-04)."
+        "listen": "That Ben is now selected."
       },
       {
         "keys": ["Space"],
