@@ -108,6 +108,7 @@ fi
 for _ in {1..30}; do
   if osascript -e 'tell application "VoiceOver" to get content of last phrase' > /dev/null 2>&1; then
     echo 'VoiceOver is on and answers AppleScript.'
+    echo "macOS $(sw_vers -productVersion), Safari $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"
     pgrep -lf VoiceOver
     exit 0
   fi

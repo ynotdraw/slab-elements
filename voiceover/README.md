@@ -18,6 +18,8 @@ that change them. It isn't a required check.
   screenshot of each component as its script ended.
 - `setup-macos.sh` does the one-time setup below in commands, for CI only.
 - `check-steps.js` walks the scripts' keys in Chromium, without VoiceOver.
+- [`FINDINGS.md`](FINDINGS.md) lists what VoiceOver gets wrong today, the
+  steps with a `known` note.
 
 ## In CI
 
