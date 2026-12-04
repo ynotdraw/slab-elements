@@ -444,3 +444,64 @@ test(
       .toStrictEqual(['1 commands']);
   },
 );
+
+// Safari's VoiceOver didn't speak an announcement made on the host, which is
+// outside the modal dialog. Where there's no `ariaNotify()`, the live regions
+// have to be in the dialog too, since everything outside it is inert.
+test(
+  'announces from inside its modal dialog',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await page.clock.install();
+
+    await render(
+      () =>
+        html`<slab-command-palette label="Label" modal open>
+          <slab-option>Apple</slab-option>
+        </slab-command-palette>`,
+    );
+
+    await page.evaluate(() => {
+      const notifiers: string[] = [];
+
+      Object.assign(globalThis, { notifiers });
+
+      Object.defineProperty(Element.prototype, 'ariaNotify', {
+        configurable: true,
+        value(this: Element) {
+          notifiers.push(this.localName);
+        },
+      });
+    });
+
+    await page.getByRole('combobox').pressSequentially('a');
+    await page.clock.runFor(500);
+
+    expect(
+      await page.evaluate(
+        () => (globalThis as unknown as { notifiers: string[] }).notifiers,
+      ),
+    ).toStrictEqual(['input']);
+
+    // Without `ariaNotify()`, through live regions.
+    await page.evaluate(() => {
+      Object.defineProperty(Element.prototype, 'ariaNotify', {
+        configurable: true,
+        value: undefined,
+      });
+    });
+
+    await page.getByRole('combobox').pressSequentially('z');
+    await page.clock.runFor(600);
+
+    expect(
+      await page
+        .locator('slab-command-palette')
+        .evaluate(
+          (element) =>
+            element.shadowRoot?.querySelector('dialog [data-slab-announcer]')
+              ?.parentElement?.localName,
+        ),
+    ).toBe('dialog');
+  },
+);

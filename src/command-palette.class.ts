@@ -361,9 +361,13 @@ export default class CommandPalette extends Dialog {
         .replaceAll(/\s+/g, ' ')
         .trim();
 
+      // From the input, which is in the modal dialog, rather than the host,
+      // which isn't. Safari's VoiceOver didn't speak an announcement made on
+      // the host, and live regions, where there's no `ariaNotify()`, have to
+      // be in the dialog, since everything outside it is inert.
       if (this.open) {
         announce(count === 0 && empty ? empty : this.resultsLabel(count), {
-          source: this,
+          source: this.#inputElementRef.value,
         });
       }
     }, announceDelay);
