@@ -631,8 +631,7 @@
       {
         "keys": ["Enter", "Wait:1000"],
         "expect": ["Copied"],
-        "listen": "That the number was copied.",
-        "known": "\"Copied\" isn't announced (2026-12-03)."
+        "listen": "That the number was copied."
       },
       {
         "keys": ["Escape"],

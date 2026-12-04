@@ -439,3 +439,90 @@ test(
       .toBe(false);
   },
 );
+
+// Safari's VoiceOver doesn't read the status region. A stand-in for
+// `ariaNotify()` too, since not every browser has one, and a real one can't
+// be listened to.
+function stubWebKit(isWebKit: boolean) {
+  const announcements: string[] = [];
+
+  Object.assign(globalThis, { announcements });
+
+  Object.defineProperty(navigator, 'userAgent', {
+    configurable: true,
+    value: isWebKit
+      ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15'
+      : 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+  });
+
+  for (const prototype of [Element.prototype, Document.prototype]) {
+    Object.defineProperty(prototype, 'ariaNotify', {
+      configurable: true,
+      value(message: string) {
+        announcements.push(message);
+      },
+    });
+  }
+}
+
+test(
+  'announces its feedback from the document in WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-copy-button label="Copy" value="Value"></slab-copy-button>
+          <slab-copy-button
+            label="Refused"
+            value="Value"
+            failed-label="Nope"
+          ></slab-copy-button>`,
+    );
+
+    await page.evaluate(stubClipboard, false);
+    await page.evaluate(stubWebKit, true);
+    await page.getByRole('button', { name: 'Copy' }).click();
+
+    await expect(page.locator('[data-test="status"]').first()).toHaveText(
+      'Copied',
+    );
+
+    await page.evaluate(stubClipboard, true);
+    await page.getByRole('button', { name: 'Refused' }).click();
+
+    await expect(page.locator('[data-test="status"]').last()).toHaveText(
+      'Nope',
+    );
+
+    expect(
+      await page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      ),
+    ).toStrictEqual(['Copied', 'Nope']);
+  },
+);
+
+test(
+  'leaves announcing to its status region outside WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-copy-button label="Copy" value="Value"></slab-copy-button>`,
+    );
+
+    await page.evaluate(stubClipboard, false);
+    await page.evaluate(stubWebKit, false);
+    await page.getByRole('button', { name: 'Copy' }).click();
+
+    await expect(page.locator('[data-test="status"]')).toHaveText('Copied');
+
+    expect(
+      await page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      ),
+    ).toStrictEqual([]);
+  },
+);
