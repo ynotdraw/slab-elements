@@ -640,5 +640,30 @@
         "listen": "Back on the Garage row."
       }
     ]
+  },
+  "native-range": {
+    "title": "Native range input, to compare with Slider",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Slump", "4"],
+        "listen": "Slump, 4, slider, and the description. What Slider should match."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["4.5"],
+        "listen": "4.5."
+      },
+      {
+        "keys": ["End"],
+        "expect": ["7"],
+        "listen": "7. If VoiceOver moves to the description here too, Slider's End is Safari's or VoiceOver's."
+      },
+      {
+        "keys": ["Home"],
+        "expect": ["2"],
+        "listen": "2. If VoiceOver moves to the top of the page here too, Slider's Home is Safari's or VoiceOver's."
+      }
+    ]
   }
 }
