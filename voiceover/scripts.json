@@ -554,8 +554,7 @@
       {
         "keys": ["Type:zz", "Wait:1500"],
         "expect": ["No commands match"],
-        "listen": "That nothing matches.",
-        "known": "\"No commands match\" isn't announced (2026-12-03)."
+        "listen": "That nothing matches."
       },
       {
         "keys": ["Escape"],
