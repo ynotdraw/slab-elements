@@ -1,5 +1,6 @@
 import { type ReactiveController, type ReactiveControllerHost } from 'lit';
 import announce from './announce.js';
+import isWebKit from './is-webkit.js';
 import { activeItemStrings, stringsFor } from './strings.js';
 
 export type ItemsControllerHost = ReactiveControllerHost &
@@ -503,11 +504,4 @@ export default class ItemsController<
       }
     }
   }
-}
-
-// Every browser on iOS is WebKit. On macOS, Chromium's user agent says
-// "AppleWebKit" too, but also "Chrome/", and it passes the reference on.
-function isWebKit() {
-  const { userAgent } = navigator;
-  return userAgent.includes('AppleWebKit') && !userAgent.includes('Chrome/');
 }

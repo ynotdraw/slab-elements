@@ -41,6 +41,8 @@ A toast with no visual styles: a polite `[role=status]` live region that lives o
 
 Put it on the page up front, not when there's something to say. A live region only announces what's inserted into it after screenreaders have found it, so a region added along with its content is usually read by nobody. The region inside this one is rendered, empty, as soon as the host is connected. Its content goes in the default slot, and the slot is only rendered by `show()`, which is the insertion screenreaders announce. `show()` again, with new content or the same, announces it again.
 
+Safari's VoiceOver doesn't announce content slotted into a live region, so in Safari, and every browser on iOS, `show()` also announces the toast's text through an announcement of its own.
+
 The region is a `popover="manual"` in the top layer, shown when the host is connected and raised again by each `show()`, so it sits above a dialog opened since. The top layer doesn't get it out of a modal dialog's inertness, though: everything outside the dialog is inert, and inert content isn't announced or clickable. So a toast for something that happens in a modal dialog belongs inside the dialog. While dismissed, the region stays in the accessibility tree but is hidden visually.
 
 `duration` dismisses the toast that many milliseconds after it's shown. 0 keeps it until it's dismissed. The countdown pauses while the pointer is over the toast or focus is in it, and starts over when both have left, so no one loses a toast they're reading or about to act on.
