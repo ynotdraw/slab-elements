@@ -428,7 +428,7 @@
         "listen": "Save pour, button. \"Pour saved.\" must NOT be read before the toast is shown."
       },
       {
-        "keys": ["Enter", "Wait:1500"],
+        "keys": ["Enter"],
         "expect": ["Pour saved"],
         "listen": "\"Pour saved.\" is announced without moving focus.",
         "known": "\"Pour saved\" isn't announced until F6 moves to it (2026-12-03)."
