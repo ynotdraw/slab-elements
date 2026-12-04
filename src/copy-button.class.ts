@@ -9,6 +9,8 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
+import announce from './library/announce.js';
+import isWebKit from './library/is-webkit.js';
 import StringsController, { copyButtonStrings } from './library/strings.js';
 import required from './library/required.js';
 import styles from './copy-button.styles.js';
@@ -28,6 +30,10 @@ import styles from './copy-button.styles.js';
  * The clipboard can refuse, in a page that isn't served securely or in a frame
  * without permission. Then `failed-label` is announced, the host matches
  * `:state(failed)`, and "copy-error" is dispatched instead of "copied".
+ *
+ * Safari's VoiceOver doesn't read the status region these are announced
+ * from, so in Safari, and every browser on iOS, they're also announced through
+ * an announcement of their own.
  *
  * The label is text rather than a slot, as Disclosure's is: a button's name is
  * flattened to text regardless. An icon goes on through `::part(button)`.
@@ -246,6 +252,12 @@ export default class CopyButton extends LitElement {
 
     if (feedback) {
       this.#internals.states.add(feedback);
+
+      // Safari's VoiceOver doesn't read the status region in the shadow root,
+      // so in WebKit the feedback is announced from the document instead.
+      if (isWebKit()) {
+        announce(this.#status, { notifier: document, source: this });
+      }
 
       this.#timeoutId = setTimeout(() => {
         this.#setFeedback();
