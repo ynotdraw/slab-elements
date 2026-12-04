@@ -24,6 +24,8 @@ short version, plus the things that trip agents up.
   with tests of their own.
 - `site/` is the docs site, a separate Astro package. A component's page is
   `site/src/content/components/<name>.md`.
+- `voiceover/` holds the VoiceOver checks that run nightly on a Mac in CI.
+  See [`voiceover/README.md`](voiceover/README.md).
 - `skills/slab/` is the agent skill that ships in the package. Most of it is
   generated. See [Generated files](#generated-files).
 

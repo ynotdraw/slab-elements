@@ -436,6 +436,44 @@ export default defineConfig([
     ...typescript.configs.disableTypeChecked,
   },
   {
+    // The VoiceOver checks' page, which runs in Safari.
+    files: ['voiceover/main.js'],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+  {
+    // Run with Node.js, and parts of it in the page through Playwright.
+    files: ['voiceover/check-steps.js'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  {
+    // JavaScript for Automation, which `osascript` runs. These are its
+    // globals, and it calls the script's `run()` itself.
+    files: ['voiceover/run.js'],
+    languageOptions: {
+      globals: {
+        $: 'readonly',
+        Application: 'readonly',
+        ObjC: 'readonly',
+        console: 'readonly',
+        delay: 'readonly',
+      },
+    },
+    rules: {
+      'no-console': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^run$' },
+      ],
+    },
+  },
+  {
     // Components exist to be extended: with no styles of their own, a consumer
     // restyles one by subclassing it and setting `styles`.
     files: ['src/*.ts'],

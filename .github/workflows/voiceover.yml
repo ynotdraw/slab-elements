@@ -1,0 +1,95 @@
+name: VoiceOver
+
+# Walks the components with VoiceOver in Safari, as voiceover/README.md
+# describes, and fails when VoiceOver doesn't say what a script expects. It's
+# not a required check: VoiceOver's timing and wording shift between macOS
+# releases, so a failure is a lead for someone to listen to, not a verdict.
+on:
+  schedule:
+    # Nightly, at 07:00 UTC.
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      components:
+        description: Components to run, separated by spaces. All when empty.
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/voiceover.yml
+      - voiceover/**
+
+concurrency:
+  group: voiceover-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash -eu -o pipefail {0}
+
+jobs:
+  voiceover:
+    name: VoiceOver
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/pnpm
+
+      # Built, so Safari doesn't wait on Vite to transform each module as a
+      # page loads.
+      - name: Build the page
+        run: pnpm exec vite build --config voiceover/vite.config.js
+
+      - name: Serve the page
+        run: |
+          nohup pnpm exec vite preview --config voiceover/vite.config.js > "$RUNNER_TEMP/vite.log" 2>&1 &
+
+          for _ in {1..30}; do
+            curl --fail --silent --output /dev/null http://localhost:6010/ && exit 0
+            sleep 1
+          done
+
+          cat "$RUNNER_TEMP/vite.log"
+          exit 1
+
+      - name: Set up VoiceOver and open Safari
+        run: voiceover/setup-macos.sh http://localhost:6010/
+
+      - name: Run the scripts
+        env:
+          COMPONENTS: ${{ inputs.components }}
+        # Unquoted, so each component is an argument of its own.
+        run: osascript -l JavaScript voiceover/run.js $COMPONENTS
+
+      - name: Summarize
+        if: always()
+        run: |
+          shopt -s nullglob
+          reports=(voiceover/results/*.md)
+
+          if (( ${#reports[@]} == 0 )); then
+            echo 'No results. See "Run the scripts".' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          cat "${reports[@]}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: voiceover-results
+          path: voiceover/results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Check what VoiceOver said
+        run: |
+          if grep --quiet '^| ✗ |' voiceover/results/*.md; then
+            echo 'VoiceOver did not say what some steps expected. The summary has what it said instead.' >&2
+            exit 1
+          fi
