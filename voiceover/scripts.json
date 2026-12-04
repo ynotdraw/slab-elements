@@ -431,8 +431,7 @@
       {
         "keys": ["Enter"],
         "expect": ["Pour saved"],
-        "listen": "\"Pour saved.\" is announced without moving focus.",
-        "known": "\"Pour saved\" isn't announced until F6 moves to it (2026-12-03)."
+        "listen": "\"Pour saved.\" is announced without moving focus."
       },
       {
         "keys": ["F6"],

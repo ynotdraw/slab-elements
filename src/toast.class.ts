@@ -8,6 +8,8 @@ import {
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
+import announce from './library/announce.js';
+import isWebKit from './library/is-webkit.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import styles from './toast.styles.js';
@@ -24,6 +26,10 @@ import styles from './toast.styles.js';
  * is connected. Its content goes in the default slot, and the slot is only
  * rendered by `show()`, which is the insertion screenreaders announce.
  * `show()` again, with new content or the same, announces it again.
+ *
+ * Safari's VoiceOver doesn't announce content slotted into a live region, so
+ * in Safari, and every browser on iOS, `show()` also announces the toast's
+ * text through an announcement of its own.
  *
  * The region is a `popover="manual"` in the top layer, shown when the host is
  * connected and raised again by each `show()`, so it sits above a dialog
@@ -218,6 +224,16 @@ export default class Toast extends LitElement {
     Toast.track(this);
 
     await this.updateComplete;
+
+    // Safari's VoiceOver doesn't announce content slotted into the region, so
+    // in WebKit it's announced from the document instead. From the document
+    // because VoiceOver speaks that one whatever has focus.
+    if (isWebKit()) {
+      announce(this.textContent.replaceAll(/\s+/g, ' ').trim(), {
+        notifier: document,
+        source: this,
+      });
+    }
 
     this.#startTimer();
   }
