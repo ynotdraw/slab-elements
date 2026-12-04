@@ -18,13 +18,9 @@ Last updated December 4, 2026.
 
 ## Likely Slab's to fix
 
-| Component       | Step                              | What VoiceOver does                                                                                                                                                                                |
-| --------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Command Palette | Type a query that matches nothing | Says nothing. "No commands match" isn't read.                                                                                                                                                      |
-| Range Slider    | Home on the maximum thumb         | Says nothing. The thumb moves, but the new value isn't read. Range Slider handles Home itself, so VoiceOver stays on the thumb, where a native range input's Home moves it to the top of the page. |
-
-Command Palette announces through Slab's shared announcer. Its announcement
-was fixed once, after a manual check, so it may have come back.
+| Component    | Step                      | What VoiceOver does                                                                                                                                                                                |
+| ------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Range Slider | Home on the maximum thumb | Says nothing. The thumb moves, but the new value isn't read. Range Slider handles Home itself, so VoiceOver stays on the thumb, where a native range input's Home moves it to the top of the page. |
 
 ## Heard in some runs and not others
 
