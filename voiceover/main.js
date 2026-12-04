@@ -1,5 +1,6 @@
 // One page for every component: `?c=combobox` renders Combobox's docs
-// example, the `example` in its page's frontmatter, after a Start button. The
+// example, the `example` in its page's frontmatter, after a Start button.
+// `?c=native-range` renders a native element to compare one with instead. The
 // elements load the way the docs site loads them, a styled one from
 // `src/styled` and a headless one from `src`, and the examples' buttons work
 // the way they do there.
@@ -60,9 +61,18 @@ const exampleIn = (page) => {
     .join('\n');
 };
 
+// Native elements to compare a component with, built like its example, so a
+// difference between the two is the component's and what they share is
+// Safari's or VoiceOver's.
+const natives = {
+  'native-range': `<label for="native-range">Slump</label>
+    <input aria-describedby="native-range-description" id="native-range" max="7" min="2" step="0.5" type="range" value="4" />
+    <p id="native-range-description">Inches. A wetter mix is easier to place and weaker once it cures.</p>`,
+};
+
 const component = new URLSearchParams(location.search).get('c') ?? '';
 const page = await pages[`../site/src/content/components/${component}.md`]?.();
-const example = page ? exampleIn(page) : undefined;
+const example = natives[component] ?? (page ? exampleIn(page) : undefined);
 const container = document.querySelector('#example');
 
 if (example) {
