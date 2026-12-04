@@ -691,10 +691,18 @@ export default class Listbox extends LitElement {
         return;
       }
 
+      const wasSelected = active.selected;
+
       if (this.multiple && event.shiftKey && event.key === ' ') {
         this.#selectRange(this.#rangeStart ?? active, active);
       } else {
         this.#toggle(active);
+      }
+
+      // In WebKit, which doesn't pass the active Option on to screenreaders,
+      // so "selected" is said, or the Option is read without it once it isn't.
+      if (active.selected !== wasSelected) {
+        options.announceActiveItem();
       }
 
       return;
