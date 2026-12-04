@@ -36,6 +36,7 @@ it may have come back.
 
 | Component | Step                                  | What VoiceOver does when it misses                                       |
 | --------- | ------------------------------------- | ------------------------------------------------------------------------ |
+| Combobox  | Down Arrow to open the list           | Says the list opened, but not its first Option.                          |
 | Listbox   | Space on an Option                    | Says nothing as it becomes selected.                                     |
 | Menu      | Right Arrow on an item with a submenu | Says "Export report expanded submenu", but not the submenu's first item. |
 | Grid List | Right Arrow to a button in a row      | Reads only VoiceOver's hint for a button, not its name.                  |

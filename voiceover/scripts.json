@@ -10,7 +10,8 @@
       {
         "keys": ["Down"],
         "expect": ["Alder Ready-Mix"],
-        "listen": "The listbox opening and the first Option, with its position (1 of 5)."
+        "listen": "The listbox opening and the first Option, with its position (1 of 5).",
+        "known": "Heard in some runs, not others: says the list opened but not the first Option (2026-12-04)."
       },
       {
         "keys": ["Down"],
