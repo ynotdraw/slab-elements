@@ -324,13 +324,13 @@
         "keys": ["End"],
         "expect": ["7"],
         "listen": "7.",
-        "known": "End moves VoiceOver to the description (2026-12-03)."
+        "known": "End moves VoiceOver to the description, on a native range input too (2026-12-04)."
       },
       {
         "keys": ["Home"],
         "expect": ["2"],
         "listen": "2.",
-        "known": "Home moves VoiceOver to the top of the page (2026-12-03)."
+        "known": "Home moves VoiceOver to the top of the page, on a native range input too (2026-12-04)."
       }
     ]
   },
@@ -657,12 +657,14 @@
       {
         "keys": ["End"],
         "expect": ["7"],
-        "listen": "7. If VoiceOver moves to the description here too, Slider's End is Safari's or VoiceOver's."
+        "listen": "7. If VoiceOver moves to the description here too, Slider's End is Safari's or VoiceOver's.",
+        "known": "End moves VoiceOver to the description, as it does on Slider (2026-12-04)."
       },
       {
         "keys": ["Home"],
         "expect": ["2"],
-        "listen": "2. If VoiceOver moves to the top of the page here too, Slider's Home is Safari's or VoiceOver's."
+        "listen": "2. If VoiceOver moves to the top of the page here too, Slider's Home is Safari's or VoiceOver's.",
+        "known": "Home moves VoiceOver to the top of the page, as it does on Slider (2026-12-04)."
       }
     ]
   }
