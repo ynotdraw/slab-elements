@@ -27,9 +27,10 @@ Last updated December 4, 2026.
 | Range Slider                  | Home on the maximum thumb         | Says nothing. The thumb moves, but the new value isn't read.                                             |
 | Slider                        | End, then Home                    | End moves VoiceOver to the description, and Home to the top of the page. The slider's value does change. |
 
-Toast, Copy Button and Command Palette all announce through the same shared
-announcer, so they may be one bug. Command Palette's was fixed once, after a
-manual check, so it may have come back.
+Toast and Copy Button both announce through a `role="status"` live region,
+so they may be one bug. Command Palette announces through Slab's shared
+announcer instead. Its announcement was fixed once, after a manual check, so
+it may have come back.
 
 ## Heard in some runs and not others
 
