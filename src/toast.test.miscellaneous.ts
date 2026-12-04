@@ -407,3 +407,82 @@ test(
     );
   },
 );
+
+// Safari's VoiceOver doesn't announce content slotted into the region. A
+// stand-in for `ariaNotify()` too, since not every browser has one, and a real
+// one can't be listened to.
+test(
+  'announces its text from the document in WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-toast> Changes <strong>saved</strong> </slab-toast>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      Object.defineProperty(Document.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    await page.locator('slab-toast').evaluate((toast: Toast) => toast.show());
+
+    expect(
+      await page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      ),
+    ).toStrictEqual(['Changes saved']);
+  },
+);
+
+test(
+  'leaves announcing to its region outside WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => html`<slab-toast>Changes saved</slab-toast>`);
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+      });
+
+      for (const prototype of [Element.prototype, Document.prototype]) {
+        Object.defineProperty(prototype, 'ariaNotify', {
+          configurable: true,
+          value(message: string) {
+            announcements.push(message);
+          },
+        });
+      }
+    });
+
+    await page.locator('slab-toast').evaluate((toast: Toast) => toast.show());
+
+    expect(
+      await page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      ),
+    ).toStrictEqual([]);
+  },
+);
