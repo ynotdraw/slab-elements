@@ -99,7 +99,8 @@
       {
         "keys": ["Space"],
         "expect": ["selected"],
-        "listen": "That Ben is now selected."
+        "listen": "That Ben is now selected.",
+        "known": "Heard in some runs, not others: nothing is said as Space selects (2026-12-04)."
       },
       {
         "keys": ["Space"],
@@ -133,7 +134,8 @@
       {
         "keys": ["Right"],
         "expect": ["PDF"],
-        "listen": "The submenu opens at PDF."
+        "listen": "The submenu opens at PDF.",
+        "known": "Heard in some runs, not others: says \"Export report expanded submenu\" but not PDF (2026-12-04)."
       },
       {
         "keys": ["Left"],
@@ -624,7 +626,8 @@
       {
         "keys": ["Right"],
         "expect": ["Copy number"],
-        "listen": "Copy number, button."
+        "listen": "Copy number, button.",
+        "known": "Heard in some runs, not others: only the button hint is read (2026-12-04)."
       },
       {
         "keys": ["Enter", "Wait:1000"],
