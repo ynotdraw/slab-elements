@@ -20,17 +20,16 @@ Last updated December 4, 2026.
 
 | Component                     | Step                              | What VoiceOver does                                                                                      |
 | ----------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Toast                         | Enter on a button that shows one  | Says nothing. "Pour saved" is only read once F6 moves to it.                                             |
 | Copy Button, in the Grid List | Enter                             | Says nothing. "Copied" is never read.                                                                    |
 | Command Palette               | Type a query that matches nothing | Says nothing. "No commands match" isn't read.                                                            |
 | Tree                          | Enter on an item                  | Says nothing as the item becomes selected.                                                               |
 | Range Slider                  | Home on the maximum thumb         | Says nothing. The thumb moves, but the new value isn't read.                                             |
 | Slider                        | End, then Home                    | End moves VoiceOver to the description, and Home to the top of the page. The slider's value does change. |
 
-Toast and Copy Button both announce through a `role="status"` live region,
-so they may be one bug. Command Palette announces through Slab's shared
-announcer instead. Its announcement was fixed once, after a manual check, so
-it may have come back.
+Copy Button announces through a `role="status"` live region, which Safari's
+VoiceOver didn't read for Toast either. Command Palette announces through
+Slab's shared announcer instead. Its announcement was fixed once, after a
+manual check, so it may have come back.
 
 ## Heard in some runs and not others
 
