@@ -13,8 +13,10 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import afterReflection from './library/after-reflection.js';
+import announce from './library/announce.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import CustomValidity from './library/custom-validity.js';
+import isWebKit from './library/is-webkit.js';
 import handleLabelClicks from './library/label-click.js';
 import StringsController, { rangeSliderStrings } from './library/strings.js';
 import required from './library/required.js';
@@ -873,6 +875,19 @@ export default class RangeSlider extends LitElement {
       this.dispatchEvent(
         new Event('change', { bubbles: true, composed: true }),
       );
+    }
+
+    // VoiceOver takes Home and End for itself as well, and moves to the
+    // first or last thing in the slider's group, its label or description, so
+    // the thumb's new value is never read. In WebKit it's announced instead,
+    // even when the thumb was already there, since VoiceOver moves anyway.
+    if (isWebKit() && (event.key === 'Home' || event.key === 'End')) {
+      const moved = thumb === 'start' ? this.startValue : this.endValue;
+
+      announce(this.formatValue?.(moved) ?? String(moved), {
+        notifier: document,
+        source: this,
+      });
     }
   }
 

@@ -14,13 +14,13 @@ reader specialists, so if you rely on one and something here is wrong, or
 missing, please
 [open an accessibility issue](https://github.com/ynotdraw/slab-elements/issues/new?template=accessibility.yml).
 
-Last updated December 4, 2026.
+Last updated December 5, 2026.
 
 ## Likely Slab's to fix
 
-| Component    | Step                      | What VoiceOver does                                                                                                                                                                                |
-| ------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Range Slider | Home on the maximum thumb | Says nothing. The thumb moves, but the new value isn't read. Range Slider handles Home itself, so VoiceOver stays on the thumb, where a native range input's Home moves it to the top of the page. |
+None right now. Range Slider's Home was the last: VoiceOver moves to the
+slider's label on Home, as it moves a native range input to the top of the
+page, so the new value isn't read. In Safari, Range Slider now announces it.
 
 ## Heard in some runs and not others
 

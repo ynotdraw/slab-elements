@@ -353,8 +353,7 @@
       {
         "keys": ["Home"],
         "expect": ["3.5"],
-        "listen": "Home stops at the other thumb, 3.5.",
-        "known": "Home doesn't read the new value (2026-12-03)."
+        "listen": "Home stops at the other thumb, 3.5. VoiceOver moves to the label, Slump, and Slab announces the value."
       }
     ]
   },

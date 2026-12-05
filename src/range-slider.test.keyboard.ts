@@ -1,5 +1,6 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type RangeSlider from './range-slider.js';
 
 test(
   'dispatches "input" and "change" events when stepped with the keyboard',
@@ -324,5 +325,108 @@ test(
 
     await expect(start).toHaveAttribute('part', 'start');
     await expect(end).toHaveAttribute('part', 'end');
+  },
+);
+
+// VoiceOver moves to the label or description on Home and End, so in WebKit
+// the new value is announced instead, even when the thumb was already there.
+// A stand-in for `ariaNotify()` too, since not every browser has one, and a
+// real one can't be listened to.
+test(
+  'announces the value it moved to with Home and End in WebKit',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-range-slider
+          label="Label"
+          start-value="20"
+          end-value="80"
+        ></slab-range-slider>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      Object.defineProperty(Document.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const start = page.getByRole('slider', { name: 'Label Minimum' });
+    const end = page.getByRole('slider', { name: 'Label Maximum' });
+
+    await end.press('ArrowLeft');
+    await end.press('Home');
+
+    await page.locator('slab-range-slider').evaluate((slider: RangeSlider) => {
+      slider.formatValue = (value) => `${value} inches`;
+    });
+
+    await start.press('End');
+
+    expect(
+      await page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      ),
+    ).toStrictEqual(['20', '20 inches']);
+  },
+);
+
+test(
+  'leaves reading the value to the screenreader outside WebKit',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-range-slider
+          label="Label"
+          start-value="20"
+          end-value="80"
+        ></slab-range-slider>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+      });
+
+      for (const prototype of [Element.prototype, Document.prototype]) {
+        Object.defineProperty(prototype, 'ariaNotify', {
+          configurable: true,
+          value(message: string) {
+            announcements.push(message);
+          },
+        });
+      }
+    });
+
+    await page.getByRole('slider', { name: 'Label Minimum' }).press('Home');
+    await page.getByRole('slider', { name: 'Label Maximum' }).press('End');
+
+    expect(
+      await page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      ),
+    ).toStrictEqual([]);
   },
 );
