@@ -1,11 +1,15 @@
 # Response headers for every page, read by Cloudflare from the build output.
 #
-# No full Content-Security-Policy: it would need a hash of the inline theme
-# script in the layout, which breaks the theme whenever that script changes.
-# `frame-ancestors` is the part worth having without one: no other site can
-# frame these pages.
+# The Content-Security-Policy runs only the site's own scripts. The build adds
+# the hashes of the pages' inline scripts, like the layout's theme script, to
+# `script-src`, so they run and nothing else inline does. See ../csp.js.
+#
+# Styles may be inline, since highlighted code is colored with `style`
+# attributes. Images may be `data:` URLs, which the Checkbox's styled mark is.
+# Open in StackBlitz posts its form to stackblitz.com. `frame-ancestors` means
+# no other site can frame these pages.
 /*
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self' https://stackblitz.com; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
