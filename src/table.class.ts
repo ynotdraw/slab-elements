@@ -9,6 +9,7 @@ import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
 import StringsController, { tableStrings } from './library/strings.js';
 import TableBody from './table.body.class.js';
+import TableCell from './table.cell.class.js';
 import TableColumnHeader from './table.column-header.class.js';
 import TableHead from './table.head.class.js';
 import TableRow, { type TableRowSelection } from './table.row.class.js';
@@ -42,7 +43,7 @@ import styles from './table.styles.js';
  * It's a table, not a grid: it's read rather than moved through with the
  * arrow keys, and the only things in it that take focus are a sortable Column
  * Header's button, the check boxes of a selectable Table, and whatever you put
- * in a Cell.
+ * in a Cell. Data Grid is the same, as a grid.
  *
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
@@ -108,6 +109,12 @@ export default class Table extends LitElement {
   readonly version: string = slab.version;
 
   // Its own, rather than every one inside it, so the Column Headers of a
+  /**
+   * @internal What its Cells are: "cell" in a Table, and "gridcell" in a Data
+   * Grid. Not public API.
+   */
+  protected readonly privateCellRole: 'cell' | 'gridcell' = 'cell';
+
   // Table in one of its Cells are that Table's.
   get columnHeaders(): TableColumnHeader[] {
     return [...this.querySelectorAll('*')].filter(
@@ -346,10 +353,20 @@ export default class Table extends LitElement {
 
       let selection: TableRowSelection | undefined;
 
+      for (const child of row.children) {
+        if (child instanceof TableCell) {
+          child.privateSetRole(this.privateCellRole);
+        }
+      }
+
       if (!this.#isSelectable) {
         selection = undefined;
       } else if (bodyRows.has(row)) {
-        selection = { kind: 'row', label: this.selectRowLabel };
+        selection = {
+          kind: 'row',
+          label: this.selectRowLabel,
+          role: this.privateCellRole,
+        };
       } else if (row === firstHeadRow && this.multiple) {
         selection = {
           kind: 'select-all',
@@ -364,7 +381,7 @@ export default class Table extends LitElement {
           label: this.selectionLabel ?? strings.tableSelection,
         };
       } else {
-        selection = { kind: 'cell' };
+        selection = { kind: 'cell', role: this.privateCellRole };
       }
 
       row.privateSetSelection(selection);

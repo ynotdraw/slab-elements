@@ -78,7 +78,7 @@ A `sortable` Column Header is a `<button>`. Clicking it sorts its column ascendi
 
 Sorting the rows is yours, since Table doesn't move them: on "sort", put the Table Body's rows in the order the Column Header's `sort` says, as the example above does, or sort your data and let your framework render it. Set `sort` yourself for a Table that starts out sorted.
 
-It's a table, not a grid. It's read, not moved through with the arrow keys, and only a sortable Column Header's button, a selectable Table's check boxes and what you put in a Cell take focus. Cells can't span columns or rows.
+It's a table, not a grid. It's read, not moved through with the arrow keys, and only a sortable Column Header's button, a selectable Table's check boxes and what you put in a Cell take focus. For a grid, moved through a cell at a time with the arrow keys, use [Data Grid](/components/data-grid/), which is built from the same parts. Cells can't span columns or rows.
 
 ## Selecting rows
 

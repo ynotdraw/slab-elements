@@ -98,7 +98,9 @@ export function listen(): void {
   document.addEventListener('sort', (event) => {
     const header = event.target as HTMLElement & { sort: string };
     const row = header.parentElement;
-    const table = row?.closest('slab-styled-table, slab-table');
+    const table = row?.closest(
+      'slab-styled-data-grid, slab-styled-table, slab-data-grid, slab-table',
+    );
     const body = table?.querySelector(
       'slab-styled-table-body, slab-table-body',
     );

@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 63 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 64 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "63 elements"
+    "heading": "64 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -88,6 +88,11 @@
     "description": "Copy text to the clipboard with a button, and say so once it has.",
     "eyebrow": "Form",
     "heading": "Copy Button"
+  },
+  "components/data-grid": {
+    "description": "A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.",
+    "eyebrow": "Data",
+    "heading": "Data Grid"
   },
   "components/date-field": {
     "description": "A date field built on the native date input. The browser brings its own picker.",

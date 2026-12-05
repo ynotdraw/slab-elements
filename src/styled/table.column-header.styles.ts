@@ -16,6 +16,12 @@ export default css`
     white-space: nowrap;
   }
 
+  /* In a Data Grid, where a Column Header that can't sort takes focus. */
+  :host(:focus-visible) {
+    outline: 3px solid var(--ember);
+    outline-offset: -3px;
+  }
+
   [part~='sort-button'] {
     align-items: center;
     background: none;

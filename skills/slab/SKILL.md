@@ -243,6 +243,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 ### Data
 
 - [Calendar](references/calendar.md): `slab-calendar`, built on `<table role=grid>`. A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.
+- [Data Grid](references/data-grid.md): `slab-data-grid`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=grid] + rowgroups, rows and grid cells`. A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.
 - [Draggable](references/draggable.md): `slab-draggable`, `slab-drop-zone`, built on `handle <button> + [role=group]`. Something the user drags onto a drop zone, by its handle or with the keyboard, with the same drag events native drag and drop has.
 - [Feed](references/feed.md): `slab-feed`, built on `[role=feed] + <article>s`. A list of articles that grows as the user scrolls, like a timeline. Page Down and Page Up move between articles, and a screenreader hears where each one is.
 - [Grid List](references/grid-list.md): `slab-grid-list`, `slab-grid-list-item`, built on `[role=grid] + rows`. A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.

@@ -1,0 +1,621 @@
+import type { PropertyValues } from 'lit';
+import Table from './table.class.js';
+import TableCell from './table.cell.class.js';
+import TableColumnHeader from './table.column-header.class.js';
+import TableFoot from './table.foot.class.js';
+import TableHead from './table.head.class.js';
+import TableRow from './table.row.class.js';
+
+// What can take focus in a cell. A custom element whose focus goes to its
+// shadow root, such as Checkbox, counts once it's defined.
+const focusableSelector = [
+  'a[href]',
+  'area[href]',
+  'audio[controls]',
+  'button',
+  'iframe',
+  'input:not([type="hidden"])',
+  'select',
+  'summary',
+  'textarea',
+  'video[controls]',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]',
+].join(', ');
+
+// Controls whose arrow keys, Home and End move a caret or change a value, so
+// they're theirs.
+const editingSelector =
+  'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="reset"], [type="submit"]), select, textarea, [contenteditable]:not([contenteditable="false"])';
+
+// The item at `index`, or at the nearer end when it's past one.
+function clamped<T>(list: T[], index: number): T {
+  return list[Math.max(0, Math.min(index, list.length - 1))] as T;
+}
+
+// Only when it changes, so as not to churn attributes.
+function setTabIndex(element: HTMLElement, tabIndex: number) {
+  if (element.getAttribute('tabindex') !== String(tabIndex)) {
+    element.tabIndex = tabIndex;
+  }
+}
+
+interface Position {
+  cell: HTMLElement;
+  cells: HTMLElement[];
+  row: TableRow;
+  stops: HTMLElement[];
+}
+
+/**
+ * A Data Grid with no visual styles: a Table that's an APG grid, a
+ * `[role=grid]` of rows and cells moved through with the arrow keys, whose
+ * cells can hold controls such as buttons, links, check boxes and text fields.
+ *
+ * It's built from Table's own parts, a Table Head, Body and Foot of Table
+ * Rows holding Column Headers and Cells, and does everything a Table does:
+ * Column Headers that sort, and rows selected with check boxes when it's
+ * `selectable` or `multiple`. Its Cells are `[role=gridcell]`.
+ *
+ * Tab reaches it once, on the cell focus was last in, or else the first cell
+ * of the first row, and Tab again leaves it. The arrow keys move between
+ * cells, Home and End to the first and last in the row, Control or Command
+ * with Home and End to the first cell of the first row and the last of the
+ * last, and Page Up and Page Down by as many rows as fit in the window. Left
+ * and Right swap in a right-to-left Data Grid.
+ *
+ * A cell whose only control doesn't edit text, such as a sortable Column
+ * Header's button or a row's check box, takes focus on that control. Any
+ * other cell with controls takes focus itself. Enter or F2 then moves focus to
+ * its first control, Left and Right move between the cell and its controls,
+ * and Escape or F2 moves back to the cell. A control that edits text, such as
+ * a text `<input>`, keeps its arrow keys, Home and End, and so does one that
+ * handles a key itself and cancels it. Every control in a cell is taken out of
+ * the page's Tab order, with `tabindex="-1"`, so Tab leaves the Data Grid
+ * rather than stopping at each.
+ *
+ * In a selectable Data Grid, Shift with Space on a body row's cell selects or
+ * unselects the row, and Control or Command with A selects every enabled row,
+ * or none when they all are, when it's `multiple`. Each dispatches "change",
+ * as a click on a check box does.
+ *
+ * Name it with `aria-labelledby`, pointing at a heading or caption near it, or
+ * with `aria-label`.
+ *
+ * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
+ * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
+ * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
+ * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
+ *
+ * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
+ *
+ * @fires {Event} change - When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.
+ *
+ * @readonly
+ * @prop {TableColumnHeader[]} columnHeaders - Its Column Headers, in order.
+ *
+ * @prop {(row: string) => string} selectRowLabel - Names each body row's check box, from the text of its row header, or its first Cell when it has no row header. "Select" and the text in English when unset.
+ *
+ * @readonly
+ * @prop {TableRow | null} selectedRow - The first selected body row, or `null`.
+ *
+ * @readonly
+ * @prop {TableRow[]} selectedRows - Every selected body row, in order.
+ */
+export default class DataGrid extends Table {
+  protected override readonly privateCellRole = 'gridcell';
+
+  override connectedCallback() {
+    super.connectedCallback();
+
+    // ARIA goes on attributes rather than on ElementInternals. Screenreaders
+    // read both. But Playwright's role queries and ARIA snapshots, and Axe,
+    // only read attributes, which would leave the ARIA untested.
+    this.setAttribute('role', 'grid');
+
+    // What can take focus in a cell changes with these, which aren't changes
+    // to a child list.
+    this.#observer.observe(this, {
+      attributeFilter: ['disabled', 'hidden', 'href', 'sortable'],
+      attributes: true,
+      subtree: true,
+    });
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#observer.disconnect();
+  }
+
+  override focus(options?: FocusOptions) {
+    this.#tabbable?.focus(options);
+  }
+
+  override updated(changes: PropertyValues<this>) {
+    super.updated(changes);
+
+    if (this.multiple) {
+      this.setAttribute('aria-multiselectable', 'true');
+    } else {
+      this.removeAttribute('aria-multiselectable');
+    }
+
+    // Each row and Column Header renders its check box or button after this.
+    void Promise.all(
+      this.#rows.flatMap((row) => [
+        row.updateComplete,
+        ...[...row.children]
+          .filter((child) => child instanceof TableColumnHeader)
+          .map(({ updateComplete }) => updateComplete),
+      ]),
+    ).then(() => {
+      this.#updateTabStops();
+    });
+  }
+
+  constructor() {
+    super();
+
+    this.addEventListener('focusin', this.#onFocusIn);
+    this.addEventListener('keydown', this.#onKeydown);
+  }
+
+  // The cell, or control in a cell, focus was last in, which Tab comes back
+  // to.
+  #active?: HTMLElement;
+
+  #observer = new MutationObserver(() => {
+    this.requestUpdate();
+  });
+
+  // The one cell or control in the page's Tab order.
+  #tabStop?: HTMLElement;
+
+  // Where Tab lands: the cell or control focus was last in, or else the first
+  // cell of the first row.
+  get #tabbable(): HTMLElement | undefined {
+    const position = this.#active && this.#positionOf(this.#active);
+
+    if (position && this.#active && position.stops.includes(this.#active)) {
+      return this.#active;
+    }
+
+    if (position) {
+      return position.stops.at(0);
+    }
+
+    const cell = this.#rows.flatMap((row) => this.#cellsOf(row)).at(0);
+
+    return cell && this.#stopsOf(cell).at(0);
+  }
+
+  // Its own rows, rather than those of a Table in one of its Cells, in the
+  // order they're shown: the Head's, the Body's and then the Foot's, wherever
+  // they are in the markup.
+  get #rows(): TableRow[] {
+    const rows = [...this.querySelectorAll('*')].filter(
+      (element): element is TableRow =>
+        element instanceof TableRow && this.#isOwn(element),
+    );
+
+    const order = (row: TableRow) => {
+      if (row.parentElement instanceof TableHead) {
+        return 0;
+      }
+
+      return row.parentElement instanceof TableFoot ? 2 : 1;
+    };
+
+    return rows.toSorted((a, b) => order(a) - order(b));
+  }
+
+  #onFocusIn = (event: FocusEvent) => {
+    const [origin] = event.composedPath();
+    const position = origin instanceof HTMLElement && this.#positionOf(origin);
+
+    if (!position) {
+      return;
+    }
+
+    const [first] = position.stops;
+
+    // A click on a cell whose only stop is its control, such as a row's check
+    // box, focuses the control.
+    if (origin === position.cell && first && first !== position.cell) {
+      this.#focus(first);
+
+      return;
+    }
+
+    const stop = position.stops.findLast((each) =>
+      this.#composedContains(each, origin),
+    );
+
+    if (stop) {
+      this.#setTabStop(stop);
+    }
+  };
+
+  #onKeydown = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.altKey) {
+      return;
+    }
+
+    // The element inside a custom element's shadow root, such as a Text
+    // Field's `<input>`, rather than the custom element.
+    const [origin] = event.composedPath();
+    const position = origin instanceof HTMLElement && this.#positionOf(origin);
+
+    if (!position) {
+      return;
+    }
+
+    const { cell, stops } = position;
+    const isOnCell = origin === cell;
+    const isInCell = !isOnCell && stops.at(0) === cell;
+    const isEditingText = !isOnCell && origin.matches(editingSelector);
+    const isControl = event.ctrlKey || event.metaKey;
+
+    // Escape and F2 leave a control, even one that edits text, for its cell,
+    // the APG grid's way out of a control that keeps the arrow keys.
+    if ((event.key === 'Escape' || event.key === 'F2') && isInCell) {
+      event.preventDefault(); // So a Dialog it's in stays open
+      this.#focus(cell);
+
+      return;
+    }
+
+    if (isEditingText) {
+      return;
+    }
+
+    // Enter and F2 go into a cell's first control.
+    if ((event.key === 'Enter' || event.key === 'F2') && isOnCell) {
+      const control = stops.at(1);
+
+      if (control) {
+        event.preventDefault(); // Prevent form submission
+        this.#focus(control);
+      }
+
+      return;
+    }
+
+    if (this.#selectWithShortcut(event, position, isOnCell)) {
+      return;
+    }
+
+    const next = this.#next(event, position, origin, isInCell);
+
+    // Modifiers are left alone, other than Control or Command with Home and
+    // End, so the browser's and the operating system's shortcuts still work.
+    const isMove =
+      next !== undefined &&
+      (!isControl || event.key === 'Home' || event.key === 'End') &&
+      !event.shiftKey;
+
+    if (isMove) {
+      event.preventDefault(); // Prevent page scroll
+      this.#focus(next);
+    }
+  };
+
+  // The cells of a row, in order: the check box's, while it's selectable, and
+  // then its Column Headers or Cells.
+  #cellsOf(row: TableRow): HTMLElement[] {
+    const cells = [...row.children].filter(
+      (child): child is HTMLElement =>
+        child instanceof TableCell || child instanceof TableColumnHeader,
+    );
+
+    const selectionCell = row.privateSelectionCell;
+
+    return selectionCell ? [selectionCell, ...cells] : cells;
+  }
+
+  #composedContains(ancestor: Element, element: Element) {
+    let current: Element | null = element;
+
+    while (current) {
+      if (current === ancestor) {
+        return true;
+      }
+
+      current = this.#composedParentOf(current);
+    }
+
+    return false;
+  }
+
+  #composedParentOf(element: Element): Element | null {
+    const root = element.getRootNode();
+
+    return (
+      element.parentElement ??
+      (root instanceof ShadowRoot && root.host !== this ? root.host : null)
+    );
+  }
+
+  // Every element in a cell that can take focus, other than disabled ones,
+  // in its own content and, for a Column Header, its sort button.
+  #controlsOf(cell: HTMLElement): HTMLElement[] {
+    const roots: (HTMLElement | ShadowRoot)[] = [cell];
+
+    if (cell.shadowRoot) {
+      roots.push(cell.shadowRoot);
+    }
+
+    return roots.flatMap((root) =>
+      [...root.querySelectorAll('*')].filter(
+        (element): element is HTMLElement =>
+          element instanceof HTMLElement &&
+          (element.matches(focusableSelector) ||
+            element.shadowRoot?.delegatesFocus === true) &&
+          // The cells of a Table in it, which may have been a Data Grid's
+          // before that Table's definition loaded.
+          !(element instanceof TableCell) &&
+          !(element instanceof TableColumnHeader) &&
+          !element.matches(':disabled') &&
+          !element.closest('[hidden]'),
+      ),
+    );
+  }
+
+  // Made the Tab stop first, since a cell that isn't one may not be
+  // focusable.
+  #focus(stop: HTMLElement) {
+    this.#setTabStop(stop);
+    stop.focus();
+  }
+
+  // Whether a control keeps its arrow keys, because it edits text, itself or
+  // in its shadow root, as a Text Field does.
+  #isEditing(control: HTMLElement) {
+    return (
+      control.matches(editingSelector) ||
+      Boolean(control.shadowRoot?.querySelector(editingSelector))
+    );
+  }
+
+  #isOwn(element: Element) {
+    let ancestor = element.parentElement;
+
+    while (ancestor && !(ancestor instanceof Table)) {
+      ancestor = ancestor.parentElement;
+    }
+
+    return ancestor === this;
+  }
+
+  // Where a key goes from `origin`, or `undefined` when it doesn't move.
+  #next(
+    event: KeyboardEvent,
+    { cell, cells, row, stops }: Position,
+    origin: HTMLElement,
+    isInCell: boolean,
+  ): HTMLElement | undefined {
+    const isRtl = getComputedStyle(this).direction === 'rtl';
+    const forward = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = isRtl ? 'ArrowRight' : 'ArrowLeft';
+
+    // From a control in a cell, Left and Right move between the cell and its
+    // controls, and stay in it.
+    if (isInCell && (event.key === forward || event.key === back)) {
+      const index = stops.findLastIndex((stop) =>
+        this.#composedContains(stop, origin),
+      );
+
+      return clamped(stops, index + (event.key === forward ? 1 : -1));
+    }
+
+    // Rows without cells are passed over.
+    const grid = this.#rows
+      .map((each) => (each === row ? cells : this.#cellsOf(each)))
+      .filter((each) => each.length > 0);
+
+    const rowIndex = grid.indexOf(cells);
+    const cellIndex = cells.indexOf(cell);
+    const isControl = event.ctrlKey || event.metaKey;
+
+    // As many rows as fit in the window, and at least one.
+    const page = Math.max(
+      1,
+      Math.floor(window.innerHeight / row.getBoundingClientRect().height),
+    );
+
+    const inRow = (index: number) => clamped(cells, index);
+
+    const inColumn = (index: number) => {
+      const target = clamped(grid, index);
+
+      return clamped(target, Math.min(cellIndex, target.length - 1));
+    };
+
+    const target = {
+      [back]: () => inRow(cellIndex - 1),
+      [forward]: () => inRow(cellIndex + 1),
+      ArrowDown: () => inColumn(rowIndex + 1),
+      ArrowUp: () => inColumn(rowIndex - 1),
+      End: () =>
+        isControl
+          ? clamped(clamped(grid, Infinity), Infinity)
+          : inRow(cells.length - 1),
+      Home: () => (isControl ? clamped(clamped(grid, 0), 0) : inRow(0)),
+      PageDown: () => inColumn(rowIndex + page),
+      PageUp: () => inColumn(rowIndex - page),
+    }[event.key]?.();
+
+    return target && this.#stopsOf(target).at(0);
+  }
+
+  // Which of its own cells an element is, or is in, with the cell's row,
+  // the row's cells and where focus can land in the cell.
+  #positionOf(element: HTMLElement): Position | undefined {
+    let current: Element | null = element;
+
+    while (current && current !== this) {
+      const root = current.getRootNode();
+
+      const row =
+        current instanceof TableCell || current instanceof TableColumnHeader
+          ? current.parentElement
+          : root instanceof ShadowRoot &&
+              current.matches('[part~="selection-cell"]')
+            ? root.host
+            : null;
+
+      if (row instanceof TableRow && this.#isOwn(row)) {
+        const cell = current as HTMLElement;
+
+        return {
+          cell,
+          cells: this.#cellsOf(row),
+          row,
+          stops: this.#stopsOf(cell),
+        };
+      }
+
+      current = this.#composedParentOf(current);
+    }
+
+    return undefined;
+  }
+
+  // Control or Command with A, and Shift with Space. Returns whether it was
+  // one of them.
+  #selectWithShortcut(
+    event: KeyboardEvent,
+    { row }: Position,
+    isOnCell: boolean,
+  ) {
+    const isControl = event.ctrlKey || event.metaKey;
+
+    if (
+      this.multiple &&
+      isControl &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === 'a'
+    ) {
+      event.preventDefault(); // So the page's text isn't selected
+      row.dispatchEvent(new Event('private-select-all', { bubbles: true }));
+
+      return true;
+    }
+
+    if (
+      isOnCell &&
+      event.shiftKey &&
+      event.key === ' ' &&
+      row.selectable &&
+      !isControl
+    ) {
+      event.preventDefault(); // Prevent page scroll
+
+      if (!row.disabled) {
+        row.dispatchEvent(
+          new CustomEvent('private-select', {
+            bubbles: true,
+            detail: { checked: !row.selected, shiftKey: false },
+          }),
+        );
+      }
+
+      return true;
+    }
+
+    return false;
+  }
+
+  // Where focus can land in a cell: its only control, when it has one that
+  // Moves the Tab stop to `stop`, from wherever it was.
+  #setTabStop(stop: HTMLElement) {
+    const previous = this.#tabStop;
+
+    this.#active = stop;
+    this.#tabStop = stop;
+
+    for (const element of new Set([previous, stop])) {
+      const position = element && this.#positionOf(element);
+
+      if (position) {
+        this.#updateCell(position.cell, position.stops, stop);
+      }
+    }
+  }
+
+  // doesn't edit text, or else the cell and then each of its controls.
+  #stopsOf(cell: HTMLElement): HTMLElement[] {
+    const controls = this.#controlsOf(cell);
+    const [only] = controls;
+
+    if (only && controls.length === 1 && !this.#isEditing(only)) {
+      return [only];
+    }
+
+    return [cell, ...controls];
+  }
+
+  // The cell or control that's the Tab stop is in the page's Tab order, and
+  // every other one in the cell is out of it.
+  #updateCell(cell: HTMLElement, stops: HTMLElement[], tabbable?: HTMLElement) {
+    const isTabbableInside =
+      tabbable !== cell && tabbable !== undefined && stops.includes(tabbable);
+
+    // A Cell or Column Header is a shadow root's host, and a host with a
+    // negative `tabindex` takes what's in it, slotted content included, out of
+    // the Tab order. So it has none while its control is the Tab stop, or
+    // while it isn't a stop itself.
+    if (cell.shadowRoot && (stops[0] !== cell || isTabbableInside)) {
+      cell.removeAttribute('tabindex');
+    } else {
+      setTabIndex(cell, cell === tabbable ? 0 : -1);
+    }
+
+    for (const stop of stops) {
+      if (stop !== cell) {
+        setTabIndex(stop, stop === tabbable ? 0 : -1);
+      }
+    }
+  }
+
+  // One cell or control is in the page's Tab order, and every other cell and
+  // control is out of it.
+  #updateTabStops() {
+    const tabbable = this.#tabbable;
+
+    this.#tabStop = tabbable;
+
+    for (const row of this.#rows) {
+      for (const cell of this.#cellsOf(row)) {
+        this.#updateCell(cell, this.#stopsOf(cell), tabbable);
+      }
+    }
+
+    // A custom element whose focus goes to its shadow root is only known to
+    // once it's defined, so it's looked at again then. Each is waited on in
+    // its own registry, which is a scoped one when it's in a shadow root that
+    // has one.
+    const waits = new Map<CustomElementRegistry, Set<string>>();
+
+    for (const element of this.querySelectorAll(':not(:defined)')) {
+      // Browsers without scoped registries, which Chromium's coverage can't
+      // reach, only have the global one.
+      const registry =
+        /* v8 ignore next */
+        element.customElementRegistry ?? globalThis.customElements;
+
+      waits.set(
+        registry,
+        (waits.get(registry) ?? new Set()).add(element.localName),
+      );
+    }
+
+    for (const [registry, tags] of waits) {
+      for (const tag of tags) {
+        void registry.whenDefined(tag).then(() => {
+          this.requestUpdate();
+        });
+      }
+    }
+  }
+}
