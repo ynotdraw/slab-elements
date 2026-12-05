@@ -1,0 +1,625 @@
+import { html } from 'lit';
+import { expect, test } from './playwright/test.js';
+
+test(
+  'moves between cells with the arrow keys, Home and End, and leaves on Tab',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours">
+            <slab-table-foot>
+              <slab-table-row>
+                <slab-table-cell row-header>Total</slab-table-cell>
+                <slab-table-cell>20</slab-table-cell>
+                <slab-table-cell>—</slab-table-cell>
+              </slab-table-row>
+            </slab-table-foot>
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header>Slab</slab-table-column-header>
+                <slab-table-column-header>Yards</slab-table-column-header>
+                <slab-table-column-header>Mix</slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+            <slab-table-body>
+              <slab-table-row>
+                <slab-table-cell row-header>Driveway</slab-table-cell>
+                <slab-table-cell>12</slab-table-cell>
+                <slab-table-cell>4,000 psi</slab-table-cell>
+              </slab-table-row>
+              <slab-table-row>
+                <slab-table-cell row-header>Patio</slab-table-cell>
+                <slab-table-cell>8</slab-table-cell>
+              </slab-table-row>
+            </slab-table-body>
+          </slab-data-grid>
+
+          <button type="button">After</button>`,
+    );
+
+    await page.keyboard.press('Tab');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Slab' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Slab' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowUp');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Slab' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Yards' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('gridcell', { name: '12' })).toBeFocused();
+
+    await page.keyboard.press('End');
+
+    await expect(
+      page.getByRole('gridcell', { name: '4,000 psi' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+
+    await expect(
+      page.getByRole('gridcell', { name: '4,000 psi' }),
+    ).toBeFocused();
+
+    // Patio's row is a cell shorter, so Down goes to its last.
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('gridcell', { name: '8' })).toBeFocused();
+
+    // The Foot's row is shown last, wherever it is in the markup.
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('gridcell', { name: '20' })).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('gridcell', { name: '20' })).toBeFocused();
+
+    await page.keyboard.press('Home');
+    await expect(page.getByRole('rowheader', { name: 'Total' })).toBeFocused();
+
+    await page.keyboard.press('ControlOrMeta+Home');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Slab' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ControlOrMeta+End');
+    await expect(page.getByRole('gridcell', { name: '—' })).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+
+    // Back to the cell focus was last in.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('gridcell', { name: '—' })).toBeFocused();
+  },
+);
+
+test(
+  'moves by as many rows as fit in the window on Page Down and Page Up',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await page.setViewportSize({ height: 200, width: 600 });
+
+    await render(
+      () =>
+        html`<style>
+            slab-table-row {
+              block-size: 50px;
+            }
+          </style>
+
+          <slab-data-grid aria-label="Numbers">
+            <slab-table-body>
+              <slab-table-row
+                ><slab-table-cell>0</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>1</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>2</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>3</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>4</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>5</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>6</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>7</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>8</slab-table-cell></slab-table-row
+              >
+              <slab-table-row
+                ><slab-table-cell>9</slab-table-cell></slab-table-row
+              >
+            </slab-table-body>
+          </slab-data-grid>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('gridcell', { name: '0' })).toBeFocused();
+
+    await page.keyboard.press('PageDown');
+    await expect(page.getByRole('gridcell', { name: '4' })).toBeFocused();
+
+    await page.keyboard.press('PageDown');
+    await expect(page.getByRole('gridcell', { name: '8' })).toBeFocused();
+
+    await page.keyboard.press('PageDown');
+    await expect(page.getByRole('gridcell', { name: '9' })).toBeFocused();
+
+    await page.keyboard.press('PageUp');
+    await expect(page.getByRole('gridcell', { name: '5' })).toBeFocused();
+
+    await page.keyboard.press('PageUp');
+    await page.keyboard.press('PageUp');
+    await expect(page.getByRole('gridcell', { name: '0' })).toBeFocused();
+  },
+);
+
+test(
+  'focuses the only control in a cell rather than the cell, such as a check box or a sort button',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours" multiple>
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header sortable>Slab</slab-table-column-header>
+              <slab-table-column-header>Yards</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row id="driveway">
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+              <slab-table-cell>12</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const grid = page.locator('slab-data-grid');
+
+    await page.keyboard.press('Tab');
+
+    await expect(
+      page.getByRole('checkbox', { name: 'Select all' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('button', { name: 'Slab' })).toBeFocused();
+
+    await expect(grid).toDispatchEvents(
+      () => page.keyboard.press('Enter'),
+      [{ type: 'sort' }],
+    );
+
+    await page.keyboard.press('ArrowDown');
+
+    await expect(
+      page.getByRole('rowheader', { name: 'Driveway' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+
+    await expect(
+      page.getByRole('checkbox', { name: 'Select Driveway' }),
+    ).toBeFocused();
+
+    await expect(grid).toDispatchEvents(
+      () => page.keyboard.press(' '),
+      [{ type: 'change' }],
+    );
+
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', true);
+  },
+);
+
+test(
+  'moves into a cell’s controls on Enter and F2, between them on Left and Right, and back on Escape and F2',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+              <slab-table-cell>
+                <button type="button">Edit</button>
+                <a href="#remove">Remove</a>
+              </slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>Patio</slab-table-cell>
+              <slab-table-cell>8</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const cell = page.getByRole('gridcell', { name: 'Edit Remove' });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await expect(cell).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Edit' })).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('link', { name: 'Remove' })).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('link', { name: 'Remove' })).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('button', { name: 'Edit' })).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(cell).toBeFocused();
+
+    await page.keyboard.press('F2');
+    await expect(page.getByRole('button', { name: 'Edit' })).toBeFocused();
+
+    await page.keyboard.press('F2');
+    await expect(cell).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    await expect(cell).toBeFocused();
+
+    // Up and Down leave a control for the cell above or below.
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('gridcell', { name: '8' })).toBeFocused();
+
+    // Enter does nothing on a cell without controls.
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('gridcell', { name: '8' })).toBeFocused();
+  },
+);
+
+test(
+  'leaves a control that edits text its arrow keys, Home and End',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+              <slab-table-cell>
+                <input aria-label="Yards" value="12" />
+              </slab-table-cell>
+              <slab-table-cell>4,000 psi</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const input = page.getByRole('textbox', { name: 'Yards' });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+
+    // A cell whose only control edits text takes focus itself.
+    await expect(page.getByRole('gridcell').nth(1)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(input).toBeFocused();
+
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('5');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('125');
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('gridcell').nth(1)).toBeFocused();
+  },
+);
+
+test(
+  'selects a row on Shift+Space and every row on Control+A or Command+A',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours" multiple>
+          <slab-table-body>
+            <slab-table-row id="driveway">
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row id="patio">
+              <slab-table-cell row-header>Patio</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row disabled id="garage">
+              <slab-table-cell row-header>Garage</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const grid = page.locator('slab-data-grid');
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+
+    await expect(
+      page.getByRole('rowheader', { name: 'Driveway' }),
+    ).toBeFocused();
+
+    await expect(grid).toDispatchEvents(
+      () => page.keyboard.press('Shift+Space'),
+      [{ type: 'change' }],
+    );
+
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', true);
+
+    await page.keyboard.press('Shift+Space');
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', false);
+
+    await expect(grid).toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+a'),
+      [{ type: 'change' }],
+    );
+
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', true);
+    await expect(page.locator('#patio')).toHaveJSProperty('selected', true);
+    await expect(page.locator('#garage')).toHaveJSProperty('selected', false);
+
+    await page.keyboard.press('ControlOrMeta+a');
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', false);
+
+    // A disabled row can't be selected.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+
+    await expect(grid).not.toDispatchEvents(
+      () => page.keyboard.press('Shift+Space'),
+      [{ type: 'change' }],
+    );
+
+    await expect(page.locator('#garage')).toHaveJSProperty('selected', false);
+  },
+);
+
+test(
+  'selects only on Shift+Space when it is not `multiple`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours" selectable>
+          <slab-table-body>
+            <slab-table-row id="driveway">
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row id="patio">
+              <slab-table-cell row-header>Patio</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ControlOrMeta+a');
+
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', false);
+
+    await page.keyboard.press('Shift+Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Shift+Space');
+
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', false);
+
+    await expect(page.locator('#patio')).toHaveJSProperty('selected', true);
+  },
+);
+
+test(
+  'does not select on Shift+Space when it is not selectable',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours">
+          <slab-table-body>
+            <slab-table-row id="driveway">
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Space');
+
+    await expect(page.locator('#driveway')).toHaveJSProperty('selected', false);
+  },
+);
+
+test(
+  'swaps Left and Right when it is right to left',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours" dir="rtl">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>One</slab-table-cell>
+              <slab-table-cell>
+                <button type="button">Two</button>
+                <button type="button">Three</button>
+              </slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowLeft');
+
+    await expect(
+      page.getByRole('gridcell', { name: 'Two Three' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('button', { name: 'Three' })).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('button', { name: 'Two' })).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('gridcell', { name: 'One' })).toBeFocused();
+  },
+);
+
+test(
+  'leaves keys with Alt, Shift or Control alone, and keys a control handles itself',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>One</slab-table-cell>
+              <slab-table-cell>Two</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>
+                <button
+                  type="button"
+                  @keydown=${(event: KeyboardEvent) => {
+                    event.preventDefault();
+                  }}
+                >
+                  Three
+                </button>
+              </slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const one = page.getByRole('gridcell', { name: 'One' });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect(one).toBeFocused();
+
+    await page.keyboard.press('Shift+ArrowRight');
+    await expect(one).toBeFocused();
+
+    await page.keyboard.press('ControlOrMeta+ArrowDown');
+    await expect(one).toBeFocused();
+
+    await page.keyboard.press('a');
+    await expect(one).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('button', { name: 'Three' })).toBeFocused();
+
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('button', { name: 'Three' })).toBeFocused();
+  },
+);
+
+test(
+  'passes over rows without cells',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>One</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row></slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>Two</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('gridcell', { name: 'Two' })).toBeFocused();
+  },
+);
+
+test(
+  'moves through the controls of a Table in a cell as the cell’s',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Outer">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>One</slab-table-cell>
+              <slab-table-cell>
+                <slab-table aria-label="Inner">
+                  <slab-table-body>
+                    <slab-table-row>
+                      <slab-table-cell>
+                        <button type="button">Two</button>
+                      </slab-table-cell>
+                      <slab-table-cell>
+                        <button type="button">Three</button>
+                      </slab-table-cell>
+                    </slab-table-row>
+                  </slab-table-body>
+                </slab-table>
+              </slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Two' })).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('button', { name: 'Three' })).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('gridcell').nth(1)).toBeFocused();
+  },
+);

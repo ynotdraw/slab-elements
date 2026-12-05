@@ -1,0 +1,100 @@
+---
+title: Data Grid
+group: Data
+element: '[role=grid] + rowgroups, rows and grid cells'
+tags:
+  [
+    slab-data-grid,
+    slab-table-head,
+    slab-table-body,
+    slab-table-foot,
+    slab-table-row,
+    slab-table-column-header,
+    slab-table-cell,
+  ]
+summary: 'A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.'
+example: |
+  <slab-styled-data-grid aria-label="Pours" multiple>
+    <slab-styled-table-head>
+      <slab-styled-table-row>
+        <slab-styled-table-column-header sortable sort="ascending">Slab</slab-styled-table-column-header>
+        <slab-styled-table-column-header sortable>Yards</slab-styled-table-column-header>
+        <slab-styled-table-column-header>Inspected</slab-styled-table-column-header>
+        <slab-styled-table-column-header>Notes</slab-styled-table-column-header>
+      </slab-styled-table-row>
+    </slab-styled-table-head>
+    <slab-styled-table-body>
+      <slab-styled-table-row>
+        <slab-styled-table-cell row-header>Driveway</slab-styled-table-cell>
+        <slab-styled-table-cell>12</slab-styled-table-cell>
+        <slab-styled-table-cell><slab-styled-checkbox label="Driveway inspected" hide-label checked></slab-styled-checkbox></slab-styled-table-cell>
+        <slab-styled-table-cell><slab-styled-text-field label="Driveway notes" hide-label value="Broom finish"></slab-styled-text-field></slab-styled-table-cell>
+      </slab-styled-table-row>
+      <slab-styled-table-row>
+        <slab-styled-table-cell row-header>Garage</slab-styled-table-cell>
+        <slab-styled-table-cell>18</slab-styled-table-cell>
+        <slab-styled-table-cell><slab-styled-checkbox label="Garage inspected" hide-label></slab-styled-checkbox></slab-styled-table-cell>
+        <slab-styled-table-cell><slab-styled-text-field label="Garage notes" hide-label></slab-styled-text-field></slab-styled-table-cell>
+      </slab-styled-table-row>
+      <slab-styled-table-row>
+        <slab-styled-table-cell row-header>Patio</slab-styled-table-cell>
+        <slab-styled-table-cell>8</slab-styled-table-cell>
+        <slab-styled-table-cell><slab-styled-checkbox label="Patio inspected" hide-label></slab-styled-checkbox></slab-styled-table-cell>
+        <slab-styled-table-cell><slab-styled-text-field label="Patio notes" hide-label></slab-styled-text-field></slab-styled-table-cell>
+      </slab-styled-table-row>
+    </slab-styled-table-body>
+  </slab-styled-data-grid>
+usage: |
+  <h2 id="caption">Pours</h2>
+
+  <slab-data-grid aria-labelledby="caption">
+    <slab-table-head>
+      <slab-table-row>
+        <slab-table-column-header sortable sort="ascending">Slab</slab-table-column-header>
+        <slab-table-column-header>Inspected</slab-table-column-header>
+      </slab-table-row>
+    </slab-table-head>
+    <slab-table-body>
+      <slab-table-row>
+        <slab-table-cell row-header>Driveway</slab-table-cell>
+        <slab-table-cell>
+          <slab-checkbox label="Driveway inspected" hide-label></slab-checkbox>
+        </slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+  </slab-data-grid>
+---
+
+Data Grid is a [Table](/components/table/) that's a grid: a `[role=grid]`, the APG's data grid, that's moved through a cell at a time with the arrow keys rather than read like a document. Use it when the cells are things to do something with, such as check boxes, buttons, links and text fields, or when there are so many rows that tabbing past each control would take too long. Use Table when the data is there to be read.
+
+It's built from Table's own parts, a Table Head, Body and Foot of Table Rows that hold Column Headers and Cells, and does everything Table does: `sortable` Column Headers, row headers, and rows selected with check boxes when it's `selectable` or `multiple`. Its Cells are grid cells, `[role=gridcell]`, and it has `aria-multiselectable` while it's `multiple`. Name it as you would a Table, with `aria-labelledby` or `aria-label`.
+
+## Focus
+
+Tab reaches the Data Grid once, on the cell focus was last in, or on the first cell of the first row the first time, and Tab again leaves it. Clicking a cell makes it the one Tab comes back to.
+
+A cell whose only control doesn't edit text, such as a sortable Column Header's button, a row's check box or a Checkbox, takes focus on that control, so Enter and Space use it at once. Any other cell takes focus itself. When it has controls, Enter or F2 moves focus to the first, Left and Right move between the cell and its controls, and Escape or F2 moves back to the cell. A control that edits text, such as a Text Field or a text `<input>`, keeps its arrow keys, Home and End, so the caret moves as usual, and Escape or F2 is the way out of it.
+
+Every control in a cell is taken out of the page's Tab order with `tabindex="-1"`, including ones added later, so Tab leaves the Data Grid rather than stopping at each. `focus()` focuses the cell or control that Tab would.
+
+Show which cell has focus with `:focus-visible` on Cells and Column Headers, and on `::part(selection-cell)` of a selectable Table Row's check box cell.
+
+## Selecting rows
+
+As in a Table, rows are selected with their check boxes when the Data Grid is `selectable` or `multiple`, which dispatches "change". From the keyboard, Shift with Space on a body row's cell selects or unselects its row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Both dispatch "change" too. See [Table](/components/table/#selecting-rows) for the rest.
+
+## Keyboard
+
+| Key                               | What it does                                                                                                                                       |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tab                               | Moves focus into the Data Grid, to the cell focus was last in, and out of it again.                                                                |
+| Right, Left                       | Moves to the next or previous cell in the row. From a control in a cell, moves between the cell and its controls. Swapped when it's right to left. |
+| Down, Up                          | Moves to the cell below or above.                                                                                                                  |
+| Home, End                         | Moves to the first or last cell in the row.                                                                                                        |
+| Control or Command with Home, End | Moves to the first cell of the first row, or the last cell of the last row.                                                                        |
+| Page Down, Page Up                | Moves down or up by as many rows as fit in the window.                                                                                             |
+| Enter, F2                         | On a cell with controls, moves focus to its first control.                                                                                         |
+| Escape, F2                        | On a control in a cell, moves focus back to the cell.                                                                                              |
+| Shift with Space                  | Selects or unselects the row, when the Data Grid is selectable.                                                                                    |
+| Control or Command with A         | Selects every row, or none when they all are, when the Data Grid is `multiple`.                                                                    |
+| Enter, Space                      | On a sortable Column Header, sorts its column. On a check box, checks or unchecks it.                                                              |

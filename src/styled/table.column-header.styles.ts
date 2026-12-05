@@ -12,8 +12,14 @@ export default css`
     padding: 0.625rem 0.75rem;
     text-align: start;
     text-transform: uppercase;
-    vertical-align: bottom;
+    vertical-align: middle;
     white-space: nowrap;
+  }
+
+  /* In a Data Grid, where a Column Header that can't sort takes focus. */
+  :host(:focus-visible) {
+    outline: 3px solid var(--ember);
+    outline-offset: -3px;
   }
 
   [part~='sort-button'] {

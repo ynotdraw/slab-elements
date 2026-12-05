@@ -66,6 +66,7 @@
     "./dist/command-palette.js",
     "./dist/context-menu.js",
     "./dist/copy-button.js",
+    "./dist/data-grid.js",
     "./dist/date-field.js",
     "./dist/date-picker.js",
     "./dist/date-range-field.js",

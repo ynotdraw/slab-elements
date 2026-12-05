@@ -29,6 +29,12 @@ export default css`
     vertical-align: middle;
   }
 
+  /* In a Data Grid, where the check box's cell takes focus without one. */
+  [part~='selection-cell']:focus-visible {
+    outline: 3px solid var(--ember);
+    outline-offset: -3px;
+  }
+
   [part~='checkbox'] {
     appearance: none;
     background-color: var(--paper);

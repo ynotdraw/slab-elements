@@ -33,6 +33,18 @@ export default class TableCell extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
+  override firstUpdated() {
+    // Announced so its Table, which may have updated before the Cell's
+    // definition loaded, tells it its role.
+    this.dispatchEvent(new Event('private-connected', { bubbles: true }));
+  }
+
+  // Table, and "gridcell" in a Data Grid.
+  privateSetRole(role: 'cell' | 'gridcell') {
+    this.#role = role;
+    this.#updateRole();
+  }
+
   override render() {
     return html`<slot>
       <!--
@@ -42,12 +54,11 @@ export default class TableCell extends LitElement {
     </slot>`;
   }
 
+  // Private because it's only meant to be called by its Table: "cell" in a
+
   override updated(changes: PropertyValues<this>) {
     if (changes.has('rowHeader')) {
-      // ARIA goes on attributes rather than on ElementInternals. Screenreaders
-      // read both. But Playwright's role queries and ARIA snapshots, and Axe,
-      // only read attributes, which would leave the ARIA untested.
-      this.setAttribute('role', this.rowHeader ? 'rowheader' : 'cell');
+      this.#updateRole();
     }
   }
 
@@ -57,5 +68,14 @@ export default class TableCell extends LitElement {
     subclassStyles?: CSSResultGroup,
   ): CSSResultOrNative[] {
     return super.finalizeStyles([styles, subclassStyles ?? []]);
+  }
+
+  #role: 'cell' | 'gridcell' = 'cell';
+
+  #updateRole() {
+    // ARIA goes on attributes rather than on ElementInternals. Screenreaders
+    // read both. But Playwright's role queries and ARIA snapshots, and Axe,
+    // only read attributes, which would leave the ARIA untested.
+    this.setAttribute('role', this.rowHeader ? 'rowheader' : this.#role);
   }
 }

@@ -20,9 +20,9 @@ import styles from './table.row.styles.js';
  * names it in the published types, and `stripInternal` would leave it out.
  */
 export type TableRowSelection =
-  | { kind: 'cell' }
+  | { kind: 'cell'; role: 'cell' | 'gridcell' }
   | { kind: 'header'; label: string }
-  | { kind: 'row'; label: (row: string) => string }
+  | { kind: 'row'; label: (row: string) => string; role: 'cell' | 'gridcell' }
   | {
       kind: 'select-all';
       checked: boolean;
@@ -109,6 +109,14 @@ export default class TableRow extends LitElement {
     // whose definition loads after its Table's upgrades in place, and an
     // upgrade isn't a change to the Table's child list.
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
+  }
+
+  // Private because it's only meant for a Data Grid, which moves focus to it
+  // as one of the row's cells.
+  get privateSelectionCell(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>(
+      '[part~="selection-cell"]',
+    );
   }
 
   // Private because it's only meant to be called by its Table, which decides
@@ -233,7 +241,7 @@ export default class TableRow extends LitElement {
     }
 
     if (selection.kind === 'cell') {
-      return html`<div part="selection-cell" role="cell">
+      return html`<div part="selection-cell" role=${selection.role}>
         <!-- @ignore -->
       </div>`;
     }
@@ -264,7 +272,7 @@ export default class TableRow extends LitElement {
       </div>`;
     }
 
-    return html`<div part="selection-cell" role="cell">
+    return html`<div part="selection-cell" role=${selection.role}>
       <!--
         Holds the check box, before the row's Cells, while its Table is selectable. In a head row it's a Column Header, and in a foot row it's empty
       -->

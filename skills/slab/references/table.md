@@ -55,7 +55,7 @@ A `sortable` Column Header is a `<button>`. Clicking it sorts its column ascendi
 
 Sorting the rows is yours, since Table doesn't move them: on "sort", put the Table Body's rows in the order the Column Header's `sort` says, as the example above does, or sort your data and let your framework render it. Set `sort` yourself for a Table that starts out sorted.
 
-It's a table, not a grid. It's read, not moved through with the arrow keys, and only a sortable Column Header's button, a selectable Table's check boxes and what you put in a Cell take focus. Cells can't span columns or rows.
+It's a table, not a grid. It's read, not moved through with the arrow keys, and only a sortable Column Header's button, a selectable Table's check boxes and what you put in a Cell take focus. For a grid, moved through a cell at a time with the arrow keys, use [Data Grid](data-grid.md), which is built from the same parts. Cells can't span columns or rows.
 
 ## Selecting rows
 
@@ -108,7 +108,7 @@ Clicking a `sortable` Column Header sorts its column and dispatches "sort" from 
 
 Rows aren't selected unless `selectable` or `multiple` is set. `multiple` allows more than one, and needs no `selectable`. Then each body row starts with a check box that selects it, and Table dispatches "change" when the user checks or unchecks one. Without `multiple`, checking one unchecks the rest. With `multiple`, the head row's check box selects every enabled row, or none when they all are, and Shift with a click selects every row from the one last checked to the clicked one.
 
-It's a table, not a grid: it's read rather than moved through with the arrow keys, and the only things in it that take focus are a sortable Column Header's button, the check boxes of a selectable Table, and whatever you put in a Cell.
+It's a table, not a grid: it's read rather than moved through with the arrow keys, and the only things in it that take focus are a sortable Column Header's button, the check boxes of a selectable Table, and whatever you put in a Cell. Data Grid is the same, as a grid.
 
 #### Attributes
 

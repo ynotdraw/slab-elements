@@ -5165,6 +5165,283 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/data-grid.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DataGrid",
+          "members": [
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
+              "attribute": "multiple",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectAllLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the head row's check box when `multiple`. \"Select all\" in English\nwhen unset.",
+              "attribute": "select-all-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether a row can be selected, with a check box at its start.",
+              "attribute": "selectable",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectionLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of check boxes when the Table is `selectable` but not\n`multiple`, and so has no select-all check box. \"Selection\" in English\nwhen unset.",
+              "attribute": "selection-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectRowLabel",
+              "type": {
+                "text": "(row: string) => string"
+              },
+              "description": "Names each body row's check box, from the text of its row header, or its\nfirst Cell when it has no row header. \"Select\" and the text in English\nwhen unset.",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "columnHeaders",
+              "type": {
+                "text": "TableColumnHeader[]"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              },
+              "description": "Its Column Headers, in order."
+            },
+            {
+              "kind": "field",
+              "name": "selectedRow",
+              "type": {
+                "text": "TableRow | null"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              },
+              "description": "The first selected body row, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "selectedRows",
+              "type": {
+                "text": "TableRow[]"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              },
+              "description": "Every selected body row, in order."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "Table",
+            "module": "/src/table.class.js"
+          },
+          "tagName": "slab-data-grid",
+          "customElement": true,
+          "slots": [
+            {
+              "name": "",
+              "description": "The Table Head, Body and Foot",
+              "type": {
+                "text": "TableBody | TableFoot | TableHead"
+              },
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
+              "fieldName": "multiple",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "select-all-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the head row's check box when `multiple`. \"Select all\" in English\nwhen unset.",
+              "fieldName": "selectAllLabel",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "selectable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether a row can be selected, with a check box at its start.",
+              "fieldName": "selectable",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "selection-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of check boxes when the Table is `selectable` but not\n`multiple`, and so has no select-all check box. \"Selection\" in English\nwhen unset.",
+              "fieldName": "selectionLabel",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              },
+              "description": "When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "DataGrid",
+            "module": "src/data-grid.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/data-grid.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-data-grid",
+          "declaration": {
+            "module": "src/data-grid.class.ts",
+            "name": "DataGrid"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/data-grid.class.ts",
+            "name": "DataGrid"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/date-field.class.ts",
       "declarations": [
         {
@@ -25422,6 +25699,14 @@
                   }
                 }
               ]
+            }
+          ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
             }
           ],
           "attributes": [
