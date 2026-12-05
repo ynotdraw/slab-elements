@@ -12,7 +12,7 @@ export default css`
     padding: 0.625rem 0.75rem;
     text-align: start;
     text-transform: uppercase;
-    vertical-align: bottom;
+    vertical-align: middle;
     white-space: nowrap;
   }
 
