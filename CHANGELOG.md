@@ -1,5 +1,19 @@
 # slab-elements
 
+## 1.3.1
+
+### Patch Changes
+
+- [#252](https://github.com/ynotdraw/slab-elements/pull/252) [`9ad624a`](https://github.com/ynotdraw/slab-elements/commit/9ad624a9fa8555de0dbefeb0533246e9bb54b1ad) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Command Palette's result count and its `empty` slot's text are announced by VoiceOver in Safari again. They're now announced from the palette's input, inside its modal dialog, rather than from the host. That also keeps them inside the dialog in browsers without `ariaNotify()`, where everything outside it is inert. There's nothing to update.
+
+- [#251](https://github.com/ynotdraw/slab-elements/pull/251) [`37a1d99`](https://github.com/ynotdraw/slab-elements/commit/37a1d99aebc92d2371a07092f1204e8a1f3c9e7f) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Copy Button's "Copied" and "Couldn't copy" are announced by VoiceOver in Safari. Safari's VoiceOver didn't read the status region they're announced from, so in Safari, and every browser on iOS, they're now also announced through an announcement of their own. Nothing changes in other browsers, and there's nothing to update.
+
+- [#254](https://github.com/ynotdraw/slab-elements/pull/254) [`95ff6e8`](https://github.com/ynotdraw/slab-elements/commit/95ff6e89ad84e808418a0a69934fde682b869983) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Listbox now tells VoiceOver in Safari when Space or Enter selects or deselects the active Option. Safari doesn't pass the active Option on to VoiceOver, so before, the change often went unsaid.
+
+- [#250](https://github.com/ynotdraw/slab-elements/pull/250) [`58d9fc6`](https://github.com/ynotdraw/slab-elements/commit/58d9fc6ac30890eaa4f9df9169338b8534bc90cf) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Toast is announced by VoiceOver in Safari. Safari's VoiceOver doesn't announce content slotted into a live region, so in Safari, and every browser on iOS, `show()` now also announces the toast's text itself. Nothing changes in other browsers, and there's nothing to update.
+
+- [#253](https://github.com/ynotdraw/slab-elements/pull/253) [`6b98d70`](https://github.com/ynotdraw/slab-elements/commit/6b98d7079971fa56f2fb40d6c0bc65bf23ac3ad2) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Tree now tells VoiceOver in Safari when Enter or Space selects or deselects the active Tree Item. Safari doesn't pass the active item on to VoiceOver, so before, nothing was said.
+
 ## 1.3.0
 
 ### Minor Changes
