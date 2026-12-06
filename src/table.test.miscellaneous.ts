@@ -540,3 +540,211 @@ test(
     ).toBeVisible();
   },
 );
+
+test(
+  'renders only the rows in view when virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours" virtual>
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header>Slab</slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+            <slab-table-body>
+              ${Array.from({ length: 1000 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-table>`,
+    );
+
+    const table = page.getByRole('table');
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 0', exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 999', exact: true }),
+    ).toBeHidden();
+
+    // Ten in view plus a few after, and the head row, rather than all
+    // thousand.
+    expect(await page.getByRole('row').count()).toBeLessThan(30);
+
+    // As tall as it would be with every row rendered, so the scrollbar is too.
+    expect(await table.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
+      20_020,
+    );
+
+    await table.evaluate((element) => {
+      element.scrollTop = 10_000;
+    });
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 500', exact: true }),
+    ).toBeInViewport();
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 0', exact: true }),
+    ).toBeHidden();
+
+    // Where it would be with every row rendered: below the head row, which
+    // takes the first 20 pixels.
+    const [tableTop, rowTop] = await Promise.all([
+      table.evaluate((element) => element.getBoundingClientRect().top),
+      page
+        .getByRole('row', { name: 'Pour 500', exact: true })
+        .evaluate((element) => element.getBoundingClientRect().top),
+    ]);
+
+    expect(rowTop - tableTop).toBe(20 + 500 * 20 - 10_000);
+  },
+);
+
+test(
+  'renders the rows in view across its bodies when virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours" virtual>
+            <slab-table-body>
+              ${Array.from({ length: 100 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>First ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+            <slab-table-body>
+              ${Array.from({ length: 100 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Second ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-table>`,
+    );
+
+    const table = page.getByRole('table');
+
+    expect(await table.evaluate(({ scrollHeight }) => scrollHeight)).toBe(4000);
+
+    await table.evaluate((element) => {
+      element.scrollTop = 3000;
+    });
+
+    await expect(
+      page.getByRole('cell', { name: 'Second 50', exact: true }),
+    ).toBeInViewport();
+
+    await expect(
+      page.getByRole('cell', { name: 'First 99', exact: true }),
+    ).toBeHidden();
+
+    const [tableTop, rowTop] = await Promise.all([
+      table.evaluate((element) => element.getBoundingClientRect().top),
+      page
+        .getByRole('row', { name: 'Second 50', exact: true })
+        .evaluate((element) => element.getBoundingClientRect().top),
+    ]);
+
+    expect(rowTop - tableTop).toBe(150 * 20 - 3000);
+  },
+);
+
+test(
+  'renders every row when virtual is removed',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours" virtual>
+            <slab-table-body>
+              ${Array.from({ length: 100 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-table>`,
+    );
+
+    const table = page.getByRole('table');
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 99', exact: true }),
+    ).toBeHidden();
+
+    await setProperty(page.locator('slab-table'), 'virtual', false);
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 99', exact: true }),
+    ).toBeVisible();
+
+    await expect(page.getByRole('row')).toHaveCount(100);
+    await expect(table).not.toHaveAttribute('aria-rowcount');
+
+    await expect(page.getByRole('row').first()).not.toHaveAttribute(
+      'aria-rowindex',
+    );
+
+    // Laid out as a table again, rather than scrolling.
+    expect(await table.evaluate(({ scrollHeight }) => scrollHeight)).toBe(2000);
+  },
+);
+
+test(
+  'renders nothing when it has no body rows and is virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" virtual>
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header>Slab</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+        </slab-table>`,
+    );
+
+    await expect(page.getByRole('columnheader')).toBeVisible();
+    await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '1');
+  },
+);

@@ -17,4 +17,9 @@ export default css`
     inline-size: 100%;
     line-height: 1.4;
   }
+
+  /* What's laid out as the table while it's "virtual" and scrolls. */
+  [part~='table'] {
+    inline-size: 100%;
+  }
 `;

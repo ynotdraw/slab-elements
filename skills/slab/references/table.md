@@ -84,6 +84,39 @@ table.addEventListener('change', () => {
 
 As on an Option, a row's `selected` attribute is how it starts, and its `selected` property is how it is now. Setting the property selects the row without dispatching "change". Style the check boxes through `::part(checkbox)` and `::part(selection-cell)`, and a selected row on `:state(selected)`. Word the check boxes' names with `select-all-label`, `selectRowLabel`, or `tableSelectAll` and `tableSelectRow` in `registerStrings()`. A `selectable` Table that isn't `multiple` has no select-all check box, so its head row's first Column Header is named "Selection" for screenreaders, which `selection-label` or `tableSelection` words.
 
+## Long tables
+
+For thousands of rows, set `virtual`. Only the body rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so selection, sorting and `selectedRows` reach every one. The Table gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4,002 of 5,001". A row with focus in it stays in the accessibility tree, and keeps focus, when it's scrolled away from.
+
+A `virtual` Table scrolls, so give it a block size. Its Head, Body and Foot are laid out as a table inside it, in `::part(table)`, which is where a width such as `inline-size: 100%` goes. Keep the Column Headers in view with `position: sticky`, and a background so rows don't show through. Rows are taken to be the same height as each other, which is measured from the ones on screen. Columns size to the rows that are rendered, so give them widths, or `table-layout: fixed` on `::part(table)`, if they shouldn't shift as it scrolls.
+
+```html
+<style>
+  slab-table {
+    block-size: 30rem;
+  }
+
+  slab-table::part(table) {
+    inline-size: 100%;
+    table-layout: fixed;
+  }
+
+  slab-table-column-header {
+    background-color: white;
+    inset-block-start: 0;
+    position: sticky;
+  }
+</style>
+
+<slab-table aria-label="Pours" virtual>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row>…</slab-table-row>
+    <!-- And thousands more -->
+  </slab-table-body>
+</slab-table>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                                      |
@@ -110,14 +143,17 @@ Rows aren't selected unless `selectable` or `multiple` is set. `multiple` allows
 
 It's a table, not a grid: it's read rather than moved through with the arrow keys, and the only things in it that take focus are a sortable Column Header's button, the check boxes of a selectable Table, and whatever you put in a Cell. Data Grid is the same, as a grid.
 
+With `virtual`, only the body rows in or near view are laid out, for a Table with thousands. The Table scrolls, so give it a block size, and lays its Head, Body and Foot out as a table in `::part(table)`. It gets `aria-rowcount` and each row `aria-rowindex`, so screenreaders still count every row.
+
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                  |
-| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`. |
-| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                          |
-| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                |
-| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.    |
+| Name               | Type      | Default | Description                                                                                                                                                              |
+| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.             |
+| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
+| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
+| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
+| `virtual`          | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
 
 #### Properties
 
@@ -139,6 +175,12 @@ It's a table, not a grid: it's read rather than moved through with the arrow key
 | Name      | Type                                  | Description                   |
 | --------- | ------------------------------------- | ----------------------------- |
 | (default) | `TableBody \| TableFoot \| TableHead` | The Table Head, Body and Foot |
+
+#### CSS parts
+
+| Name    | Description                                                                                                                                                                  |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table` | Its Head, Body and Foot, laid out as a table inside the Table while it's virtual and scrolls. The Table itself is laid out as one otherwise, and this isn't laid out at all. |
 
 ### `<slab-table-head>`
 

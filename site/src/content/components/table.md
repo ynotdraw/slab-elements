@@ -107,6 +107,39 @@ table.addEventListener('change', () => {
 
 As on an Option, a row's `selected` attribute is how it starts, and its `selected` property is how it is now. Setting the property selects the row without dispatching "change". Style the check boxes through `::part(checkbox)` and `::part(selection-cell)`, and a selected row on `:state(selected)`. Word the check boxes' names with `select-all-label`, `selectRowLabel`, or `tableSelectAll` and `tableSelectRow` in `registerStrings()`. A `selectable` Table that isn't `multiple` has no select-all check box, so its head row's first Column Header is named "Selection" for screenreaders, which `selection-label` or `tableSelection` words.
 
+## Long tables
+
+For thousands of rows, set `virtual`. Only the body rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so selection, sorting and `selectedRows` reach every one. The Table gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4,002 of 5,001". A row with focus in it stays in the accessibility tree, and keeps focus, when it's scrolled away from.
+
+A `virtual` Table scrolls, so give it a block size. Its Head, Body and Foot are laid out as a table inside it, in `::part(table)`, which is where a width such as `inline-size: 100%` goes. Keep the Column Headers in view with `position: sticky`, and a background so rows don't show through. Rows are taken to be the same height as each other, which is measured from the ones on screen. Columns size to the rows that are rendered, so give them widths, or `table-layout: fixed` on `::part(table)`, if they shouldn't shift as it scrolls.
+
+```html
+<style>
+  slab-table {
+    block-size: 30rem;
+  }
+
+  slab-table::part(table) {
+    inline-size: 100%;
+    table-layout: fixed;
+  }
+
+  slab-table-column-header {
+    background-color: white;
+    inset-block-start: 0;
+    position: sticky;
+  }
+</style>
+
+<slab-table aria-label="Pours" virtual>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row>…</slab-table-row>
+    <!-- And thousands more -->
+  </slab-table-body>
+</slab-table>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                                      |

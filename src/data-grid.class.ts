@@ -82,12 +82,19 @@ interface Position {
  * Name it with `aria-labelledby`, pointing at a heading or caption near it, or
  * with `aria-label`.
  *
+ * With `virtual`, as in a Table, only the body rows in or near view are laid
+ * out. The keys move to any row, rendering it first, and the row with the Tab
+ * stop stays in the accessibility tree once it's scrolled away from.
+ *
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
  * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
+ * @attr {boolean} [virtual=false] - Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other.
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
+ *
+ * @csspart table - Its Head, Body and Foot, laid out as a table inside the Table while it's virtual and scrolls. The Table itself is laid out as one otherwise, and this isn't laid out at all.
  *
  * @fires {Event} change - When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.
  *
@@ -129,6 +136,20 @@ export default class DataGrid extends Table {
 
   override focus(options?: FocusOptions) {
     this.#tabbable?.focus(options);
+  }
+
+  // The row with the Tab stop, so Tab still reaches the Data Grid once the
+  // row's scrolled out of view.
+  protected override privateActiveRow(): TableRow | null {
+    const stop = this.#tabStop;
+
+    return (stop && this.#positionOf(stop)?.row) ?? null;
+  }
+
+  // Rows a `virtual` Data Grid has just rendered have had their Cells left
+  // as they were.
+  protected override privateOnRenderingChange() {
+    this.#updateTabStops();
   }
 
   override updated(changes: PropertyValues<this>) {
@@ -364,6 +385,13 @@ export default class DataGrid extends Table {
   // Made the Tab stop first, since a cell that isn't one may not be
   // focusable.
   #focus(stop: HTMLElement) {
+    const row = this.virtual ? this.#positionOf(stop)?.row : undefined;
+
+    // Rendered first, since one that isn't can't take focus.
+    if (row) {
+      this.privateScrollIntoView(row);
+    }
+
     this.#setTabStop(stop);
     stop.focus();
   }
@@ -585,9 +613,14 @@ export default class DataGrid extends Table {
 
     this.#tabStop = tabbable;
 
-    for (const row of this.#rows) {
-      for (const cell of this.#cellsOf(row)) {
-        this.#updateCell(cell, this.#stopsOf(cell), tabbable);
+    // A row a `virtual` Data Grid hasn't rendered can't take focus, so it's
+    // left as it is until it's rendered, which spares looking through
+    // thousands of Cells each time.
+    for (const row of this.privateRows) {
+      if (!row.privateIsUnrendered) {
+        for (const cell of this.#cellsOf(row)) {
+          this.#updateCell(cell, this.#stopsOf(cell), tabbable);
+        }
       }
     }
 

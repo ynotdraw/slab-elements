@@ -9,5 +9,31 @@ export default [
     :host {
       display: table;
     }
+
+    /*
+      Functional, not visual. The Table is laid out as the table, so what's
+      inside it isn't laid out at all.
+    */
+    [part~='table'] {
+      display: contents;
+    }
+  `,
+  css`
+    /*
+      Functional, not visual. With "virtual", the Table scrolls, whose block
+      size is left to the page, and lays out its Head, Body and Foot as a
+      table inside it, since a table can't scroll. Scroll anchoring is off
+      because the spacers above the rows change size as they scroll, which it
+      would otherwise answer by scrolling more.
+    */
+    :host([virtual]) {
+      display: block;
+      overflow: auto;
+      overflow-anchor: none;
+
+      [part~='table'] {
+        display: table;
+      }
+    }
   `,
 ];

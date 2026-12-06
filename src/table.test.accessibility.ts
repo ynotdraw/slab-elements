@@ -313,3 +313,169 @@ test(
     ).toBeVisible();
   },
 );
+
+test(
+  'is accessible when virtual',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table {
+              block-size: 200px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours" multiple virtual>
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header>Slab</slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+            <slab-table-body>
+              ${Array.from({ length: 100 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-table>`,
+    );
+
+    await expect(page).toBeAccessible('slab-table');
+  },
+);
+
+test(
+  'gives its rows their positions when virtual',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours" virtual>
+            <slab-table-foot>
+              <slab-table-row>
+                <slab-table-cell>Total</slab-table-cell>
+              </slab-table-row>
+            </slab-table-foot>
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header>Slab</slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+            <slab-table-body>
+              ${Array.from({ length: 1000 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-table>`,
+    );
+
+    // Every row, the head and foot rows too, as a screenreader counts them.
+    await expect(page.getByRole('table')).toHaveAttribute(
+      'aria-rowcount',
+      '1002',
+    );
+
+    // In the order they're laid out, head first and foot last, wherever they
+    // are in the markup.
+    await expect(
+      page.getByRole('row', { name: 'Slab', exact: true }),
+    ).toHaveAttribute('aria-rowindex', '1');
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 0', exact: true }),
+    ).toHaveAttribute('aria-rowindex', '2');
+
+    await expect(
+      page.getByRole('row', { name: 'Total', exact: true }),
+    ).toHaveAttribute('aria-rowindex', '1002');
+
+    await page.getByRole('table').evaluate((element) => {
+      element.scrollTop = 10_000;
+    });
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 500', exact: true }),
+    ).toHaveAttribute('aria-rowindex', '502');
+  },
+);
+
+test(
+  'keeps the row focus is in when it is scrolled away from and virtual',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 30px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours" virtual>
+            <slab-table-body>
+              ${Array.from({ length: 1000 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                  <slab-table-cell><button>Edit</button></slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-table>
+          <button>After</button>`,
+    );
+
+    const table = page.getByRole('table');
+    const row = page.getByRole('row', { name: 'Pour 0 Edit', exact: true });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+
+    // Focus moving within the Table, from one row to the next, follows.
+    await expect(
+      page
+        .getByRole('row', { name: 'Pour 1 Edit', exact: true })
+        .getByRole('button'),
+    ).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+
+    await table.evaluate((element) => {
+      element.scrollTop = 15_000;
+    });
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 500', exact: true }),
+    ).toBeInViewport();
+
+    // In the tree, and focused, but not seen.
+    await expect(row.getByRole('button')).toBeFocused();
+    expect(await row.boundingBox()).toMatchObject({ height: 1, width: 1 });
+
+    // Once focus leaves the Table, the row's no longer kept.
+    await page.getByRole('button', { name: 'After' }).focus();
+
+    await table.evaluate((element) => {
+      element.scrollTop = 9000;
+    });
+
+    await expect(row).toBeHidden();
+  },
+);

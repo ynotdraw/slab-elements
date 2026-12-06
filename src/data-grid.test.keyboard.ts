@@ -623,3 +623,169 @@ test(
     await expect(page.getByRole('gridcell').nth(1)).toBeFocused();
   },
 );
+
+test(
+  'moves to rows that are not rendered when virtual',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-data-grid {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-data-grid aria-label="Pours" virtual>
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header>Slab</slab-table-column-header>
+                <slab-table-column-header>Yards</slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+            <slab-table-body>
+              ${Array.from({ length: 1000 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                  <slab-table-cell>${index} yards</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-data-grid>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ControlOrMeta+End');
+
+    const last = page.getByRole('gridcell', { name: '999 yards' });
+
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport();
+
+    await expect(
+      page.getByRole('gridcell', { name: 'Pour 0', exact: true }),
+    ).toBeHidden();
+
+    await page.keyboard.press('ControlOrMeta+Home');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Slab' }),
+    ).toBeFocused();
+
+    await expect(last).toBeHidden();
+
+    for (let index = 0; index < 30; index++) {
+      await page.keyboard.press('ArrowDown');
+    }
+
+    const cell = page.getByRole('gridcell', { name: 'Pour 29', exact: true });
+
+    await expect(cell).toBeFocused();
+    await expect(cell).toBeInViewport();
+  },
+);
+
+test(
+  'keeps its Tab stop when its row is scrolled away from and virtual',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-data-grid {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-data-grid aria-label="Pours" virtual>
+            <slab-table-body>
+              ${Array.from({ length: 1000 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-data-grid>
+
+          <button type="button">After</button>`,
+    );
+
+    const grid = page.getByRole('grid');
+    const cell = page.getByRole('gridcell', { name: 'Pour 1', exact: true });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+    await expect(cell).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+
+    await grid.evaluate((element) => {
+      element.scrollTop = 10_000;
+    });
+
+    await expect(
+      page.getByRole('gridcell', { name: 'Pour 500', exact: true }),
+    ).toBeInViewport();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(cell).toBeFocused();
+  },
+);
+
+test(
+  'takes the controls of rows rendered as it scrolls out of the Tab order when virtual',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-data-grid {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 30px;
+            }
+          </style>
+
+          <slab-data-grid aria-label="Pours" virtual>
+            <slab-table-body>
+              ${Array.from({ length: 1000 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                  <slab-table-cell>
+                    <button type="button">Edit ${index}</button>
+                  </slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-data-grid>
+
+          <button type="button">After</button>`,
+    );
+
+    await page.getByRole('grid').evaluate((element) => {
+      element.scrollTop = 15_000;
+    });
+
+    const button = page.getByRole('button', { name: 'Edit 500', exact: true });
+
+    await expect(button).toBeInViewport();
+    await expect(button).toHaveAttribute('tabindex', '-1');
+
+    // So Tab goes from the grid's one stop to what's after it.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+  },
+);

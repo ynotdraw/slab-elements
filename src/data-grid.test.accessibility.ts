@@ -114,3 +114,35 @@ test(
     await expect(grid).not.toHaveAttribute('aria-multiselectable');
   },
 );
+
+test(
+  'is accessible when virtual',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-data-grid {
+              block-size: 200px;
+            }
+          </style>
+
+          <slab-data-grid aria-label="Pours" multiple virtual>
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header>Slab</slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+            <slab-table-body>
+              ${Array.from({ length: 100 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+          </slab-data-grid>`,
+    );
+
+    await expect(page).toBeAccessible('slab-data-grid');
+  },
+);
