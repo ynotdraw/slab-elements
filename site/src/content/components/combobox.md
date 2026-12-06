@@ -55,6 +55,47 @@ For thousands of Options, set `virtual`, as on [Listbox](../listbox/#long-lists)
 </slab-combobox>
 ```
 
+## Searching as the user types
+
+To search for Options somewhere else, such as on a server, listen for "search". Combobox dispatches it each time what's typed changes, and `query` is what's typed. Set `filter` to one that matches every Option, so the Combobox shows the Options you load instead of filtering them again. Set `busy` while you load, then replace the Options and unset it. While it's busy, the listbox stays open even when there are no Options yet, so its `loading` slot shows, and screenreaders hear how many results there are once it isn't busy.
+
+A user types faster than a server answers, so check that `query` is still what you searched for before you use an answer.
+
+```html
+<slab-combobox label="City">
+  <span slot="loading">Searching…</span>
+</slab-combobox>
+
+<script type="module">
+  const combobox = document.querySelector('slab-combobox');
+
+  combobox.filter = () => true;
+
+  combobox.addEventListener('search', async () => {
+    const { query } = combobox;
+
+    combobox.busy = true;
+    const cities = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    combobox.replaceChildren(
+      ...cities.map((city) => {
+        const option = document.createElement('slab-option');
+        option.textContent = city;
+        return option;
+      }),
+      combobox.querySelector('[slot="loading"]'),
+    );
+
+    combobox.busy = false;
+  });
+</script>
+```
+
 ## Loading more
 
 To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset.

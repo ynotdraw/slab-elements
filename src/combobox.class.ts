@@ -61,6 +61,11 @@ const announceDelay = 500;
  * `:state(empty)`, for a "no results" message of your own. Screenreaders are
  * told how many Options are left once typing pauses, from `resultsLabel`.
  *
+ * To search for Options as the user types, such as on a server, listen for
+ * "search", which it dispatches as `query` changes, and set `filter` to one
+ * that matches every Option, so it shows the ones you load rather than
+ * filtering them again. Set `busy` while you load them.
+ *
  * To load Options as they're scrolled to, add more when it dispatches
  * "loadmore", which it does while it's open, as the end of its Options nears
  * the user's view, and set `busy` while you load them. While it's busy,
@@ -152,6 +157,7 @@ const announceDelay = 500;
  * @fires {Event} input - As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.
  * @fires {Event} invalid - When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is.
  * @fires {Event} loadmore - When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.
+ * @fires {Event} search - As the user types, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it.
  * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
  *
  * @prop {Option | null} activeOption - The Option the user is on, which Enter selects. It's pointed at rather than focused, so focus stays in the input.
@@ -166,6 +172,9 @@ const announceDelay = 500;
  *
  * @readonly
  * @prop {Option[]} options - Its Options, in order.
+ *
+ * @readonly
+ * @prop {string} query - What the user has typed to filter the Options, which `filter` is given. Empty once what's typed has been settled into a value, as when an Option is chosen or focus leaves.
  *
  * @prop {(text: string) => string} removeLabel - Names each tag's button, which shows only the selected Option's text, from that text. "Remove" and the text in English when unset.
  * @prop {(text: string) => string} removedLabel - What screenreaders are told when a tag is removed, from its text. The text and "removed" in English when unset.
@@ -397,6 +406,15 @@ export default class Combobox extends LitElement {
 
   get labels(): NodeList {
     return this.#internals.labels;
+  }
+
+  /**
+   * What the user has typed to filter the Options, which `filter` is given.
+   * Empty once what's typed has been settled into a value, as when an Option
+   * is chosen or focus leaves.
+   */
+  get query(): string {
+    return this.#query ?? '';
   }
 
   // Those assigned to its default slot, for the same reasons as Listbox's.
@@ -1041,6 +1059,11 @@ export default class Combobox extends LitElement {
     this.activeOption = null;
     this.open = true;
     this.requestUpdate();
+
+    // For loading Options that match what's typed, such as from a server.
+    // Before the update, so a listener that sets `busy` keeps the listbox open
+    // while what matches is on its way.
+    this.dispatchEvent(new Event('search', { bubbles: true, composed: true }));
 
     // Once typing pauses, rather than on every keystroke, which would queue
     // up a count for each.

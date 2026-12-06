@@ -50,6 +50,47 @@ For thousands of Options, set `virtual`, as on [Listbox](listbox.md#long-lists).
 </slab-combobox>
 ```
 
+## Searching as the user types
+
+To search for Options somewhere else, such as on a server, listen for "search". Combobox dispatches it each time what's typed changes, and `query` is what's typed. Set `filter` to one that matches every Option, so the Combobox shows the Options you load instead of filtering them again. Set `busy` while you load, then replace the Options and unset it. While it's busy, the listbox stays open even when there are no Options yet, so its `loading` slot shows, and screenreaders hear how many results there are once it isn't busy.
+
+A user types faster than a server answers, so check that `query` is still what you searched for before you use an answer.
+
+```html
+<slab-combobox label="City">
+  <span slot="loading">Searching…</span>
+</slab-combobox>
+
+<script type="module">
+  const combobox = document.querySelector('slab-combobox');
+
+  combobox.filter = () => true;
+
+  combobox.addEventListener('search', async () => {
+    const { query } = combobox;
+
+    combobox.busy = true;
+    const cities = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    combobox.replaceChildren(
+      ...cities.map((city) => {
+        const option = document.createElement('slab-option');
+        option.textContent = city;
+        return option;
+      }),
+      combobox.querySelector('[slot="loading"]'),
+    );
+
+    combobox.busy = false;
+  });
+</script>
+```
+
 ## Loading more
 
 To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset.
@@ -118,6 +159,8 @@ The listbox is its own rather than a nested Listbox. A Listbox has a label, a Ta
 
 Typing filters the Options by `filter`, a case-insensitive substring of each Option's text unless it's replaced, and opens the listbox. An Option that doesn't match is hidden, so it's out of the accessibility tree and skipped by the arrow keys. With none left, the listbox closes and the host matches `:state(empty)`, for a "no results" message of your own. Screenreaders are told how many Options are left once typing pauses, from `resultsLabel`.
 
+To search for Options as the user types, such as on a server, listen for "search", which it dispatches as `query` changes, and set `filter` to one that matches every Option, so it shows the ones you load rather than filtering them again. Set `busy` while you load them.
+
 To load Options as they're scrolled to, add more when it dispatches "loadmore", which it does while it's open, as the end of its Options nears the user's view, and set `busy` while you load them. While it's busy, screenreaders are told so, what's in the `loading` slot shows at the end of the listbox, and it doesn't ask again. The listbox stays open while it's busy with no Options in it, and the count of results waits until it isn't. When there's nothing more, add nothing and leave `busy` unset. It asks again only once the end is scrolled away from and back to.
 
 ArrowDown and ArrowUp open the listbox and move the active Option, stopping at each end and skipping disabled Options. Alt with ArrowDown opens it without moving, and Alt with ArrowUp closes it. Enter and a click select the active Option and close the listbox. Escape closes it, and a second Escape clears the input. Home, End and the other caret keys stay the input's. A click or Tab elsewhere closes it, since either takes focus from the input.
@@ -163,6 +206,7 @@ Style it through its parts and through `:state(busy)`, `:state(disabled)`, `:sta
 | `activeOption`                  | `Option \| null`                             | The Option the user is on, which Enter selects. It's pointed at rather than focused, so focus stays in the input.                                                                       |
 | `form` (read-only)              | `HTMLFormElement \| null`                    | The form it belongs to, or `null`.                                                                                                                                                      |
 | `labels` (read-only)            | `NodeList`                                   | The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it.                                           |
+| `query` (read-only)             | `string`                                     | What the user has typed to filter the Options, which `filter` is given. Empty once what's typed has been settled into a value, as when an Option is chosen or focus leaves.             |
 | `options` (read-only)           | `Option[]`                                   | Its Options, in order.                                                                                                                                                                  |
 | `selectedOption` (read-only)    | `Option \| null`                             | The first selected Option, or `null`.                                                                                                                                                   |
 | `selectedOptions` (read-only)   | `Option[]`                                   | The Options of `values`, in the same order. Values that name no Option are left out.                                                                                                    |
@@ -194,6 +238,7 @@ Style it through its parts and through `:state(busy)`, `:state(disabled)`, `:sta
 | `change`       | `Event`       | When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.                                                                                  |
 | `invalid`      | `Event`       | When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is. |
 | `loadmore`     | `Event`       | When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.                                |
+| `search`       | `Event`       | As the user types, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it.                                   |
 | `beforetoggle` | `ToggleEvent` | Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed.                                                                      |
 
 #### Slots

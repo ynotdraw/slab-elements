@@ -3643,6 +3643,15 @@
             },
             {
               "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the user has typed to filter the Options, which `filter` is given.\nEmpty once what's typed has been settled into a value, as when an Option\nis chosen or focus leaves.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "options",
               "type": {
                 "text": "Option[]"
@@ -3934,6 +3943,13 @@
                 "text": "Event"
               },
               "description": "When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more."
+            },
+            {
+              "name": "search",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user types, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it."
             },
             {
               "name": "beforetoggle",

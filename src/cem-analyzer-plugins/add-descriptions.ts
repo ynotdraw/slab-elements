@@ -183,6 +183,10 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       empty:
         'While no option matches what the user typed, for a "no results" message of your own.',
     },
+    events: {
+      search:
+        "As the user types, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it.",
+    },
     members: {
       defaultValue:
         "The value it selects when none of its Options has `selected`, and goes back to when its form resets. It's the `value` attribute, so setting it sets the attribute, and `value` with it.",
