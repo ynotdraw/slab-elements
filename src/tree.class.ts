@@ -8,10 +8,12 @@ import {
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import assertSlot from './library/assert-slot.js';
 import ItemsController from './library/items-controller.js';
 import required from './library/required.js';
+import Virtualizer from './library/virtualizer.js';
 import TreeItem from './tree.item.class.js';
 import styles from './tree.styles.js';
 
@@ -39,11 +41,17 @@ import styles from './tree.styles.js';
  * Command with A selects every enabled Tree Item, at every depth, or none when
  * they all are already. These are the APG's keys for a multi-select tree.
  *
+ * With `virtual`, only the Tree Items in or near view are laid out, for a
+ * tree with thousands. Give `::part(tree)` a block size so it scrolls. Each
+ * rendered Tree Item gets `aria-posinset` and `aria-setsize`, counted among
+ * its siblings.
+ *
  * Style it through its part, and each Tree Item through its own parts and
  * states.
  *
  * @attr {string} label - Names the tree.
  * @attr {boolean} [multiple=false] - Lets more than one be selected at a time.
+ * @attr {boolean} [virtual=false] - Lays out only the Tree Items in or near view, for a tree with thousands. Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be the same height as each other, and their `::part(group)` to add no height of its own.
  *
  * @slot {TreeItem}
  *
@@ -74,6 +82,15 @@ export default class Tree extends LitElement {
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
   readonly version: string = slab.version;
+
+  /**
+   * Lays out only the Tree Items in or near view, for a tree with thousands.
+   * Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be
+   * the same height as each other, and their `::part(group)` to add no height
+   * of its own.
+   */
+  @property({ reflect: true, type: Boolean })
+  virtual = false;
 
   /**
    * Every Tree Item, at every depth, in order.
@@ -115,10 +132,14 @@ export default class Tree extends LitElement {
       @keydown=${this.#onKeydown}
       ${ref(this.#treeElementRef)}
     >
+      ${this.#renderSpacer(this.#spacerBeforeElementRef)}
+
       <!-- The Tree Items -->
       <slot ${assertSlot([TreeItem])} ${ref(this.#slotElementRef)}>
         <!-- @type {TreeItem} -->
       </slot>
+
+      ${this.#renderSpacer(this.#spacerAfterElementRef)}
     </div>`;
   }
 
@@ -132,6 +153,14 @@ export default class Tree extends LitElement {
         this.#selectOnly(last);
       }
     }
+
+    // Last, so it measures what's been rendered.
+    if (this.virtual) {
+      this.#allItems = this.items;
+      this.#shownItems = this.#items.items;
+    }
+
+    this.#virtualizer.update();
   }
 
   // Functional styles go in here rather than in `styles`, so a subclass that
@@ -149,6 +178,10 @@ export default class Tree extends LitElement {
     this.addEventListener('private-selected-change', this.#onSelectedChange);
   }
 
+  // Every Tree Item, at every depth, as of its last update while `virtual`,
+  // which it looks at each time it's scrolled.
+  #allItems: TreeItem[] = [];
+
   // The Tree Item the user last selected, where Shift with Space selects from.
   #anchor?: TreeItem;
 
@@ -161,12 +194,39 @@ export default class Tree extends LitElement {
     onChange: () => {
       this.requestUpdate();
     },
+    scrollIntoView: (item) => {
+      this.#virtualizer.scrollIntoView(item);
+    },
     slot: () => this.#slotElementRef.value,
   });
 
+  // The Tree Items that can be seen, as of its last update while `virtual`.
+  #shownItems: TreeItem[] = [];
+
   #slotElementRef = createRef<HTMLSlotElement>();
 
+  #spacerAfterElementRef = createRef<HTMLDivElement>();
+
+  #spacerBeforeElementRef = createRef<HTMLDivElement>();
+
   #treeElementRef = createRef<HTMLDivElement>();
+
+  #virtualizer = new Virtualizer<TreeItem>(this, {
+    activeRow: () => this.#items.activeItem,
+    isEnabled: () => this.virtual,
+    onRenderingChange: () => {
+      this.#updateHidden();
+    },
+    rows: () => this.#allItems,
+    scroller: () => this.#treeElementRef.value,
+    // Counted among its siblings, the way a browser counts a tree's items.
+    setOf: (item) => item.parentElement,
+    shownRows: () => this.#shownItems,
+    spacers: () => [
+      this.#spacerBeforeElementRef.value,
+      this.#spacerAfterElementRef.value,
+    ],
+  });
 
   // Assigned elements rather than children, so a Tree Item nested in another
   // component doesn't count.
@@ -413,6 +473,21 @@ export default class Tree extends LitElement {
     ]);
   }
 
+  // Where the Tree Items that aren't rendered would be, while `virtual`.
+  // Hidden from the accessibility tree, which has room only for Tree Items in
+  // a tree.
+  #renderSpacer(reference: ReturnType<typeof createRef<HTMLDivElement>>) {
+    return when(
+      this.virtual,
+      () =>
+        html`<div
+          aria-hidden="true"
+          data-test="spacer"
+          ${ref(reference)}
+        ></div>`,
+    );
+  }
+
   // What the user's Enter, Space and clicks do. "change" is only for the
   // user's selections.
   #select(item: TreeItem) {
@@ -481,5 +556,22 @@ export default class Tree extends LitElement {
     }
 
     this.#dispatchChange();
+  }
+
+  // A Tree Item that isn't rendered is still laid out, without its label,
+  // while one of its children is, since they're inside it. Children first, so
+  // each Tree Item knows about its children before it's looked at.
+  #updateHidden() {
+    const kept = new Set<Element | null>();
+
+    for (const item of this.#allItems.toReversed()) {
+      const isKept = item.privateRendering !== 'unrendered' || kept.has(item);
+
+      if (isKept) {
+        kept.add(item.parentElement);
+      }
+
+      item.privateSetHidden(!isKept);
+    }
   }
 }

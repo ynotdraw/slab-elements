@@ -864,3 +864,81 @@ test(
       .toStrictEqual(['One', 'Two', 'Two, selected']);
   },
 );
+
+test(
+  'moves to Tree Items that are not rendered when virtual',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-tree::part(tree) {
+              block-size: 200px;
+            }
+
+            slab-tree-item::part(label) {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-tree label="Label" virtual>
+            <slab-tree-item expanded>
+              Parent
+              ${Array.from({ length: 500 }, (_, index) => {
+                return html`<slab-tree-item>Child ${index}</slab-tree-item>`;
+              })}
+            </slab-tree-item>
+            ${Array.from({ length: 500 }, (_, index) => {
+              return html`<slab-tree-item>Item ${index}</slab-tree-item>`;
+            })}
+          </slab-tree>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('End');
+
+    const last = page.getByRole('treeitem', { name: 'Item 499', exact: true });
+
+    await expect(last).toBeInViewport();
+    expect(await isActive(last)).toBe(true);
+
+    await page.keyboard.press('Home');
+
+    const tree = page.getByRole('tree');
+    const parent = page.getByRole('treeitem', { name: 'Parent' });
+
+    const isLabelShown = () => {
+      return parent.evaluate((element) => {
+        return Boolean(
+          element.shadowRoot
+            ?.querySelector('[part="label"]')
+            ?.checkVisibility(),
+        );
+      });
+    };
+
+    expect(await isLabelShown()).toBe(true);
+    expect(await tree.evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+    expect(await isActive(parent)).toBe(true);
+
+    for (let index = 0; index < 30; index++) {
+      await page.keyboard.press('ArrowDown');
+    }
+
+    const child = page.getByRole('treeitem', {
+      name: 'Child 29',
+      exact: true,
+    });
+
+    await expect(child).toBeInViewport();
+    expect(await isActive(child)).toBe(true);
+    expect(await isLabelShown()).toBe(false);
+
+    // Back up to its parent, which is rendered again to be scrolled to.
+    await page.keyboard.press('ArrowLeft');
+
+    expect(await isLabelShown()).toBe(true);
+    expect(await tree.evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+    expect(await isActive(parent)).toBe(true);
+  },
+);

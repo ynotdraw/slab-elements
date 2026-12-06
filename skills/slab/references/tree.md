@@ -27,6 +27,28 @@ import 'slab-elements/tree.item.js';
 </slab-tree>
 ```
 
+## Long trees
+
+For thousands of Tree Items, set `virtual`. Only the Tree Items in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. A Tree Item whose children are in view is laid out without its label, since they're inside it. The Tree Items are still all there, so the keys, typeahead and selection reach every one, and the tree scrolls to whichever becomes active. Each Tree Item that's rendered gets `aria-posinset` and `aria-setsize`, counted among its siblings, so a screenreader still says "4 of 5,000".
+
+Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be the same height as each other, which is measured from the ones on screen, so give the space between them to `::part(label)` rather than to `::part(group)`, which shouldn't add height of its own.
+
+```html
+<style>
+  slab-tree::part(tree) {
+    block-size: 20rem;
+  }
+</style>
+
+<slab-tree label="Files" virtual>
+  <slab-tree-item expanded>
+    src
+    <slab-tree-item>index.ts</slab-tree-item>
+    <!-- And thousands more -->
+  </slab-tree-item>
+</slab-tree>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                   |
@@ -56,14 +78,17 @@ It's the APG's tree view. Focus stays on the tree, and its `aria-activedescendan
 
 When `multiple` is set, Enter, Space and a click toggle the Tree Item instead, and Shift with the Down or Up arrow moves and toggles. Shift with Space selects every Tree Item that can be seen from the one last selected to the active one, and Control or Command with Shift and Home or End selects every one from the active one to the first or last, moving there. Control or Command with A selects every enabled Tree Item, at every depth, or none when they all are already. These are the APG's keys for a multi-select tree.
 
+With `virtual`, only the Tree Items in or near view are laid out, for a tree with thousands. Give `::part(tree)` a block size so it scrolls. Each rendered Tree Item gets `aria-posinset` and `aria-setsize`, counted among its siblings.
+
 Style it through its part, and each Tree Item through its own parts and states.
 
 #### Attributes
 
-| Name               | Type      | Default | Description                               |
-| ------------------ | --------- | ------- | ----------------------------------------- |
-| `label` (required) | `string`  |         | Names the tree.                           |
-| `multiple`         | `boolean` | `false` | Lets more than one be selected at a time. |
+| Name               | Type      | Default | Description                                                                                                                                                                                                                               |
+| ------------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` (required) | `string`  |         | Names the tree.                                                                                                                                                                                                                           |
+| `multiple`         | `boolean` | `false` | Lets more than one be selected at a time.                                                                                                                                                                                                 |
+| `virtual`          | `boolean` | `false` | Lays out only the Tree Items in or near view, for a tree with thousands. Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be the same height as each other, and their `::part(group)` to add no height of its own. |
 
 #### Properties
 

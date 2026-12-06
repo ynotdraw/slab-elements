@@ -87,6 +87,10 @@ A `resizable` Column Header's resizer is one of its controls, so the Column Head
 
 As in a Table, rows are selected with their check boxes when the Data Grid is `selectable` or `multiple`, which dispatches "change". From the keyboard, Shift with Space on a body row's cell selects or unselects its row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Both dispatch "change" too. See [Table](/components/table/#selecting-rows) for the rest.
 
+## Long grids
+
+As in a Table, `virtual` lays out only the body rows in or near view, for a Data Grid with thousands. The arrow keys, Page Up and Page Down, and Control or Command with Home and End move to any row, and the Data Grid scrolls to it and renders it first. The row with the cell Tab comes back to stays in the accessibility tree when it's scrolled away from, so Tab still reaches the Data Grid. Give it a block size, since it scrolls. See [Table](/components/table/#long-tables) for the rest.
+
 ## Keyboard
 
 | Key                               | What it does                                                                                                                                       |

@@ -223,3 +223,304 @@ test(
     await expect(host).toHaveJSProperty('selectedItem', null);
   },
 );
+
+test(
+  'renders only the Tree Items in view when virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-tree::part(tree) {
+              block-size: 200px;
+            }
+
+            slab-tree-item::part(label) {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-tree label="Label" virtual>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return html`<slab-tree-item>Item ${index}</slab-tree-item>`;
+            })}
+          </slab-tree>`,
+    );
+
+    const tree = page.getByRole('tree');
+
+    await expect(
+      page.getByRole('treeitem', { name: 'Item 0', exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('treeitem', { name: 'Item 999', exact: true }),
+    ).toBeHidden();
+
+    // Ten in view plus a few after, rather than all thousand.
+    expect(await page.getByRole('treeitem').count()).toBeLessThan(30);
+
+    // As tall as it would be with every Tree Item rendered, so the scrollbar
+    // is too.
+    expect(await tree.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
+      20_000,
+    );
+
+    await tree.evaluate((element) => {
+      element.scrollTop = 10_000;
+    });
+
+    const item = page.getByRole('treeitem', { name: 'Item 500', exact: true });
+
+    await expect(item).toBeInViewport();
+
+    await expect(
+      page.getByRole('treeitem', { name: 'Item 0', exact: true }),
+    ).toBeHidden();
+
+    const [treeTop, itemTop] = await Promise.all([
+      tree.evaluate((element) => element.getBoundingClientRect().top),
+      item.evaluate((element) => element.getBoundingClientRect().top),
+    ]);
+
+    expect(itemTop - treeTop).toBe(0);
+  },
+);
+
+test(
+  'keeps a Tree Item without its label while its children are rendered and it is virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-tree::part(tree) {
+              block-size: 200px;
+            }
+
+            slab-tree-item::part(label) {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-tree label="Label" virtual>
+            <slab-tree-item expanded>
+              Parent
+              ${Array.from({ length: 500 }, (_, index) => {
+                return html`<slab-tree-item>Child ${index}</slab-tree-item>`;
+              })}
+            </slab-tree-item>
+            ${Array.from({ length: 500 }, (_, index) => {
+              return html`<slab-tree-item>Item ${index}</slab-tree-item>`;
+            })}
+          </slab-tree>`,
+    );
+
+    const tree = page.getByRole('tree');
+    const parent = page.getByRole('treeitem', { name: 'Parent' });
+
+    // One for Parent, and one for each of its children.
+    expect(await tree.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
+      20_020,
+    );
+
+    await tree.evaluate((element) => {
+      element.scrollTop = 5000;
+    });
+
+    const child = page.getByRole('treeitem', {
+      name: 'Child 249',
+      exact: true,
+    });
+
+    await expect(child).toBeInViewport();
+
+    // Its children are inside it, so it's there for them, without its label.
+    await expect(parent).toBeAttached();
+
+    expect(
+      await parent.evaluate((element) => {
+        return element.shadowRoot
+          ?.querySelector('[part="label"]')
+          ?.checkVisibility();
+      }),
+    ).toBe(false);
+
+    const [treeTop, childTop] = await Promise.all([
+      tree.evaluate((element) => element.getBoundingClientRect().top),
+      child.evaluate((element) => element.getBoundingClientRect().top),
+    ]);
+
+    expect(childTop - treeTop).toBe(0);
+
+    await tree.evaluate((element) => {
+      element.scrollTop = 15_000;
+    });
+
+    await expect(
+      page.getByRole('treeitem', { name: 'Item 249', exact: true }),
+    ).toBeInViewport();
+
+    // Neither it nor its children are rendered, so it isn't laid out.
+    await expect(parent).toBeHidden();
+  },
+);
+
+test(
+  'renders the children of a Tree Item expanded when virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-tree::part(tree) {
+              block-size: 200px;
+            }
+
+            slab-tree-item::part(label) {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-tree label="Label" virtual>
+            <slab-tree-item>
+              Parent
+              ${Array.from({ length: 500 }, (_, index) => {
+                return html`<slab-tree-item>Child ${index}</slab-tree-item>`;
+              })}
+            </slab-tree-item>
+          </slab-tree>`,
+    );
+
+    const tree = page.getByRole('tree');
+
+    expect(await tree.evaluate(({ scrollHeight }) => scrollHeight)).toBe(200);
+
+    await setProperty(page.locator('slab-tree-item').first(), 'expanded', true);
+
+    await expect(
+      page.getByRole('treeitem', { name: 'Child 0', exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('treeitem', { name: 'Child 499', exact: true }),
+    ).toBeHidden();
+
+    expect(await tree.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
+      10_020,
+    );
+  },
+);
+
+test(
+  'renders every Tree Item when virtual is removed',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-tree::part(tree) {
+              block-size: 200px;
+            }
+
+            slab-tree-item::part(label) {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-tree label="Label" virtual>
+            <slab-tree-item expanded>
+              Parent
+              ${Array.from({ length: 100 }, (_, index) => {
+                return html`<slab-tree-item>Child ${index}</slab-tree-item>`;
+              })}
+            </slab-tree-item>
+          </slab-tree>`,
+    );
+
+    await page.getByRole('tree').evaluate((element) => {
+      element.scrollTop = 1000;
+    });
+
+    const isLabelShown = () => {
+      return page
+        .getByRole('treeitem', { name: 'Parent' })
+        .evaluate((element) => {
+          return element.shadowRoot
+            ?.querySelector('[part="label"]')
+            ?.checkVisibility();
+        });
+    };
+
+    expect(await isLabelShown()).toBe(false);
+
+    await setProperty(page.locator('slab-tree'), 'virtual', false);
+
+    expect(await isLabelShown()).toBe(true);
+
+    await expect(
+      page.getByRole('treeitem', { name: 'Child 99', exact: true }),
+    ).toBeVisible();
+
+    await expect(page.getByRole('treeitem')).toHaveCount(101);
+
+    await expect(page.getByRole('treeitem').first()).not.toHaveAttribute(
+      'aria-setsize',
+    );
+  },
+);
+
+test(
+  'leaves the items of a tree and a listbox nested in it to them',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Outer">
+          <slab-tree-item expanded>
+            One
+            <slab-tree-item>
+              Two
+              <slab-tree label="Inner">
+                <slab-tree-item>Three</slab-tree-item>
+              </slab-tree>
+              <slab-listbox label="Listbox">
+                <slab-option>Four</slab-option>
+              </slab-listbox>
+            </slab-tree-item>
+          </slab-tree-item>
+        </slab-tree>`,
+    );
+
+    const outer = page.locator('slab-tree').first();
+
+    expect(
+      await outer.evaluate((element: Tree) => {
+        return element.items.map((item) => {
+          return item.closest('slab-tree') === element;
+        });
+      }),
+    ).toStrictEqual([true, true]);
+
+    // Their changes are theirs too.
+    await page.evaluate(() => {
+      for (const element of document.querySelectorAll<
+        HTMLElement & {
+          disabled: boolean;
+        }
+      >('slab-tree[label="Inner"] slab-tree-item, slab-option')) {
+        element.disabled = true;
+      }
+    });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('End');
+
+    expect(
+      await page
+        .locator('slab-tree-item')
+        .nth(1)
+        .evaluate((element) => element.matches(':state(active)')),
+    ).toBe(true);
+  },
+);

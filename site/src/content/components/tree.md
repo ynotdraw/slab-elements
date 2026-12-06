@@ -29,6 +29,28 @@ usage: |
   </slab-tree>
 ---
 
+## Long trees
+
+For thousands of Tree Items, set `virtual`. Only the Tree Items in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. A Tree Item whose children are in view is laid out without its label, since they're inside it. The Tree Items are still all there, so the keys, typeahead and selection reach every one, and the tree scrolls to whichever becomes active. Each Tree Item that's rendered gets `aria-posinset` and `aria-setsize`, counted among its siblings, so a screenreader still says "4 of 5,000".
+
+Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be the same height as each other, which is measured from the ones on screen, so give the space between them to `::part(label)` rather than to `::part(group)`, which shouldn't add height of its own.
+
+```html
+<style>
+  slab-tree::part(tree) {
+    block-size: 20rem;
+  }
+</style>
+
+<slab-tree label="Files" virtual>
+  <slab-tree-item expanded>
+    src
+    <slab-tree-item>index.ts</slab-tree-item>
+    <!-- And thousands more -->
+  </slab-tree-item>
+</slab-tree>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                   |

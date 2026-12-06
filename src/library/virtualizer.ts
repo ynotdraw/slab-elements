@@ -1,7 +1,8 @@
 import { type ReactiveController, type ReactiveControllerHost } from 'lit';
 
 /**
- * What an Option does for its Listbox or Combobox when it's virtualized.
+ * What a row does for its host when it's virtualized: an Option for its
+ * Listbox or Combobox, a Table Row for its Table, or a Tree Item for its Tree.
  * Only the virtualizer calls these.
  */
 export interface VirtualRow extends HTMLElement {
@@ -14,9 +15,11 @@ export interface VirtualRow extends HTMLElement {
   privateSetRendering(rendering: Rendering): void;
 
   /**
-   * Its `aria-posinset` and `aria-setsize`, or `null` to remove them.
+   * Its `aria-posinset` and `aria-setsize`, or `null` to remove them. A row
+   * whose host says where it is some other way, as a Table does with
+   * `aria-rowindex`, leaves it out.
    */
-  privateSetPosition(position: { index: number; size: number } | null): void;
+  privateSetPosition?(position: { index: number; size: number } | null): void;
 }
 
 /**
@@ -51,6 +54,12 @@ export interface VirtualizerConfig<Row extends VirtualRow> {
   isEnabled: () => boolean;
 
   /**
+   * Called once rows have been rendered or unrendered, so a host whose rows
+   * nest, as a Tree's do, can keep what's around them.
+   */
+  onRenderingChange?: () => void;
+
+  /**
    * Every row, including those that aren't shown.
    */
   rows: () => Row[];
@@ -61,8 +70,15 @@ export interface VirtualizerConfig<Row extends VirtualRow> {
   scroller: () => HTMLElement | undefined;
 
   /**
+   * What a row's `aria-posinset` and `aria-setsize` count within: rows with
+   * the same set are counted together. A row's group when there's no `setOf`,
+   * so rows in no group are a set of their own.
+   */
+  setOf?: (row: Row) => unknown;
+
+  /**
    * The rows that are shown, in order: every row but the ones a Combobox has
-   * filtered out.
+   * filtered out, or the children of a Tree Item that's collapsed.
    */
   shownRows: () => Row[];
 
@@ -112,16 +128,16 @@ const overscan = 8;
 const initialCount = 20;
 
 /**
- * Renders only the rows of a Listbox or Combobox that are in or near view,
- * and puts spacers where the rest would be, so the scrollbar is the size it
- * would be with all of them.
+ * Renders only the rows of a Listbox, Combobox, Table or Tree that are in or
+ * near view, and puts spacers where the rest would be, so the scrollbar is the
+ * size it would be with all of them.
  *
- * The rows are still elements, the host's own Options, so finding them,
- * selecting them, keyboard navigation and typeahead are as they are without
- * it: they reach every Option, rendered or not. What's left out is layout,
- * paint and the accessibility tree, which is what makes thousands of
- * Options slow. So each rendered Option is given `aria-posinset` and
- * `aria-setsize`, and screenreaders still say "5 of 2,000".
+ * The rows are still elements, the host's own Options, Table Rows or Tree
+ * Items, so finding them, selecting them, keyboard navigation and typeahead
+ * are as they are without it: they reach every row, rendered or not. What's
+ * left out is layout, paint and the accessibility tree, which is what makes
+ * thousands of rows slow. So each rendered row is given its position, and
+ * screenreaders still say "5 of 2,000".
  *
  * Rows are taken to be the same height as each other, which is measured from
  * the ones that are rendered. A group's label and padding are measured the
@@ -200,30 +216,11 @@ export default class Virtualizer<
    * measured row height changes, as it does the first time.
    */
   update() {
-    if (!this.#config.isEnabled()) {
-      this.#reset();
+    this.#apply();
 
-      return;
-    }
-
-    this.#isApplied = true;
-
-    const rowSize = this.#rowSize;
-    let isLaidOut = this.#apply();
-
-    if (this.#rowSize !== rowSize) {
-      isLaidOut = this.#apply();
-    }
-
-    // A row made active while there was nothing to scroll, such as a
-    // Combobox's selected Option as it opens, is scrolled to once there is.
-    const active = this.#config.activeRow();
-    const wasLaidOut = this.#wasLaidOut;
-
-    this.#wasLaidOut = isLaidOut;
-
-    if (isLaidOut && !wasLaidOut && active) {
-      this.scrollIntoView(active);
+    if (this.#isRenderingChanged) {
+      this.#isRenderingChanged = false;
+      this.#config.onRenderingChange?.();
     }
   }
 
@@ -254,6 +251,10 @@ export default class Virtualizer<
 
   #isApplied = false;
 
+  // Whether a row's been rendered or unrendered since `onRenderingChange` was
+  // last called.
+  #isRenderingChanged = false;
+
   // What a group's extra is guessed to be until it's measured: the last one
   // measured, since groups are usually styled alike.
   #lastGroupExtra = 0;
@@ -275,78 +276,33 @@ export default class Virtualizer<
     this.update();
   };
 
-  // Returns whether the scroller is laid out, without which nothing in it can
-  // be measured.
-  #apply(): boolean {
-    const scroller = this.#config.scroller();
-    const [before, after] = this.#config.spacers();
+  // What `update()` does, before saying what's changed.
+  #apply() {
+    if (!this.#config.isEnabled()) {
+      this.#reset();
 
-    // Only called once the host has rendered, with its spacers.
-    /* v8 ignore next 3 */
-    if (!scroller || !before || !after) {
-      return false;
+      return;
     }
 
-    const isLaidOut = scroller.clientHeight > 0;
-    const rows = this.#config.shownRows();
-    const layout = this.#layout(rows);
-    const { entries, positions } = layout;
+    this.#isApplied = true;
 
-    let start = 0;
-    let end = Math.min(rows.length, initialCount) - 1;
+    const rowSize = this.#rowSize;
+    let isLaidOut = this.#render();
 
-    // What's in view can't be known until the scroller is laid out and a row
-    // has been measured. Until then, the first few are rendered so there's
-    // something to measure.
-    if (isLaidOut && this.#rowSize !== undefined) {
-      const viewTop = scroller.scrollTop - this.#contentStart(scroller, before);
-      const viewBottom = viewTop + scroller.clientHeight;
-
-      const first = entries.findLastIndex(({ top }) => top <= viewTop);
-      const last = entries.findLastIndex(({ top }) => top < viewBottom);
-
-      start = Math.max(first - overscan, 0);
-      end = Math.min(last + overscan, rows.length - 1);
+    if (this.#rowSize !== rowSize) {
+      isLaidOut = this.#render();
     }
 
-    const rendered = entries.slice(start, end + 1);
-    const inView = new Set(rendered.map(({ row }) => row));
+    // A row made active while there was nothing to scroll, such as a
+    // Combobox's selected Option as it opens, is scrolled to once there is.
     const active = this.#config.activeRow();
-    const groups = new Map<VirtualGroup, Rendering>();
+    const wasLaidOut = this.#wasLaidOut;
 
-    for (const { group, row } of entries) {
-      const rendering: Rendering = inView.has(row)
-        ? 'rendered'
-        : row === active
-          ? 'offscreen'
-          : 'unrendered';
+    this.#wasLaidOut = isLaidOut;
 
-      this.#setRendering(row, rendering);
-
-      // A group with a rendered row is rendered. One whose only row in the
-      // accessibility tree is the offscreen active one is offscreen with it.
-      if (group && rendering !== 'unrendered') {
-        const isRendered = groups.get(group.element) === 'rendered';
-        groups.set(group.element, isRendered ? 'rendered' : rendering);
-      }
+    if (isLaidOut && !wasLaidOut && active) {
+      this.scrollIntoView(active);
     }
-
-    this.#updateHidden(rows, positions);
-
-    for (const group of new Set([
-      ...this.#groupRenderings.keys(),
-      ...layout.groups,
-    ])) {
-      this.#setGroupRendering(group, groups.get(group) ?? 'unrendered');
-    }
-
-    this.#updateSpacers([before, after], layout, rendered);
-
-    if (isLaidOut) {
-      this.#measure(rendered);
-    }
-
-    return isLaidOut;
   }
 
   // Where the rows start in the scroller's content, which is after its
@@ -374,11 +330,14 @@ export default class Virtualizer<
     const entries: Entry<Row>[] = [];
     const groups = new Set<VirtualGroup>();
 
-    // Rows not in a group are a set of their own, and so is each group's.
-    const sets = new Map<VirtualGroup | undefined, Row[]>();
+    // Rows not in a group are a set of their own, and so is each group's,
+    // unless the host says otherwise.
+    const sets = new Map<unknown, Row[]>();
 
     let y = 0;
     let current: GroupLayout | undefined;
+
+    const { setOf } = this.#config;
 
     for (const row of rows) {
       const element = this.#groupOf(row);
@@ -399,9 +358,10 @@ export default class Virtualizer<
         }
       }
 
-      const set = sets.get(element) ?? [];
+      const key = setOf ? setOf(row) : element;
+      const set = sets.get(key) ?? [];
       set.push(row);
-      sets.set(element, set);
+      sets.set(key, set);
 
       entries.push({ group: current, index: set.length, row, top: y });
       y += rowSize;
@@ -466,6 +426,82 @@ export default class Virtualizer<
     }
   }
 
+  // Returns whether the scroller is laid out, without which nothing in it can
+  // be measured.
+  #render(): boolean {
+    const scroller = this.#config.scroller();
+    const [before, after] = this.#config.spacers();
+
+    // Only called once the host has rendered, with its spacers.
+    /* v8 ignore next 3 */
+    if (!scroller || !before || !after) {
+      return false;
+    }
+
+    const rows = this.#config.shownRows();
+    const layout = this.#layout(rows);
+    const { entries, positions } = layout;
+
+    let start = 0;
+    let end = Math.min(rows.length, initialCount) - 1;
+
+    // What's in view can't be known until the scroller is laid out and a row
+    // has been measured. Until then, the first few are rendered so there's
+    // something to measure. The scroller isn't looked at before then, since
+    // that lays out every row before any are unrendered.
+    if (this.#rowSize !== undefined && scroller.clientHeight > 0) {
+      const viewTop = scroller.scrollTop - this.#contentStart(scroller, before);
+      const viewBottom = viewTop + scroller.clientHeight;
+
+      const first = entries.findLastIndex(({ top }) => top <= viewTop);
+      const last = entries.findLastIndex(({ top }) => top < viewBottom);
+
+      start = Math.max(first - overscan, 0);
+      end = Math.min(last + overscan, rows.length - 1);
+    }
+
+    const rendered = entries.slice(start, end + 1);
+    const inView = new Set(rendered.map(({ row }) => row));
+    const active = this.#config.activeRow();
+    const groups = new Map<VirtualGroup, Rendering>();
+
+    for (const { group, row } of entries) {
+      const rendering: Rendering = inView.has(row)
+        ? 'rendered'
+        : row === active
+          ? 'offscreen'
+          : 'unrendered';
+
+      this.#setRendering(row, rendering);
+
+      // A group with a rendered row is rendered. One whose only row in the
+      // accessibility tree is the offscreen active one is offscreen with it.
+      if (group && rendering !== 'unrendered') {
+        const isRendered = groups.get(group.element) === 'rendered';
+        groups.set(group.element, isRendered ? 'rendered' : rendering);
+      }
+    }
+
+    this.#updateHidden(rows, positions);
+
+    for (const group of new Set([
+      ...this.#groupRenderings.keys(),
+      ...layout.groups,
+    ])) {
+      this.#setGroupRendering(group, groups.get(group) ?? 'unrendered');
+    }
+
+    this.#updateSpacers([before, after], layout, rendered);
+
+    const isLaidOut = scroller.clientHeight > 0;
+
+    if (isLaidOut) {
+      this.#measure(rendered);
+    }
+
+    return isLaidOut;
+  }
+
   // Everything back as it was before `virtual` was set.
   #reset() {
     if (!this.#isApplied) {
@@ -475,9 +511,11 @@ export default class Virtualizer<
     this.#isApplied = false;
     this.#wasLaidOut = false;
 
+    this.#isRenderingChanged = true;
+
     for (const row of this.#renderings.keys()) {
       row.privateSetRendering('rendered');
-      row.privateSetPosition(null);
+      row.privateSetPosition?.(null);
     }
 
     for (const group of this.#groupRenderings.keys()) {
@@ -514,13 +552,14 @@ export default class Virtualizer<
 
     if (this.#positions.get(row) !== key) {
       this.#positions.set(row, key);
-      row.privateSetPosition(position ?? null);
+      row.privateSetPosition?.(position ?? null);
     }
   }
 
   #setRendering(row: Row, rendering: Rendering) {
     if (this.#renderings.get(row) !== rendering) {
       this.#renderings.set(row, rendering);
+      this.#isRenderingChanged = true;
       row.privateSetRendering(rendering);
     }
   }

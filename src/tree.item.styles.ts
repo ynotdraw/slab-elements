@@ -21,5 +21,18 @@ export default [
     :host(:not([expanded])) [part~='group'] {
       display: none !important;
     }
+
+    /*
+      Functional, not visual. A "virtual" Tree lays out only the Tree Items in
+      or near view, and the ones they're in, without their labels. Important
+      for the same reason.
+    */
+    :host(:state(private-hidden)) {
+      display: none !important;
+    }
+
+    :host(:state(private-unrendered)) [part~='label'] {
+      display: none !important;
+    }
   `,
 ];

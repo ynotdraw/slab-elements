@@ -9,6 +9,7 @@ import {
 import { property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import slab from './library/version.js';
+import { type Rendering } from './library/virtualizer.js';
 import TableCell from './table.cell.class.js';
 import styles from './table.row.styles.js';
 
@@ -117,6 +118,20 @@ export default class TableRow extends LitElement {
     return this.renderRoot.querySelector<HTMLElement>(
       '[part~="selection-cell"]',
     );
+  }
+
+  // Private because it's only meant for a Data Grid, which leaves the Cells of
+  // a row its `virtual` Table hasn't rendered as they are until it is.
+  get privateIsUnrendered(): boolean {
+    return this.#internals.states.has('private-unrendered');
+  }
+
+  // Private because it's only meant to be called by the Virtualizer of a
+  // `virtual` Table. Whether it's laid out, which `virtual` reserves for the
+  // body rows in or near view.
+  privateSetRendering(rendering: Rendering) {
+    this.#setState('private-unrendered', rendering === 'unrendered');
+    this.#setState('private-offscreen', rendering === 'offscreen');
   }
 
   // Private because it's only meant to be called by its Table, which decides

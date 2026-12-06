@@ -35,13 +35,33 @@ export default class TableBody extends LitElement {
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
   }
 
+  // Private because it's only meant for its Table, whose Virtualizer sizes
+  // them while it's `virtual`. They're the room taken by the rows that aren't
+  // rendered, before and after those that are.
+  get privateSpacers(): [HTMLDivElement, HTMLDivElement] {
+    return this.#spacers;
+  }
+
+  // Private for the same reason. Which of its spacers are laid out: the one
+  // before its rows when it's the Table's first body, and the one after them
+  // when it's the last, while the Table is `virtual`.
+  privateSetVirtual(isBefore: boolean, isAfter: boolean) {
+    const [before, after] = this.#spacers;
+
+    before.style.display = isBefore ? 'table-row' : 'none';
+    after.style.display = isAfter ? 'table-row' : 'none';
+  }
+
   override render() {
-    return html`<slot>
-      <!--
+    // The spacers are always there, rather than rendered only while
+    // virtualized, so the Virtualizer can size them without waiting for an
+    // update.
+    return html`${this.#spacers[0]}<slot>
+        <!--
         The body rows
         @type {TableRow}
-      -->
-    </slot>`;
+      --> </slot
+      >${this.#spacers[1]}`;
   }
 
   // Functional styles go in here rather than in `styles`, so a subclass that
@@ -50,5 +70,28 @@ export default class TableBody extends LitElement {
     subclassStyles?: CSSResultGroup,
   ): CSSResultOrNative[] {
     return super.finalizeStyles([styles, subclassStyles ?? []]);
+  }
+
+  #spacers: [HTMLDivElement, HTMLDivElement] = [
+    TableBody.#createSpacer('before'),
+    TableBody.#createSpacer('after'),
+  ];
+
+  // Hidden from the accessibility tree, which has room only for rows in a
+  // row group.
+  static #createSpacer(side: 'after' | 'before') {
+    const spacer = document.createElement('div');
+
+    spacer.ariaHidden = 'true';
+    spacer.dataset.spacer = side;
+
+    // Laid out, as a row, only while its Table is virtual, since an empty row
+    // would otherwise add to a Table's border spacing.
+    spacer.style.display = 'none';
+
+    // An empty row is given no height in some browsers, so it has a cell.
+    spacer.append(document.createElement('div'));
+
+    return spacer;
   }
 }
