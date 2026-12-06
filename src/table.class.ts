@@ -6,6 +6,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
 import StringsController, { tableStrings } from './library/strings.js';
@@ -146,13 +147,20 @@ export default class Table extends LitElement {
   @property({ reflect: true, type: Boolean })
   virtual = false;
 
-  // Its own, rather than every one inside it, so the Column Headers of a
   /**
    * @internal What its Cells are: "cell" in a Table, and "gridcell" in a Data
    * Grid. Not public API.
    */
   protected readonly privateCellRole: 'cell' | 'gridcell' = 'cell';
 
+  /**
+   * @internal The `tabindex` of what scrolls while it's `virtual`. A
+   * browser may make a scroller a Tab stop of its own, which a Data Grid, with
+   * one Tab stop of its own, takes it out of. Not public API.
+   */
+  protected readonly privateScrollerTabIndex?: number;
+
+  // Its own, rather than every one inside it, so the Column Headers of a
   // Table in one of its Cells are that Table's.
   get columnHeaders(): TableColumnHeader[] {
     return [...this.querySelectorAll('*')].filter(
@@ -220,18 +228,28 @@ export default class Table extends LitElement {
   }
 
   override render() {
-    return html`<div part="table" ${ref(this.#tableElementRef)}>
+    return html`<div
+      part="scroller"
+      tabindex=${ifDefined(this.privateScrollerTabIndex)}
+      ${ref(this.#scrollerElementRef)}
+    >
       <!--
-        Its Head, Body and Foot, laid out as a table inside the Table while
-        it's virtual and scrolls. The Table itself is laid out as one
-        otherwise, and this isn't laid out at all.
+        What scrolls while the Table's virtual, filling it. It isn't laid out
+        at all otherwise.
       -->
-      <slot>
+      <div part="table">
         <!--
-          The Table Head, Body and Foot
-          @type {TableBody | TableFoot | TableHead}
+          Its Head, Body and Foot, laid out as a table while the Table's
+          virtual. The Table itself is laid out as one otherwise, and this
+          isn't laid out at all.
         -->
-      </slot>
+        <slot>
+          <!--
+            The Table Head, Body and Foot
+            @type {TableBody | TableFoot | TableHead}
+          -->
+        </slot>
+      </div>
     </div>`;
   }
 
@@ -292,9 +310,10 @@ export default class Table extends LitElement {
   // What `privateRows` gives.
   #rowsCache: TableRow[] = [];
 
+  #scrollerElementRef = createRef<HTMLDivElement>();
+
   #strings = new StringsController(this, tableStrings);
 
-  #tableElementRef = createRef<HTMLDivElement>();
 
   #virtualizer = new Virtualizer<TableRow>(this, {
     activeRow: () => this.privateActiveRow(),
@@ -303,7 +322,7 @@ export default class Table extends LitElement {
       this.privateOnRenderingChange();
     },
     rows: () => this.#bodyRowsCache,
-    scroller: () => this,
+    scroller: () => this.#scrollerElementRef.value,
     shownRows: () => this.#bodyRowsCache,
     spacers: () => {
       const bodies = [

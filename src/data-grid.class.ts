@@ -112,6 +112,8 @@ interface Position {
 export default class DataGrid extends Table {
   protected override readonly privateCellRole = 'gridcell';
 
+  protected override readonly privateScrollerTabIndex = -1;
+
   override connectedCallback() {
     super.connectedCallback();
 

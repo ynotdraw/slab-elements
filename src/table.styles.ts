@@ -14,22 +14,30 @@ export default [
       Functional, not visual. The Table is laid out as the table, so what's
       inside it isn't laid out at all.
     */
+    [part~='scroller'],
     [part~='table'] {
       display: contents;
     }
   `,
   css`
     /*
-      Functional, not visual. With "virtual", the Table scrolls, whose block
-      size is left to the page, and lays out its Head, Body and Foot as a
-      table inside it, since a table can't scroll. Scroll anchoring is off
-      because the spacers above the rows change size as they scroll, which it
-      would otherwise answer by scrolling more.
+      Functional, not visual. With "virtual", the scroller fills the Table,
+      whose block size is left to the page, and the Head, Body and Foot are
+      laid out as a table inside it, since a table can't scroll. Scroll
+      anchoring is off because the spacers above the rows change size as they
+      scroll, which it would otherwise answer by scrolling more.
     */
     :host([virtual]) {
-      display: block;
-      overflow: auto;
-      overflow-anchor: none;
+      display: flex;
+      flex-direction: column;
+
+      [part~='scroller'] {
+        display: block;
+        flex: 1;
+        min-block-size: 0;
+        overflow: auto;
+        overflow-anchor: none;
+      }
 
       [part~='table'] {
         display: table;

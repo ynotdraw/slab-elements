@@ -718,7 +718,7 @@ test(
           <button type="button">After</button>`,
     );
 
-    const grid = page.getByRole('grid');
+    const scroller = page.locator('[part="scroller"]');
     const cell = page.getByRole('gridcell', { name: 'Pour 1', exact: true });
 
     await page.keyboard.press('Tab');
@@ -728,7 +728,7 @@ test(
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
 
-    await grid.evaluate((element) => {
+    await scroller.evaluate((element) => {
       element.scrollTop = 10_000;
     });
 
@@ -773,7 +773,7 @@ test(
           <button type="button">After</button>`,
     );
 
-    await page.getByRole('grid').evaluate((element) => {
+    await page.locator('[part="scroller"]').evaluate((element) => {
       element.scrollTop = 15_000;
     });
 

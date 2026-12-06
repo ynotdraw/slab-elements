@@ -403,7 +403,7 @@ test(
       page.getByRole('row', { name: 'Total', exact: true }),
     ).toHaveAttribute('aria-rowindex', '1002');
 
-    await page.getByRole('table').evaluate((element) => {
+    await page.locator('[part="scroller"]').evaluate((element) => {
       element.scrollTop = 10_000;
     });
 
@@ -442,10 +442,10 @@ test(
           <button>After</button>`,
     );
 
-    const table = page.getByRole('table');
+    const scroller = page.locator('[part="scroller"]');
     const row = page.getByRole('row', { name: 'Pour 0 Edit', exact: true });
 
-    await page.keyboard.press('Tab');
+    await row.getByRole('button').focus();
     await page.keyboard.press('Tab');
 
     // Focus moving within the Table, from one row to the next, follows.
@@ -457,7 +457,7 @@ test(
 
     await page.keyboard.press('Shift+Tab');
 
-    await table.evaluate((element) => {
+    await scroller.evaluate((element) => {
       element.scrollTop = 15_000;
     });
 
@@ -472,7 +472,7 @@ test(
     // Once focus leaves the Table, the row's no longer kept.
     await page.getByRole('button', { name: 'After' }).focus();
 
-    await table.evaluate((element) => {
+    await scroller.evaluate((element) => {
       element.scrollTop = 9000;
     });
 

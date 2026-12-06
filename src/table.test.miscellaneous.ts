@@ -573,7 +573,7 @@ test(
           </slab-table>`,
     );
 
-    const table = page.getByRole('table');
+    const scroller = page.locator('[part="scroller"]');
 
     await expect(
       page.getByRole('cell', { name: 'Pour 0', exact: true }),
@@ -588,11 +588,11 @@ test(
     expect(await page.getByRole('row').count()).toBeLessThan(30);
 
     // As tall as it would be with every row rendered, so the scrollbar is too.
-    expect(await table.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
+    expect(await scroller.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
       20_020,
     );
 
-    await table.evaluate((element) => {
+    await scroller.evaluate((element) => {
       element.scrollTop = 10_000;
     });
 
@@ -607,7 +607,7 @@ test(
     // Where it would be with every row rendered: below the head row, which
     // takes the first 20 pixels.
     const [tableTop, rowTop] = await Promise.all([
-      table.evaluate((element) => element.getBoundingClientRect().top),
+      scroller.evaluate((element) => element.getBoundingClientRect().top),
       page
         .getByRole('row', { name: 'Pour 500', exact: true })
         .evaluate((element) => element.getBoundingClientRect().top),
@@ -651,11 +651,11 @@ test(
           </slab-table>`,
     );
 
-    const table = page.getByRole('table');
+    const scroller = page.locator('[part="scroller"]');
 
-    expect(await table.evaluate(({ scrollHeight }) => scrollHeight)).toBe(4000);
+    expect(await scroller.evaluate(({ scrollHeight }) => scrollHeight)).toBe(4000);
 
-    await table.evaluate((element) => {
+    await scroller.evaluate((element) => {
       element.scrollTop = 3000;
     });
 
@@ -668,7 +668,7 @@ test(
     ).toBeHidden();
 
     const [tableTop, rowTop] = await Promise.all([
-      table.evaluate((element) => element.getBoundingClientRect().top),
+      scroller.evaluate((element) => element.getBoundingClientRect().top),
       page
         .getByRole('row', { name: 'Second 50', exact: true })
         .evaluate((element) => element.getBoundingClientRect().top),
