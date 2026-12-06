@@ -7,6 +7,7 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
+import { type Rendering } from './library/virtualizer.js';
 import styles from './tree.item.styles.js';
 
 /**
@@ -92,12 +93,16 @@ export default class TreeItem extends LitElement {
    */
   get text(): string {
     // Its own text rather than `textContent`, which would include its
-    // children's.
+    // children's. Not its comments', such as the markers a template leaves.
     const text =
       typeof this.label === 'string'
         ? this.label
         : [...this.childNodes]
-            .filter((node) => !(node instanceof TreeItem))
+            .filter(
+              (node) =>
+                !(node instanceof TreeItem) &&
+                node.nodeType !== Node.COMMENT_NODE,
+            )
             .map(({ textContent }) => textContent)
             .join('');
 
@@ -125,10 +130,52 @@ export default class TreeItem extends LitElement {
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
   }
 
+  // Private because it's only meant for its Tree, which keeps a Tree Item laid
+  // out while it's `virtual` if it, or one of its children, is rendered.
+  get privateRendering(): Rendering {
+    return this.#rendering;
+  }
+
   // Private because it's only meant to be called by ItemsController, which
   // keeps one active Tree Item at a time for a Tree.
   privateSetActive(isActive: boolean) {
     this.#setState('active', isActive);
+  }
+
+  // Private because it's only meant to be called by its Tree while it's
+  // `virtual`. Whether it's laid out at all, which it isn't when neither it
+  // nor any of its children are rendered.
+  privateSetHidden(isHidden: boolean) {
+    // Called for each of thousands each time a Tree's scrolled, so it's
+    // skipped when there's nothing to do.
+    if (isHidden !== this.#isHidden) {
+      this.#isHidden = isHidden;
+      this.#setState('private-hidden', isHidden);
+    }
+  }
+
+  // Private because it's only meant to be called by the Virtualizer of a
+  // `virtual` Tree. Its position among its siblings, which screenreaders
+  // would otherwise count from the few that are rendered.
+  privateSetPosition(position: { index: number; size: number } | null) {
+    if (position) {
+      this.setAttribute('aria-posinset', String(position.index));
+      this.setAttribute('aria-setsize', String(position.size));
+    } else {
+      this.removeAttribute('aria-posinset');
+      this.removeAttribute('aria-setsize');
+    }
+  }
+
+  // Private for the same reason. Whether its label is laid out, which
+  // `virtual` reserves for the Tree Items in or near view. Its children are
+  // laid out or not on their own, so it's only its label. The active Tree
+  // Item, "offscreen" once it's scrolled away from, has its label hidden too,
+  // and stays in the accessibility tree as a Tree Item with no height, named
+  // by its `aria-label`.
+  privateSetRendering(rendering: Rendering) {
+    this.#rendering = rendering;
+    this.#setState('private-unrendered', rendering !== 'rendered');
   }
 
   override render() {
@@ -203,6 +250,10 @@ export default class TreeItem extends LitElement {
   }
 
   #internals: ElementInternals;
+
+  #isHidden = false;
+
+  #rendering: Rendering = 'rendered';
 
   #onItemSlotChange = () => {
     this.#updateExpanded();

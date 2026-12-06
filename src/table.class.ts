@@ -7,15 +7,36 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
 import StringsController, { tableStrings } from './library/strings.js';
+import Virtualizer from './library/virtualizer.js';
 import TableBody from './table.body.class.js';
 import TableCell from './table.cell.class.js';
 import TableColumnHeader from './table.column-header.class.js';
+import TableFoot from './table.foot.class.js';
 import TableHead from './table.head.class.js';
 import TableRow, { type TableRowSelection } from './table.row.class.js';
 import LoadMoreController from './library/load-more.js';
 import styles from './table.styles.js';
+
+// Only when it changes, since a `virtual` Table sets one on each of
+// thousands of rows.
+function setAttribute(
+  element: HTMLElement,
+  name: string,
+  value: number | null,
+) {
+  const string = value === null ? null : String(value);
+
+  if (element.getAttribute(name) !== string) {
+    if (string === null) {
+      element.removeAttribute(name);
+    } else {
+      element.setAttribute(name, string);
+    }
+  }
+}
 
 /**
  * A Table with no visual styles: a `[role=table]` of rows and columns, laid
@@ -55,16 +76,25 @@ import styles from './table.styles.js';
  * Header's button, the check boxes of a selectable Table, and whatever you put
  * in a Cell. Data Grid is the same, as a grid.
  *
+ * With `virtual`, only the body rows in or near view are laid out, for a
+ * Table with thousands. The Table scrolls, so give it a block size, and lays
+ * its Head, Body and Foot out as a table in `::part(table)`. It gets
+ * `aria-rowcount` and each row `aria-rowindex`, so screenreaders still count
+ * every row.
+ *
  * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
  * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
+ * @attr {boolean} [virtual=false] - Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other.
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
  * @slot {Element | string} [loading] - Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.
  *
  * @csspart loading - Around the `loading` slot, at the end while it's `busy`
+ * @csspart scroller - What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.
+ * @csspart table - Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all.
  *
  * @cssstate busy - While it's `busy`, loading more.
  *
@@ -128,13 +158,21 @@ export default class Table extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
-  // Its own, rather than every one inside it, so the Column Headers of a
+  /**
+   * Lays out only the body rows in or near view, for a Table with thousands.
+   * The Table scrolls, so give it a block size. Rows are taken to be the same
+   * height as each other.
+   */
+  @property({ reflect: true, type: Boolean })
+  virtual = false;
+
   /**
    * @internal What its Cells are: "cell" in a Table, and "gridcell" in a Data
    * Grid. Not public API.
    */
   protected readonly privateCellRole: 'cell' | 'gridcell' = 'cell';
 
+  // Its own, rather than every one inside it, so the Column Headers of a
   // Table in one of its Cells are that Table's.
   get columnHeaders(): TableColumnHeader[] {
     return [...this.querySelectorAll('*')].filter(
@@ -168,25 +206,78 @@ export default class Table extends LitElement {
     this.#observer.disconnect();
   }
 
-  override render() {
-    return html`<slot>
-        <!--
-          The Table Head, Body and Foot
-          @type {TableBody | TableFoot | TableHead}
-        -->
-      </slot>
+  /**
+   * @internal The row a `virtual` Table keeps in the accessibility tree
+   * when it's scrolled away from: the one focus is in, which a Data Grid
+   * makes its row with the Tab stop. Not public API.
+   */
+  protected privateActiveRow(): TableRow | null {
+    return this.#focusedRow ?? null;
+  }
 
-      ${this.#loadMore.render(
-        when(
-          this.busy,
-          () =>
-            html`<div part="loading">
-              <slot name="loading">
-                <!-- @type {Element | string} -->
-              </slot>
-            </div>`,
-        ),
-      )}`;
+  /**
+   * @internal Its own rows as of its last update, in the order they're laid
+   * out: head rows, then body rows, then foot rows. Not public API.
+   */
+  protected get privateRows(): TableRow[] {
+    return this.#rowsCache;
+  }
+
+  /**
+   * @internal Called once a `virtual` Table has rendered or unrendered rows
+   * as they're scrolled to and from. Not public API.
+   */
+  protected privateOnRenderingChange() {
+    // A Data Grid updates the Cells of rows that have been rendered.
+  }
+
+  /**
+   * @internal What scrolls while it's `virtual`. Not public API.
+   */
+  protected get privateScroller(): HTMLElement | undefined {
+    return this.#scrollerElementRef.value;
+  }
+
+  /**
+   * @internal Scrolls a body row into view, rendering it first when the
+   * Table's `virtual` and it isn't. Not public API.
+   */
+  protected privateScrollIntoView(row: TableRow) {
+    this.#virtualizer.scrollIntoView(row);
+  }
+
+  override render() {
+    return html`<div part="scroller" ${ref(this.#scrollerElementRef)}>
+      <!--
+        What scrolls while the Table's virtual, filling it. It isn't laid out
+        at all otherwise.
+      -->
+      <div part="table">
+        <!--
+          Its Head, Body and Foot, laid out as a table while the Table's
+          virtual. The Table itself is laid out as one otherwise, and this
+          isn't laid out at all.
+        -->
+        <slot>
+          <!--
+            The Table Head, Body and Foot
+            @type {TableBody | TableFoot | TableHead}
+          -->
+        </slot>
+
+        ${this.#loadMore.render(
+          when(
+            this.busy,
+            () =>
+              html`<div part="loading">
+                <slot name="loading">
+                  <!-- @type {Element | string} -->
+                </slot>
+              </div>`,
+          ),
+        )}
+      </div>
+    </div>`;
   }
 
   override updated(changes: PropertyValues<this>) {
@@ -210,6 +301,9 @@ export default class Table extends LitElement {
     }
 
     this.#updateRows();
+
+    // Last, so it measures what's been rendered.
+    this.#virtualizer.update();
   }
 
   // Functional styles go in here rather than in `styles`, so a subclass that
@@ -223,6 +317,8 @@ export default class Table extends LitElement {
   constructor() {
     super();
 
+    this.addEventListener('focusin', this.#onFocusIn);
+    this.addEventListener('focusout', this.#onFocusOut);
     this.addEventListener('private-connected', this.#onRowChange);
     this.addEventListener('private-disabled-change', this.#onRowChange);
     this.addEventListener('private-select', this.#onSelect);
@@ -234,6 +330,14 @@ export default class Table extends LitElement {
   // The body row the user last selected, where Shift with a click selects
   // from.
   #anchor?: TableRow;
+
+  // Its own body rows, as of its last update, which a `virtual` Table looks
+  // at each time it's scrolled.
+  #bodyRowsCache: TableRow[] = [];
+
+  // The body row focus is in, which a `virtual` Table keeps in the
+  // accessibility tree, and focused, when it's scrolled away from.
+  #focusedRow?: TableRow;
 
   #internals = this.attachInternals();
 
@@ -253,7 +357,33 @@ export default class Table extends LitElement {
     this.requestUpdate();
   });
 
+  // What `privateRows` gives.
+  #rowsCache: TableRow[] = [];
+
+  #scrollerElementRef = createRef<HTMLDivElement>();
+
   #strings = new StringsController(this, tableStrings);
+
+  #virtualizer = new Virtualizer<TableRow>(this, {
+    activeRow: () => this.privateActiveRow(),
+    isEnabled: () => this.virtual,
+    onRenderingChange: () => {
+      this.privateOnRenderingChange();
+    },
+    rows: () => this.#bodyRowsCache,
+    scroller: () => this.#scrollerElementRef.value,
+    shownRows: () => this.#bodyRowsCache,
+    spacers: () => {
+      const bodies = [
+        ...new Set(this.#bodyRowsCache.map((row) => row.parentElement)),
+      ] as TableBody[];
+
+      return [
+        bodies.at(0)?.privateSpacers[0],
+        bodies.at(-1)?.privateSpacers[1],
+      ];
+    },
+  });
 
   // Its own body rows, in order.
   get #bodyRows() {
@@ -271,6 +401,23 @@ export default class Table extends LitElement {
         element instanceof TableRow && this.#isOwn(element),
     );
   }
+
+  #onFocusIn = (event: FocusEvent) => {
+    const rows = new Set(this.#bodyRowsCache);
+
+    this.#focusedRow = event
+      .composedPath()
+      .find((target): target is TableRow => rows.has(target as TableRow));
+  };
+
+  // Focus that moves within the row stays in it.
+  #onFocusOut = (event: FocusEvent) => {
+    const { relatedTarget } = event;
+
+    if (!(relatedTarget instanceof Node && this.contains(relatedTarget))) {
+      this.#focusedRow = undefined;
+    }
+  };
 
   #onRowChange = () => {
     this.requestUpdate();
@@ -384,6 +531,45 @@ export default class Table extends LitElement {
     }
   }
 
+  // While it's `virtual`, rows that aren't rendered aren't in the
+  // accessibility tree either, so each row says where it is, and the Table how
+  // many there are. And its first and last bodies lay out the spacers.
+  #updatePositions(rows: TableRow[], bodyRows: Set<TableRow>) {
+    const bodies = new Set(
+      [...bodyRows].map((row) => row.parentElement as TableBody),
+    );
+
+    const first = [...bodies].at(0);
+    const last = [...bodies].at(-1);
+
+    for (const body of bodies) {
+      body.privateSetVirtual(
+        this.virtual && body === first,
+        this.virtual && body === last,
+      );
+    }
+
+    // A head row is first and a foot row last, wherever they are in the
+    // markup, as they're laid out.
+    const order = (row: TableRow) => {
+      if (row.parentElement instanceof TableHead) {
+        return 0;
+      }
+
+      return row.parentElement instanceof TableFoot ? 2 : 1;
+    };
+
+    const ordered = rows.toSorted((a, b) => order(a) - order(b));
+
+    this.#rowsCache = ordered;
+
+    for (const [index, row] of ordered.entries()) {
+      setAttribute(row, 'aria-rowindex', this.virtual ? index + 1 : null);
+    }
+
+    setAttribute(this, 'aria-rowcount', this.virtual ? rows.length : null);
+  }
+
   // What goes before each row's Cells: a check box in each body row, the
   // select-all check box or a named header in the first head row, and empty
   // Cells elsewhere, so the columns line up.
@@ -394,6 +580,9 @@ export default class Table extends LitElement {
     const bodyRows = new Set(
       rows.filter((row) => row.parentElement instanceof TableBody),
     );
+
+    this.#bodyRowsCache = [...bodyRows];
+    this.#updatePositions(rows, bodyRows);
 
     const enabled = [...bodyRows].filter(({ disabled }) => !disabled);
     const selectedCount = enabled.filter(({ selected }) => selected).length;

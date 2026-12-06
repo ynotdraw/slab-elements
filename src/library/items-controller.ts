@@ -233,21 +233,26 @@ export default class ItemsController<
     const { target } = event;
     const isItem = target instanceof this.#config.itemClass;
 
-    // Found from where the item is slotted when it can be, rather than by
-    // searching every item. Each of thousands of items announces itself as
-    // it connects, and searching each time would take as long as all of
-    // them squared. Items that aren't simply what's slotted are searched.
-    if (!isItem || this.#config.items) {
-      return isItem && this.items.includes(target);
+    // Found from where the item is slotted, rather than by searching every
+    // item. Each of thousands of items announces itself as it connects, and
+    // searching each time would take as long as all of them squared.
+    if (!isItem) {
+      return false;
     }
 
-    const { groupClass } = this.#config;
+    const { groupClass, itemClass } = this.#config;
     const parent = target.parentElement;
     const isGrouped = Boolean(groupClass && parent instanceof groupClass);
 
     // A group's own slot is in its shadow root, so it's the group that's
-    // assigned to the host's slot.
-    const element = isGrouped ? parent : target;
+    // assigned to the host's slot. So is an item nested in another, as a Tree
+    // Item's children are, whose outermost is.
+    let element = isGrouped ? parent : target;
+
+    while (element?.parentElement instanceof itemClass) {
+      element = element.parentElement;
+    }
+
     const slot = this.#config.slot();
 
     // Until there's a slot, the items are the host's children.

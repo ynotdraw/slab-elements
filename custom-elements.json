@@ -5331,6 +5331,21 @@
             },
             {
               "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the body rows in or near view, for a Table with thousands.\nThe Table scrolls, so give it a block size. Rows are taken to be the same\nheight as each other.",
+              "attribute": "virtual",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "columnHeaders",
               "type": {
                 "text": "TableColumnHeader[]"
@@ -5425,6 +5440,22 @@
           ],
           "cssParts": [
             {
+              "name": "scroller",
+              "description": "What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "table",
+              "description": "Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all.",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
               "name": "loading",
               "description": "Around the `loading` slot, at the end while it's `busy`",
               "inheritedFrom": {
@@ -5492,6 +5523,19 @@
               },
               "description": "Names the column of check boxes when the Table is `selectable` but not\n`multiple`, and so has no select-all check box. \"Selection\" in English\nwhen unset.",
               "fieldName": "selectionLabel",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the body rows in or near view, for a Table with thousands.\nThe Table scrolls, so give it a block size. Rows are taken to be the same\nheight as each other.",
+              "fieldName": "virtual",
               "inheritedFrom": {
                 "name": "Table",
                 "module": "src/table.class.ts"
@@ -26030,6 +26074,14 @@
           "name": "Table",
           "cssParts": [
             {
+              "name": "scroller",
+              "description": "What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise."
+            },
+            {
+              "name": "table",
+              "description": "Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all."
+            },
+            {
               "name": "loading",
               "description": "Around the `loading` slot, at the end while it's `busy`"
             }
@@ -26111,6 +26163,17 @@
                 "text": "(row: string) => string"
               },
               "description": "Names each body row's check box, from the text of its row header, or its\nfirst Cell when it has no row header. \"Select\" and the text in English\nwhen unset."
+            },
+            {
+              "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the body rows in or near view, for a Table with thousands.\nThe Table scrolls, so give it a block size. Rows are taken to be the same\nheight as each other.",
+              "attribute": "virtual",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -26219,6 +26282,15 @@
               },
               "description": "Names the column of check boxes when the Table is `selectable` but not\n`multiple`, and so has no select-all check box. \"Selection\" in English\nwhen unset.",
               "fieldName": "selectionLabel"
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the body rows in or near view, for a Table with thousands.\nThe Table scrolls, so give it a block size. Rows are taken to be the same\nheight as each other.",
+              "fieldName": "virtual"
             }
           ],
           "cssStates": [
@@ -31681,6 +31753,17 @@
             },
             {
               "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the Tree Items in or near view, for a tree with thousands.\nGive `::part(tree)` a block size so it scrolls. Tree Items are taken to be\nthe same height as each other, and their `::part(group)` to add no height\nof its own.",
+              "attribute": "virtual",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "items",
               "type": {
                 "text": "TreeItem[]"
@@ -31768,6 +31851,15 @@
               "default": "false",
               "fieldName": "multiple",
               "description": "Lets more than one be selected at a time."
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the Tree Items in or near view, for a tree with thousands.\nGive `::part(tree)` a block size so it scrolls. Tree Items are taken to be\nthe same height as each other, and their `::part(group)` to add no height\nof its own.",
+              "fieldName": "virtual"
             }
           ],
           "superclass": {

@@ -86,7 +86,7 @@ As on an Option, a row's `selected` attribute is how it starts, and its `selecte
 
 ## Loading more
 
-To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, or a container around the Table. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](data-grid.md) does the same.
+To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, a container around the Table, or the Table itself while it's `virtual`. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](data-grid.md) does the same.
 
 The `loading` slot is hidden from the accessibility tree, since a table may hold only rows. Style it through `::part(loading)` and the Table through `:state(busy)`.
 
@@ -145,6 +145,39 @@ Columns are laid out as a native table's are, so a column can't be narrower than
 
 A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
 
+## Long tables
+
+For thousands of rows, set `virtual`. Only the body rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so selection, sorting and `selectedRows` reach every one. The Table gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4,002 of 5,001". A row with focus in it stays in the accessibility tree, and keeps focus, when it's scrolled away from.
+
+A `virtual` Table scrolls, so give it a block size. What scrolls is `::part(scroller)`, which fills it, and the Head, Body and Foot are laid out as a table inside that, in `::part(table)`, which is where a width such as `inline-size: 100%` goes. Keep the Column Headers in view with `position: sticky`, and a background so rows don't show through. Rows are taken to be the same height as each other, which is measured from the ones on screen. Columns size to the rows that are rendered, so give them a `width`, or `table-layout: fixed` on `::part(table)`, if they shouldn't shift as it scrolls.
+
+```html
+<style>
+  slab-table {
+    block-size: 30rem;
+  }
+
+  slab-table::part(table) {
+    inline-size: 100%;
+    table-layout: fixed;
+  }
+
+  slab-table-column-header {
+    background-color: white;
+    inset-block-start: 0;
+    position: sticky;
+  }
+</style>
+
+<slab-table aria-label="Pours" virtual>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row>…</slab-table-row>
+    <!-- And thousands more -->
+  </slab-table-body>
+</slab-table>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                                        |
@@ -176,15 +209,18 @@ To load rows as they're scrolled to, add more when it dispatches "loadmore", whi
 
 It's a table, not a grid: it's read rather than moved through with the arrow keys, and the only things in it that take focus are a sortable Column Header's button, the check boxes of a selectable Table, and whatever you put in a Cell. Data Grid is the same, as a grid.
 
+With `virtual`, only the body rows in or near view are laid out, for a Table with thousands. The Table scrolls, so give it a block size, and lays its Head, Body and Foot out as a table in `::part(table)`. It gets `aria-rowcount` and each row `aria-rowindex`, so screenreaders still count every row.
+
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                       |
-| ------------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set. |
-| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.      |
-| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                               |
-| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                     |
-| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.         |
+| Name               | Type      | Default | Description                                                                                                                                                              |
+| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.        |
+| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.             |
+| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
+| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
+| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
+| `virtual`          | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
 
 #### Properties
 
@@ -211,9 +247,11 @@ It's a table, not a grid: it's read rather than moved through with the arrow key
 
 #### CSS parts
 
-| Name      | Description                                             |
-| --------- | ------------------------------------------------------- |
-| `loading` | Around the `loading` slot, at the end while it's `busy` |
+| Name       | Description                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `loading`  | Around the `loading` slot, at the end while it's `busy`                                                                                                |
+| `scroller` | What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.                                                                |
+| `table`    | Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all. |
 
 #### CSS states
 

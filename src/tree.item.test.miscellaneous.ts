@@ -34,6 +34,21 @@ test(
 );
 
 test(
+  'leaves comments out of its text',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-tree-item>One ${'Two'}<!-- Three --></slab-tree-item>`,
+    );
+
+    const host = page.locator('slab-tree-item');
+
+    await expect(host).toHaveJSProperty('text', 'One Two');
+    await expect(host).toHaveAttribute('aria-label', 'One Two');
+  },
+);
+
+test(
   'puts its children in its "item" slot and sets its states',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

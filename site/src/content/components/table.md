@@ -109,7 +109,7 @@ As on an Option, a row's `selected` attribute is how it starts, and its `selecte
 
 ## Loading more
 
-To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, or a container around the Table. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](../data-grid/) does the same.
+To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, a container around the Table, or the Table itself while it's `virtual`. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](../data-grid/) does the same.
 
 The `loading` slot is hidden from the accessibility tree, since a table may hold only rows. Style it through `::part(loading)` and the Table through `:state(busy)`.
 
@@ -167,6 +167,39 @@ table.addEventListener('resizeend', (event) => {
 Columns are laid out as a native table's are, so a column can't be narrower than its longest word or than content that doesn't wrap, and one that's resized is still made wider when the Table has room to fill. The resizer's value is the width the column is actually laid out at. The resizer has no size of its own, so give `::part(resizer)` one, and a cursor such as `col-resize`. Style it while it's dragged on `:state(resizing)`, and show its focus with `::part(focus-visible)`, since its input is what's focused. A CSS width on a resizable Column Header wins over `width`, so leave its width to `width`.
 
 A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
+
+## Long tables
+
+For thousands of rows, set `virtual`. Only the body rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so selection, sorting and `selectedRows` reach every one. The Table gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4,002 of 5,001". A row with focus in it stays in the accessibility tree, and keeps focus, when it's scrolled away from.
+
+A `virtual` Table scrolls, so give it a block size. What scrolls is `::part(scroller)`, which fills it, and the Head, Body and Foot are laid out as a table inside that, in `::part(table)`, which is where a width such as `inline-size: 100%` goes. Keep the Column Headers in view with `position: sticky`, and a background so rows don't show through. Rows are taken to be the same height as each other, which is measured from the ones on screen. Columns size to the rows that are rendered, so give them a `width`, or `table-layout: fixed` on `::part(table)`, if they shouldn't shift as it scrolls.
+
+```html
+<style>
+  slab-table {
+    block-size: 30rem;
+  }
+
+  slab-table::part(table) {
+    inline-size: 100%;
+    table-layout: fixed;
+  }
+
+  slab-table-column-header {
+    background-color: white;
+    inset-block-start: 0;
+    position: sticky;
+  }
+</style>
+
+<slab-table aria-label="Pours" virtual>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row>…</slab-table-row>
+    <!-- And thousands more -->
+  </slab-table-body>
+</slab-table>
+```
 
 ## Keyboard
 
