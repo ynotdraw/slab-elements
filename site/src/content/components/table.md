@@ -17,8 +17,8 @@ example: |
   <slab-styled-table aria-label="Pours" multiple>
     <slab-styled-table-head>
       <slab-styled-table-row>
-        <slab-styled-table-column-header sortable sort="ascending">Slab</slab-styled-table-column-header>
-        <slab-styled-table-column-header sortable>Yards</slab-styled-table-column-header>
+        <slab-styled-table-column-header resizable sortable sort="ascending">Slab</slab-styled-table-column-header>
+        <slab-styled-table-column-header resizable sortable>Yards</slab-styled-table-column-header>
         <slab-styled-table-column-header sortable>Poured</slab-styled-table-column-header>
       </slab-styled-table-row>
     </slab-styled-table-head>
@@ -132,10 +132,49 @@ The `loading` slot is hidden from the accessibility tree, since a table may hold
 </script>
 ```
 
+## Resizing columns
+
+A `resizable` Column Header ends with a resizer, on the line between its column and the next, that's dragged to make the column wider or narrower. It sets the Column Header's `width`, in pixels, and the column is laid out at it. `min-width`, 50 unless it's set, and `max-width` keep it in bounds. Set `width` yourself to start a column at a width, or to put back one the user chose before, on any Column Header, resizable or not.
+
+The resizer holds a visually hidden range input, as React Aria's does, so it's in the Tab order and a screenreader reads it as a slider named "Resize" and the column's name, with the width in pixels as its value, "120 pixels". Left and Right make the column narrower and wider by 10 pixels, swapped when it's right to left, Up and Down do the same, and Home and End make it `min-width` and `max-width`. A screenreader on a phone adjusts it with a swipe up or down. Word its name and value with `resizeLabel` and `widthLabel`, or `tableResizeColumn` and `tableColumnWidth` in `registerStrings()`.
+
+The Column Header dispatches "resize" as its width changes, and "resizeend" once the user lets go of the resizer or of a key, which is when to save the width. Setting `width` from code dispatches neither.
+
+```html
+<slab-table aria-label="Pours">
+  <slab-table-head>
+    <slab-table-row>
+      <slab-table-column-header resizable width="160" min-width="80">
+        Slab
+      </slab-table-column-header>
+      <slab-table-column-header resizable max-width="240">
+        Notes
+      </slab-table-column-header>
+    </slab-table-row>
+  </slab-table-head>
+  …
+</slab-table>
+```
+
+```js
+const table = document.querySelector('slab-table');
+
+table.addEventListener('resizeend', (event) => {
+  localStorage.setItem(`width-${event.target.id}`, event.target.width);
+});
+```
+
+Columns are laid out as a native table's are, so a column can't be narrower than its longest word or than content that doesn't wrap, and one that's resized is still made wider when the Table has room to fill. The resizer's value is the width the column is actually laid out at. The resizer has no size of its own, so give `::part(resizer)` one, and a cursor such as `col-resize`. Style it while it's dragged on `:state(resizing)`, and show its focus with `::part(focus-visible)`, since its input is what's focused. A CSS width on a resizable Column Header wins over `width`, so leave its width to `width`.
+
+A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
+
 ## Keyboard
 
-| Key          | What it does                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| Tab          | Moves through the check boxes, sortable Column Headers and what's in the Cells, in order.         |
-| Enter, Space | On a sortable Column Header, sorts its column.                                                    |
-| Space        | On a row's check box, selects or unselects the row. On the head row's, selects every row or none. |
+| Key          | What it does                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| Tab          | Moves through the check boxes, sortable Column Headers, resizers and what's in the Cells, in order. |
+| Enter, Space | On a sortable Column Header, sorts its column.                                                      |
+| Space        | On a row's check box, selects or unselects the row. On the head row's, selects every row or none.   |
+| Right, Left  | On a resizer, makes its column 10 pixels wider or narrower. Swapped when it's right to left.        |
+| Up, Down     | On a resizer, makes its column 10 pixels wider or narrower.                                         |
+| Home, End    | On a resizer, makes its column `min-width` or `max-width`.                                          |

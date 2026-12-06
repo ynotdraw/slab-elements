@@ -109,13 +109,52 @@ The `loading` slot is hidden from the accessibility tree, since a table may hold
 </script>
 ```
 
+## Resizing columns
+
+A `resizable` Column Header ends with a resizer, on the line between its column and the next, that's dragged to make the column wider or narrower. It sets the Column Header's `width`, in pixels, and the column is laid out at it. `min-width`, 50 unless it's set, and `max-width` keep it in bounds. Set `width` yourself to start a column at a width, or to put back one the user chose before, on any Column Header, resizable or not.
+
+The resizer holds a visually hidden range input, as React Aria's does, so it's in the Tab order and a screenreader reads it as a slider named "Resize" and the column's name, with the width in pixels as its value, "120 pixels". Left and Right make the column narrower and wider by 10 pixels, swapped when it's right to left, Up and Down do the same, and Home and End make it `min-width` and `max-width`. A screenreader on a phone adjusts it with a swipe up or down. Word its name and value with `resizeLabel` and `widthLabel`, or `tableResizeColumn` and `tableColumnWidth` in `registerStrings()`.
+
+The Column Header dispatches "resize" as its width changes, and "resizeend" once the user lets go of the resizer or of a key, which is when to save the width. Setting `width` from code dispatches neither.
+
+```html
+<slab-table aria-label="Pours">
+  <slab-table-head>
+    <slab-table-row>
+      <slab-table-column-header resizable width="160" min-width="80">
+        Slab
+      </slab-table-column-header>
+      <slab-table-column-header resizable max-width="240">
+        Notes
+      </slab-table-column-header>
+    </slab-table-row>
+  </slab-table-head>
+  …
+</slab-table>
+```
+
+```js
+const table = document.querySelector('slab-table');
+
+table.addEventListener('resizeend', (event) => {
+  localStorage.setItem(`width-${event.target.id}`, event.target.width);
+});
+```
+
+Columns are laid out as a native table's are, so a column can't be narrower than its longest word or than content that doesn't wrap, and one that's resized is still made wider when the Table has room to fill. The resizer's value is the width the column is actually laid out at. The resizer has no size of its own, so give `::part(resizer)` one, and a cursor such as `col-resize`. Style it while it's dragged on `:state(resizing)`, and show its focus with `::part(focus-visible)`, since its input is what's focused. A CSS width on a resizable Column Header wins over `width`, so leave its width to `width`.
+
+A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
+
 ## Keyboard
 
-| Key          | What it does                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| Tab          | Moves through the check boxes, sortable Column Headers and what's in the Cells, in order.         |
-| Enter, Space | On a sortable Column Header, sorts its column.                                                    |
-| Space        | On a row's check box, selects or unselects the row. On the head row's, selects every row or none. |
+| Key          | What it does                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| Tab          | Moves through the check boxes, sortable Column Headers, resizers and what's in the Cells, in order. |
+| Enter, Space | On a sortable Column Header, sorts its column.                                                      |
+| Space        | On a row's check box, selects or unselects the row. On the head row's, selects every row or none.   |
+| Right, Left  | On a resizer, makes its column 10 pixels wider or narrower. Swapped when it's right to left.        |
+| Up, Down     | On a resizer, makes its column 10 pixels wider or narrower.                                         |
+| Home, End    | On a resizer, makes its column `min-width` or `max-width`.                                          |
 
 ## Elements
 
@@ -275,26 +314,36 @@ Sorting the rows is yours: on "sort", put the Table Body's rows in the order `so
 
 `aria-sort` follows `sort`, and is left off while it's "none", since only the sorted column should have it. Set `sort` yourself for a Table that starts out sorted.
 
-Style it through its parts and `:state(ascending)`, `:state(descending)` and `:state(sortable)`.
+With `resizable`, it ends with a resizer that's dragged, or moved with the keyboard, to set its column's `width` in pixels, between `min-width` and `max-width`. Inside the resizer is a visually hidden range input, which is what's focused and what a screenreader reads, named "Resize" and the column's name. Left and Right make the column narrower and wider by 10 pixels, swapped in a right-to-left Table, Up and Down do the same, and Home and End make it `min-width` and `max-width`. It dispatches "resize" as the width changes, and "resizeend" when the user lets go of the resizer or of a key. Laid out as a table's columns are, a column can't be narrower than its longest word, or than content that doesn't wrap.
+
+Style it through its parts and `:state(ascending)`, `:state(descending)`, `:state(resizable)`, `:state(resizing)` and `:state(sortable)`. Give the resizer a size, since it has none of its own, and set `width` rather than a CSS width on a resizable Column Header, as a CSS width wins over it.
 
 #### Attributes
 
-| Name       | Type                                    | Default  | Description                                             |
-| ---------- | --------------------------------------- | -------- | ------------------------------------------------------- |
-| `sort`     | `'ascending' \| 'descending' \| 'none'` | `'none'` | How the column is sorted. Sets `aria-sort`.             |
-| `sortable` | `boolean`                               | `false`  | Makes the Column Header a button that sorts the column. |
+| Name        | Type                                    | Default  | Description                                                                                                                                                                                                   |
+| ----------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `max-width` | `number`                                |          | The widest the user can make the column, in pixels, when `resizable`.                                                                                                                                         |
+| `min-width` | `number`                                | `50`     | The narrowest the user can make the column, in pixels, when `resizable`.                                                                                                                                      |
+| `resizable` | `boolean`                               | `false`  | Ends the Column Header with a resizer that's dragged, or moved with the keyboard, to set the column's `width`.                                                                                                |
+| `sort`      | `'ascending' \| 'descending' \| 'none'` | `'none'` | How the column is sorted. Sets `aria-sort`.                                                                                                                                                                   |
+| `sortable`  | `boolean`                               | `false`  | Makes the Column Header a button that sorts the column.                                                                                                                                                       |
+| `width`     | `number`                                |          | The column's width, in pixels, which the user sets with the resizer of a `resizable` Column Header. It's always between `min-width` and `max-width`. The column takes the width its content needs when unset. |
 
 #### Properties
 
 | Name          | Type                                                            | Description                                                                                                                                          |
 | ------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resizeLabel` | `(column: string) => string`                                    | Names the resizer of a `resizable` Column Header, from the column's name. "Resize" and the name in English when unset.                               |
 | `sortedLabel` | `(column: string, sort: 'ascending' \| 'descending') => string` | What screenreaders are told when the user sorts the column, from its name and `sort`. "Sorted by", the name and the direction in English when unset. |
+| `widthLabel`  | `(width: number) => string`                                     | What screenreaders are told the resizer's value is, from the column's width in pixels. The width and "pixels" in English when unset.                 |
 
 #### Events
 
-| Name   | Type    | Description                                                                         |
-| ------ | ------- | ----------------------------------------------------------------------------------- |
-| `sort` | `Event` | When the user presses the button to sort by its column. Set `sort` in your handler. |
+| Name        | Type    | Description                                                                                                                 |
+| ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `resizeend` | `Event` | When the user lets go of the resizer, or of a key that resized the column, having changed its `width`. Save the width here. |
+| `resize`    | `Event` | As the user changes its column's `width` with the resizer. Setting `width` from code doesn't dispatch it.                   |
+| `sort`      | `Event` | When the user presses the button to sort by its column. Set `sort` in your handler.                                         |
 
 #### Slots
 
@@ -307,7 +356,9 @@ Style it through its parts and `:state(ascending)`, `:state(descending)` and `:s
 
 | Name             | Description                                                                     |
 | ---------------- | ------------------------------------------------------------------------------- |
+| `focus-visible`  | The resizer while its input has visible focus                                   |
 | `label`          | Holds the name in a sortable Column Header                                      |
+| `resizer`        | Dragged to resize the column, at the end of a resizable Column Header           |
 | `sort-button`    | The button in a sortable Column Header                                          |
 | `sort-indicator` | Holds the sort indicator in a sortable Column Header, hidden from screenreaders |
 
@@ -317,6 +368,8 @@ Style it through its parts and `:state(ascending)`, `:state(descending)` and `:s
 | -------------------- | -------------------------------------------- |
 | `:state(ascending)`  | While the table is sorted by it, ascending.  |
 | `:state(descending)` | While the table is sorted by it, descending. |
+| `:state(resizable)`  | While it's `resizable`.                      |
+| `:state(resizing)`   | While the user drags its resizer.            |
 | `:state(sortable)`   | While it's `sortable`.                       |
 
 ### `<slab-table-cell>`

@@ -20,7 +20,7 @@ example: |
         <slab-styled-table-column-header sortable sort="ascending">Slab</slab-styled-table-column-header>
         <slab-styled-table-column-header sortable>Yards</slab-styled-table-column-header>
         <slab-styled-table-column-header>Inspected</slab-styled-table-column-header>
-        <slab-styled-table-column-header>Notes</slab-styled-table-column-header>
+        <slab-styled-table-column-header resizable>Notes</slab-styled-table-column-header>
       </slab-styled-table-row>
     </slab-styled-table-head>
     <slab-styled-table-body>
@@ -67,7 +67,7 @@ usage: |
 
 Data Grid is a [Table](/components/table/) that's a grid: a `[role=grid]`, the APG's data grid, that's moved through a cell at a time with the arrow keys rather than read like a document. Use it when the cells are things to do something with, such as check boxes, buttons, links and text fields, or when there are so many rows that tabbing past each control would take too long. Use Table when the data is there to be read.
 
-It's built from Table's own parts, a Table Head, Body and Foot of Table Rows that hold Column Headers and Cells, and does everything Table does: `sortable` Column Headers, row headers, and rows selected with check boxes when it's `selectable` or `multiple`. Its Cells are grid cells, `[role=gridcell]`, and it has `aria-multiselectable` while it's `multiple`. Name it as you would a Table, with `aria-labelledby` or `aria-label`.
+It's built from Table's own parts, a Table Head, Body and Foot of Table Rows that hold Column Headers and Cells, and does everything Table does: `sortable` and [`resizable`](/components/table/#resizing-columns) Column Headers, row headers, and rows selected with check boxes when it's `selectable` or `multiple`. Its Cells are grid cells, `[role=gridcell]`, and it has `aria-multiselectable` while it's `multiple`. Name it as you would a Table, with `aria-labelledby` or `aria-label`.
 
 ## Focus
 
@@ -78,6 +78,10 @@ A cell whose only control doesn't edit text, such as a sortable Column Header's 
 Every control in a cell is taken out of the page's Tab order with `tabindex="-1"`, including ones added later, so Tab leaves the Data Grid rather than stopping at each. `focus()` focuses the cell or control that Tab would.
 
 Show which cell has focus with `:focus-visible` on Cells and Column Headers, and on `::part(selection-cell)` of a selectable Table Row's check box cell.
+
+## Resizing columns
+
+A `resizable` Column Header's resizer is one of its controls, so the Column Header takes focus itself. Enter or F2 moves focus to the resizer, or to the sort button of one that's `sortable`, with Right then moving to the resizer. The resizer keeps its arrow keys, Home and End to resize the column, and Escape or F2 moves back to the Column Header. Dragging it works as in a [Table](/components/table/#resizing-columns).
 
 ## Selecting rows
 
@@ -102,3 +106,4 @@ To load rows as they're scrolled to, listen for "loadmore" and set `busy` while 
 | Shift with Space                  | Selects or unselects the row, when the Data Grid is selectable.                                                                                    |
 | Control or Command with A         | Selects every row, or none when they all are, when the Data Grid is `multiple`.                                                                    |
 | Enter, Space                      | On a sortable Column Header, sorts its column. On a check box, checks or unchecks it.                                                              |
+| Arrow keys, Home, End             | On a Column Header's resizer, resizes its column, as in a [Table](/components/table/#keyboard).                                                    |

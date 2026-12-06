@@ -542,6 +542,284 @@ test(
 );
 
 test(
+  'lays its column out at `width`, kept between `min-width` and `max-width`',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header id="slab" width="150">
+                Slab
+              </slab-table-column-header>
+              <slab-table-column-header>Yards</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+              <slab-table-cell>12</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const header = page.locator('#slab');
+    const cell = page.getByRole('cell', { name: 'Driveway' });
+
+    // Not resizable, so no resizer, but `width` still sizes the column.
+    await expect(page.getByRole('slider')).toHaveCount(0);
+
+    expect(
+      await header.evaluate((element) => element.getBoundingClientRect().width),
+    ).toBe(150);
+
+    expect(
+      await cell.evaluate((element) => element.getBoundingClientRect().width),
+    ).toBe(150);
+
+    await expect(page.locator('slab-table')).not.toDispatchEvents(async () => {
+      await setProperty(header, 'width', 10);
+    }, [{ type: 'resize' }, { type: 'resizeend' }]);
+
+    // `min-width` is 50 unless it's set.
+    await expect(header).toHaveJSProperty('width', 50);
+
+    await setProperty(header, 'maxWidth', 120);
+    await setProperty(header, 'width', 500);
+    await expect(header).toHaveJSProperty('width', 120);
+    await expect(header).toHaveAttribute('width', '120');
+
+    // Back to the width its content needs.
+    await setProperty(header, 'width', undefined);
+
+    expect(
+      await header.evaluate((element) => element.getBoundingClientRect().width),
+    ).toBeLessThan(120);
+  },
+);
+
+test(
+  'says how wide its column is laid out, even where content makes it wider than `width`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header resizable width="50">
+                Slab
+              </slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>
+                <div style="inline-size: 200px">Driveway</div>
+              </slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const resizer = page.getByRole('slider', { name: 'Resize Slab' });
+
+    await expect(resizer).toHaveAttribute('aria-valuetext', '200 pixels');
+    await expect(resizer).toHaveValue('200');
+
+    // From where it's laid out, not from `width`.
+    await resizer.focus();
+    await page.keyboard.press('ArrowRight');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Slab' }),
+    ).toHaveJSProperty('width', 210);
+  },
+);
+
+test(
+  'resizes its column when a screenreader adjusts its resizer',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header id="slab" resizable width="100">
+                Slab
+              </slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+        </slab-table>`,
+    );
+
+    const header = page.locator('#slab');
+    const slider = page.getByRole('slider', { name: 'Resize Slab' });
+
+    // What a screenreader on a phone does after a swipe up: steps the input
+    // and dispatches "input", with no key events.
+    const swipeUp = () => {
+      return slider.evaluate((element: HTMLInputElement) => {
+        element.stepUp();
+
+        element.dispatchEvent(
+          new Event('input', { bubbles: true, composed: true }),
+        );
+      });
+    };
+
+    // Its input's "input" stays in it.
+    await expect(page.locator('slab-table')).toDispatchEvents(swipeUp, [
+      { type: 'resize', target: 'slab' },
+      { type: 'resizeend', target: 'slab' },
+    ]);
+
+    await expect(header).toHaveJSProperty('width', 110);
+
+    await setProperty(header, 'maxWidth', 120);
+    await swipeUp();
+    await swipeUp();
+
+    // Kept to `max-width`.
+    await expect(header).toHaveJSProperty('width', 120);
+    await expect(slider).toHaveValue('120');
+  },
+);
+
+// Safari on iOS can scroll the page while the resizer is dragged, despite
+// `touch-action: none`, unless "touchstart" is canceled. A plain event stands
+// in for a touch, since not every browser here has `TouchEvent`.
+test(
+  'cancels "touchstart" on its resizer so dragging does not scroll the page',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header resizable
+                >Slab</slab-table-column-header
+              >
+            </slab-table-row>
+          </slab-table-head>
+        </slab-table>`,
+    );
+
+    const isCanceled = await page
+      .locator('slab-table-column-header [part~="resizer"]')
+      .evaluate((element) => {
+        const event = new Event('touchstart', {
+          bubbles: true,
+          cancelable: true,
+        });
+
+        element.dispatchEvent(event);
+
+        return event.defaultPrevented;
+      });
+
+    expect(isCanceled).toBe(true);
+  },
+);
+
+test(
+  'names a resizable Column Header from its text, unless it is named already',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header id="slab" resizable sortable>
+                Slab
+              </slab-table-column-header>
+              <slab-table-column-header aria-label="Cubic yards" resizable>
+                Yards
+              </slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+        </slab-table>`,
+    );
+
+    const slab = page.locator('#slab');
+    const yards = page.getByRole('columnheader', { name: 'Cubic yards' });
+
+    // Rather than from the resizer's value as well.
+    await expect(slab).toHaveAttribute('aria-label', 'Slab');
+    await expect(yards).toHaveAttribute('aria-label', 'Cubic yards');
+
+    await expect(
+      page.getByRole('slider', { name: 'Resize Yards' }),
+    ).toBeVisible();
+
+    await slab.evaluate((element) => {
+      element.textContent = 'Pour';
+    });
+
+    await expect(slab).toHaveAttribute('aria-label', 'Pour');
+
+    await expect(
+      page.getByRole('slider', { name: 'Resize Pour' }),
+    ).toBeVisible();
+
+    await setProperty(slab, 'resizable', false);
+    await expect(slab).not.toHaveAttribute('aria-label');
+    await expect(page.getByRole('slider')).toHaveCount(1);
+
+    // Named by you after it named itself.
+    await setProperty(slab, 'resizable', true);
+    await expect(slab).toHaveAttribute('aria-label', 'Pour');
+
+    await slab.evaluate((element) => {
+      element.setAttribute('aria-label', 'Pour name');
+      element.textContent = 'Pour date';
+    });
+
+    await expect(
+      page.getByRole('slider', { name: 'Resize Pour date' }),
+    ).toBeVisible();
+
+    await expect(slab).toHaveAttribute('aria-label', 'Pour name');
+
+    await setProperty(slab, 'resizable', false);
+    await expect(slab).toHaveAttribute('aria-label', 'Pour name');
+  },
+);
+
+test(
+  'words its resizer with `resizeLabel` and `widthLabel`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header
+                resizable
+                width="100"
+                .resizeLabel=${(column: string) => `Largeur de ${column}`}
+                .widthLabel=${(width: number) => `${width} px`}
+              >
+                Slab
+              </slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+        </slab-table>`,
+    );
+
+    await expect(
+      page.getByRole('slider', { name: 'Largeur de Slab' }),
+    ).toHaveAttribute('aria-valuetext', '100 px');
+  },
+);
+
+test(
   'dispatches "loadmore" as its end nears the view',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

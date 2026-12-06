@@ -19,7 +19,7 @@ const meta: Meta = {
   ],
   parameters: {
     actions: {
-      handles: ['cancel', 'close'],
+      handles: ['cancel', 'close', 'snappointchange'],
     },
     docs: {
       story: {
@@ -37,6 +37,9 @@ const meta: Meta = {
     open: false,
     returnValue: '',
     'show()': '',
+    'snap-point': '',
+    'snap-points': '',
+    'swipe-direction': '',
     'showModal()': '',
     'slot="default"': 'Content',
     'slot="label"': '<h2>Label</h2>',
@@ -133,6 +136,33 @@ const meta: Meta = {
         type: { summary: 'method', detail: '(): void // Opens it as a modal.' },
       },
     },
+    'snap-point': {
+      table: {
+        type: {
+          summary: 'string',
+          detail: '// The snap point it opens at. The first when unset.',
+        },
+      },
+    },
+    'snap-points': {
+      table: {
+        type: {
+          summary: 'string',
+          detail:
+            '// Where it rests, such as "10rem 0.5 1": fractions of the viewport, px, rem or %. Only with swipe-direction.',
+        },
+      },
+    },
+    'swipe-direction': {
+      control: { type: 'select' },
+      options: ['', 'down', 'left', 'right', 'up'],
+      table: {
+        type: {
+          summary: '"down" | "left" | "right" | "up"',
+          detail: '// Which way a swipe closes it.',
+        },
+      },
+    },
     'slot="default"': {
       table: { type: { summary: 'Element | string' } },
     },
@@ -179,6 +209,9 @@ const meta: Meta = {
         ?hide-label=${arguments_['hide-label']}
         ?modal=${arguments_.modal}
         ?open=${arguments_.open}
+        snap-point=${arguments_['snap-point'] || nothing}
+        snap-points=${arguments_['snap-points'] || nothing}
+        swipe-direction=${arguments_['swipe-direction'] || nothing}
       >
         ${unsafeHTML(arguments_['slot="default"'])}
         ${
@@ -200,3 +233,27 @@ const meta: Meta = {
 export default meta;
 
 export const Drawer: StoryObj = {};
+
+export const BottomSheet: StoryObj = {
+  args: {
+    'snap-points': '10rem 1',
+    'swipe-direction': 'down',
+  },
+  render(arguments_, context) {
+    return html`<style>
+        slab-drawer::part(dialog) {
+          inline-size: 100%;
+          inset: auto 0 0;
+          margin: 0;
+          max-inline-size: none;
+          transition: translate 200ms ease-out;
+        }
+
+        slab-drawer:state(swiping)::part(dialog) {
+          transition: none;
+        }
+      </style>
+
+      ${meta.render?.(arguments_, context)}`;
+  },
+};

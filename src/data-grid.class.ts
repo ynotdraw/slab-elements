@@ -123,7 +123,7 @@ export default class DataGrid extends Table {
     // What can take focus in a cell changes with these, which aren't changes
     // to a child list.
     this.#observer.observe(this, {
-      attributeFilter: ['disabled', 'hidden', 'href', 'sortable'],
+      attributeFilter: ['disabled', 'hidden', 'href', 'resizable', 'sortable'],
       attributes: true,
       subtree: true,
     });

@@ -78,3 +78,6 @@ export const test = mergeTests(
   setAttribute,
   setProperty,
 );
+
+// For helpers that take the page, so tests needn't import it from Playwright.
+export { type Page } from '@playwright/test';
