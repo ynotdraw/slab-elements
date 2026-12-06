@@ -20,6 +20,13 @@ export interface LoadMoreConfig {
   endStyles?: StyleInfo;
 
   /**
+   * The element that scrolls the list, when it's always the one, such as a
+   * Combobox's popover. Without it, whatever clips the list or scrolls it, up
+   * to the viewport, is what the end has to come into view of.
+   */
+  root?: () => Element | undefined;
+
+  /**
    * Asks for more. The host dispatches "loadmore" from here, so the analyzer
    * finds it in the host's own module.
    */
@@ -88,26 +95,32 @@ export default class LoadMoreController implements ReactiveController {
 
   #isInView = false;
 
-  #observer = new IntersectionObserver((entries) => {
+  #observer?: IntersectionObserver;
+
+  #wasReady = false;
+
+  // Called with the watcher when it's rendered or its host is connected again,
+  // and with nothing when its host is disconnected, when what was in view no
+  #onIntersection = (entries: IntersectionObserverEntry[]) => {
     // The latest is what's true now, when more than one queued up.
     for (const entry of entries) {
       this.#isInView = entry.isIntersecting;
     }
 
     this.#check();
-  });
+  };
 
-  #wasReady = false;
-
-  // Called with the watcher when it's rendered or its host is connected again,
-  // and with nothing when its host is disconnected, when what was in view no
   // longer is.
   #onWatcher = (watcher?: Element) => {
-    this.#observer.disconnect();
+    this.#observer?.disconnect();
     this.#isInView = false;
     this.#wasReady = false;
 
     if (watcher) {
+      this.#observer = new IntersectionObserver(this.#onIntersection, {
+        root: this.#config.root?.() ?? null,
+      });
+
       this.#observer.observe(watcher);
     }
   };
