@@ -313,3 +313,53 @@ test(
     ).toBeVisible();
   },
 );
+
+test(
+  'is accessible with resizable columns',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header resizable sortable width="120">
+                Slab
+              </slab-table-column-header>
+              <slab-table-column-header resizable
+                >Yards</slab-table-column-header
+              >
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+              <slab-table-cell>12</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    await expect(page).toBeAccessible('slab-table');
+
+    await expect(page.locator('slab-table')).toMatchAriaSnapshot(`
+      - table "Pours":
+        - rowgroup:
+          - row:
+            - columnheader:
+              - button "Slab"
+              - slider "Resize Slab"
+            - columnheader:
+              - text: Yards
+              - slider "Resize Yards"
+        - rowgroup:
+          - row "Driveway 12":
+            - rowheader "Driveway"
+            - cell "12"
+    `);
+
+    await expect(
+      page.getByRole('slider', { name: 'Resize Slab' }),
+    ).toHaveAttribute('aria-valuetext', '120 pixels');
+  },
+);

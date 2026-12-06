@@ -623,3 +623,83 @@ test(
     await expect(page.getByRole('gridcell').nth(1)).toBeFocused();
   },
 );
+
+test(
+  'resizes a column from its Column Header, with Enter into the resizer and Escape out',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<button type="button">Before</button>
+
+          <slab-data-grid aria-label="Pours">
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header resizable width="100">
+                  Slab
+                </slab-table-column-header>
+                <slab-table-column-header resizable sortable width="100">
+                  Yards
+                </slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+            <slab-table-body>
+              <slab-table-row>
+                <slab-table-cell>Driveway</slab-table-cell>
+                <slab-table-cell>12</slab-table-cell>
+              </slab-table-row>
+            </slab-table-body>
+          </slab-data-grid>`,
+    );
+
+    const slab = page.getByRole('columnheader', { name: 'Slab' });
+    const yards = page.getByRole('columnheader', { name: 'Yards' });
+
+    // The resizer is a control, so the Column Header is the stop.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(slab).toBeFocused();
+
+    await page.keyboard.press('Enter');
+
+    await expect(
+      page.getByRole('slider', { name: 'Resize Slab' }),
+    ).toBeFocused();
+
+    // The resizer keeps the arrow keys.
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await expect(slab).toHaveJSProperty('width', 110);
+
+    await expect(
+      page.getByRole('slider', { name: 'Resize Slab' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(slab).toBeFocused();
+
+    // A sortable one goes to its button first, and Right to the resizer.
+    await page.keyboard.press('ArrowRight');
+    await expect(yards).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Yards' })).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+
+    await expect(
+      page.getByRole('slider', { name: 'Resize Yards' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(yards).toHaveJSProperty('width', 90);
+
+    await page.keyboard.press('Escape');
+    await expect(yards).toBeFocused();
+
+    // Tab leaves the Data Grid rather than stopping at the resizers.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Before' })).toBeFocused();
+  },
+);

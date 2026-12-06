@@ -558,9 +558,15 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssStates: {
       ascending: 'While the table is sorted by it, ascending.',
       descending: 'While the table is sorted by it, descending.',
+      resizable: "While it's `resizable`.",
+      resizing: 'While the user drags its resizer.',
       sortable: "While it's `sortable`.",
     },
     events: {
+      resize:
+        "As the user changes its column's `width` with the resizer. Setting `width` from code doesn't dispatch it.",
+      resizeend:
+        'When the user lets go of the resizer, or of a key that resized the column, having changed its `width`. Save the width here.',
       sort: 'When the user presses the button to sort by its column. Set `sort` in your handler.',
     },
   },

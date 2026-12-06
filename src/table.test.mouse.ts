@@ -472,3 +472,175 @@ test(
     expect(await selected()).toStrictEqual(['One', 'Four', 'Five']);
   },
 );
+
+test(
+  'resizes a column when its resizer is dragged',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table-column-header::part(resizer) {
+              inline-size: 10px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours">
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header
+                  id="slab"
+                  max-width="200"
+                  resizable
+                  width="100"
+                >
+                  Slab
+                </slab-table-column-header>
+                <slab-table-column-header>Yards</slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+          </slab-table>`,
+    );
+
+    const table = page.locator('slab-table');
+    const header = page.locator('#slab');
+    const resizer = page.getByRole('slider', { name: 'Resize Slab' });
+    const box = await header.boundingBox();
+
+    if (!box) {
+      throw new Error('No header box.');
+    }
+
+    const x = box.x + box.width - 5;
+    const y = box.y + box.height / 2;
+
+    await expect(table).toDispatchEvents(async () => {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 30, y);
+    }, [{ type: 'resize', target: 'slab' }]);
+
+    await expect(header).toHaveJSProperty('width', 130);
+
+    expect(
+      await header.evaluate((element) => element.matches(':state(resizing)')),
+    ).toBe(true);
+
+    // Focused, for the keyboard to pick up from, but with no focus ring.
+    await expect(resizer).toBeFocused();
+
+    await expect(header.locator('[part~="resizer"]')).toHaveAttribute(
+      'part',
+      'resizer',
+    );
+
+    // Past `max-width`.
+    await page.mouse.move(x + 500, y);
+    await expect(header).toHaveJSProperty('width', 200);
+
+    await expect(table).toDispatchEvents(
+      () => page.mouse.up(),
+      [
+        {
+          type: 'resizeend',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          target: 'slab',
+        },
+      ],
+    );
+
+    expect(
+      await header.evaluate((element) => element.matches(':state(resizing)')),
+    ).toBe(false);
+
+    expect(
+      await header.evaluate((element) => element.getBoundingClientRect().width),
+    ).toBe(200);
+  },
+);
+
+test(
+  'dispatches no "resizeend" when its resizer is clicked without moving',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table-column-header::part(resizer) {
+              inline-size: 10px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours">
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header resizable sortable width="100">
+                  Slab
+                </slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+          </slab-table>`,
+    );
+
+    const header = page.getByRole('columnheader', { name: 'Slab' });
+    const box = await header.boundingBox();
+
+    if (!box) {
+      throw new Error('No header box.');
+    }
+
+    await expect(page.locator('slab-table')).not.toDispatchEvents(async () => {
+      await page.mouse.click(box.x + box.width - 5, box.y + box.height / 2);
+
+      await page.mouse.click(box.x + box.width - 5, box.y + box.height / 2, {
+        button: 'right',
+      });
+    }, [{ type: 'resizeend' }, { type: 'sort' }]);
+
+    await expect(header).toHaveJSProperty('width', 100);
+  },
+);
+
+test(
+  'resizes a right-to-left column the other way when dragged',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table-column-header::part(resizer) {
+              inline-size: 10px;
+            }
+          </style>
+
+          <!-- Room to its left, as the pointer can't go off the page. -->
+          <slab-table aria-label="Pours" dir="rtl" style="margin-inline: 100px">
+            <slab-table-head>
+              <slab-table-row>
+                <slab-table-column-header resizable width="100">
+                  Slab
+                </slab-table-column-header>
+              </slab-table-row>
+            </slab-table-head>
+          </slab-table>`,
+    );
+
+    const header = page.getByRole('columnheader', { name: 'Slab' });
+    const box = await header.boundingBox();
+
+    if (!box) {
+      throw new Error('No header box.');
+    }
+
+    const y = box.y + box.height / 2;
+
+    await page.mouse.move(box.x + 5, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 25, y);
+    await page.mouse.up();
+
+    await expect(header).toHaveJSProperty('width', 130);
+  },
+);

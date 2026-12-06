@@ -63,6 +63,38 @@ export default css`
     color: var(--ember-deep);
   }
 
+  /*
+    Centered on the line between this column and the next, and wide enough to
+    grab, with a thin rule drawn down its middle.
+  */
+  [part~='resizer'] {
+    cursor: col-resize;
+    inline-size: 0.75rem;
+    inset-inline-end: -0.375rem;
+    z-index: 1;
+
+    &::after {
+      border-inline-start: 2px solid var(--ash);
+      content: '';
+      inset-block: 25%;
+      inset-inline-start: calc(50% - 1px);
+      position: absolute;
+    }
+
+    &:hover::after {
+      border-color: var(--ember);
+    }
+  }
+
+  :host(:state(resizing)) [part~='resizer']::after {
+    border-color: var(--ember);
+  }
+
+  [part~='focus-visible'] {
+    outline: 3px solid var(--ember);
+    outline-offset: -3px;
+  }
+
   :host(:state(ascending)) [part~='sort-indicator']::before {
     content: '↑';
   }

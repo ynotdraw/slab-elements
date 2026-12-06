@@ -25976,6 +25976,14 @@
             {
               "name": "sort-indicator",
               "description": "Holds the sort indicator in a sortable Column Header, hidden from screenreaders"
+            },
+            {
+              "name": "resizer",
+              "description": "Dragged to resize the column, at the end of a resizable Column Header"
+            },
+            {
+              "name": "focus-visible",
+              "description": "The resizer while its input has visible focus"
             }
           ],
           "slots": [
@@ -25995,6 +26003,46 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "maxWidth",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The widest the user can make the column, in pixels, when `resizable`.",
+              "attribute": "max-width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "minWidth",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "The narrowest the user can make the column, in pixels, when `resizable`.",
+              "attribute": "min-width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resizable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Ends the Column Header with a resizer that's dragged, or moved with the\nkeyboard, to set the column's `width`.",
+              "attribute": "resizable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resizeLabel",
+              "type": {
+                "text": "(column: string) => string"
+              },
+              "description": "Names the resizer of a `resizable` Column Header, from the column's name.\n\"Resize\" and the name in English when unset."
+            },
             {
               "kind": "field",
               "name": "sort",
@@ -26026,6 +26074,24 @@
               "description": "What screenreaders are told when the user sorts the column, from its\nname and `sort`. \"Sorted by\", the name and the direction in English when\nunset."
             },
             {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The column's width, in pixels, which the user sets with the resizer of a\n`resizable` Column Header. It's always between `min-width` and\n`max-width`. The column takes the width its content needs when unset.",
+              "attribute": "width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "widthLabel",
+              "type": {
+                "text": "(width: number) => string"
+              },
+              "description": "What screenreaders are told the resizer's value is, from the column's\nwidth in pixels. The width and \"pixels\" in English when unset."
+            },
+            {
               "kind": "method",
               "name": "finalizeStyles",
               "privacy": "protected",
@@ -26048,6 +26114,20 @@
           ],
           "events": [
             {
+              "name": "resizeend",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user lets go of the resizer, or of a key that resized the column, having changed its `width`. Save the width here."
+            },
+            {
+              "name": "resize",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its column's `width` with the resizer. Setting `width` from code doesn't dispatch it."
+            },
+            {
               "name": "private-sort",
               "type": {
                 "text": "Event"
@@ -26062,6 +26142,32 @@
             }
           ],
           "attributes": [
+            {
+              "name": "max-width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The widest the user can make the column, in pixels, when `resizable`.",
+              "fieldName": "maxWidth"
+            },
+            {
+              "name": "min-width",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "The narrowest the user can make the column, in pixels, when `resizable`.",
+              "fieldName": "minWidth"
+            },
+            {
+              "name": "resizable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Ends the Column Header with a resizer that's dragged, or moved with the\nkeyboard, to set the column's `width`.",
+              "fieldName": "resizable"
+            },
             {
               "name": "sort",
               "type": {
@@ -26079,6 +26185,14 @@
               "default": "false",
               "description": "Makes the Column Header a button that sorts the column.",
               "fieldName": "sortable"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The column's width, in pixels, which the user sets with the resizer of a\n`resizable` Column Header. It's always between `min-width` and\n`max-width`. The column takes the width its content needs when unset.",
+              "fieldName": "width"
             }
           ],
           "cssStates": [
@@ -26089,6 +26203,14 @@
             {
               "description": "While the table is sorted by it, descending.",
               "name": "descending"
+            },
+            {
+              "description": "While it's `resizable`.",
+              "name": "resizable"
+            },
+            {
+              "description": "While the user drags its resizer.",
+              "name": "resizing"
             },
             {
               "description": "While it's `sortable`.",
