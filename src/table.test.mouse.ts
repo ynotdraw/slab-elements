@@ -615,7 +615,8 @@ test(
             }
           </style>
 
-          <slab-table aria-label="Pours" dir="rtl">
+          <!-- Room to its left, as the pointer can't go off the page. -->
+          <slab-table aria-label="Pours" dir="rtl" style="margin-inline: 100px">
             <slab-table-head>
               <slab-table-row>
                 <slab-table-column-header resizable width="100">
