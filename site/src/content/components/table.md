@@ -107,6 +107,31 @@ table.addEventListener('change', () => {
 
 As on an Option, a row's `selected` attribute is how it starts, and its `selected` property is how it is now. Setting the property selects the row without dispatching "change". Style the check boxes through `::part(checkbox)` and `::part(selection-cell)`, and a selected row on `:state(selected)`. Word the check boxes' names with `select-all-label`, `selectRowLabel`, or `tableSelectAll` and `tableSelectRow` in `registerStrings()`. A `selectable` Table that isn't `multiple` has no select-all check box, so its head row's first Column Header is named "Selection" for screenreaders, which `selection-label` or `tableSelection` words.
 
+## Loading more
+
+To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, or a container around the Table. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](../data-grid/) does the same.
+
+The `loading` slot is hidden from the accessibility tree, since a table may hold only rows. Style it through `::part(loading)` and the Table through `:state(busy)`.
+
+```html
+<slab-table aria-label="Pours">
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>…</slab-table-body>
+  <span slot="loading">Loading…</span>
+</slab-table>
+
+<script type="module">
+  const table = document.querySelector('slab-table');
+  const body = table.querySelector('slab-table-body');
+
+  table.addEventListener('loadmore', async () => {
+    table.busy = true;
+    body.append(...(await fetchRows({ after: body.children.length })));
+    table.busy = false;
+  });
+</script>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                                      |

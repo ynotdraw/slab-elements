@@ -32,6 +32,7 @@ import styles from './combobox.styles.js';
 import browserValidationMessage from './library/browser-validation-message.js';
 import isComposing from './library/is-composing.js';
 import Virtualizer from './library/virtualizer.js';
+import LoadMoreController from './library/load-more.js';
 
 // How long typing has to pause before the number of results is announced.
 const announceDelay = 500;
@@ -59,6 +60,15 @@ const announceDelay = 500;
  * the arrow keys. With none left, the listbox closes and the host matches
  * `:state(empty)`, for a "no results" message of your own. Screenreaders are
  * told how many Options are left once typing pauses, from `resultsLabel`.
+ *
+ * To load Options as they're scrolled to, add more when it dispatches
+ * "loadmore", which it does while it's open, as the end of its Options nears
+ * the user's view, and set `busy` while you load them. While it's busy,
+ * screenreaders are told so, what's in the `loading` slot shows at the end of
+ * the listbox, and it doesn't ask again. The listbox stays open while it's busy
+ * with no Options in it, and the count of results waits until it isn't. When
+ * there's nothing more, add nothing and leave `busy` unset. It asks again only
+ * once the end is scrolled away from and back to.
  *
  * ArrowDown and ArrowUp open the listbox and move the active Option, stopping
  * at each end and skipping disabled Options. Alt with ArrowDown opens it
@@ -93,13 +103,15 @@ const announceDelay = 500;
  * than buttons. It's still focused, read and submitted, where `disabled` leaves
  * it out of the form, and never invalid.
  *
- * Style it through its parts and through `:state(disabled)`, `:state(empty)`,
- * `:state(error)`, `:state(open)`, `:state(readonly)` and `:state(required)`, and each Option
- * through `:state(active)`, `:state(disabled)` and `:state(selected)`. The
- * tags are `::part(tag)`, in `::part(tags)`.
+ * Style it through its parts and through `:state(busy)`, `:state(disabled)`,
+ * `:state(empty)`, `:state(error)`, `:state(open)`, `:state(readonly)` and
+ * `:state(required)`, and each Option through `:state(active)`,
+ * `:state(disabled)` and `:state(selected)`. The tags are `::part(tag)`, in
+ * `::part(tags)`.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
  * @attr {boolean} [allow-custom=false] - Lets the value be text that matches no Option.
+ * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
@@ -115,16 +127,19 @@ const announceDelay = 500;
  *
  * @slot {Option | OptionGroup}
  * @slot {Element | string} [description] - Text that describes it, such as a hint or what the validity message means. It's its accessible description.
+ * @slot {Element | string} [loading] - Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.
  * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
  *
  * @csspart description - Text about the Combobox, and its validity message when it has one
  * @csspart input - The input
  * @csspart label - The label
  * @csspart listbox - The Options, in a popover beside the input
+ * @csspart loading - Around the `loading` slot, at the end while it's `busy`
  * @csspart tag - A selected value's button, which removes it
  * @csspart tags - The tags
  * @csspart validity-message - The validity message, which says why the value is invalid
  *
+ * @cssstate busy - While it's `busy`, loading more.
  * @cssstate disabled - While it's disabled.
  * @cssstate empty - While no option matches what the user typed, for a "no results" message of your own.
  * @cssstate error - While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.
@@ -136,6 +151,7 @@ const announceDelay = 500;
  * @fires {Event} change - When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.
  * @fires {Event} input - As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.
  * @fires {Event} invalid - When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is.
+ * @fires {Event} loadmore - When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.
  * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
  *
  * @prop {Option | null} activeOption - The Option the user is on, which Enter selects. It's pointed at rather than focused, so focus stays in the input.
@@ -197,7 +213,7 @@ const announceDelay = 500;
  * @param {ValidityStateFlags} [flags]
  * @param {string} [message]
  *
- * @method show - Opens the listbox, unless there's nothing in it to choose: while it's disabled, or when no Option matches what's typed.
+ * @method show - Opens the listbox, unless there's nothing in it to choose: while it's disabled, or when no Option matches what's typed and it isn't `busy`.
  * @method showPicker - Opens the listbox, as `show()` does. As a native input's, it throws without a user gesture, or while it's disabled or read-only.
  *
  * @method toggle - Opens it when it's closed, and closes it when it's open, as a native popover's `togglePopover()` does. `true` only opens it and `false` only closes it. Returns whether it's open.
@@ -221,6 +237,9 @@ export default class Combobox extends LitElement {
    */
   @property({ attribute: 'allow-custom', reflect: true, type: Boolean })
   allowCustom = false;
+
+  @property({ reflect: true, type: Boolean })
+  busy = false;
 
   @property({ reflect: true, type: Boolean })
   disabled = false;
@@ -542,6 +561,7 @@ export default class Combobox extends LitElement {
         from the input, which would close the listbox before the click lands.
       -->
       <div
+        aria-busy=${this.busy ? 'true' : 'false'}
         aria-labelledby="label"
         aria-multiselectable=${this.multiple ? 'true' : 'false'}
         data-test="listbox"
@@ -563,6 +583,17 @@ export default class Combobox extends LitElement {
         </slot>
 
         ${this.#renderSpacer(this.#spacerAfterElementRef)}
+        ${this.#loadMore.render(
+          when(
+            this.busy,
+            () =>
+              html`<div part="loading">
+                <slot name="loading">
+                  <!-- @type {Element | string} -->
+                </slot>
+              </div>`,
+          ),
+        )}
       </div>
 
       <div id="description" part="description">
@@ -656,7 +687,7 @@ export default class Combobox extends LitElement {
 
   /**
    * Opens the listbox, unless there's nothing in it to choose: while it's
-   * disabled, or when no Option matches what's typed.
+   * disabled, or when no Option matches what's typed and it isn't `busy`.
    */
   show(): void {
     this.open = true;
@@ -734,6 +765,7 @@ export default class Combobox extends LitElement {
       this.#options.activeOption = null;
     }
 
+    this.#setState('busy', this.busy);
     this.#setState('disabled', this.#isDisabled);
     this.#setState('empty', visible.length === 0);
     this.#setState('open', this.open);
@@ -766,9 +798,20 @@ export default class Combobox extends LitElement {
     }
 
     // Nothing to show, or nothing to choose from, or nothing that can be
-    // chosen.
-    if (this.#isDisabled || this.readonly || this.#visible.length === 0) {
+    // chosen. While it's busy, the listbox stays open with nothing in it, so
+    // its "loading" slot shows until what's loading is in.
+    if (
+      this.#isDisabled ||
+      this.readonly ||
+      (this.#visible.length === 0 && !this.busy)
+    ) {
       this.open = false;
+    }
+
+    // The count waited for what was loading, which is in now.
+    if (changes.has('busy') && !this.busy && this.#isAnnouncePending) {
+      this.#isAnnouncePending = false;
+      this.#announceResults();
     }
   }
 
@@ -842,22 +885,35 @@ export default class Combobox extends LitElement {
 
   #announceTimeout?: ReturnType<typeof setTimeout>;
 
-  // A consumer's `aria-*`, and Tooltip's, Popover's and Menu's, on the host.
-  // It does its work through the host's lifecycle, so nothing calls it.
   // eslint-disable-next-line no-unused-private-class-members
   #ariaForwarding = new AriaForwarding(this, {
     target: () => this.#inputElementRef.value,
   });
 
+  // It does its work through the host's lifecycle, so nothing calls it.
   #hasCustomValidity = false;
 
+  // A consumer's `aria-*`, and Tooltip's, Popover's and Menu's, on the host.
   #inputElementRef = createRef<HTMLInputElement>();
 
   #internals: ElementInternals;
 
   #invalidEvent?: Event;
 
+  // Whether a count of results is waiting for loading to finish.
+  #isAnnouncePending = false;
+
   #listboxElementRef = createRef<HTMLDivElement>();
+
+  #loadMore = new LoadMoreController(this, {
+    // Disabled and read-only Comboboxes are never open.
+    canLoad: () => this.open && !this.busy,
+    onLoadMore: () => {
+      this.dispatchEvent(
+        new Event('loadmore', { bubbles: true, composed: true }),
+      );
+    },
+  });
 
   // Selection is left off. What's selected follows `value`, which may be text
   // that matches no Option, so it's set in `updated()` instead. Options that
@@ -985,9 +1041,16 @@ export default class Combobox extends LitElement {
     // Once typing pauses, rather than on every keystroke, which would queue
     // up a count for each.
     clearTimeout(this.#announceTimeout);
+    this.#isAnnouncePending = false;
 
     this.#announceTimeout = setTimeout(() => {
-      announce(this.resultsLabel(this.#visible.length), { source: this });
+      // Not while results are loading, when the count would be of those that
+      // are on their way out. It waits until they're in.
+      if (this.busy) {
+        this.#isAnnouncePending = true;
+      } else {
+        this.#announceResults();
+      }
     }, announceDelay);
   };
 
@@ -1172,6 +1235,10 @@ export default class Combobox extends LitElement {
   };
 
   // Settles what's been typed into a value. See the class description.
+  #announceResults() {
+    announce(this.resultsLabel(this.#visible.length), { source: this });
+  }
+
   #commit() {
     const query = this.#query;
 

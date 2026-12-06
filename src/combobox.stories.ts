@@ -413,3 +413,39 @@ export const Virtual: StoryObj = {
       </slab-combobox>`;
   },
 };
+
+// Twenty more at a time, after a pretend fetch, up to a hundred.
+async function onLoadMore(event: Event) {
+  const combobox = event.currentTarget as ComboboxComponent;
+  const count = combobox.options.length;
+
+  if (count >= 100) {
+    return;
+  }
+
+  combobox.busy = true;
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  for (let index = count; index < count + 20; index++) {
+    const option = document.createElement('slab-option');
+    option.textContent = `Option ${index + 1}`;
+    combobox.append(option);
+  }
+
+  combobox.busy = false;
+}
+
+export const LoadMore: StoryObj = {
+  render() {
+    return html`<style>
+        slab-combobox::part(listbox) {
+          max-block-size: 20rem;
+        }
+      </style>
+
+      <slab-combobox label="Label" @loadmore=${onLoadMore}>
+        <slab-option>Option 1</slab-option>
+        <span slot="loading">Loading…</span>
+      </slab-combobox>`;
+  },
+};

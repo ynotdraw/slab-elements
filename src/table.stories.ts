@@ -158,3 +158,41 @@ const meta: Meta = {
 export default meta;
 
 export const Table: StoryObj = {};
+
+// Twenty more rows at a time, after a pretend fetch, up to a hundred.
+async function onLoadMore(event: Event) {
+  const table = event.currentTarget as HTMLElement & { busy: boolean };
+  const body = table.querySelector('slab-table-body');
+  const count = body?.children.length ?? 0;
+
+  if (!body || count >= 100) {
+    return;
+  }
+
+  table.busy = true;
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  for (let index = count; index < count + 20; index++) {
+    const row = document.createElement('slab-table-row');
+    const cell = document.createElement('slab-table-cell');
+    cell.textContent = `Pour ${index + 1}`;
+    row.append(cell);
+    body.append(row);
+  }
+
+  table.busy = false;
+}
+
+export const LoadMore: StoryObj = {
+  render() {
+    return html`<slab-table aria-label="Pours" @loadmore=${onLoadMore}>
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header>Pour</slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      <slab-table-body></slab-table-body>
+      <span slot="loading">Loading…</span>
+    </slab-table>`;
+  },
+};

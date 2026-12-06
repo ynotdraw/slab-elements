@@ -50,6 +50,39 @@ For thousands of Options, set `virtual`, as on [Listbox](listbox.md#long-lists).
 </slab-combobox>
 ```
 
+## Loading more
+
+To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset.
+
+While it's busy, the listbox stays open even when no Option matches what's typed, so the `loading` slot shows, and the count of results that screenreaders hear waits until it isn't busy. The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Combobox through `:state(busy)`.
+
+```html
+<slab-combobox label="City">
+  <slab-option>Aachen</slab-option>
+  <span slot="loading">Loading…</span>
+</slab-combobox>
+
+<script type="module">
+  const combobox = document.querySelector('slab-combobox');
+
+  combobox.addEventListener('loadmore', async () => {
+    combobox.busy = true;
+
+    const cities = await fetchCities({ after: combobox.options.length });
+
+    combobox.append(
+      ...cities.map((city) => {
+        const option = document.createElement('slab-option');
+        option.textContent = city;
+        return option;
+      }),
+    );
+
+    combobox.busy = false;
+  });
+</script>
+```
+
 ## Keyboard
 
 | Key       | What it does                                                                                    |
@@ -85,6 +118,8 @@ The listbox is its own rather than a nested Listbox. A Listbox has a label, a Ta
 
 Typing filters the Options by `filter`, a case-insensitive substring of each Option's text unless it's replaced, and opens the listbox. An Option that doesn't match is hidden, so it's out of the accessibility tree and skipped by the arrow keys. With none left, the listbox closes and the host matches `:state(empty)`, for a "no results" message of your own. Screenreaders are told how many Options are left once typing pauses, from `resultsLabel`.
 
+To load Options as they're scrolled to, add more when it dispatches "loadmore", which it does while it's open, as the end of its Options nears the user's view, and set `busy` while you load them. While it's busy, screenreaders are told so, what's in the `loading` slot shows at the end of the listbox, and it doesn't ask again. The listbox stays open while it's busy with no Options in it, and the count of results waits until it isn't. When there's nothing more, add nothing and leave `busy` unset. It asks again only once the end is scrolled away from and back to.
+
 ArrowDown and ArrowUp open the listbox and move the active Option, stopping at each end and skipping disabled Options. Alt with ArrowDown opens it without moving, and Alt with ArrowUp closes it. Enter and a click select the active Option and close the listbox. Escape closes it, and a second Escape clears the input. Home, End and the other caret keys stay the input's. A click or Tab elsewhere closes it, since either takes focus from the input.
 
 `value` is the selected Option's value, not what's in the input, which shows that Option's text. Unless `allow-custom` is set, what's typed has to name an Option: when focus leaves, text that matches one's (ignoring case) selects it, an empty input clears the selection, and anything else goes back to the selected Option's text. With `allow-custom`, text that matches no Option is the value as typed. Either way, `value` is what's submitted, and "input" and "change" are dispatched together when it changes, as on a `<select>`, rather than on every keystroke.
@@ -93,7 +128,7 @@ With `multiple`, choosing an Option toggles it and leaves the listbox open, and 
 
 `readonly` shows the value without letting the user change it: the input can't be typed in, the listbox doesn't open, and the tags are text rather than buttons. It's still focused, read and submitted, where `disabled` leaves it out of the form, and never invalid.
 
-Style it through its parts and through `:state(disabled)`, `:state(empty)`, `:state(error)`, `:state(open)`, `:state(readonly)` and `:state(required)`, and each Option through `:state(active)`, `:state(disabled)` and `:state(selected)`. The tags are `::part(tag)`, in `::part(tags)`.
+Style it through its parts and through `:state(busy)`, `:state(disabled)`, `:state(empty)`, `:state(error)`, `:state(open)`, `:state(readonly)` and `:state(required)`, and each Option through `:state(active)`, `:state(disabled)` and `:state(selected)`. The tags are `::part(tag)`, in `::part(tags)`.
 
 #### Attributes
 
@@ -101,6 +136,7 @@ Style it through its parts and through `:state(disabled)`, `:state(empty)`, `:st
 | ------------------ | ------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label` (required) | `string`            |            | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
 | `allow-custom`     | `boolean`           | `false`    | Lets the value be text that matches no Option.                                                                                                                                                                                                                                                                             |
+| `busy`             | `boolean`           | `false`    | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.                                                                                                                                                          |
 | `disabled`         | `boolean`           | `false`    | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
 | `hide-label`       | `boolean`           | `false`    | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
 | `multiple`         | `boolean`           | `false`    | Lets more than one Option be selected, each shown as a tag that removes it.                                                                                                                                                                                                                                                |
@@ -145,7 +181,7 @@ Style it through its parts and through `:state(disabled)`, `:state(empty)`, `:st
 | `resetValidityFeedback(): void`                                   | Clears the validity feedback without changing `validity`.                                                                                                                          |
 | `setCustomValidity(message: string): void`                        | Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does.                                                                         |
 | `setValidity(flags?: ValidityStateFlags, message?: string): void` | Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`.                                                      |
-| `show(): void`                                                    | Opens the listbox, unless there's nothing in it to choose: while it's disabled, or when no Option matches what's typed.                                                            |
+| `show(): void`                                                    | Opens the listbox, unless there's nothing in it to choose: while it's disabled, or when no Option matches what's typed and it isn't `busy`.                                        |
 | `showPicker(): void`                                              | Opens the listbox, as `show()` does. As a native input's, it throws without a user gesture, or while it's disabled or read-only.                                                   |
 | `toggle(force?: boolean): boolean`                                | Opens it when it's closed, and closes it when it's open, as a native popover's `togglePopover()` does. `true` only opens it and `false` only closes it. Returns whether it's open. |
 
@@ -157,6 +193,7 @@ Style it through its parts and through `:state(disabled)`, `:state(empty)`, `:st
 | `input`        | `Event`       | As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.                                                                                    |
 | `change`       | `Event`       | When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.                                                                                  |
 | `invalid`      | `Event`       | When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is. |
+| `loadmore`     | `Event`       | When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.                                |
 | `beforetoggle` | `ToggleEvent` | Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed.                                                                      |
 
 #### Slots
@@ -164,6 +201,7 @@ Style it through its parts and through `:state(disabled)`, `:state(empty)`, `:st
 | Name               | Type                    | Description                                                                                                                                                                                                                                                 |
 | ------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | (default)          | `Option \| OptionGroup` |                                                                                                                                                                                                                                                             |
+| `loading`          | `Element \| string`     | Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.                                                                                                          |
 | `description`      | `Element \| string`     | Text that describes it, such as a hint or what the validity message means. It's its accessible description.                                                                                                                                                 |
 | `validity-message` | `Element \| string`     | Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s. |
 
@@ -175,6 +213,7 @@ Style it through its parts and through `:state(disabled)`, `:state(empty)`, `:st
 | `input`            | The input                                                         |
 | `label`            | The label                                                         |
 | `listbox`          | The Options, in a popover beside the input                        |
+| `loading`          | Around the `loading` slot, at the end while it's `busy`           |
 | `tag`              | A selected value's button, which removes it                       |
 | `tags`             | The tags                                                          |
 | `validity-message` | The validity message, which says why the value is invalid         |
@@ -183,6 +222,7 @@ Style it through its parts and through `:state(disabled)`, `:state(empty)`, `:st
 
 | Name               | Description                                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `:state(busy)`     | While it's `busy`, loading more.                                                                                          |
 | `:state(disabled)` | While it's disabled.                                                                                                      |
 | `:state(empty)`    | While no option matches what the user typed, for a "no results" message of your own.                                      |
 | `:state(error)`    | While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted. |

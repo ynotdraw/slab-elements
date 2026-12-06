@@ -370,3 +370,39 @@ export const Virtual: StoryObj = {
       </slab-listbox>`;
   },
 };
+
+// Twenty more at a time, after a pretend fetch, up to a hundred.
+async function onLoadMore(event: Event) {
+  const listbox = event.currentTarget as ListboxComponent;
+  const count = listbox.options.length;
+
+  if (count >= 100) {
+    return;
+  }
+
+  listbox.busy = true;
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  for (let index = count; index < count + 20; index++) {
+    const option = document.createElement('slab-option');
+    option.textContent = `Option ${index + 1}`;
+    listbox.append(option);
+  }
+
+  listbox.busy = false;
+}
+
+export const LoadMore: StoryObj = {
+  render() {
+    return html`<style>
+        slab-listbox::part(listbox) {
+          block-size: 20rem;
+          overflow: auto;
+        }
+      </style>
+
+      <slab-listbox label="Label" @loadmore=${onLoadMore}>
+        <span slot="loading">Loading…</span>
+      </slab-listbox>`;
+  },
+};

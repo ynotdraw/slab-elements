@@ -82,14 +82,21 @@ interface Position {
  * Name it with `aria-labelledby`, pointing at a heading or caption near it, or
  * with `aria-label`.
  *
+ * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
  * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
+ * @slot {Element | string} [loading] - Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.
+ *
+ * @csspart loading - Around the `loading` slot, at the end while it's `busy`
+ *
+ * @cssstate busy - While it's `busy`, loading more.
  *
  * @fires {Event} change - When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.
+ * @fires {Event} loadmore - When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.
  *
  * @readonly
  * @prop {TableColumnHeader[]} columnHeaders - Its Column Headers, in order.

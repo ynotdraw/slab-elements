@@ -63,6 +63,10 @@ Show which cell has focus with `:focus-visible` on Cells and Column Headers, and
 
 As in a Table, rows are selected with their check boxes when the Data Grid is `selectable` or `multiple`, which dispatches "change". From the keyboard, Shift with Space on a body row's cell selects or unselects its row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Both dispatch "change" too. See [Table](table.md#selecting-rows) for the rest.
 
+## Loading more
+
+To load rows as they're scrolled to, listen for "loadmore" and set `busy` while you load, as on [Table](table.md#loading-more).
+
 ## Keyboard
 
 | Key                               | What it does                                                                                                                                       |
@@ -99,12 +103,13 @@ Name it with `aria-labelledby`, pointing at a heading or caption near it, or wit
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                  |
-| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`. |
-| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                          |
-| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                |
-| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.    |
+| Name               | Type      | Default | Description                                                                                                                                                       |
+| ------------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set. |
+| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.      |
+| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                               |
+| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                     |
+| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.         |
 
 #### Properties
 
@@ -123,15 +128,29 @@ Name it with `aria-labelledby`, pointing at a heading or caption near it, or wit
 
 #### Events
 
-| Name     | Type    | Description                                                                                                                      |
-| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `change` | `Event` | When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it. |
+| Name       | Type    | Description                                                                                                                                              |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `change`   | `Event` | When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.                         |
+| `loadmore` | `Event` | When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more. |
 
 #### Slots
 
-| Name      | Type                                  | Description                   |
-| --------- | ------------------------------------- | ----------------------------- |
-| (default) | `TableBody \| TableFoot \| TableHead` | The Table Head, Body and Foot |
+| Name      | Type                                  | Description                                                                                                                                        |
+| --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (default) | `TableBody \| TableFoot \| TableHead` | The Table Head, Body and Foot                                                                                                                      |
+| `loading` | `Element \| string`                   | Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading. |
+
+#### CSS parts
+
+| Name      | Description                                             |
+| --------- | ------------------------------------------------------- |
+| `loading` | Around the `loading` slot, at the end while it's `busy` |
+
+#### CSS states
+
+| Name           | Description                      |
+| -------------- | -------------------------------- |
+| `:state(busy)` | While it's `busy`, loading more. |
 
 ### `<slab-table-head>`
 

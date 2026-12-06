@@ -83,6 +83,10 @@ Show which cell has focus with `:focus-visible` on Cells and Column Headers, and
 
 As in a Table, rows are selected with their check boxes when the Data Grid is `selectable` or `multiple`, which dispatches "change". From the keyboard, Shift with Space on a body row's cell selects or unselects its row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Both dispatch "change" too. See [Table](/components/table/#selecting-rows) for the rest.
 
+## Loading more
+
+To load rows as they're scrolled to, listen for "loadmore" and set `busy` while you load, as on [Table](/components/table/#loading-more).
+
 ## Keyboard
 
 | Key                               | What it does                                                                                                                                       |

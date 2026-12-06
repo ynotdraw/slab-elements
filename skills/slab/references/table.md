@@ -84,6 +84,31 @@ table.addEventListener('change', () => {
 
 As on an Option, a row's `selected` attribute is how it starts, and its `selected` property is how it is now. Setting the property selects the row without dispatching "change". Style the check boxes through `::part(checkbox)` and `::part(selection-cell)`, and a selected row on `:state(selected)`. Word the check boxes' names with `select-all-label`, `selectRowLabel`, or `tableSelectAll` and `tableSelectRow` in `registerStrings()`. A `selectable` Table that isn't `multiple` has no select-all check box, so its head row's first Column Header is named "Selection" for screenreaders, which `selection-label` or `tableSelection` words.
 
+## Loading more
+
+To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, or a container around the Table. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](data-grid.md) does the same.
+
+The `loading` slot is hidden from the accessibility tree, since a table may hold only rows. Style it through `::part(loading)` and the Table through `:state(busy)`.
+
+```html
+<slab-table aria-label="Pours">
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>…</slab-table-body>
+  <span slot="loading">Loading…</span>
+</slab-table>
+
+<script type="module">
+  const table = document.querySelector('slab-table');
+  const body = table.querySelector('slab-table-body');
+
+  table.addEventListener('loadmore', async () => {
+    table.busy = true;
+    body.append(...(await fetchRows({ after: body.children.length })));
+    table.busy = false;
+  });
+</script>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                                      |
@@ -108,16 +133,19 @@ Clicking a `sortable` Column Header sorts its column and dispatches "sort" from 
 
 Rows aren't selected unless `selectable` or `multiple` is set. `multiple` allows more than one, and needs no `selectable`. Then each body row starts with a check box that selects it, and Table dispatches "change" when the user checks or unchecks one. Without `multiple`, checking one unchecks the rest. With `multiple`, the head row's check box selects every enabled row, or none when they all are, and Shift with a click selects every row from the one last checked to the clicked one.
 
+To load rows as they're scrolled to, add more when it dispatches "loadmore", which it does as its end nears the user's view, whatever scrolls, and set `busy` while you load them. While it's busy, it's `aria-busy`, so screenreaders wait, what's in the `loading` slot shows below the rows, and it doesn't ask again. When there's nothing more, add nothing and leave `busy` unset. It asks again only once the end is scrolled away from and back to. Style it while it's loading through `:state(busy)`.
+
 It's a table, not a grid: it's read rather than moved through with the arrow keys, and the only things in it that take focus are a sortable Column Header's button, the check boxes of a selectable Table, and whatever you put in a Cell. Data Grid is the same, as a grid.
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                  |
-| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`. |
-| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                          |
-| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                |
-| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.    |
+| Name               | Type      | Default | Description                                                                                                                                                       |
+| ------------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set. |
+| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.      |
+| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                               |
+| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                     |
+| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.         |
 
 #### Properties
 
@@ -130,15 +158,29 @@ It's a table, not a grid: it's read rather than moved through with the arrow key
 
 #### Events
 
-| Name     | Type    | Description                                                                                                                      |
-| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `change` | `Event` | When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it. |
+| Name       | Type    | Description                                                                                                                                              |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `change`   | `Event` | When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.                         |
+| `loadmore` | `Event` | When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more. |
 
 #### Slots
 
-| Name      | Type                                  | Description                   |
-| --------- | ------------------------------------- | ----------------------------- |
-| (default) | `TableBody \| TableFoot \| TableHead` | The Table Head, Body and Foot |
+| Name      | Type                                  | Description                                                                                                                                        |
+| --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (default) | `TableBody \| TableFoot \| TableHead` | The Table Head, Body and Foot                                                                                                                      |
+| `loading` | `Element \| string`                   | Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading. |
+
+#### CSS parts
+
+| Name      | Description                                             |
+| --------- | ------------------------------------------------------- |
+| `loading` | Around the `loading` slot, at the end while it's `busy` |
+
+#### CSS states
+
+| Name           | Description                      |
+| -------------- | -------------------------------- |
+| `:state(busy)` | While it's `busy`, loading more. |
 
 ### `<slab-table-head>`
 

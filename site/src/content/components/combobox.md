@@ -55,6 +55,39 @@ For thousands of Options, set `virtual`, as on [Listbox](../listbox/#long-lists)
 </slab-combobox>
 ```
 
+## Loading more
+
+To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset.
+
+While it's busy, the listbox stays open even when no Option matches what's typed, so the `loading` slot shows, and the count of results that screenreaders hear waits until it isn't busy. The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Combobox through `:state(busy)`.
+
+```html
+<slab-combobox label="City">
+  <slab-option>Aachen</slab-option>
+  <span slot="loading">Loading…</span>
+</slab-combobox>
+
+<script type="module">
+  const combobox = document.querySelector('slab-combobox');
+
+  combobox.addEventListener('loadmore', async () => {
+    combobox.busy = true;
+
+    const cities = await fetchCities({ after: combobox.options.length });
+
+    combobox.append(
+      ...cities.map((city) => {
+        const option = document.createElement('slab-option');
+        option.textContent = city;
+        return option;
+      }),
+    );
+
+    combobox.busy = false;
+  });
+</script>
+```
+
 ## Keyboard
 
 | Key       | What it does                                                                                    |
