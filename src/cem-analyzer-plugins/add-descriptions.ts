@@ -271,6 +271,13 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
   },
   'slab-drawer': {
+    cssStates: {
+      swiping: "While it's swiped, until it's let go of.",
+    },
+    events: {
+      snappointchange:
+        "When it moves to another snap point as it's swiped, or as focus moves past the viewport's edge. Setting `snapPoint` doesn't dispatch it.",
+    },
     members: {
       show: "Opens it non-modally, as a native dialog's `show()` does.",
       showModal:
