@@ -94,7 +94,8 @@ interface Position {
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
  *
- * @csspart table - Its Head, Body and Foot, laid out as a table inside the Table while it's virtual and scrolls. The Table itself is laid out as one otherwise, and this isn't laid out at all.
+ * @csspart scroller - What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.
+ * @csspart table - Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all.
  *
  * @fires {Event} change - When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.
  *
@@ -112,8 +113,6 @@ interface Position {
 export default class DataGrid extends Table {
   protected override readonly privateCellRole = 'gridcell';
 
-  protected override readonly privateScrollerTabIndex = -1;
-
   override connectedCallback() {
     super.connectedCallback();
 
@@ -125,7 +124,7 @@ export default class DataGrid extends Table {
     // What can take focus in a cell changes with these, which aren't changes
     // to a child list.
     this.#observer.observe(this, {
-      attributeFilter: ['disabled', 'hidden', 'href', 'sortable'],
+      attributeFilter: ['disabled', 'hidden', 'href', 'resizable', 'sortable'],
       attributes: true,
       subtree: true,
     });
@@ -234,6 +233,17 @@ export default class DataGrid extends Table {
 
   #onFocusIn = (event: FocusEvent) => {
     const [origin] = event.composedPath();
+
+    // Firefox makes what scrolls a Tab stop of its own, while it's `virtual`,
+    // before every cell. Tab moves on to the cell that's the Data Grid's.
+    // Chromium doesn't, so its coverage can't reach this.
+    /* v8 ignore next 5 */
+    if (origin === this.privateScroller) {
+      this.focus();
+
+      return;
+    }
+
     const position = origin instanceof HTMLElement && this.#positionOf(origin);
 
     if (!position) {
@@ -261,6 +271,21 @@ export default class DataGrid extends Table {
 
   #onKeydown = (event: KeyboardEvent) => {
     if (event.defaultPrevented || event.altKey) {
+      return;
+    }
+
+    // Shift with Tab leaves the Data Grid, rather than stopping at what
+    // scrolls, which Firefox makes a Tab stop. It's out of the Tab order only
+    // until focus has moved, so it isn't in the accessibility tree otherwise.
+    if (event.key === 'Tab' && event.shiftKey) {
+      const scroller = this.privateScroller;
+
+      scroller?.setAttribute('tabindex', '-1');
+
+      setTimeout(() => {
+        scroller?.removeAttribute('tabindex');
+      });
+
       return;
     }
 

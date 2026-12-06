@@ -50,6 +50,65 @@ binds `open`.
 Style a modal one's backdrop through `::part(dialog)::backdrop`, and match one
 or the other with `::part(dialog):modal` and `::part(dialog):not(:modal)`.
 
+## Swipe and snap points
+
+With `swipe-direction`, a drawer can be swiped closed the way it slides away,
+as a bottom sheet is: "down" for one on the bottom edge, or "up", "left" or
+"right". Let go of far enough, or flicked, it asks to close, as Escape does, so
+"cancel" comes first and can keep it open. Otherwise it goes back.
+`closedby="none"` keeps a swipe from closing it too.
+
+```html
+<slab-drawer label="Filters" swipe-direction="down">…</slab-drawer>
+```
+
+A swipe starts anywhere in it but a form field, and it follows the pointer by
+its `translate`, so a design that sets `translate` on `::part(dialog)` moves it
+instead. Ease it into place with a transition on `translate`, and turn that off
+while it's `:state(swiping)`, so it keeps up with the pointer. On a touchscreen,
+the browser keeps the touches across the swipe, to scroll and zoom with. Put
+content that scrolls along the swipe in an element of its own, which scrolls
+rather than swipes.
+
+```css
+slab-drawer::part(dialog) {
+  transition: translate 200ms ease-out;
+}
+
+slab-drawer:state(swiping)::part(dialog) {
+  transition: none;
+}
+```
+
+With `snap-points` as well, it rests partway open, as a sheet that peeks up
+from the bottom does, and a swipe moves it from one to the next. Each is how
+much of it shows: a fraction of the viewport like "0.5", a length in "px" or
+"rem", or a percentage of the viewport. It opens at `snap-point`, or the first,
+and goes back to it each time it closes. `snapPoint` is the one it's at, and
+setting it moves it there. A swipe to another dispatches "snappointchange".
+Swiped short of the first, or flicked past it, it closes.
+
+```html
+<slab-drawer
+  label="Directions"
+  snap-point="10rem"
+  snap-points="10rem 0.5 1"
+  swipe-direction="down"
+>
+  …
+</slab-drawer>
+```
+
+When focus moves to something that's past the edge of the viewport, it opens
+all the way, so someone on a keyboard never ends up somewhere they can't see.
+When what it would focus as it opens is past the edge, as a sheet's Close
+button often is, it focuses itself instead, so it still peeks. Tab moves on
+from there. Give something that shows `autofocus` to focus that instead.
+Swiping isn't the only way to close it or open it further, since not everyone
+can drag. Give it a close button, and a button that sets `snapPoint`, as
+WCAG's [Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+asks for.
+
 ## Keyboard
 
 | Key    | What it does                                                                                       |
@@ -71,21 +130,29 @@ A non-modal `<dialog>` ignores Escape unless it has `closedby`, so `closedby` de
 
 Which edge it's anchored to, and how it gets there, is how it looks. Position it through `::part(dialog)`.
 
+With `swipe-direction`, it can be swiped that way to close it, as a bottom sheet is: "down" for one on the bottom edge. A swipe that's let go of far enough, or flicked, asks it to close, as Escape does, so "cancel" comes first and can keep it open. Otherwise it goes back. `closedby="none"` keeps a swipe from closing it too. A swipe starts anywhere in it but a form field, and not from a "pointerdown" that's canceled. It follows the pointer by its `translate`, and is `:state(swiping)` until it's let go of.
+
+With `snap-points` as well, it rests at one of them rather than all the way open, and a swipe moves it from one to the next. Each is how much of it shows: a fraction of the viewport like "0.5", a length in "px" or "rem", or a percentage of the viewport. It opens at `snap-point`, or the first, and `snapPoint` is the one it's at. A swipe that moves it dispatches "snappointchange". Focus moving to something past the viewport's edge opens it all the way, so the keyboard never ends up somewhere that can't be seen. When what it would focus as it opens is past the edge, it focuses itself instead, so it still peeks, and Tab moves on from there.
+
 #### Attributes
 
-| Name         | Type                                | Default | Description                                                                                                                                                                                                                                                                                     |
-| ------------ | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `closedby`   | `'any' \| 'closerequest' \| 'none'` |         | Passed to the `<dialog>`. "any" closes it on a click outside it where the browser supports that. Browsers that don't ignore it.                                                                                                                                                                 |
-| `hide-label` | `boolean`                           | `false` | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                |
-| `label`      | `string`                            |         | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                   |
-| `modal`      | `boolean`                           | `false` | Opens it as a modal when `open` is set, as `showModal()` does, for a modal opened declaratively. Not on a native `<dialog>`, where `open` always opens a non-modal one. `show()` and `showModal()` open it as they say whatever it is, and a change while it's open waits for it to open again. |
-| `open`       | `boolean`                           | `false` | Whether it's open. Setting it opens it non-modally, as `open` does on a `<dialog>`, unless `modal` is set.                                                                                                                                                                                      |
+| Name              | Type                                  | Default | Description                                                                                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snap-point`      | `string`                              |         | The snap point it opens at, from `snap-points`. It's the first when this isn't one of them. `snapPoint` is where it is now.                                                                                                                                                                                   |
+| `snap-points`     | `string`                              |         | Where it rests, as a space-separated list of how much of it shows at each: a fraction of the viewport such as "0.5", a length in "px" or "rem", or a percentage of the viewport, such as "0.4 1" or "148px 100%". A number over 1 is pixels. Only with `swipe-direction`, which says which edge they're from. |
+| `swipe-direction` | `'down' \| 'left' \| 'right' \| 'up'` |         | Which way a swipe closes it, for a drawer on that edge: "down" for one on the bottom. Without it, it can't be swiped.                                                                                                                                                                                         |
+| `closedby`        | `'any' \| 'closerequest' \| 'none'`   |         | Passed to the `<dialog>`. "any" closes it on a click outside it where the browser supports that. Browsers that don't ignore it.                                                                                                                                                                               |
+| `hide-label`      | `boolean`                             | `false` | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                              |
+| `label`           | `string`                              |         | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                 |
+| `modal`           | `boolean`                             | `false` | Opens it as a modal when `open` is set, as `showModal()` does, for a modal opened declaratively. Not on a native `<dialog>`, where `open` always opens a non-modal one. `show()` and `showModal()` open it as they say whatever it is, and a change while it's open waits for it to open again.               |
+| `open`            | `boolean`                             | `false` | Whether it's open. Setting it opens it non-modally, as `open` does on a `<dialog>`, unless `modal` is set.                                                                                                                                                                                                    |
 
 #### Properties
 
-| Name          | Type     | Description                                                                                               |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `returnValue` | `string` | The `<dialog>`'s, so `close(returnValue)` and a `<form method="dialog">` set it the way they do natively. |
+| Name          | Type                  | Description                                                                                                                                        |
+| ------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapPoint`   | `string \| undefined` | The snap point it's at, from `snap-points`. It's set when it's swiped to another, and goes back to `snap-point` when it closes. Set it to move it. |
+| `returnValue` | `string`              | The `<dialog>`'s, so `close(returnValue)` and a `<form method="dialog">` set it the way they do natively.                                          |
 
 #### Methods
 
@@ -98,11 +165,12 @@ Which edge it's anchored to, and how it gets there, is how it looks. Position it
 
 #### Events
 
-| Name     | Type          | Description                                                                                                                                           |
-| -------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cancel` | `Event`       | When something asks it to close: Escape, a click outside with `closedby="any"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's. |
-| `toggle` | `ToggleEvent` | When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.                                  |
-| `close`  | `Event`       | When it closes, as a native dialog's does.                                                                                                            |
+| Name              | Type          | Description                                                                                                                                           |
+| ----------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snappointchange` | `Event`       | When it moves to another snap point as it's swiped, or as focus moves past the viewport's edge. Setting `snapPoint` doesn't dispatch it.              |
+| `cancel`          | `Event`       | When something asks it to close: Escape, a click outside with `closedby="any"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's. |
+| `toggle`          | `ToggleEvent` | When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.                                  |
+| `close`           | `Event`       | When it closes, as a native dialog's does.                                                                                                            |
 
 #### Slots
 
@@ -120,6 +188,7 @@ Which edge it's anchored to, and how it gets there, is how it looks. Position it
 
 #### CSS states
 
-| Name           | Description      |
-| -------------- | ---------------- |
-| `:state(open)` | While it's open. |
+| Name              | Description                              |
+| ----------------- | ---------------------------------------- |
+| `:state(open)`    | While it's open.                         |
+| `:state(swiping)` | While it's swiped, until it's let go of. |

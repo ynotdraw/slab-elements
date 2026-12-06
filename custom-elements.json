@@ -5356,8 +5356,16 @@
           ],
           "cssParts": [
             {
+              "name": "scroller",
+              "description": "What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
               "name": "table",
-              "description": "Its Head, Body and Foot, laid out as a table inside the Table while it's virtual and scrolls. The Table itself is laid out as one otherwise, and this isn't laid out at all.",
+              "description": "Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all.",
               "inheritedFrom": {
                 "name": "Table",
                 "module": "src/table.class.ts"
@@ -11466,6 +11474,45 @@
           "name": "Drawer",
           "members": [
             {
+              "kind": "field",
+              "name": "defaultSnapPoint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The snap point it opens at, from `snap-points`. It's the first when this\nisn't one of them. `snapPoint` is where it is now.",
+              "attribute": "snap-point",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "snapPoints",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it rests, as a space-separated list of how much of it shows at each:\na fraction of the viewport such as \"0.5\", a length in \"px\" or \"rem\", or a\npercentage of the viewport, such as \"0.4 1\" or \"148px 100%\". A number over 1\nis pixels. Only with `swipe-direction`, which says which edge they're from.",
+              "attribute": "snap-points",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "swipeDirection",
+              "type": {
+                "text": "'down' | 'left' | 'right' | 'up' | undefined"
+              },
+              "description": "Which way a swipe closes it, for a drawer on that edge: \"down\" for one on\nthe bottom. Without it, it can't be swiped.",
+              "attribute": "swipe-direction",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "snapPoint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The snap point it's at, from `snap-points`. It's set when it's swiped to\nanother, and goes back to `snap-point` when it closes. Set it to move it.",
+              "default": "undefined"
+            },
+            {
               "kind": "method",
               "name": "finalizeStyles",
               "privacy": "protected",
@@ -11651,54 +11698,73 @@
               "description": "Opens it as a modal, as a native dialog's `showModal()` does, with a backdrop and the rest of the page inert."
             }
           ],
-          "superclass": {
-            "name": "Dialog",
-            "module": "/src/dialog.class.js"
-          },
-          "tagName": "slab-drawer",
-          "customElement": true,
-          "slots": [
+          "events": [
             {
-              "name": "label",
-              "description": "Its heading, in place of `label`",
+              "name": "snappointchange",
               "type": {
-                "text": "Element | string"
+                "text": "Event"
+              },
+              "description": "When it moves to another snap point as it's swiped, or as focus moves past the viewport's edge. Setting `snapPoint` doesn't dispatch it."
+            },
+            {
+              "name": "cancel",
+              "type": {
+                "text": "Event"
               },
               "inheritedFrom": {
                 "name": "Dialog",
                 "module": "src/dialog.class.ts"
-              }
+              },
+              "description": "When something asks it to close: Escape, a click outside with `closedby=\"any\"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's."
             },
             {
-              "name": "",
+              "name": "toggle",
               "type": {
-                "text": "Element | string"
+                "text": "ToggleEvent"
               },
               "inheritedFrom": {
                 "name": "Dialog",
                 "module": "src/dialog.class.ts"
-              }
-            }
-          ],
-          "cssParts": [
-            {
-              "name": "dialog",
-              "description": "The native dialog. A modal one's backdrop is its ::backdrop",
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              }
+              },
+              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
             },
             {
-              "name": "label",
-              "description": "The label",
+              "name": "close",
+              "type": {
+                "text": "Event"
+              },
               "inheritedFrom": {
                 "name": "Dialog",
                 "module": "src/dialog.class.ts"
-              }
+              },
+              "description": "When it closes, as a native dialog's does."
             }
           ],
           "attributes": [
+            {
+              "name": "snap-point",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The snap point it opens at, from `snap-points`. It's the first when this\nisn't one of them. `snapPoint` is where it is now.",
+              "fieldName": "defaultSnapPoint"
+            },
+            {
+              "name": "snap-points",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it rests, as a space-separated list of how much of it shows at each:\na fraction of the viewport such as \"0.5\", a length in \"px\" or \"rem\", or a\npercentage of the viewport, such as \"0.4 1\" or \"148px 100%\". A number over 1\nis pixels. Only with `swipe-direction`, which says which edge they're from.",
+              "fieldName": "snapPoints"
+            },
+            {
+              "name": "swipe-direction",
+              "type": {
+                "text": "'down' | 'left' | 'right' | 'up' | undefined"
+              },
+              "description": "Which way a swipe closes it, for a drawer on that edge: \"down\" for one on\nthe bottom. Without it, it can't be swiped.",
+              "fieldName": "swipeDirection"
+            },
             {
               "name": "closedby",
               "type": {
@@ -11763,45 +11829,61 @@
               "description": "Whether it's open. Setting it opens it non-modally, as `open` does on a `<dialog>`, unless `modal` is set."
             }
           ],
-          "events": [
-            {
-              "name": "cancel",
-              "type": {
-                "text": "Event"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When something asks it to close: Escape, a click outside with `closedby=\"any\"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's."
-            },
-            {
-              "name": "toggle",
-              "type": {
-                "text": "ToggleEvent"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
-            },
-            {
-              "name": "close",
-              "type": {
-                "text": "Event"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When it closes, as a native dialog's does."
-            }
-          ],
           "cssStates": [
+            {
+              "description": "While it's swiped, until it's let go of.",
+              "name": "swiping"
+            },
             {
               "description": "While it's open.",
               "name": "open",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "Dialog",
+            "module": "/src/dialog.class.js"
+          },
+          "tagName": "slab-drawer",
+          "customElement": true,
+          "slots": [
+            {
+              "name": "label",
+              "description": "Its heading, in place of `label`",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "name": "",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "dialog",
+              "description": "The native dialog. A modal one's backdrop is its ::backdrop",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "name": "label",
+              "description": "The label",
               "inheritedFrom": {
                 "name": "Dialog",
                 "module": "src/dialog.class.ts"
@@ -25824,8 +25906,12 @@
           "name": "Table",
           "cssParts": [
             {
+              "name": "scroller",
+              "description": "What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise."
+            },
+            {
               "name": "table",
-              "description": "Its Head, Body and Foot, laid out as a table inside the Table while it's virtual and scrolls. The Table itself is laid out as one otherwise, and this isn't laid out at all."
+              "description": "Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all."
             }
           ],
           "slots": [
@@ -26040,6 +26126,14 @@
             {
               "name": "sort-indicator",
               "description": "Holds the sort indicator in a sortable Column Header, hidden from screenreaders"
+            },
+            {
+              "name": "resizer",
+              "description": "Dragged to resize the column, at the end of a resizable Column Header"
+            },
+            {
+              "name": "focus-visible",
+              "description": "The resizer while its input has visible focus"
             }
           ],
           "slots": [
@@ -26059,6 +26153,46 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "maxWidth",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The widest the user can make the column, in pixels, when `resizable`.",
+              "attribute": "max-width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "minWidth",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "The narrowest the user can make the column, in pixels, when `resizable`.",
+              "attribute": "min-width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resizable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Ends the Column Header with a resizer that's dragged, or moved with the\nkeyboard, to set the column's `width`.",
+              "attribute": "resizable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resizeLabel",
+              "type": {
+                "text": "(column: string) => string"
+              },
+              "description": "Names the resizer of a `resizable` Column Header, from the column's name.\n\"Resize\" and the name in English when unset."
+            },
             {
               "kind": "field",
               "name": "sort",
@@ -26090,6 +26224,24 @@
               "description": "What screenreaders are told when the user sorts the column, from its\nname and `sort`. \"Sorted by\", the name and the direction in English when\nunset."
             },
             {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The column's width, in pixels, which the user sets with the resizer of a\n`resizable` Column Header. It's always between `min-width` and\n`max-width`. The column takes the width its content needs when unset.",
+              "attribute": "width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "widthLabel",
+              "type": {
+                "text": "(width: number) => string"
+              },
+              "description": "What screenreaders are told the resizer's value is, from the column's\nwidth in pixels. The width and \"pixels\" in English when unset."
+            },
+            {
               "kind": "method",
               "name": "finalizeStyles",
               "privacy": "protected",
@@ -26112,6 +26264,20 @@
           ],
           "events": [
             {
+              "name": "resizeend",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user lets go of the resizer, or of a key that resized the column, having changed its `width`. Save the width here."
+            },
+            {
+              "name": "resize",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its column's `width` with the resizer. Setting `width` from code doesn't dispatch it."
+            },
+            {
               "name": "private-sort",
               "type": {
                 "text": "Event"
@@ -26126,6 +26292,32 @@
             }
           ],
           "attributes": [
+            {
+              "name": "max-width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The widest the user can make the column, in pixels, when `resizable`.",
+              "fieldName": "maxWidth"
+            },
+            {
+              "name": "min-width",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "The narrowest the user can make the column, in pixels, when `resizable`.",
+              "fieldName": "minWidth"
+            },
+            {
+              "name": "resizable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Ends the Column Header with a resizer that's dragged, or moved with the\nkeyboard, to set the column's `width`.",
+              "fieldName": "resizable"
+            },
             {
               "name": "sort",
               "type": {
@@ -26143,6 +26335,14 @@
               "default": "false",
               "description": "Makes the Column Header a button that sorts the column.",
               "fieldName": "sortable"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The column's width, in pixels, which the user sets with the resizer of a\n`resizable` Column Header. It's always between `min-width` and\n`max-width`. The column takes the width its content needs when unset.",
+              "fieldName": "width"
             }
           ],
           "cssStates": [
@@ -26153,6 +26353,14 @@
             {
               "description": "While the table is sorted by it, descending.",
               "name": "descending"
+            },
+            {
+              "description": "While it's `resizable`.",
+              "name": "resizable"
+            },
+            {
+              "description": "While the user drags its resizer.",
+              "name": "resizing"
             },
             {
               "description": "While it's `sortable`.",

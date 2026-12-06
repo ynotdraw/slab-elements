@@ -110,3 +110,153 @@ test(
     await expect(page.locator('#patio')).toHaveJSProperty('selected', true);
   },
 );
+
+test(
+  'resizes a column with the arrow keys, Home and End',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header
+                id="slab"
+                max-width="200"
+                min-width="60"
+                resizable
+                width="100"
+              >
+                Slab
+              </slab-table-column-header>
+              <slab-table-column-header>Yards</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+              <slab-table-cell>12</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const table = page.locator('slab-table');
+    const header = page.locator('#slab');
+    const resizer = page.getByRole('slider', { name: 'Resize Slab' });
+
+    await page.keyboard.press('Tab');
+    await expect(resizer).toBeFocused();
+
+    await expect(table).toDispatchEvents(
+      () => page.keyboard.press('ArrowRight'),
+      [
+        {
+          type: 'resize',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          target: 'slab',
+        },
+        {
+          type: 'resizeend',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          target: 'slab',
+        },
+      ],
+    );
+
+    await expect(header).toHaveJSProperty('width', 110);
+    await expect(resizer).toHaveAttribute('aria-valuetext', '110 pixels');
+
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(header).toHaveJSProperty('width', 90);
+
+    await page.keyboard.press('ArrowUp');
+    await expect(header).toHaveJSProperty('width', 100);
+
+    await page.keyboard.press('ArrowDown');
+    await expect(header).toHaveJSProperty('width', 90);
+
+    await page.keyboard.press('End');
+    await expect(header).toHaveJSProperty('width', 200);
+
+    await expect(table).not.toDispatchEvents(
+      () => page.keyboard.press('ArrowRight'),
+      [{ type: 'resize' }],
+    );
+
+    await page.keyboard.press('Home');
+    await expect(header).toHaveJSProperty('width', 60);
+
+    await expect(table).not.toDispatchEvents(async () => {
+      await page.keyboard.press('PageUp');
+      await page.keyboard.press('PageDown');
+      await page.keyboard.press('a');
+    }, [{ type: 'resize' }]);
+
+    await expect(header).toHaveJSProperty('width', 60);
+  },
+);
+
+test(
+  'swaps Left and Right on a resizer when it is right to left',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" dir="rtl">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header resizable width="100">
+                Slab
+              </slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+        </slab-table>`,
+    );
+
+    const header = page.getByRole('columnheader', { name: 'Slab' });
+
+    await page.getByRole('slider', { name: 'Resize Slab' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(header).toHaveJSProperty('width', 110);
+
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(header).toHaveJSProperty('width', 90);
+  },
+);
+
+test(
+  'leaves End alone on a resizer without `max-width`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header resizable width="100">
+                Slab
+              </slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+        </slab-table>`,
+    );
+
+    await page.getByRole('slider', { name: 'Resize Slab' }).focus();
+
+    await expect(page.locator('slab-table')).not.toDispatchEvents(
+      () => page.keyboard.press('End'),
+      [{ type: 'resize' }],
+    );
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Slab' }),
+    ).toHaveJSProperty('width', 100);
+  },
+);

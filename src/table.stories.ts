@@ -28,7 +28,7 @@ const meta: Meta = {
   ],
   parameters: {
     actions: {
-      handles: ['change', 'sort'],
+      handles: ['change', 'resize', 'resizeend', 'sort'],
     },
     docs: {
       story: {
@@ -125,10 +125,12 @@ const meta: Meta = {
     >
       <slab-table-head>
         <slab-table-row>
-          <slab-table-column-header sortable sort="ascending">
+          <slab-table-column-header resizable sortable sort="ascending">
             Slab
           </slab-table-column-header>
-          <slab-table-column-header sortable>Yards</slab-table-column-header>
+          <slab-table-column-header resizable sortable>
+            Yards
+          </slab-table-column-header>
           <slab-table-column-header>Mix</slab-table-column-header>
         </slab-table-row>
       </slab-table-head>

@@ -6,7 +6,6 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
 import StringsController, { tableStrings } from './library/strings.js';
@@ -81,7 +80,8 @@ function setAttribute(
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
  *
- * @csspart table - Its Head, Body and Foot, laid out as a table inside the Table while it's virtual and scrolls. The Table itself is laid out as one otherwise, and this isn't laid out at all.
+ * @csspart scroller - What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.
+ * @csspart table - Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all.
  *
  * @fires {Event} change - When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.
  *
@@ -153,13 +153,6 @@ export default class Table extends LitElement {
    */
   protected readonly privateCellRole: 'cell' | 'gridcell' = 'cell';
 
-  /**
-   * @internal The `tabindex` of what scrolls while it's `virtual`. A
-   * browser may make a scroller a Tab stop of its own, which a Data Grid, with
-   * one Tab stop of its own, takes it out of. Not public API.
-   */
-  protected readonly privateScrollerTabIndex?: number;
-
   // Its own, rather than every one inside it, so the Column Headers of a
   // Table in one of its Cells are that Table's.
   get columnHeaders(): TableColumnHeader[] {
@@ -220,6 +213,13 @@ export default class Table extends LitElement {
   }
 
   /**
+   * @internal What scrolls while it's `virtual`. Not public API.
+   */
+  protected get privateScroller(): HTMLElement | undefined {
+    return this.#scrollerElementRef.value;
+  }
+
+  /**
    * @internal Scrolls a body row into view, rendering it first when the
    * Table's `virtual` and it isn't. Not public API.
    */
@@ -228,11 +228,7 @@ export default class Table extends LitElement {
   }
 
   override render() {
-    return html`<div
-      part="scroller"
-      tabindex=${ifDefined(this.privateScrollerTabIndex)}
-      ${ref(this.#scrollerElementRef)}
-    >
+    return html`<div part="scroller" ${ref(this.#scrollerElementRef)}>
       <!--
         What scrolls while the Table's virtual, filling it. It isn't laid out
         at all otherwise.
@@ -313,7 +309,6 @@ export default class Table extends LitElement {
   #scrollerElementRef = createRef<HTMLDivElement>();
 
   #strings = new StringsController(this, tableStrings);
-
 
   #virtualizer = new Virtualizer<TableRow>(this, {
     activeRow: () => this.privateActiveRow(),
