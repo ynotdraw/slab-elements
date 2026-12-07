@@ -59,15 +59,14 @@ export default function popupPosition(host: {
       align === 'center' ? placement : `${placement} ${spans[axis][align]}`,
     [facing[placement]]: offset ? `${String(offset)}px` : undefined,
 
-    // The side of the area it hugs, which is the anchor's. Browsers should
-    // work that out from the area, but Firefox works it out from the popup's
-    // own direction, so in a right-to-left page it hugs the wrong side.
-    // Physical, as the area is, and flipped with it.
-    'justify-self':
-      align === 'center' || axis === 'beside'
-        ? undefined
-        : spans[axis][align] === 'span-left'
-          ? 'right'
-          : 'left',
+    // The side of the area it hugs, which is the anchor's, by an inset of
+    // zero there. Browsers should work that out from the area alone, but
+    // Firefox aligns the popup by its own direction, so in a right-to-left
+    // page it went to the far side of the screen. Physical, as the area is,
+    // and flipped with it. It's never the side `offset` sets, which faces the
+    // anchor.
+    ...(!(align === 'center' || axis === 'beside') && {
+      [spans[axis][align] === 'span-left' ? 'right' : 'left']: '0',
+    }),
   };
 }
