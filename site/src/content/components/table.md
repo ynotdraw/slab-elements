@@ -86,6 +86,131 @@ Rows aren't selected unless the Table is `selectable`, or `multiple`, which allo
 
 With `multiple`, the head row starts with a check box that selects every enabled row, or none when they all are. It's mixed while only some are. Shift with a click on a check box selects every row from the one last checked. A `disabled` row's check box is disabled, and selecting every row leaves it as it is. The foot row starts with an empty Cell, so the columns line up.
 
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+export function Pours() {
+  function onChange(event) {
+    console.log(event.target.selectedRows); // The selected body rows, in order.
+  }
+
+  return (
+    <slab-table aria-label="Pours" multiple onchange={onChange}>
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        <slab-table-row selected>…</slab-table-row>
+        <slab-table-row>…</slab-table-row>
+        <slab-table-row disabled>…</slab-table-row>
+      </slab-table-body>
+    </slab-table>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+#onChange(event: Event) {
+  const table = event.target as HTMLElementTagNameMap['slab-table'];
+
+  console.log(table.selectedRows); // The selected body rows, in order.
+}
+
+render() {
+  return html`
+    <slab-table aria-label="Pours" multiple @change=${this.#onChange}>
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        <slab-table-row selected>…</slab-table-row>
+        <slab-table-row>…</slab-table-row>
+        <slab-table-row disabled>…</slab-table-row>
+      </slab-table-body>
+    </slab-table>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+function onChange(event) {
+  console.log(event.target.selectedRows); // The selected body rows, in order.
+}
+</script>
+
+<template>
+  <slab-table aria-label="Pours" multiple @change="onChange">
+    <slab-table-head>…</slab-table-head>
+    <slab-table-body>
+      <slab-table-row selected>…</slab-table-row>
+      <slab-table-row>…</slab-table-row>
+      <slab-table-row disabled>…</slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  function onchange(event) {
+    console.log(event.target.selectedRows); // The selected body rows, in order.
+  }
+</script>
+
+<slab-table aria-label="Pours" multiple {onchange}>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row selected>…</slab-table-row>
+    <slab-table-row>…</slab-table-row>
+    <slab-table-row disabled>…</slab-table-row>
+  </slab-table-body>
+</slab-table>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onChange(event) {
+  console.log(event.target.selectedRows); // The selected body rows, in order.
+}
+
+<template>
+  <slab-table aria-label="Pours" multiple {{on "change" onChange}}>
+    <slab-table-head>…</slab-table-head>
+    <slab-table-body>
+      <slab-table-row selected>…</slab-table-row>
+      <slab-table-row>…</slab-table-row>
+      <slab-table-row disabled>…</slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
 ```html
 <slab-table aria-label="Pours" multiple>
   <slab-table-head>…</slab-table-head>
@@ -105,6 +230,10 @@ table.addEventListener('change', () => {
 });
 ```
 
+</slab-tabs-panel>
+
+</slab-tabs>
+
 As on an Option, a row's `selected` attribute is how it starts, and its `selected` property is how it is now. Setting the property selects the row without dispatching "change". Style the check boxes through `::part(checkbox)` and `::part(selection-cell)`, and a selected row on `:state(selected)`. Word the check boxes' names with `select-all-label`, `selectRowLabel`, or `tableSelectAll` and `tableSelectRow` in `registerStrings()`. A `selectable` Table that isn't `multiple` has no select-all check box, so its head row's first Column Header is named "Selection" for screenreaders, which `selection-label` or `tableSelection` words.
 
 ## Loading more
@@ -112,6 +241,198 @@ As on an Option, a row's `selected` attribute is how it starts, and its `selecte
 To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, a container around the Table, or the Table itself while it's `virtual`. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](../data-grid/) does the same.
 
 The `loading` slot is hidden from the accessibility tree, since a table may hold only rows. Style it through `::part(loading)` and the Table through `:state(busy)`.
+
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+import { useState } from 'react';
+
+export function Pours() {
+  const [busy, setBusy] = useState(false);
+  const [pours, setPours] = useState([]);
+
+  async function onLoadMore() {
+    setBusy(true);
+    const more = await fetchPours({ after: pours.length });
+    setPours((pours) => [...pours, ...more]);
+    setBusy(false);
+  }
+
+  return (
+    <slab-table aria-label="Pours" busy={busy} onloadmore={onLoadMore}>
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        {pours.map((pour) => (
+          <slab-table-row key={pour.id}>
+            <slab-table-cell row-header>{pour.slab}</slab-table-cell>
+            <slab-table-cell>{pour.yards}</slab-table-cell>
+          </slab-table-row>
+        ))}
+      </slab-table-body>
+      <span slot="loading">Loading…</span>
+    </slab-table>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+@state()
+private busy = false;
+
+@state()
+private pours: Pour[] = [];
+
+async #onLoadMore() {
+  this.busy = true;
+  const more = await fetchPours({ after: this.pours.length });
+  this.pours = [...this.pours, ...more];
+  this.busy = false;
+}
+
+render() {
+  return html`
+    <slab-table
+      aria-label="Pours"
+      .busy=${this.busy}
+      @loadmore=${this.#onLoadMore}
+    >
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        ${this.pours.map(
+          (pour) => html`
+            <slab-table-row>
+              <slab-table-cell row-header>${pour.slab}</slab-table-cell>
+              <slab-table-cell>${pour.yards}</slab-table-cell>
+            </slab-table-row>
+          `,
+        )}
+      </slab-table-body>
+      <span slot="loading">Loading…</span>
+    </slab-table>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const busy = ref(false);
+const pours = ref([]);
+
+async function onLoadMore() {
+  busy.value = true;
+  const more = await fetchPours({ after: pours.value.length });
+  pours.value.push(...more);
+  busy.value = false;
+}
+</script>
+
+<template>
+  <slab-table aria-label="Pours" :busy="busy" @loadmore="onLoadMore">
+    <slab-table-head>…</slab-table-head>
+    <slab-table-body>
+      <slab-table-row v-for="pour in pours" :key="pour.id">
+        <slab-table-cell row-header>{{ pour.slab }}</slab-table-cell>
+        <slab-table-cell>{{ pour.yards }}</slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+    <span slot="loading">Loading…</span>
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  let busy = $state(false);
+  let pours = $state([]);
+
+  async function onloadmore() {
+    busy = true;
+    const more = await fetchPours({ after: pours.length });
+    pours.push(...more);
+    busy = false;
+  }
+</script>
+
+<slab-table aria-label="Pours" {busy} {onloadmore}>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    {#each pours as pour (pour.id)}
+      <slab-table-row>
+        <slab-table-cell row-header>{pour.slab}</slab-table-cell>
+        <slab-table-cell>{pour.yards}</slab-table-cell>
+      </slab-table-row>
+    {/each}
+  </slab-table-body>
+  <span slot="loading">Loading…</span>
+</slab-table>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+
+export class Pours extends Component {
+  @tracked busy = false;
+  @tracked pours = [];
+
+  onLoadMore = async () => {
+    this.busy = true;
+    const more = await fetchPours({ after: this.pours.length });
+    this.pours = [...this.pours, ...more];
+    this.busy = false;
+  };
+
+  <template>
+    <slab-table
+      aria-label="Pours"
+      busy={{this.busy}}
+      {{on "loadmore" this.onLoadMore}}
+    >
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        {{#each this.pours key="id" as |pour|}}
+          <slab-table-row>
+            <slab-table-cell row-header>{{pour.slab}}</slab-table-cell>
+            <slab-table-cell>{{pour.yards}}</slab-table-cell>
+          </slab-table-row>
+        {{/each}}
+      </slab-table-body>
+      <span slot="loading">Loading…</span>
+    </slab-table>
+  </template>
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
 
 ```html
 <slab-table aria-label="Pours">
@@ -132,6 +453,10 @@ The `loading` slot is hidden from the accessibility tree, since a table may hold
 </script>
 ```
 
+</slab-tabs-panel>
+
+</slab-tabs>
+
 ## Resizing columns
 
 A `resizable` Column Header ends with a resizer, on the line between its column and the next, that's dragged to make the column wider or narrower. It sets the Column Header's `width`, in pixels, and the column is laid out at it. `min-width`, 50 unless it's set, and `max-width` keep it in bounds. Set `width` yourself to start a column at a width, or to put back one the user chose before, on any Column Header, resizable or not.
@@ -139,6 +464,157 @@ A `resizable` Column Header ends with a resizer, on the line between its column 
 The resizer holds a visually hidden range input, as React Aria's does, so it's in the Tab order and a screenreader reads it as a slider named "Resize" and the column's name, with the width in pixels as its value, "120 pixels". Left and Right make the column narrower and wider by 10 pixels, swapped when it's right to left, Up and Down do the same, and Home and End make it `min-width` and `max-width`. A screenreader on a phone adjusts it with a swipe up or down. Word its name and value with `resizeLabel` and `widthLabel`, or `tableResizeColumn` and `tableColumnWidth` in `registerStrings()`.
 
 The Column Header dispatches "resize" as its width changes, and "resizeend" once the user lets go of the resizer or of a key, which is when to save the width. Setting `width` from code dispatches neither.
+
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+export function Pours() {
+  function onResizeEnd(event) {
+    localStorage.setItem(`width-${event.target.id}`, event.target.width);
+  }
+
+  return (
+    <slab-table aria-label="Pours" onresizeend={onResizeEnd}>
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header resizable width={160} min-width={80}>
+            Slab
+          </slab-table-column-header>
+          <slab-table-column-header resizable max-width={240}>
+            Notes
+          </slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      …
+    </slab-table>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+#onResizeEnd(event: Event) {
+  const header =
+    event.target as HTMLElementTagNameMap['slab-table-column-header'];
+
+  localStorage.setItem(`width-${header.id}`, String(header.width));
+}
+
+render() {
+  return html`
+    <slab-table aria-label="Pours" @resizeend=${this.#onResizeEnd}>
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header resizable width="160" min-width="80">
+            Slab
+          </slab-table-column-header>
+          <slab-table-column-header resizable max-width="240">
+            Notes
+          </slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      …
+    </slab-table>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+function onResizeEnd(event) {
+  localStorage.setItem(`width-${event.target.id}`, event.target.width);
+}
+</script>
+
+<template>
+  <slab-table aria-label="Pours" @resizeend="onResizeEnd">
+    <slab-table-head>
+      <slab-table-row>
+        <slab-table-column-header resizable :width="160" :min-width="80">
+          Slab
+        </slab-table-column-header>
+        <slab-table-column-header resizable :max-width="240">
+          Notes
+        </slab-table-column-header>
+      </slab-table-row>
+    </slab-table-head>
+    …
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  function onresizeend(event) {
+    localStorage.setItem(`width-${event.target.id}`, event.target.width);
+  }
+</script>
+
+<slab-table aria-label="Pours" {onresizeend}>
+  <slab-table-head>
+    <slab-table-row>
+      <slab-table-column-header resizable width={160} min-width={80}>
+        Slab
+      </slab-table-column-header>
+      <slab-table-column-header resizable max-width={240}>
+        Notes
+      </slab-table-column-header>
+    </slab-table-row>
+  </slab-table-head>
+  …
+</slab-table>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onResizeEnd(event) {
+  localStorage.setItem(`width-${event.target.id}`, event.target.width);
+}
+
+<template>
+  <slab-table aria-label="Pours" {{on "resizeend" onResizeEnd}}>
+    <slab-table-head>
+      <slab-table-row>
+        <slab-table-column-header resizable width="160" min-width="80">
+          Slab
+        </slab-table-column-header>
+        <slab-table-column-header resizable max-width="240">
+          Notes
+        </slab-table-column-header>
+      </slab-table-row>
+    </slab-table-head>
+    …
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
 
 ```html
 <slab-table aria-label="Pours">
@@ -163,6 +639,10 @@ table.addEventListener('resizeend', (event) => {
   localStorage.setItem(`width-${event.target.id}`, event.target.width);
 });
 ```
+
+</slab-tabs-panel>
+
+</slab-tabs>
 
 Columns are laid out as a native table's are, so a column can't be narrower than its longest word or than content that doesn't wrap, and one that's resized is still made wider when the Table has room to fill. The resizer's value is the width the column is actually laid out at. The resizer has no size of its own, so give `::part(resizer)` one, and a cursor such as `col-resize`. Style it while it's dragged on `:state(resizing)`, and show its focus with `::part(focus-visible)`, since its input is what's focused. A CSS width on a resizable Column Header wins over `width`, so leave its width to `width`.
 

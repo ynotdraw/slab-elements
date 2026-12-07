@@ -29,7 +29,7 @@ import 'slab-elements/tabs.tab.js';
 import 'slab-elements/tabs.panel.js';
 
 import 'slab-elements/select.js';
-import 'slab-elements/option.js'; // <slab-option>, shared by Select, Combobox, Listbox and Command Palette
+import 'slab-elements/option.js'; // <slab-option>, shared by Select, Combobox, Listbox, Autocomplete and Command Palette
 ```
 
 Every element's module has a class module beside it, `slab-elements/<module>.class.js`, which exports the same class and registers nothing. Use it to register your own tag names, in a scoped registry, or where two versions of Slab could share a page. It registers none of the element's parts either, so register those too. Default to the registering modules.
@@ -46,10 +46,10 @@ These hold for every element. Follow them rather than habits from React componen
 - **Every control needs a name.** Give it `label`. An element that needs one and has none throws during development on localhost, and goes unnamed anywhere else. To hide the label visually and keep it for screen readers, add `hide-label`. Don't put `aria-label` or `aria-labelledby` on the host instead, since they don't reach the control inside in every browser.
 - **Open and close the native way.** Anything with `open` reflects it, dispatches a `ToggleEvent` named `toggle` (with `oldState` and `newState`, and not bubbling, like a popover's) and matches `:state(open)`. Popups such as Popover, Menu, Select, Combobox, Tooltip and Hover Card have `show()` and `hide()`, as a popover does, and dispatch a cancelable `beforetoggle` first. They, Context Menu and Navigation Menu Item also have `toggle(force?)`, like `togglePopover()`, and Select and Combobox have `showPicker()`, which needs a user gesture. Check the reference before calling a method.
 - **Dialogs are `<dialog>`.** `showModal()` opens Dialog, Alert Dialog, Drawer and Command Palette as a modal. `show()` or setting `open` opens a non-modal one, as on `<dialog>`. Add Slab's `modal` attribute when `open` is bound declaratively (as a framework does) and you want a modal. `close(returnValue)`, `requestClose()`, `<form method="dialog">` and the `cancel` and `close` events work as natively.
-- **Choices are `multiple` and `values`.** Listbox, Select, Combobox, Tree, Tags Input, Toggle Group and Checkbox Group take `multiple`. `values` is the array, and `value` is the first of them.
+- **Choices are `multiple` and `values`.** Listbox, Autocomplete, Select, Combobox, Tree, Tags Input, Toggle Group and Checkbox Group take `multiple`. `values` is the array, and `value` is the first of them.
 - **Numbers match the native element.** Meter and Progress take numbers. Slider and Number take strings, like `<input type=range>`, and add `valueAsNumber`. Number's `format-options` takes `Intl.NumberFormat` options as JSON, for a currency, percent or unit. Its value is still a plain number string, and a percent's is a fraction, so 0.12 shows as 12%.
 - **Drag and drop has the native events.** Draggable dispatches `dragstart` and `dragend`, and Drop Zones get `dragenter`, `dragover`, `dragleave` and `drop`, as `DragEvent`s with a `DataTransfer`, whether the drag is by mouse, touch or keyboard. Set data with `event.dataTransfer.setData()` in `dragstart`, and read it in `drop`. Slab never moves anything on a drop: your `drop` listener does. To reorder a list, or move items between lists that share a `group`, use Sortable List instead.
-- **Loading more is yours, on `loadmore`.** Listbox, Combobox, Table and Data Grid dispatch `loadmore` as the end of their items nears the user's view. Set `busy` while you fetch and append, then unset it. While busy they're `aria-busy`, show the `loading` slot at the end and don't ask again. When there's nothing more, append nothing and leave `busy` unset. To search as the user types, listen for Combobox's `search`, read its `query`, and set `filter` to `() => true` so it shows what you load. Feed has `busy` too, with loading left to you.
+- **Loading more is yours, on `loadmore`.** Listbox, Autocomplete, Combobox, Table and Data Grid dispatch `loadmore` as the end of their items nears the user's view. Set `busy` while you fetch and append, then unset it. While busy they're `aria-busy`, show the `loading` slot at the end and don't ask again. When there's nothing more, append nothing and leave `busy` unset. To search as the user types, listen for Combobox's or Autocomplete's `search`, read its `query`, and set `filter` to `() => true` so it shows what you load. Feed has `busy` too, with loading left to you.
 - **`readonly` only where native has it**: fields that take typing, Combobox, Tags Input and Rating. Checkbox, Select and Slider don't have it.
 - **Toggle buttons aren't form controls.** For a set of choices in a form, use Checkbox Group or Radio Group, not Toggle Group.
 
@@ -101,6 +101,7 @@ slab-checkbox:state(checked)::part(checkbox) {
 - Prefer `:state(open)`, `:state(disabled)` and the rest over attribute selectors, since state can change without the attribute.
 - Hold space or hide slotted content until the element is defined with `:not(:defined)`.
 - A closed popup's part is `display: none`, as its native element is. To animate it in and out, put the transitions on the part, the open style under `:state(open)`, and where it opens from in `@starting-style`. Transition `display` and `overlay` with `allow-discrete`, so it stays shown and on top while it closes. [Animate opening and closing](https://slab-elements.dev/animation/) has the recipe for each element.
+- Popups sit beside their anchor through CSS anchor positioning and flip when there's no room. Pick the side with `placement`, line them up with the anchor's start, center or end with `align`, and move them farther away with `offset`, in pixels, on top of any margin on the part. Popover, Menu, Select, Tooltip and Hover Card default to `align="center"`; Combobox and the date pickers to `align="start"`. Don't hand-write `position-area` unless those can't express it.
 - To make a design-system component, subclass the element, set `static styles`, and register it under your own tag. Import the class from its class module, so the `slab-` tag isn't registered too. Slab's functional styles, like a visually hidden label, survive yours:
 
 ```js
@@ -119,7 +120,7 @@ customElements.define(
 );
 ```
 
-Each component's docs page (linked from its reference) has a styled example, `<slab-styled-*>`, to copy. Those styled tags aren't in the package. Don't import or use them.
+Each component's docs page (linked from its reference) has a styled example, `<slab-styled-*>`, to copy. Those styled tags aren't in the package. Don't import or use them. To start a design from all of them at once, the [starter kit](https://slab-elements.dev/starter-kit/) is a download of every styled example, as Lit subclasses to copy into the project and as plain CSS for the headless tags, themed with `--slab-styled-*` custom properties on `:root`.
 
 ## Frameworks
 
@@ -160,6 +161,15 @@ Slab does the ARIA, focus and keyboard for you, following the ARIA Authoring Pra
 ## Testing
 
 Test Slab in a real browser: Playwright, Cypress, WebdriverIO or Vitest's browser mode. jsdom and happy-dom lack popovers, form association and custom states, so Slab elements can't render there. Query them as you would native ones. Playwright's `getByRole` and `getByLabel` reach through shadow roots, so `page.getByRole('switch', { name: 'Notifications' })` finds a Switch. Then assert on properties like `checked` and `value`, and on events.
+
+For Playwright, the package ships testers that drive the elements that take several steps, the way a user would: `SelectTester`, `ComboboxTester`, `ListboxTester`, `MenuTester`, `ContextMenuTester`, `CalendarTester`, `DatePickerTester`, `DateRangePickerTester`, `DateTimePickerTester` and `TreeTester`, from `slab-elements/testing/playwright.js`. Make one with a locator for the element, and pass `{ interaction: 'keyboard' }` to use only keys. Prefer them to clicking an element's internals yourself.
+
+```ts
+import { MenuTester, SelectTester } from 'slab-elements/testing/playwright.js';
+
+await new SelectTester(page.locator('slab-select')).selectOption('Banana');
+await new MenuTester(page.locator('slab-menu')).clickItem('Share', 'Email');
+```
 
 ## Browsers
 
@@ -205,6 +215,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 
 ### Selection
 
+- [Autocomplete](references/autocomplete.md): `slab-autocomplete`, built on `<input role=combobox> + [role=listbox]`. A search input over a list of Options that stays in view, filtering it as you type. A Listbox with a search, for picking labels in a Popover or filters in a panel.
 - [Combobox](references/combobox.md): `slab-combobox`, built on `<input role=combobox>`. A text input that filters a list of Options as you type, to pick one or, with `multiple`, several as removable tags.
 - [Listbox](references/listbox.md): `slab-listbox`, `slab-option`, `slab-option-group`, built on `[role=listbox]`. A list of Options to pick one or more from, right on the page instead of in a popup.
 - [Select](references/select.md): `slab-select`, built on `[role=combobox] + [role=listbox]`. A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.
@@ -247,9 +258,13 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Data Grid](references/data-grid.md): `slab-data-grid`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=grid] + rowgroups, rows and grid cells`. A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.
 - [Draggable](references/draggable.md): `slab-draggable`, `slab-drop-zone`, built on `handle <button> + [role=group]`. Something the user drags onto a drop zone, by its handle or with the keyboard, with the same drag events native drag and drop has.
 - [Feed](references/feed.md): `slab-feed`, built on `[role=feed] + <article>s`. A list of articles that grows as the user scrolls, like a timeline. Page Down and Page Up move between articles, and a screenreader hears where each one is.
+- [Format Bytes](references/format-bytes.md): `slab-format-bytes`, built on `<data>`. A file size or data rate, like "1.5 MB" or "320 kb", in the unit that reads best, in the reader's language.
+- [Format Date](references/format-date.md): `slab-format-date`, built on `<time>`. A date or time, written the way the reader's language writes it, in a machine-readable <time>.
+- [Format Number](references/format-number.md): `slab-format-number`, built on `<data>`. A number, written the way the reader's language writes it, as currency, a percent, a unit or compact, in a machine-readable <data>.
 - [Grid List](references/grid-list.md): `slab-grid-list`, `slab-grid-list-item`, built on `[role=grid] + rows`. A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.
 - [Meter](references/meter.md): `slab-meter`, built on `<meter>`. A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.
 - [Progress](references/progress.md): `slab-progress`, built on `<progress>`. How far along a task is, or just that it's happening when you don't know yet. That's your spinner, too.
+- [Relative Time](references/relative-time.md): `slab-relative-time`, built on `<time>`. How long ago or from now a date is, like "3 minutes ago" or "in 2 days", kept current as time passes.
 - [Sortable List](references/sortable-list.md): `slab-sortable-list`, `slab-sortable-list-item`, built on `[role=list] + handle <button>s`. A list the user puts in order, by dragging each item by its handle or with the keyboard, while a screenreader hears where the item is as it moves.
 - [Table](references/table.md): `slab-table`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=table] + rowgroups, rows and cells`. Rows and columns, laid out and announced like a native table, that components can render into. Column headers can be buttons that sort, and rows can be selected.
 

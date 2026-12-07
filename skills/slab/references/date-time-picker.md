@@ -33,6 +33,99 @@ Picking a day sets the value's date and keeps its time. Changing the time sets t
 
 Like a native datetime-local input, it has no value until it has a date and a time. With no value, a time picked first waits in the time input until a day is picked, and a day picked first takes midnight, which the time input then changes.
 
+React:
+
+```jsx
+export function Starts() {
+  function onChange(event) {
+    event.target.value; // "2026-12-02T07:30"
+  }
+
+  return (
+    <slab-date-time-picker
+      label="Starts"
+      name="starts"
+      onchange={onChange}
+    ></slab-date-time-picker>
+  );
+}
+```
+
+Lit:
+
+```ts
+#onChange(event: Event) {
+  const picker =
+    event.target as HTMLElementTagNameMap['slab-date-time-picker'];
+
+  picker.value; // "2026-12-02T07:30"
+}
+
+render() {
+  return html`
+    <slab-date-time-picker
+      label="Starts"
+      name="starts"
+      @change=${this.#onChange}
+    ></slab-date-time-picker>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+function onChange(event) {
+  event.target.value; // "2026-12-02T07:30"
+}
+</script>
+
+<template>
+  <slab-date-time-picker
+    label="Starts"
+    name="starts"
+    @change="onChange"
+  ></slab-date-time-picker>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  function onchange(event) {
+    event.target.value; // "2026-12-02T07:30"
+  }
+</script>
+
+<slab-date-time-picker
+  label="Starts"
+  name="starts"
+  {onchange}
+></slab-date-time-picker>
+```
+
+Ember:
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onChange(event) {
+  event.target.value; // "2026-12-02T07:30"
+}
+
+<template>
+  <slab-date-time-picker
+    label="Starts"
+    name="starts"
+    {{on "change" onChange}}
+  ></slab-date-time-picker>
+</template>
+```
+
+HTML:
+
 ```js
 const picker = document.querySelector('slab-date-time-picker');
 
@@ -73,37 +166,43 @@ The button opens and closes a non-modal `role="dialog"`, named by the field's la
 
 Picking a day sets the value's date and keeps its time, or takes the time input's, or midnight when that's empty too. Changing the time sets the value's time once there's a day, as a native datetime-local input has no value until it has both. Each dispatches "input" and "change" as typing does. The picker stays open, so a day and then a time can be picked, and Escape and a click outside close it, the way a native popover closes. Focus goes back to the button when it closes from inside.
 
-`week-start`, `months` and `isDateUnavailable` are passed to the Calendar, and so are the days of `min` and `max`, so days outside them can't be picked. A time outside them on the first or last day can, and is a `rangeUnderflow` or `rangeOverflow`, as on the input. `step` is passed to the time input. The Calendar's language is the field's nearest `lang`.
+`calendar`, `week-start`, `months` and `isDateUnavailable` are passed to the Calendar, and so are the days of `min` and `max`, so days outside them can't be picked. A time outside them on the first or last day can, and is a `rangeUnderflow` or `rangeOverflow`, as on the input. `step` is passed to the time input. The Calendar's language is the field's nearest `lang`.
 
 `open` reflects whether the picker is open, and setting it opens or closes the picker, as `showPicker()` and `hidePicker()` do.
+
+The calendar opens below the field, lined up with its start edge, and flips above it when there isn't room. `placement`, `align` and `offset` change the side, the alignment and the distance.
 
 Style the field through Date Time Field's parts and states, the button through `::part(button)` and `:host([open])`, the popover through `::part(popover)`, the time input through `::part(time)`, and the Calendar through its own parts, which are exported with the same names.
 
 #### Attributes
 
-| Name               | Type                               | Default | Description                                                                                                                                                                                                                                                                                                                |
-| ------------------ | ---------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `button-label`     | `string`                           |         | The button's text and so its accessible name. "Choose date and time" in English when unset.                                                                                                                                                                                                                                |
-| `months`           | `number`                           | `1`     | How many months the Calendar shows side by side.                                                                                                                                                                                                                                                                           |
-| `open`             | `boolean`                          | `false` | Whether the picker is open, however it got there or went away. Setting it opens or closes the picker.                                                                                                                                                                                                                      |
-| `time-label`       | `string`                           |         | The time input's label, and so its accessible name. "Time" in English when unset.                                                                                                                                                                                                                                          |
-| `week-start`       | `number`                           | `0`     | The day the Calendar's weeks start on, from 0 for Sunday to 6 for Saturday.                                                                                                                                                                                                                                                |
-| `label` (required) | `string`                           |         | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
-| `autocomplete`     | `HTMLInputElement['autocomplete']` |         | What the browser may fill it with, as a native input's `autocomplete` says.                                                                                                                                                                                                                                                |
-| `disabled`         | `boolean`                          | `false` | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
-| `hide-label`       | `boolean`                          | `false` | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
-| `max`              | `string`                           |         | The latest date and time allowed, as "yyyy-mm-ddThh:mm".                                                                                                                                                                                                                                                                   |
-| `min`              | `string`                           |         | The earliest date and time allowed, as "yyyy-mm-ddThh:mm". Also where `step` counts from.                                                                                                                                                                                                                                  |
-| `name`             | `string`                           | `''`    | The name its value is submitted under, as a native control's `name`.                                                                                                                                                                                                                                                       |
-| `readonly`         | `boolean`                          | `false` | Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted.                                                                                                                                                                                                         |
-| `required`         | `boolean`                          | `false` | Makes it invalid while it has no value, as `required` does a native control.                                                                                                                                                                                                                                               |
-| `step`             | `string`                           |         | In seconds, or "any". 60 when unset, so there's no seconds to fill in. Counted from `min` when there is one.                                                                                                                                                                                                               |
-| `time-zone`        | `string`                           |         | An IANA time zone name, such as "America/New_York". The browser's own when unset, and when it's a time zone the browser doesn't know. Like `value`, the attribute is the default and the property is the current one, so the attribute doesn't change as the person picks another.                                         |
-| `time-zone-label`  | `string`                           |         | The select's label, and so its accessible name along with `label`. "Time zone" in English when unset.                                                                                                                                                                                                                      |
-| `time-zone-name`   | `string`                           |         | The name the time zone is submitted under. It isn't submitted when unset, as a native select without a `name` isn't.                                                                                                                                                                                                       |
-| `time-zones`       | `string`                           |         | The time zones to choose from, as space-separated IANA names, in the order they're listed. Every time zone the browser knows when unset. The current one is always listed, even when it isn't one of these.                                                                                                                |
-| `value`            | `string`                           | `''`    | A "yyyy-mm-ddThh:mm" string, with ":ss" and ".sss" when it has them. Like a native input, the attribute is the default value and the property is the current one, so the attribute doesn't change as the field is edited.                                                                                                  |
-| `custom-validity`  | `string`                           |         | Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid. |
+| Name               | Type                                         | Default    | Description                                                                                                                                                                                                                                                                                                                |
+| ------------------ | -------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calendar`         | `string`                                     |            | The calendar system the Calendar's months and years are in, such as "hebrew" or "persian", as `Intl` names them. Its language's own when unset, as on Calendar. The value is a Gregorian date whatever it is.                                                                                                              |
+| `button-label`     | `string`                                     |            | The button's text and so its accessible name. "Choose date and time" in English when unset.                                                                                                                                                                                                                                |
+| `months`           | `number`                                     | `1`        | How many months the Calendar shows side by side.                                                                                                                                                                                                                                                                           |
+| `open`             | `boolean`                                    | `false`    | Whether the picker is open, however it got there or went away. Setting it opens or closes the picker.                                                                                                                                                                                                                      |
+| `placement`        | `Extract<PopupPlacement, 'bottom' \| 'top'>` | `'bottom'` | The side of the field the calendar opens on, when there's room. It flips when there isn't.                                                                                                                                                                                                                                 |
+| `align`            | `PopupAlign`                                 | `'start'`  | How the calendar lines up with the field: by their start edges, their centers, or their end edges. "start" is the left in a left-to-right page and the right in a right-to-left one.                                                                                                                                       |
+| `offset`           | `number`                                     | `0`        | How many pixels farther from the field the calendar sits, on top of any margin on `::part(popover)`.                                                                                                                                                                                                                       |
+| `time-label`       | `string`                                     |            | The time input's label, and so its accessible name. "Time" in English when unset.                                                                                                                                                                                                                                          |
+| `week-start`       | `number`                                     |            | The day the Calendar's weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset, as on Calendar.                                                                                                                                                                                                 |
+| `label` (required) | `string`                                     |            | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
+| `autocomplete`     | `HTMLInputElement['autocomplete']`           |            | What the browser may fill it with, as a native input's `autocomplete` says.                                                                                                                                                                                                                                                |
+| `disabled`         | `boolean`                                    | `false`    | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
+| `hide-label`       | `boolean`                                    | `false`    | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
+| `max`              | `string`                                     |            | The latest date and time allowed, as "yyyy-mm-ddThh:mm".                                                                                                                                                                                                                                                                   |
+| `min`              | `string`                                     |            | The earliest date and time allowed, as "yyyy-mm-ddThh:mm". Also where `step` counts from.                                                                                                                                                                                                                                  |
+| `name`             | `string`                                     | `''`       | The name its value is submitted under, as a native control's `name`.                                                                                                                                                                                                                                                       |
+| `readonly`         | `boolean`                                    | `false`    | Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted.                                                                                                                                                                                                         |
+| `required`         | `boolean`                                    | `false`    | Makes it invalid while it has no value, as `required` does a native control.                                                                                                                                                                                                                                               |
+| `step`             | `string`                                     |            | In seconds, or "any". 60 when unset, so there's no seconds to fill in. Counted from `min` when there is one.                                                                                                                                                                                                               |
+| `time-zone`        | `string`                                     |            | An IANA time zone name, such as "America/New_York". The browser's own when unset, and when it's a time zone the browser doesn't know. Like `value`, the attribute is the default and the property is the current one, so the attribute doesn't change as the person picks another.                                         |
+| `time-zone-label`  | `string`                                     |            | The select's label, and so its accessible name along with `label`. "Time zone" in English when unset.                                                                                                                                                                                                                      |
+| `time-zone-name`   | `string`                                     |            | The name the time zone is submitted under. It isn't submitted when unset, as a native select without a `name` isn't.                                                                                                                                                                                                       |
+| `time-zones`       | `string`                                     |            | The time zones to choose from, as space-separated IANA names, in the order they're listed. Every time zone the browser knows when unset. The current one is always listed, even when it isn't one of these.                                                                                                                |
+| `value`            | `string`                                     | `''`       | A "yyyy-mm-ddThh:mm" string, with ":ss" and ".sss" when it has them. Like a native input, the attribute is the default value and the property is the current one, so the attribute doesn't change as the field is edited.                                                                                                  |
+| `custom-validity`  | `string`                                     |            | Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid. |
 
 #### Properties
 

@@ -9,6 +9,11 @@ import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import popupPosition, {
+  type PopupAlign,
+  type PopupPlacement,
+} from './library/popup-position.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import AriaForwarding from './library/aria-forwarding.js';
@@ -115,6 +120,7 @@ const announceDelay = 500;
  * `::part(tags)`.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
+ * @attr {PopupAlign} [align='start'] - How it lines up with the input: by their start edges, their centers, or their end edges. "start" is the left in a left-to-right page and the right in a right-to-left one.
  * @attr {boolean} [allow-custom=false] - Lets the value be text that matches no Option.
  * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
@@ -122,9 +128,10 @@ const announceDelay = 500;
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
  * @attr {boolean} [multiple=false] - Lets more than one Option be selected, each shown as a tag that removes it.
  * @attr {string} [name=''] - The name its value is submitted under, as a native control's `name`.
+ * @attr {number} [offset=0] - How many pixels farther from the input it sits, on top of any margin on `::part(listbox)`.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  * @attr {string} [placeholder] - Shown while it's empty, as a native input's `placeholder`. It's a hint, not a label.
- * @attr {'bottom'|'top'} [placement='bottom'] - The side of the input the listbox opens on, when there's room. It flips when there isn't.
+ * @attr {Extract<PopupPlacement, 'bottom'|'top'>} [placement='bottom'] - The side of the input the listbox opens on, when there's room. It flips when there isn't.
  * @attr {boolean} [readonly=false] - Shows the value without letting the user change it. The listbox doesn't open and the tags can't be removed. It's still focusable and submitted, and never invalid, as a native read-only input isn't.
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {string} [value=''] - The selected Option's value, or the typed text when `allow-custom` is set and it matches no Option. The first of `values` when `multiple` is set. Setting it selects the Option with that value, and only that one. Like a native input, the attribute is the default value and the property is the current one.
@@ -294,7 +301,22 @@ export default class Combobox extends LitElement {
    * when there isn't.
    */
   @property({ reflect: true, useDefault: true })
-  placement: 'bottom' | 'top' = 'bottom';
+  placement: Extract<PopupPlacement, 'bottom' | 'top'> = 'bottom';
+
+  /**
+   * How it lines up with the input: by their start edges, their centers, or
+   * their end edges. "start" is the left in a left-to-right page and the
+   * right in a right-to-left one.
+   */
+  @property({ reflect: true, useDefault: true })
+  align: PopupAlign = 'start';
+
+  /**
+   * How many pixels farther from the input it sits, on top of any margin on
+   * `::part(listbox)`.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  offset = 0;
 
   /**
    * Names each tag's button, which shows only the selected Option's text,
@@ -585,6 +607,7 @@ export default class Combobox extends LitElement {
         data-test="listbox"
         id="listbox"
         part="listbox"
+        style=${styleMap(popupPosition(this))}
         .popover=${'manual'}
         role="listbox"
         @beforetoggle=${this.#onListboxBeforeToggle}

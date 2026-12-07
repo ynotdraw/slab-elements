@@ -138,6 +138,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'When its dismiss button is pressed. Cancel it to keep the alert.',
     },
   },
+  'slab-autocomplete': {
+    cssParts: { input: 'The input that filters the Options' },
+    cssStates: {
+      empty:
+        'While no Option matches what the user typed and none are loading, for a "no results" message of your own.',
+    },
+    events: {
+      search:
+        'When `query` changes, as the user types or Escape empties the input, for loading the Options that match it, such as from a server.',
+    },
+  },
   'slab-breadcrumb': {
     cssParts: {
       item: "Each link's list item",

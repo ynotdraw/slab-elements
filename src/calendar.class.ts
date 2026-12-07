@@ -12,6 +12,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
 import StringsController, { calendarStrings } from './library/strings.js';
 import announce from './library/announce.js';
+import calendarMonths from './library/calendar-months.js';
 import styles from './calendar.styles.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -77,6 +78,15 @@ interface DayContext {
  * screenreaders are told about a range, or else the strings registered for
  * that language with `registerStrings()`.
  *
+ * Weeks start on the language's first day of the week, such as Monday in
+ * "de", unless `week-start` says otherwise. The months and years are its
+ * language's calendar system's, which is the Gregorian calendar in most
+ * languages and the Persian in "fa", unless `calendar` names another, such as
+ * "hebrew" or "islamic-umalqura". The month's days are then that calendar's,
+ * and so are the heading and each day's full date. `value`, `min`, `max` and
+ * `isDateUnavailable`'s days are Gregorian "yyyy-mm-dd" dates whatever it
+ * is, as a native date input's are.
+ *
  * Style it through its parts. A day is also `::part(selected)`,
  * `::part(today)`, `::part(disabled)` and `::part(unavailable)` when it's
  * those, and with `range`, `::part(range-start)`, `::part(range-end)` and
@@ -84,6 +94,7 @@ interface DayContext {
  * until the last is picked. With `months`, lay the months out through
  * `::part(months)`, which holds a `::part(month)` for each.
  *
+ * @attr {string} [calendar] - The calendar system its months and years are in, such as "hebrew", "islamic-umalqura" or "persian", as `Intl` names them. Its language's own when unset, which is the Gregorian calendar in most languages, and the Gregorian when the browser doesn't know it. `value`, `min` and `max` are Gregorian "yyyy-mm-dd" dates whatever it is.
  * @attr {string} [max] - The latest date that can be selected, as "yyyy-mm-dd".
  * @attr {string} [min] - The earliest date that can be selected, as "yyyy-mm-dd".
  * @attr {number} [months=1] - How many months to show side by side, from the one the tabbable day is in.
@@ -91,7 +102,7 @@ interface DayContext {
  * @attr {string} [previous-label] - The previous month button's text and so its accessible name. "Previous month" when unset.
  * @attr {boolean} [range=false] - Selects a range of days rather than one.
  * @attr {string} [value=''] - The selected date, as "yyyy-mm-dd", or with `range` the selected range, as "yyyy-mm-dd/yyyy-mm-dd". Otherwise an empty string. Like a native input, the attribute is the default value and the property is the current one.
- * @attr {number} [week-start=0] - The day weeks start on, from 0 for Sunday to 6 for Saturday.
+ * @attr {number} [week-start] - The day weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset, such as Monday in "de" and Saturday in "fa", or Sunday when the browser doesn't know it.
  *
  * @csspart day - A day of the month
  * @csspart disabled - A day before the earliest date or after the latest, or with range one past an unavailable day from the first one picked
@@ -120,6 +131,16 @@ interface DayContext {
  * @prop {(date: string) => string} selectedLabel - Without `range`, what screenreaders are told once a day is picked, from that day, such as "Friday, October 16, 2026" in the calendar's language. The day and "selected" in English when unset.
  */
 export default class Calendar extends LitElement {
+  /**
+   * The calendar system its months and years are in, such as "hebrew",
+   * "islamic-umalqura" or "persian", as `Intl` names them. Its language's
+   * own when unset, which is the Gregorian calendar in most languages, and
+   * the Gregorian when the browser doesn't know it. `value`, `min` and `max`
+   * are Gregorian "yyyy-mm-dd" dates whatever it is.
+   */
+  @property({ reflect: true })
+  calendar?: string;
+
   /**
    * Whether a day can't be picked, from that day as "yyyy-mm-dd", for days
    * such as weekends or ones already booked. An unavailable day can still be
@@ -204,15 +225,12 @@ export default class Calendar extends LitElement {
   value = '';
 
   /**
-   * The day weeks start on, from 0 for Sunday to 6 for Saturday.
+   * The day weeks start on, from 0 for Sunday to 6 for Saturday. Its
+   * language's own when unset, such as Monday in "de" and Saturday in "fa",
+   * or Sunday when the browser doesn't know it.
    */
-  @property({
-    attribute: 'week-start',
-    reflect: true,
-    type: Number,
-    useDefault: true,
-  })
-  weekStart = 0;
+  @property({ attribute: 'week-start', reflect: true, type: Number })
+  weekStart?: number;
 
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
@@ -226,7 +244,7 @@ export default class Calendar extends LitElement {
 
   override render() {
     const first = this.#firstVisible;
-    const last = addMonths(first, this.#monthCount - 1);
+    const last = this.#months.addMonths(first, this.#monthCount - 1);
 
     const formatMonth = this.#format({ month: 'long', year: 'numeric' });
 
@@ -239,7 +257,7 @@ export default class Calendar extends LitElement {
     };
 
     const months = Array.from({ length: this.#monthCount }, (_, index) => {
-      return addMonths(first, index);
+      return this.#months.addMonths(first, index);
     });
 
     const isSeveral = months.length > 1;
@@ -401,6 +419,7 @@ export default class Calendar extends LitElement {
   // The first month shown: `visibleMonth`, moved as little as it takes for
   // the tabbable day to be in one of the months shown.
   get #firstVisible(): Date {
+    const { addMonths, startOfMonth } = this.#months;
     const focused = startOfMonth(this.#focused);
     const first = parse(this.visibleMonth) ?? focused;
 
@@ -450,7 +469,7 @@ export default class Calendar extends LitElement {
     }
 
     const first = this.#firstVisible;
-    const after = addMonths(first, this.#monthCount);
+    const after = this.#months.addMonths(first, this.#monthCount);
 
     let start = anchor;
     let end = anchor;
@@ -484,6 +503,23 @@ export default class Calendar extends LitElement {
       : undefined;
   }
 
+  // `calendar`, or else its language's, as `Intl` resolves it, so one it
+  // doesn't know is the Gregorian.
+  get #calendarSystem() {
+    let format: Intl.DateTimeFormat;
+
+    try {
+      format = new Intl.DateTimeFormat(this.#locale, {
+        calendar: this.calendar,
+      });
+    } catch {
+      // Not even the shape of a calendar's name, such as "not a calendar".
+      format = new Intl.DateTimeFormat(this.#locale);
+    }
+
+    return format.resolvedOptions().calendar;
+  }
+
   // For Intl, in the language of the nearest `lang`, or the browser's.
   get #locale() {
     return (
@@ -491,16 +527,42 @@ export default class Calendar extends LitElement {
     );
   }
 
+  get #months() {
+    return calendarMonths(this.#calendarSystem);
+  }
+
+  // `week-start`, or else its language's first day of the week. `Intl` counts
+  // those from 1 for Monday to 7 for Sunday. Older Safari has a `weekInfo`
+  // getter rather than `getWeekInfo()`, and a browser with neither starts on
+  // Sunday.
+  get #weekStart() {
+    if (Number.isInteger(this.weekStart)) {
+      return ((Number(this.weekStart) % 7) + 7) % 7;
+    }
+
+    const locale = new Intl.Locale(
+      new Intl.DateTimeFormat(this.#locale).resolvedOptions().locale,
+    ) as Intl.Locale & {
+      getWeekInfo?: () => { firstDay: number };
+      weekInfo?: { firstDay: number };
+    };
+
+    /* v8 ignore next */
+    const info = locale.getWeekInfo?.() ?? locale.weekInfo;
+
+    /* v8 ignore next */
+    return (info?.firstDay ?? 0) % 7;
+  }
+
   // Short and long weekday names, from `week-start`. January 1st, 2023, was a
   // Sunday.
   get #weekdays() {
     const short = this.#format({ weekday: 'short' });
     const long = this.#format({ weekday: 'long' });
+    const weekStart = this.#weekStart;
 
     return Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(
-        Date.UTC(2023, 0, 1 + ((this.weekStart + index) % 7)),
-      );
+      const date = new Date(Date.UTC(2023, 0, 1 + ((weekStart + index) % 7)));
 
       return { long: long.format(date), short: short.format(date) };
     });
@@ -540,8 +602,9 @@ export default class Calendar extends LitElement {
       return;
     }
 
-    const offset = (focused.getUTCDay() - this.weekStart + 7) % 7;
+    const offset = (focused.getUTCDay() - this.#weekStart + 7) % 7;
     const months = event.shiftKey ? 12 : 1;
+    const { addMonths } = this.#months;
 
     // A right-to-left week runs right to left, so Left goes forward a day.
     const isRtl = getComputedStyle(this).direction === 'rtl';
@@ -628,6 +691,7 @@ export default class Calendar extends LitElement {
   #format(options: Intl.DateTimeFormatOptions) {
     return new Intl.DateTimeFormat(this.#locale, {
       ...options,
+      calendar: this.#calendarSystem,
       timeZone: 'UTC',
     });
   }
@@ -635,8 +699,8 @@ export default class Calendar extends LitElement {
   // The month's weeks, from `week-start`, with `null` before the first day and
   // after the last so each week has seven.
   #getWeeks(first: Date) {
-    const offset = (first.getUTCDay() - this.weekStart + 7) % 7;
-    const length = addMonths(first, 1).getTime() - first.getTime();
+    const offset = (first.getUTCDay() - this.#weekStart + 7) % 7;
+    const length = this.#months.addMonths(first, 1).getTime() - first.getTime();
 
     const days: (Date | null)[] = [
       ...Array.from({ length: offset }, () => null),
@@ -662,7 +726,7 @@ export default class Calendar extends LitElement {
   // Whether the whole month after this one is after `max`.
   #isMonthAfterMax(first: Date) {
     const max = parse(this.max);
-    return max !== undefined && addMonths(first, 1) > max;
+    return max !== undefined && this.#months.addMonths(first, 1) > max;
   }
 
   // Whether the whole month before this one is before `min`.
@@ -679,6 +743,7 @@ export default class Calendar extends LitElement {
   // the other month, or the nearest it has, kept between `min` and `max`. The
   // months shown move with it, unless there's no month to move to.
   #moveMonth(months: number) {
+    const { addMonths } = this.#months;
     const first = this.#firstVisible;
     const last = addMonths(first, this.#monthCount - 1);
 
@@ -747,7 +812,7 @@ export default class Calendar extends LitElement {
         @part disabled - A day before the earliest date or after the latest, or with range one past an unavailable day from the first one picked
         @part unavailable - A day that isDateUnavailable says can't be picked
       -->
-      ${days.formatNumber.format(date.getUTCDate())}
+      ${days.formatNumber.format(this.#months.dayOfMonth(date))}
     </td>`;
   }
 
@@ -822,19 +887,6 @@ export default class Calendar extends LitElement {
 
 function addDays(date: Date, days: number) {
   return new Date(date.getTime() + days * DAY);
-}
-
-// The same day of the month, or the last day of a shorter one.
-function addMonths(date: Date, months: number) {
-  const year = date.getUTCFullYear();
-  const month = date.getUTCMonth() + months;
-  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-
-  return new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), last)));
-}
-
-function startOfMonth(date: Date) {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth()));
 }
 
 function format(date: Date) {

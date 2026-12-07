@@ -25,6 +25,27 @@ import 'slab-elements/popover.js';
 
 Give it a `label` when it holds something you work in, such as a form or a few controls, rather than a few words about its anchor. It's then a non-modal dialog named by the label, and the anchor tells screenreaders it opens one with `aria-haspopup="dialog"`.
 
+## Placement
+
+A popover opens below its anchor, centered on it, and flips to the other side
+when there isn't room. `placement` picks the side, and `align` lines it up with
+the anchor's start edge, its center, or its end edge. Above or below the
+anchor, "start" is the left in a left-to-right page and the right in a
+right-to-left one. Beside it, it's the top.
+
+```html
+<slab-popover placement="right" align="start">…</slab-popover>
+```
+
+`offset` moves it that many pixels farther from its anchor, on top of any
+margin on `::part(popover)`, and it keeps its distance when it flips. Menu,
+Select, Combobox, Tooltip, Hover Card and the date pickers take the same three
+attributes, though Combobox and the date pickers only open above or below.
+
+```html
+<slab-popover placement="bottom" align="end" offset="8">…</slab-popover>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                 |
@@ -46,15 +67,17 @@ Its anchor, the element that opens it, is whatever is slotted into `anchor`. The
 
 Give it a `label` when what it holds is a dialog, such as a form or a set of controls, rather than a few words about its anchor. The popover is then a non-modal `role="dialog"` named by the label, the way react-aria's is, and its anchor gets `aria-haspopup="dialog"`. Without one, it's a plain container, read as content that follows its anchor.
 
-Positioning is the one place it carries CSS beyond the bare minimum. Left to the browser, a popover is centered in the viewport, not by its anchor, which isn't a look so much as not working. So it's put beside its anchor with CSS anchor positioning and flipped when it would leave the screen. `placement` picks the side and nothing else: the gap, the alignment, and every other visual choice are left to `::part(popover)`. Where anchor positioning isn't supported, the popover falls back to the browser's centering.
+Positioning is the one place it carries CSS beyond the bare minimum. Left to the browser, a popover is centered in the viewport, not by its anchor, which isn't a look so much as not working. So it's put beside its anchor with CSS anchor positioning and flipped when it would leave the screen. `placement` picks the side, `align` how it lines up with the anchor, and `offset` how much farther away it sits. Every visual choice is left to `::part(popover)`, which can also position it itself. Where anchor positioning isn't supported, the popover falls back to the browser's centering.
 
 #### Attributes
 
-| Name        | Type                                     | Default    | Description                                                                                                      |
-| ----------- | ---------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `label`     | `string`                                 |            | Makes the popover a dialog named by it. Leave it unset when the popover only holds a few words about its anchor. |
-| `open`      | `boolean`                                | `false`    | Whether it's open. Set it to open or close it.                                                                   |
-| `placement` | `'bottom' \| 'left' \| 'right' \| 'top'` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't.                                |
+| Name        | Type             | Default    | Description                                                                                                                                                                                                                     |
+| ----------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `align`     | `PopupAlign`     | `'center'` | How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top. |
+| `label`     | `string`         |            | Makes the popover a dialog named by it. Leave it unset when the popover only holds a few words about its anchor.                                                                                                                |
+| `offset`    | `number`         | `0`        | How many pixels farther from its anchor it sits, on top of any margin on `::part(popover)`.                                                                                                                                     |
+| `open`      | `boolean`        | `false`    | Whether it's open. Set it to open or close it.                                                                                                                                                                                  |
+| `placement` | `PopupPlacement` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't.                                                                                                                                               |
 
 #### Methods
 

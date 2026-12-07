@@ -727,6 +727,923 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/autocomplete.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Autocomplete",
+          "cssParts": [
+            {
+              "name": "empty",
+              "description": "Shows the \"empty\" slot when no Option matches"
+            },
+            {
+              "name": "input",
+              "description": "The input that filters the Options"
+            },
+            {
+              "name": "label",
+              "description": "The label",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "listbox",
+              "description": "The Options",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "loading",
+              "description": "Around the `loading` slot, at the end while it's `busy`",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "description",
+              "description": "Text about the Listbox, and its validity message when it has one",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "The validity message, which says why the value is invalid",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "empty",
+              "description": "Shown when no Option matches what's been typed, such as \"No results\"",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "",
+              "type": {
+                "text": "Option | OptionGroup"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "loading",
+              "description": "Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "filter",
+              "type": {
+                "text": "(option: Option, query: string) => boolean"
+              },
+              "description": "Whether an Option matches what's been typed. A case-insensitive substring\nof its text by default."
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Shown in the input while it's empty, as a native input's `placeholder`.\nIt's a hint, not a label.",
+              "attribute": "placeholder",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resultsLabel",
+              "type": {
+                "text": "(count: number) => string"
+              },
+              "description": "What screenreaders are told once typing pauses, from how many Options are\nleft. \"No results\", \"1 result\" and so on in English when unset. With none\nleft, whatever is slotted into `empty` is told instead, if anything is."
+            },
+            {
+              "kind": "field",
+              "name": "activeOption",
+              "type": {
+                "text": "Option | null"
+              },
+              "description": "The Option the user is on, which Enter selects. It's pointed at rather\nthan focused, so focus stays in the input.",
+              "default": "null",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's been typed into the input, which `filter` is given.",
+              "default": "''",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "multiple",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Lets more than one be selected at a time."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the Options in or near view, for a Listbox with thousands.\nGive `::part(listbox)` a block size so it scrolls. Options are taken to be\nthe same height as each other.",
+              "attribute": "virtual",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value of the first selected and enabled Option. Setting it selects\nthe Option with that value, and only that one. Not reflected, to match a\nnative control.",
+              "default": "''",
+              "attribute": "value",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "The value it selects when none of its Options has `selected`, and goes back to when its form resets. It's the `value` attribute, so setting it sets the attribute, and `value` with it."
+            },
+            {
+              "kind": "field",
+              "name": "customValidity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "custom-validity",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "The form it belongs to, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it."
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "type": {
+                "text": "Option[]"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Its Options, in order."
+            },
+            {
+              "kind": "field",
+              "name": "selectedOptions",
+              "type": {
+                "text": "Option[]"
+              },
+              "description": "Selected and enabled Options, in the order they appear.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong, as the validity message says it: the message given to\n`setCustomValidity()` or `setValidity()`, or else the browser's own.\nEmpty while it's valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Its `ValidityState`, as a native control's."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Whether its validity is checked when its form submits. It isn't while it's disabled or read-only."
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "type": {
+                "text": "string[]"
+              },
+              "description": "The value of every selected and enabled Option, in the order they appear.\nSetting it selects the Options with those values, and only those.",
+              "default": "[]",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Whether its value is valid. Dispatches \"invalid\" when it isn't, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isDisabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Called by the browser when an ancestor `<fieldset>` is disabled or enabled. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Called by the browser when its form resets. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Called by the browser when it restores the value, such as after the back button. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Whether its value is valid. When it isn't, dispatches \"invalid\" and shows the validity message, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "resetValidityFeedback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Clears the validity feedback without changing `validity`.",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "setValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "flags",
+                  "optional": true,
+                  "type": {
+                    "text": "ValidityStateFlags"
+                  }
+                },
+                {
+                  "name": "message",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`."
+            }
+          ],
+          "events": [
+            {
+              "name": "search",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When `query` changes, as the user types or Escape empties the input, for loading the Options that match it, such as from a server."
+            },
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
+            },
+            {
+              "name": "loadmore",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Shown in the input while it's empty, as a native input's `placeholder`.\nIt's a hint, not a label.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "label",
+              "required": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLabel",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "multiple",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Lets more than one be selected at a time."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the Options in or near view, for a Listbox with thousands.\nGive `::part(listbox)` a block size so it scrolls. Options are taken to be\nthe same height as each other.",
+              "fieldName": "virtual",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value of the first selected and enabled Option. Setting it selects\nthe Option with that value, and only that one. Not reflected, to match a\nnative control.",
+              "default": "''",
+              "fieldName": "value",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "name": "custom-validity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "customValidity",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              },
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While no Option matches what the user typed and none are loading, for a \"no results\" message of your own.",
+              "name": "empty"
+            },
+            {
+              "description": "While it's `busy`, loading more.",
+              "name": "busy",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "description": "While it's disabled.",
+              "name": "disabled",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "description": "While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.",
+              "name": "error",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "description": "While it's required, for styles such as an asterisk.",
+              "name": "required",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "Listbox",
+            "module": "/src/listbox.class.js"
+          },
+          "tagName": "slab-autocomplete",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Autocomplete",
+            "module": "src/autocomplete.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/autocomplete.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/autocomplete.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/autocomplete.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-autocomplete",
+          "declaration": {
+            "module": "src/autocomplete.class.ts",
+            "name": "Autocomplete"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/autocomplete.class.ts",
+            "name": "Autocomplete"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/breadcrumb.class.ts",
       "declarations": [
         {
@@ -952,6 +1869,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system its months and years are in, such as \"hebrew\",\n\"islamic-umalqura\" or \"persian\", as `Intl` names them. Its language's\nown when unset, which is the Gregorian calendar in most languages, and\nthe Gregorian when the browser doesn't know it. `value`, `min` and `max`\nare Gregorian \"yyyy-mm-dd\" dates whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "isDateUnavailable",
               "type": {
                 "text": "(date: string) => boolean | undefined"
@@ -1058,10 +1985,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday.",
+              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday. Its\nlanguage's own when unset, such as Monday in \"de\" and Saturday in \"fa\",\nor Sunday when the browser doesn't know it.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -1110,6 +2036,14 @@
             }
           ],
           "attributes": [
+            {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system its months and years are in, such as \"hebrew\",\n\"islamic-umalqura\" or \"persian\", as `Intl` names them. Its language's\nown when unset, which is the Gregorian calendar in most languages, and\nthe Gregorian when the browser doesn't know it. `value`, `min` and `max`\nare Gregorian \"yyyy-mm-dd\" dates whatever it is.",
+              "fieldName": "calendar"
+            },
             {
               "name": "max",
               "type": {
@@ -1172,10 +2106,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday.",
+              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday. Its\nlanguage's own when unset, such as Monday in \"de\" and Saturday in \"fa\",\nor Sunday when the browser doesn't know it.",
               "fieldName": "weekStart"
             }
           ],
@@ -3524,11 +4457,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'top'"
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
               },
               "default": "'bottom'",
               "description": "The side of the input the listbox opens on, when there's room. It flips\nwhen there isn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How it lines up with the input: by their start edges, their centers, or\ntheir end edges. \"start\" is the left in a left-to-right page and the\nright in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the input it sits, on top of any margin on\n`::part(listbox)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -4052,11 +5007,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'top'"
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
               },
               "default": "'bottom'",
               "description": "The side of the input the listbox opens on, when there's room. It flips\nwhen there isn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How it lines up with the input: by their start edges, their centers, or\ntheir end edges. \"start\" is the left in a left-to-right page and the\nright in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the input it sits, on top of any margin on\n`::part(listbox)`.",
+              "fieldName": "offset"
             },
             {
               "name": "required",
@@ -6306,6 +7279,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -6346,12 +7329,44 @@
             },
             {
               "kind": "field",
-              "name": "weekStart",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "weekStart",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -6910,6 +7925,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -6936,12 +7959,38 @@
               "fieldName": "open"
             },
             {
-              "name": "week-start",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
+              "name": "week-start",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -8032,6 +9081,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -8072,12 +9131,44 @@
             },
             {
               "kind": "field",
-              "name": "weekStart",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "weekStart",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -8637,6 +9728,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -8663,12 +9762,38 @@
               "fieldName": "open"
             },
             {
-              "name": "week-start",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
+              "name": "week-start",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -9779,6 +10904,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -9819,6 +10954,39 @@
             },
             {
               "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "timeLabel",
               "type": {
                 "text": "string | undefined"
@@ -9831,10 +10999,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -10448,6 +11615,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -10474,6 +11649,33 @@
               "fieldName": "open"
             },
             {
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
               "name": "time-label",
               "type": {
                 "text": "string | undefined"
@@ -10484,10 +11686,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -14135,6 +15336,334 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/format-bytes.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatBytes",
+          "cssParts": [
+            {
+              "name": "data",
+              "description": "The data, its text the formatted size"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "More `Intl.NumberFormat` options, such as `{ maximumFractionDigits: 2 }`.\nThe attribute is the options as JSON. Its `style`, `unit` and\n`unitDisplay` are Format Bytes' own. One decimal place, at most, when\nunset.",
+              "attribute": "format-options"
+            },
+            {
+              "kind": "field",
+              "name": "unit",
+              "type": {
+                "text": "'bit' | 'byte'"
+              },
+              "default": "'byte'",
+              "description": "Whether `value` is bytes or bits.",
+              "attribute": "unit",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "unitDisplay",
+              "type": {
+                "text": "'long' | 'narrow' | 'short'"
+              },
+              "default": "'short'",
+              "description": "How the unit is written: \"MB\" when short, \"megabytes\" when long, and \"MB\"\nor \"M\", depending on the language, when narrow.",
+              "attribute": "unit-display",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number of bytes or bits.",
+              "attribute": "value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "More `Intl.NumberFormat` options, such as `{ maximumFractionDigits: 2 }`.\nThe attribute is the options as JSON. Its `style`, `unit` and\n`unitDisplay` are Format Bytes' own. One decimal place, at most, when\nunset.",
+              "fieldName": "formatOptions"
+            },
+            {
+              "name": "unit",
+              "type": {
+                "text": "'bit' | 'byte'"
+              },
+              "default": "'byte'",
+              "description": "Whether `value` is bytes or bits.",
+              "fieldName": "unit"
+            },
+            {
+              "name": "unit-display",
+              "type": {
+                "text": "'long' | 'narrow' | 'short'"
+              },
+              "default": "'short'",
+              "description": "How the unit is written: \"MB\" when short, \"megabytes\" when long, and \"MB\"\nor \"M\", depending on the language, when narrow.",
+              "fieldName": "unitDisplay"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number of bytes or bits.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-bytes",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatBytes",
+            "module": "src/format-bytes.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-bytes.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-bytes",
+          "declaration": {
+            "module": "src/format-bytes.class.ts",
+            "name": "FormatBytes"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-bytes.class.ts",
+            "name": "FormatBytes"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-date.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatDate",
+          "cssParts": [
+            {
+              "name": "time",
+              "description": "The time, its text the formatted date"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dateTime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07\" or\n\"2026-12-07T14:30:00Z\". The property also takes a `Date`. A date with no\ntime is that day where the user is. Now when unset.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.DateTimeFormatOptions | undefined"
+              },
+              "description": "Formats the date with `Intl.DateTimeFormat`, in the language of the\nnearest `lang`, using these options, such as `{ dateStyle: 'long' }`. The\nattribute is the options as JSON. `Intl`'s defaults, the date alone and\nnumeric, when unset.",
+              "attribute": "format-options"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "datetime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07\" or\n\"2026-12-07T14:30:00Z\". The property also takes a `Date`. A date with no\ntime is that day where the user is. Now when unset.",
+              "fieldName": "dateTime"
+            },
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.DateTimeFormatOptions | undefined"
+              },
+              "description": "Formats the date with `Intl.DateTimeFormat`, in the language of the\nnearest `lang`, using these options, such as `{ dateStyle: 'long' }`. The\nattribute is the options as JSON. `Intl`'s defaults, the date alone and\nnumeric, when unset.",
+              "fieldName": "formatOptions"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-date",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatDate",
+            "module": "src/format-date.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-date.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-date",
+          "declaration": {
+            "module": "src/format-date.class.ts",
+            "name": "FormatDate"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-date.class.ts",
+            "name": "FormatDate"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-number.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatNumber",
+          "cssParts": [
+            {
+              "name": "data",
+              "description": "The data, its text the formatted number"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "Formats the value with `Intl.NumberFormat`, in the language of the\nnearest `lang`, using these options, such as `{ style: 'currency',\ncurrency: 'USD' }`. The attribute is the options as JSON. A percent's\nvalue is a fraction, so 0.12 is \"12%\".",
+              "attribute": "format-options"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number.",
+              "attribute": "value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "Formats the value with `Intl.NumberFormat`, in the language of the\nnearest `lang`, using these options, such as `{ style: 'currency',\ncurrency: 'USD' }`. The attribute is the options as JSON. A percent's\nvalue is a fraction, so 0.12 is \"12%\".",
+              "fieldName": "formatOptions"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-number",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatNumber",
+            "module": "src/format-number.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-number.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-number",
+          "declaration": {
+            "module": "src/format-number.class.ts",
+            "name": "FormatNumber"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-number.class.ts",
+            "name": "FormatNumber"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/grid-list.class.ts",
       "declarations": [
         {
@@ -14714,11 +16243,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(card)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -14845,11 +16396,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(card)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
@@ -15620,11 +17189,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't. A submenu ignores it and opens beside its Menu Item.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -15734,11 +17325,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't. A submenu ignores it and opens beside its Menu Item.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(popover)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
@@ -19761,12 +21370,34 @@
           "members": [
             {
               "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string | undefined"
               },
               "description": "Makes the popover a dialog named by it. Leave it unset when the popover\nonly holds a few words about its anchor.",
               "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin\non `::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -19784,7 +21415,7 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't.",
@@ -19869,12 +21500,30 @@
           ],
           "attributes": [
             {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string | undefined"
               },
               "description": "Makes the popover a dialog named by it. Leave it unset when the popover\nonly holds a few words about its anchor.",
               "fieldName": "label"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin\non `::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "open",
@@ -19888,7 +21537,7 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't.",
@@ -22103,6 +23752,100 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/relative-time.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "RelativeTime",
+          "cssParts": [
+            {
+              "name": "time",
+              "description": "The time, its text how long ago or from now the date is"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dateTime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07T14:30:00Z\". The\nproperty also takes a `Date`.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.RelativeTimeFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'short' }`. The attribute\nis the options as JSON. `numeric` is \"auto\" when unset, so it's\n\"yesterday\" rather than \"1 day ago\".",
+              "attribute": "format-options"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "datetime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07T14:30:00Z\". The\nproperty also takes a `Date`.",
+              "fieldName": "dateTime"
+            },
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.RelativeTimeFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'short' }`. The attribute\nis the options as JSON. `numeric` is \"auto\" when unset, so it's\n\"yesterday\" rather than \"1 day ago\".",
+              "fieldName": "formatOptions"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-relative-time",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "RelativeTime",
+            "module": "src/relative-time.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/relative-time.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-relative-time",
+          "declaration": {
+            "module": "src/relative-time.class.ts",
+            "name": "RelativeTime"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/relative-time.class.ts",
+            "name": "RelativeTime"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/search-field.class.ts",
       "declarations": [
         {
@@ -23006,11 +24749,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -23431,11 +25196,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "required",
@@ -31511,11 +33294,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(tooltip)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -31634,11 +33439,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(tooltip)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
