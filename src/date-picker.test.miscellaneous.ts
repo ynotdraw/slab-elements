@@ -219,7 +219,7 @@ test(
 );
 
 test(
-  'passes `min`, `max`, `week-start`, its value and its language to its calendar',
+  'passes `min`, `max`, `calendar`, `week-start`, its value and its language to its calendar',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
     await render(
@@ -230,6 +230,7 @@ test(
             max="2026-09-30"
             min="2026-09-10"
             value="2026-09-28"
+            calendar="hebrew"
             week-start="1"
           ></slab-date-picker>
         </div>`,
@@ -239,6 +240,7 @@ test(
 
     await expect(calendar).toHaveAttribute('max', '2026-09-30');
     await expect(calendar).toHaveAttribute('min', '2026-09-10');
+    await expect(calendar).toHaveAttribute('calendar', 'hebrew');
     await expect(calendar).toHaveAttribute('week-start', '1');
     await expect(calendar).toHaveAttribute('lang', 'fr');
     await expect(calendar).toHaveJSProperty('value', '2026-09-28');

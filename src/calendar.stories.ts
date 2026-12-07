@@ -26,6 +26,7 @@ const meta: Meta = {
   },
   args: {
     'addEventListener(event, handler)': '',
+    calendar: '',
     max: '',
     min: '',
     months: 1,
@@ -33,7 +34,6 @@ const meta: Meta = {
     'previous-label': '',
     range: false,
     value: '2026-10-15',
-    'week-start': 0,
     version: '',
   },
   argTypes: {
@@ -44,6 +44,15 @@ const meta: Meta = {
           summary: 'method',
           detail:
             '(event: "change", handler: (event: Event) => void): void\n\n// When the user selects a day, or with `range` the last day of a range.',
+        },
+      },
+    },
+    calendar: {
+      table: {
+        type: {
+          summary: 'string',
+          detail:
+            '// The calendar system its months and years are in, such as "hebrew", "islamic-umalqura" or "persian", as `Intl` names them. Its language\'s own when unset.',
         },
       },
     },
@@ -114,11 +123,10 @@ const meta: Meta = {
     'week-start': {
       control: { type: 'number', min: 0, max: 6 },
       table: {
-        defaultValue: { summary: '0' },
         type: {
           summary: 'number',
           detail:
-            '// The day weeks start on, from 0 for Sunday to 6 for Saturday.',
+            "// The day weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset.",
         },
       },
     },
@@ -133,6 +141,7 @@ const meta: Meta = {
   render(arguments_) {
     /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
     return html`<slab-calendar
+      calendar=${arguments_.calendar || nothing}
       max=${arguments_.max || nothing}
       min=${arguments_.min || nothing}
       months=${arguments_.months}
@@ -140,7 +149,7 @@ const meta: Meta = {
       previous-label=${arguments_['previous-label'] || nothing}
       ?range=${arguments_.range}
       value=${arguments_.value || nothing}
-      week-start=${arguments_['week-start']}
+      week-start=${arguments_['week-start'] ?? nothing}
     ></slab-calendar>`;
   },
 };
@@ -173,5 +182,22 @@ export const UnavailableDates: StoryObj = {
       .isDateUnavailable=${(date: string) =>
         [0, 6].includes(new Date(date).getUTCDay())}
     ></slab-calendar>`;
+  },
+};
+
+// The Hebrew calendar's months, with Gregorian dates as the value.
+export const CalendarSystem: StoryObj = {
+  args: {
+    calendar: 'hebrew',
+    value: '2026-10-16',
+  },
+};
+
+// Weeks start on Monday in British English.
+export const LocaleWeekStart: StoryObj = {
+  render() {
+    return html`<div lang="en-GB">
+      <slab-calendar value="2026-10-15"></slab-calendar>
+    </div>`;
   },
 };
