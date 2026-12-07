@@ -84,6 +84,9 @@
     "./dist/field.js",
     "./dist/file-drop.js",
     "./dist/form.js",
+    "./dist/format-bytes.js",
+    "./dist/format-date.js",
+    "./dist/format-number.js",
     "./dist/grid-list.item.js",
     "./dist/grid-list.js",
     "./dist/hover-card.js",
@@ -107,6 +110,7 @@
     "./dist/radio-group.radio.js",
     "./dist/range-slider.js",
     "./dist/rating.js",
+    "./dist/relative-time.js",
     "./dist/search-field.js",
     "./dist/select.js",
     "./dist/slider.js",
@@ -205,7 +209,13 @@
     "release": "changeset publish"
   },
   "peerDependencies": {
+    "@playwright/test": ">=1.51.0",
     "lit": "^3.2.1"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

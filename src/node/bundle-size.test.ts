@@ -1,4 +1,4 @@
-import { readdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { build, type Rollup } from 'vite';
 import { expect, test } from '../playwright/test.js';
@@ -15,8 +15,10 @@ const budget = {
   element: 18_000,
 
   // Every element together, sharing what they share. About 89 KB for 79
-  // elements when this was written, so a new element may need it raised. It
-  // was raised from 100 KB when Autocomplete took it just past.
+  // elements when this was written, so a new element may need it raised.
+  // Raised to 105 KB when the format helpers left about 100 KB and popup
+  // `align` and `offset` added about half a kilobyte across nine elements.
+  // Raised to 110 KB when Autocomplete took it to about 107 KB.
   total: 110_000,
 };
 
@@ -91,5 +93,33 @@ test(
     } finally {
       await rm(all);
     }
+  },
+);
+
+// The Playwright testing helpers are for an app's tests, in Node.js, and
+// must never be imported by an element, or every app would ship them.
+test(
+  'keeps the testing helpers out of every element',
+  { tag: '@miscellaneous' },
+  async () => {
+    const files = await readdir(directory);
+
+    const modules = files.filter((file) => {
+      return (
+        file.endsWith('.js') &&
+        !file.includes('.test.') &&
+        !file.includes('.stories.')
+      );
+    });
+
+    const sources = await Promise.all(
+      modules.map((file) => readFile(new URL(file, directory), 'utf8')),
+    );
+
+    const importers = modules.filter((_, index) => {
+      return sources[index]?.includes('testing/');
+    });
+
+    expect(importers).toStrictEqual([]);
   },
 );

@@ -361,6 +361,42 @@ test(
 );
 
 test(
+  'opens a submenu beside its Menu Item whatever its `placement`, `align` and `offset`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu align="end" label="Share" offset="40" placement="left">
+            <slab-menu-item slot="anchor">Share</slab-menu-item>
+            <slab-menu-item>Email</slab-menu-item>
+          </slab-menu>
+        </slab-menu>`,
+    );
+
+    await page.getByRole('menuitem', { name: 'Share' }).click();
+
+    const item = await page
+      .getByRole('menuitem', { name: 'Share' })
+      .boundingBox();
+
+    // The popover, which the submenu's border and padding are inside of.
+    const submenu = await page
+      .locator('slab-menu[label="Share"]')
+      .locator('[data-test="popover"]')
+      .boundingBox();
+
+    expect(
+      item &&
+        submenu &&
+        Math.round(submenu.x - (item.x + item.width)) === 0 &&
+        Math.round(submenu.y - item.y) === 0,
+    ).toBe(true);
+  },
+);
+
+test(
   'closes its submenus when it closes',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

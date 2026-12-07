@@ -1,0 +1,403 @@
+---
+import Guide from '../components/Guide.astro';
+import {
+  colors,
+  cssPath,
+  fontChoices,
+  fonts,
+  presets,
+  sections,
+  summary,
+  title,
+  zipPath,
+} from '../lib/starter-kit.ts';
+
+const base = import.meta.env.BASE_URL;
+
+const label = (name: string) =>
+  name
+    .split('-')
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join(' ');
+
+// "font-body" → "Body"
+const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
+---
+
+<Guide eyebrow="Kit" markdown="starter-kit.md" sections={sections} summary={summary} title={title}>
+  <p class="downloads" slot="download">
+    <a class="styled-button styled-button--primary" download href={`${base}${zipPath}`}>
+      Download the kit (.zip)
+    </a>
+    <a class="styled-button" download href={`${base}${cssPath}`}>Download the CSS</a>
+  </p>
+
+  <div class="builder" data-theme-builder slot="theme">
+    <form class="controls" data-theme-form>
+      <fieldset class="presets">
+        <legend>Start from</legend>
+        {
+          presets.map(({ colors: values, name }) => (
+            <button
+              class="preset"
+              data-preset={JSON.stringify(values)}
+              style={Object.entries(values)
+                .filter(([token]) => token === 'ember' || token === 'paper' || token === 'ink')
+                .map(([token, [light]]) => `--swatch-${token}: ${light}`)
+                .join('; ')}
+              type="button"
+            >
+              <span aria-hidden="true" class="swatch" />
+              {name}
+            </button>
+          ))
+        }
+      </fieldset>
+
+      <fieldset>
+        <legend>Colors</legend>
+        <table class="colors">
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col">Light</th>
+              <th scope="col">Dark</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              colors.map(({ dark, light, name }) => (
+                <tr>
+                  <th scope="row">{label(name)}</th>
+                  <td>
+                    <input
+                      aria-label={`${label(name)}, light`}
+                      data-scheme="light"
+                      data-token={name}
+                      type="color"
+                      value={light}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      aria-label={`${label(name)}, dark`}
+                      data-scheme="dark"
+                      data-token={name}
+                      type="color"
+                      value={dark}
+                    />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </fieldset>
+
+      <fieldset class="fonts">
+        <legend>Fonts</legend>
+        {
+          fonts.map(({ name, stack }) => (
+            <label>
+              {fontLabel(name)}
+              <select data-font={name}>
+                <option value="">{stack.split(',')[0]!.replaceAll("'", '')} (Slab)</option>
+                {fontChoices.map((choice) => (
+                  <option value={choice.stack}>{choice.name}</option>
+                ))}
+              </select>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <fieldset class="scheme">
+        <legend>Preview in</legend>
+        <label><input checked data-scheme-choice name="scheme" type="radio" value="light" /> Light</label>
+        <label><input data-scheme-choice name="scheme" type="radio" value="dark" /> Dark</label>
+      </fieldset>
+    </form>
+
+    <div class="preview" data-preview>
+      <slab-styled-text-field label="Job name" placeholder="14 Alder Lane">
+        <span slot="description">Where the crew is pouring.</span>
+      </slab-styled-text-field>
+
+      <slab-styled-select label="Finish" placeholder="Pick a finish">
+        <slab-styled-option value="broom">Broom</slab-styled-option>
+        <slab-styled-option value="trowel">Hard trowel</slab-styled-option>
+        <slab-styled-option value="stamped">Stamped</slab-styled-option>
+      </slab-styled-select>
+
+      <div class="stack">
+        <slab-styled-checkbox checked label="Call 811 before digging"></slab-styled-checkbox>
+        <slab-styled-checkbox label="Order the pump truck"></slab-styled-checkbox>
+        <slab-styled-switch checked label="Vapor barrier"></slab-styled-switch>
+      </div>
+
+      <slab-styled-slider label="Slump" max="7" min="2" step="0.5" value="4"></slab-styled-slider>
+
+      <slab-styled-toggle-group label="Mix">
+        <slab-styled-toggle-group-button pressed value="3000">3,000 psi</slab-styled-toggle-group-button>
+        <slab-styled-toggle-group-button value="4000">4,000 psi</slab-styled-toggle-group-button>
+        <slab-styled-toggle-group-button value="5000">5,000 psi</slab-styled-toggle-group-button>
+      </slab-styled-toggle-group>
+
+      <slab-styled-progress label="Curing" max="100" value="43"></slab-styled-progress>
+
+      <slab-styled-tabs class="wide" label="Foundation">
+        <slab-styled-tabs-tab panel="pour">Pour</slab-styled-tabs-tab>
+        <slab-styled-tabs-tab panel="cure">Cure</slab-styled-tabs-tab>
+        <slab-styled-tabs-tab panel="notes">Notes</slab-styled-tabs-tab>
+
+        <slab-styled-tabs-panel name="pour">Friday at 7 a.m. 38 cubic yards of 4,000 psi.</slab-styled-tabs-panel>
+        <slab-styled-tabs-panel name="cure">Keep it wet for seven days.</slab-styled-tabs-panel>
+        <slab-styled-tabs-panel name="notes">The northeast corner sits about an inch low.</slab-styled-tabs-panel>
+      </slab-styled-tabs>
+    </div>
+
+    <div class="contrast">
+      <h3>Contrast in <span data-contrast-scheme>light</span></h3>
+      <ul data-contrast></ul>
+    </div>
+
+    <div class="output">
+      <div class="output-header">
+        <h3>Your theme</h3>
+        <slab-styled-copy-button from="theme-css" label="Copy CSS"></slab-styled-copy-button>
+      </div>
+      <pre id="theme-css"><code data-theme-css></code></pre>
+    </div>
+  </div>
+</Guide>
+
+<script>
+  import '../scripts/examples.ts';
+  import '../scripts/theme-builder.ts';
+</script>
+
+<style is:global>
+  .downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+
+    a {
+      text-decoration: none;
+    }
+  }
+
+  .builder {
+    display: grid;
+    gap: 1.5rem;
+
+    fieldset {
+      align-content: start;
+      border: 2px solid var(--ink);
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0.75rem 1rem 1rem;
+    }
+
+    legend {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      padding-inline: 0.25rem;
+    }
+
+    h3 {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin: 0;
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .presets {
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .preset {
+    align-items: center;
+    background-color: var(--paper);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    font: 600 0.9375rem var(--font-body);
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+
+    &:hover {
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ember);
+      outline-offset: 2px;
+    }
+  }
+
+  .swatch {
+    background: linear-gradient(
+      135deg,
+      var(--swatch-ember) 50%,
+      var(--swatch-paper) 50%
+    );
+    block-size: 1.25rem;
+    border: 2px solid var(--swatch-ink);
+    border-radius: 50%;
+    flex-shrink: 0;
+    inline-size: 1.25rem;
+  }
+
+  .colors {
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+
+    th {
+      font-weight: 500;
+      text-align: start;
+    }
+
+    thead th {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    th,
+    td {
+      padding: 0.125rem 0.5rem 0.125rem 0;
+    }
+
+    input {
+      block-size: 2rem;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      inline-size: 3rem;
+      padding: 0;
+
+      &:focus-visible {
+        outline: 3px solid var(--ember);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .fonts label {
+    display: grid;
+    font-size: 0.9375rem;
+    gap: 0.25rem;
+  }
+
+  .fonts select {
+    background-color: var(--paper);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    font: inherit;
+    padding: 0.375rem 0.5rem;
+
+    &:focus-visible {
+      outline: 3px solid var(--ember);
+      outline-offset: 2px;
+    }
+  }
+
+  .scheme {
+    grid-auto-flow: column;
+    justify-content: start;
+
+    label {
+      align-items: center;
+      display: flex;
+      gap: 0.375rem;
+    }
+
+    input {
+      accent-color: var(--ember);
+    }
+  }
+
+  /*
+    The kit on its own paper, in the scheme picked, with the theme set on it
+    by the script. Its own properties win over the page's, which the site
+    retheming its examples sets on :root.
+  */
+  .preview {
+    align-items: start;
+    background-color: var(--slab-styled-paper);
+    border: 3px solid var(--ink);
+    color: var(--slab-styled-ink);
+    color-scheme: light;
+    display: grid;
+    gap: 1.5rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    padding: 1.5rem;
+
+    &[data-scheme='dark'] {
+      color-scheme: dark;
+    }
+
+    .stack {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .contrast ul {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+
+    li {
+      font-size: 0.9375rem;
+    }
+
+    strong {
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .fails {
+      color: var(--ember-deep);
+    }
+  }
+
+  .output {
+    display: grid;
+    gap: 0.5rem;
+
+    pre {
+      background-color: var(--paper);
+      border: 2px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      margin: 0;
+      overflow-x: auto;
+      padding: 1rem;
+    }
+  }
+
+  .output-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+</style>

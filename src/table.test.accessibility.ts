@@ -507,7 +507,14 @@ test(
 
     await page.keyboard.press('Shift+Tab');
 
-    await scroller.evaluate((element) => {
+    await scroller.evaluate(async (element) => {
+      // WebKit scrolls what's focused into view after its next layout rather
+      // than as it's focused, which would scroll back to it. So that's waited
+      // for first.
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+
       element.scrollTop = 15_000;
     });
 

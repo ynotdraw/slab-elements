@@ -96,17 +96,19 @@ Focus moves to the menu while it's open, and its `aria-activedescendant` points 
 
 A Menu inside a Menu, with a Menu Item as its anchor, is a submenu. It's one of its parent's Menu Items, so the arrow keys and typeahead land on it, and it opens beside it rather than below. Enter, Space, a click and the Right arrow open it at its first Menu Item, and so does resting the pointer on its Menu Item for a moment. Left and Escape close it and return focus to its parent, and the pointer moving off to another of its parent's Menu Items closes it after the same moment. Clicking a Menu Item in a submenu closes every Menu it's in, as does Tab. In a right-to-left page, Left and Right swap.
 
-The popover is placed beside the anchor with CSS anchor positioning, the way Popover's is. `placement` picks the side and nothing else.
+The popover is placed beside the anchor with CSS anchor positioning, the way Popover's is. `placement` picks the side, `align` how it lines up with the anchor, and `offset` how much farther away it sits. A submenu ignores all three.
 
 Style it through its parts and `:state(open)`, and each Menu Item through the states Menu Item sets.
 
 #### Attributes
 
-| Name               | Type                                     | Default    | Description                                                                                                                            |
-| ------------------ | ---------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` (required) | `string`                                 |            | Names the menu.                                                                                                                        |
-| `open`             | `boolean`                                | `false`    | Whether it's open. Set it to open or close it.                                                                                         |
-| `placement`        | `'bottom' \| 'left' \| 'right' \| 'top'` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't. A submenu ignores it and opens beside its Menu Item. |
+| Name               | Type             | Default    | Description                                                                                                                                                                                                                     |
+| ------------------ | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` (required) | `string`         |            | Names the menu.                                                                                                                                                                                                                 |
+| `open`             | `boolean`        | `false`    | Whether it's open. Set it to open or close it.                                                                                                                                                                                  |
+| `placement`        | `PopupPlacement` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't. A submenu ignores it and opens beside its Menu Item.                                                                                          |
+| `align`            | `PopupAlign`     | `'center'` | How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top. |
+| `offset`           | `number`         | `0`        | How many pixels farther from its anchor it sits, on top of any margin on `::part(popover)`.                                                                                                                                     |
 
 #### Properties
 
