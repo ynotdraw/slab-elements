@@ -53,6 +53,6 @@ Style it through its part.
 
 #### CSS parts
 
-| Name   | Description |
-| ------ | ----------- |
-| `time` |             |
+| Name   | Description                                             |
+| ------ | ------------------------------------------------------- |
+| `time` | The time, its text how long ago or from now the date is |

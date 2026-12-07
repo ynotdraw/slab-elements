@@ -56,7 +56,7 @@ const longestTimeout = 2 ** 31 - 1;
  * @attr {Date|string} [datetime] - The date, as `new Date()` reads it, such as "2026-12-07T14:30:00Z". The property also takes a `Date`.
  * @attr {Intl.RelativeTimeFormatOptions} [format-options] - Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest `lang`, using these options, such as `{ style: 'short' }`. The attribute is the options as JSON. `numeric` is "auto" when unset, so it's "yesterday" rather than "1 day ago".
  *
- * @csspart time
+ * @csspart time - The time, its text how long ago or from now the date is
  */
 export default class RelativeTime extends LitElement {
   /**
@@ -100,7 +100,9 @@ export default class RelativeTime extends LitElement {
     const date = toDate(this.dateTime ?? '');
 
     if (!isValidDate(date)) {
-      return html`<time part="time"></time>`;
+      return html`<time part="time"
+        ><!-- The time, its text how long ago or from now the date is --></time
+      >`;
     }
 
     const difference = date.getTime() - Date.now();
@@ -115,7 +117,9 @@ export default class RelativeTime extends LitElement {
     // is always found.
     /* v8 ignore next 3 */
     if (!found) {
-      return html`<time part="time"></time>`;
+      return html`<time part="time"
+        ><!-- The time, its text how long ago or from now the date is --></time
+      >`;
     }
 
     const [unit, size] = found;
@@ -123,10 +127,13 @@ export default class RelativeTime extends LitElement {
     this.#next = { below: units[index - 1], difference, size };
 
     return html`<time datetime=${date.toISOString()} part="time"
-      >${new Intl.RelativeTimeFormat(localeOf(this), {
-        numeric: 'auto',
-        ...this.formatOptions,
-      }).format(Math.round(difference / size), unit)}</time
+      ><!-- The time, its text how long ago or from now the date is -->${new Intl.RelativeTimeFormat(
+        localeOf(this),
+        {
+          numeric: 'auto',
+          ...this.formatOptions,
+        },
+      ).format(Math.round(difference / size), unit)}</time
     >`;
   }
 

@@ -14143,7 +14143,8 @@
           "name": "FormatBytes",
           "cssParts": [
             {
-              "name": "data"
+              "name": "data",
+              "description": "The data, its text the formatted size"
             }
           ],
           "members": [
@@ -14279,7 +14280,8 @@
           "name": "FormatDate",
           "cssParts": [
             {
-              "name": "time"
+              "name": "time",
+              "description": "The time, its text the formatted date"
             }
           ],
           "members": [
@@ -14372,7 +14374,8 @@
           "name": "FormatNumber",
           "cssParts": [
             {
-              "name": "data"
+              "name": "data",
+              "description": "The data, its text the formatted number"
             }
           ],
           "members": [
@@ -22436,7 +22439,8 @@
           "name": "RelativeTime",
           "cssParts": [
             {
-              "name": "time"
+              "name": "time",
+              "description": "The time, its text how long ago or from now the date is"
             }
           ],
           "members": [

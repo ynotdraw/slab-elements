@@ -19,7 +19,7 @@ import slab from './library/version.js';
  * @attr {Intl.NumberFormatOptions} [format-options] - Formats the value with `Intl.NumberFormat`, in the language of the nearest `lang`, using these options, such as `{ style: 'currency', currency: 'USD' }`. The attribute is the options as JSON. A percent's value is a fraction, so 0.12 is "12%".
  * @attr {number} [value=0] - The number.
  *
- * @csspart data
+ * @csspart data - The data, its text the formatted number
  */
 export default class FormatNumber extends LitElement {
   /**
@@ -44,13 +44,16 @@ export default class FormatNumber extends LitElement {
   override render() {
     // `type: Number` makes "" 0 and text NaN, which isn't a number to show.
     if (Number.isNaN(this.value)) {
-      return html`<data part="data"></data>`;
+      return html`<data part="data"
+        ><!-- The data, its text the formatted number --></data
+      >`;
     }
 
     return html`<data part="data" value=${this.value}
-      >${new Intl.NumberFormat(localeOf(this), this.formatOptions).format(
-        this.value,
-      )}</data
+      ><!-- The data, its text the formatted number -->${new Intl.NumberFormat(
+        localeOf(this),
+        this.formatOptions,
+      ).format(this.value)}</data
     >`;
   }
 }

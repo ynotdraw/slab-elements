@@ -28,7 +28,7 @@ import slab from './library/version.js';
  * @attr {Date|string} [datetime] - The date, as `new Date()` reads it, such as "2026-12-07" or "2026-12-07T14:30:00Z". The property also takes a `Date`. A date with no time is that day where the user is. Now when unset.
  * @attr {Intl.DateTimeFormatOptions} [format-options] - Formats the date with `Intl.DateTimeFormat`, in the language of the nearest `lang`, using these options, such as `{ dateStyle: 'long' }`. The attribute is the options as JSON. `Intl`'s defaults, the date alone and numeric, when unset.
  *
- * @csspart time
+ * @csspart time - The time, its text the formatted date
  */
 export default class FormatDate extends LitElement {
   /**
@@ -56,13 +56,16 @@ export default class FormatDate extends LitElement {
     const date = toDate(this.dateTime);
 
     if (!isValidDate(date)) {
-      return html`<time part="time"></time>`;
+      return html`<time part="time"
+        ><!-- The time, its text the formatted date --></time
+      >`;
     }
 
     return html`<time datetime=${date.toISOString()} part="time"
-      >${new Intl.DateTimeFormat(localeOf(this), this.formatOptions).format(
-        date,
-      )}</time
+      ><!-- The time, its text the formatted date -->${new Intl.DateTimeFormat(
+        localeOf(this),
+        this.formatOptions,
+      ).format(date)}</time
     >`;
   }
 }

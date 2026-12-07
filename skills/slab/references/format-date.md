@@ -54,6 +54,6 @@ Style it through its part.
 
 #### CSS parts
 
-| Name   | Description |
-| ------ | ----------- |
-| `time` |             |
+| Name   | Description                           |
+| ------ | ------------------------------------- |
+| `time` | The time, its text the formatted date |

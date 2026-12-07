@@ -50,6 +50,6 @@ Style it through its part.
 
 #### CSS parts
 
-| Name   | Description |
-| ------ | ----------- |
-| `data` |             |
+| Name   | Description                             |
+| ------ | --------------------------------------- |
+| `data` | The data, its text the formatted number |

@@ -30,7 +30,7 @@ const units = {
  * @attr {'long'|'narrow'|'short'} [unit-display='short'] - How the unit is written: "MB" when short, "megabytes" when long, and "MB" or "M", depending on the language, when narrow.
  * @attr {number} [value=0] - The number of bytes or bits.
  *
- * @csspart data
+ * @csspart data - The data, its text the formatted size
  */
 export default class FormatBytes extends LitElement {
   /**
@@ -67,10 +67,14 @@ export default class FormatBytes extends LitElement {
 
   override render() {
     if (Number.isNaN(this.value)) {
-      return html`<data part="data"></data>`;
+      return html`<data part="data"
+        ><!-- The data, its text the formatted size --></data
+      >`;
     }
 
-    return html`<data part="data" value=${this.value}>${this.#format()}</data>`;
+    return html`<data part="data" value=${this.value}
+      ><!-- The data, its text the formatted size -->${this.#format()}</data
+    >`;
   }
 
   #format() {
