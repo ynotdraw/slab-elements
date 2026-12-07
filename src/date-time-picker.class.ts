@@ -8,6 +8,11 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import popupPosition, {
+  type PopupAlign,
+  type PopupPlacement,
+} from './library/popup-position.js';
 import Calendar from './calendar.class.js';
 import DateTimeField from './date-time-field.class.js';
 import afterReflection from './library/after-reflection.js';
@@ -72,12 +77,17 @@ function timeOf(dateTime: string) {
  * `open` reflects whether the picker is open, and setting it opens or closes
  * the picker, as `showPicker()` and `hidePicker()` do.
  *
+ * The calendar opens below the field, lined up with its start edge, and flips
+ * above it when there isn't room. `placement`, `align` and `offset` change
+ * the side, the alignment and the distance.
+ *
  * Style the field through Date Time Field's parts and states, the button
  * through `::part(button)` and `:host([open])`, the popover through
  * `::part(popover)`, the time input through `::part(time)`, and the Calendar
  * through its own parts, which are exported with the same names.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
+ * @attr {PopupAlign} [align='start'] - How the calendar lines up with the field: by their start edges, their centers, or their end edges. "start" is the left in a left-to-right page and the right in a right-to-left one.
  * @attr {HTMLInputElement['autocomplete']} [autocomplete] - What the browser may fill it with, as a native input's `autocomplete` says.
  * @attr {string} [button-label] - The button's text and so its accessible name. "Choose date and time" in English when unset.
  * @attr {string} [calendar] - The calendar system the Calendar's months and years are in, such as "hebrew" or "persian", as `Intl` names them. Its language's own when unset, as on Calendar. The value is a Gregorian date whatever it is.
@@ -88,7 +98,9 @@ function timeOf(dateTime: string) {
  * @attr {string} [min] - The earliest date and time allowed, as "yyyy-mm-ddThh:mm". Also where `step` counts from.
  * @attr {number} [months=1] - How many months the Calendar shows side by side.
  * @attr {string} [name=''] - The name its value is submitted under, as a native control's `name`.
+ * @attr {number} [offset=0] - How many pixels farther from the field the calendar sits, on top of any margin on `::part(popover)`.
  * @attr {boolean} [open=false] - Whether the picker is open, however it got there or went away. Setting it opens or closes the picker.
+ * @attr {Extract<PopupPlacement, 'bottom'|'top'>} [placement='bottom'] - The side of the field the calendar opens on, when there's room. It flips when there isn't.
  * @attr {boolean} [readonly=false] - Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted.
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {string} [step] - In seconds, or "any". 60 when unset, so there's no seconds to fill in. Counted from `min` when there is one.
@@ -223,6 +235,28 @@ export default class DateTimePicker extends DateTimeField {
   open = false;
 
   /**
+   * The side of the field the calendar opens on, when there's room. It flips
+   * when there isn't.
+   */
+  @property({ reflect: true, useDefault: true })
+  placement: Extract<PopupPlacement, 'bottom' | 'top'> = 'bottom';
+
+  /**
+   * How the calendar lines up with the field: by their start edges, their
+   * centers, or their end edges. "start" is the left in a left-to-right page
+   * and the right in a right-to-left one.
+   */
+  @property({ reflect: true, useDefault: true })
+  align: PopupAlign = 'start';
+
+  /**
+   * How many pixels farther from the field the calendar sits, on top of any
+   * margin on `::part(popover)`.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  offset = 0;
+
+  /**
    * The time input's label, and so its accessible name. "Time" in English
    * when unset.
    */
@@ -281,6 +315,7 @@ export default class DateTimePicker extends DateTimeField {
         data-test="popover"
         id="popover"
         part="popover"
+        style=${styleMap(popupPosition(this))}
         .popover=${'auto'}
         role="dialog"
         @beforetoggle=${this.#onPopoverBeforeToggle}

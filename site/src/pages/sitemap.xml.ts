@@ -49,6 +49,7 @@ export const GET: APIRoute = async ({ site }) => {
     ['', ['site/src/pages/index.astro']],
     ['get-started/', guide('get-started')],
     ['upgrade/', guide('upgrade')],
+    ['starter-kit/', guide('starter-kit')],
     ['animation/', guide('animation')],
     ['testing/', guide('testing')],
     ['accessibility/', guide('accessibility')],

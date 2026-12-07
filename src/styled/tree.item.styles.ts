@@ -56,6 +56,31 @@ export default css`
     text-decoration: line-through;
   }
 
+  /* While it's dragged, and where it would land: a rule above or below, or a
+  ring round the one it would go inside. */
+  :host(:state(grabbed)) [part~='label'] {
+    opacity: 0.5;
+  }
+
+  :host(:state(drop-before)) [part~='label'] {
+    box-shadow: inset 0 2px 0 var(--ember);
+  }
+
+  :host(:state(drop-after)) [part~='label'] {
+    box-shadow: inset 0 -2px 0 var(--ember);
+  }
+
+  :host(:state(drop-inside)) [part~='label'] {
+    outline: 2px solid var(--ember);
+    outline-offset: -2px;
+  }
+
+  [part~='loading'] {
+    color: var(--ash);
+    font-style: italic;
+    padding: 0.375rem 0.75rem 0.375rem 1.6875rem;
+  }
+
   [part~='group'] {
     border-inline-start: 2px solid var(--chalk);
     margin-inline-start: 1.125rem;

@@ -6,6 +6,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import { type Rendering } from './library/virtualizer.js';
 import styles from './tree.item.styles.js';
@@ -25,22 +26,34 @@ import styles from './tree.item.styles.js';
  * `:state(expanded)`, `:state(parent)` when it has children, and
  * `:state(selected)` itself.
  *
+ * @attr {boolean} [busy=false] - Its children are loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows where its children go.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
+ * @attr {boolean} [expandable=false] - Shows it as having children before it has any, so it can be expanded and its children loaded then. Listen for "toggle".
  * @attr {boolean} [expanded=false] - Whether its children are shown, when it has any.
  * @attr {string} [label] - Names the Tree Item in place of its text, and is what typeahead matches against.
  * @attr {boolean} [selected=false] - Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`.
  *
  * @slot {Element | string} - The label, plus anything else a design puts in a Tree Item
  * @slot {TreeItem} [item] - Its children. A nested Tree Item puts itself here.
+ * @slot {Element | string} [loading] - Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.
  *
  * @csspart group - Its children
  * @csspart label - The label
+ * @csspart loading - Around the `loading` slot, where its children go, while it's `busy`
  *
  * @cssstate active - While it's the active one, which the keyboard moves through while focus stays on its container.
+ * @cssstate busy - While it's `busy`, loading its children.
  * @cssstate disabled - While it's disabled.
+ * @cssstate drop-after - While a Tree Item is dragged over it and would be dropped after it.
+ * @cssstate drop-before - While a Tree Item is dragged over it and would be dropped before it.
+ * @cssstate drop-inside - While a Tree Item is dragged over it and would be dropped inside it, as its last child.
  * @cssstate expanded - While it's expanded, showing its children.
- * @cssstate parent - While it has child items.
+ * @cssstate grabbed - While it's dragged.
+ * @cssstate parent - While it has child items, or is `expandable`.
  * @cssstate selected - While it's selected.
+ *
+ * @fires {Event} move - When the user moves it, by dragging it or with the keyboard, in a `reorderable` Tree. It's already where it was moved to, so its `parentElement` and its place among its siblings are where it is now.
+ * @fires {ToggleEvent} toggle - When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Tree hears it. Load the children of one that's `expandable` here.
  *
  * @readonly
  * @prop {TreeItem[]} items - Its children.
@@ -49,8 +62,22 @@ import styles from './tree.item.styles.js';
  * @prop {string} text - What the user reads as the Tree Item's name: its label, or its own text when it has no label.
  */
 export default class TreeItem extends LitElement {
+  /**
+   * Its children are loading. A screenreader waits until it's unset, as
+   * `aria-busy` says, and the `loading` slot shows where its children go.
+   */
+  @property({ reflect: true, type: Boolean })
+  busy = false;
+
   @property({ reflect: true, type: Boolean })
   disabled = false;
+
+  /**
+   * Shows it as having children before it has any, so it can be expanded and
+   * its children loaded then. Listen for "toggle".
+   */
+  @property({ reflect: true, type: Boolean })
+  expandable = false;
 
   /**
    * Whether its children are shown, when it has any.
@@ -93,7 +120,8 @@ export default class TreeItem extends LitElement {
    */
   get text(): string {
     // Its own text rather than `textContent`, which would include its
-    // children's. Not its comments', such as the markers a template leaves.
+    // children's. Not its comments', such as the markers a template leaves,
+    // or what's in its other slots, such as `loading`.
     const text =
       typeof this.label === 'string'
         ? this.label
@@ -101,6 +129,7 @@ export default class TreeItem extends LitElement {
             .filter(
               (node) =>
                 !(node instanceof TreeItem) &&
+                !(node instanceof Element && node.slot) &&
                 node.nodeType !== Node.COMMENT_NODE,
             )
             .map(({ textContent }) => textContent)
@@ -117,9 +146,15 @@ export default class TreeItem extends LitElement {
     // only read attributes, which would leave the ARIA untested.
     this.setAttribute('role', 'treeitem');
 
-    // Set here so the consumer doesn't have to.
+    // Set here so the consumer doesn't have to. Taken away again when it's
+    // moved out to the top of its Tree, where it goes in the default slot.
     if (this.parentElement instanceof TreeItem && !this.slot) {
       this.slot = 'item';
+    } else if (
+      !(this.parentElement instanceof TreeItem) &&
+      this.slot === 'item'
+    ) {
+      this.removeAttribute('slot');
     }
   }
 
@@ -128,6 +163,24 @@ export default class TreeItem extends LitElement {
     // definition loads after its Tree's upgrades in place, and an upgrade
     // isn't a change to the Tree's child list.
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
+  }
+
+  // Private because it's only meant for its Tree. Whether it can be expanded:
+  // whether it has children or is `expandable`.
+  get privateIsParent(): boolean {
+    return this.expandable || this.items.length > 0;
+  }
+
+  // Private because it's only meant for its Tree, which dispatches it once it's
+  // moved the Tree Item, so it's the event's target.
+  privateDispatchMove() {
+    this.dispatchEvent(new Event('move', { bubbles: true, composed: true }));
+  }
+
+  // Private because it's only meant for its Tree, which finds where a dragged
+  // Tree Item is over from the labels of the others.
+  get privateLabel(): HTMLElement | null {
+    return this.renderRoot.querySelector('[part~="label"]');
   }
 
   // Private because it's only meant for its Tree, which keeps a Tree Item laid
@@ -140,6 +193,19 @@ export default class TreeItem extends LitElement {
   // keeps one active Tree Item at a time for a Tree.
   privateSetActive(isActive: boolean) {
     this.#setState('active', isActive);
+  }
+
+  // Private because it's only meant to be called by its Tree while it's
+  // `reorderable`. Where a dragged Tree Item would go if it were dropped now.
+  privateSetDropTarget(position: 'after' | 'before' | 'inside' | null) {
+    this.#setState('drop-after', position === 'after');
+    this.#setState('drop-before', position === 'before');
+    this.#setState('drop-inside', position === 'inside');
+  }
+
+  // Private for the same reason. Whether it's being dragged.
+  privateSetGrabbed(isGrabbed: boolean) {
+    this.#setState('grabbed', isGrabbed);
   }
 
   // Private because it's only meant to be called by its Tree while it's
@@ -197,6 +263,16 @@ export default class TreeItem extends LitElement {
             @type {TreeItem}
           -->
         </slot>
+
+        ${when(
+          this.busy,
+          () =>
+            html`<div aria-hidden="true" part="loading">
+              <slot name="loading">
+                <!-- @type {Element | string} -->
+              </slot>
+            </div>`,
+        )}
       </div>`;
   }
 
@@ -222,8 +298,30 @@ export default class TreeItem extends LitElement {
       );
     }
 
+    if (changes.has('busy')) {
+      this.setAttribute('aria-busy', this.busy ? 'true' : 'false');
+      this.#setState('busy', this.busy);
+    }
+
+    if (changes.has('expandable')) {
+      this.#updateExpanded();
+    }
+
     if (changes.has('expanded')) {
       this.#updateExpanded();
+
+      // As a native `<details>` does, though not as it's first rendered.
+      // Bubbles, as Slab's events do, so its Tree hears it.
+      if (changes.get('expanded') !== undefined) {
+        this.dispatchEvent(
+          new ToggleEvent('toggle', {
+            bubbles: true,
+            composed: true,
+            newState: this.expanded ? 'open' : 'closed',
+            oldState: this.expanded ? 'closed' : 'open',
+          }),
+        );
+      }
 
       // Its Tree moves the active Tree Item off a child that's been hidden.
       this.dispatchEvent(
@@ -274,10 +372,10 @@ export default class TreeItem extends LitElement {
     }
   }
 
-  // Only a Tree Item with children is expandable, so only it has
-  // `aria-expanded`.
+  // Only a Tree Item with children, or that's `expandable`, is expandable,
+  // so only it has `aria-expanded`.
   #updateExpanded() {
-    const isParent = this.items.length > 0;
+    const isParent = this.privateIsParent;
 
     if (isParent) {
       this.setAttribute('aria-expanded', this.expanded ? 'true' : 'false');

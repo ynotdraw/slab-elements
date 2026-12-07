@@ -43,7 +43,7 @@ export function tokensCss(): string {
  * a range input's thumb. Those are only reachable from inside the shadow root,
  * not through `::part()`, so the CSS can't be written from outside.
  */
-const reachesIntoNative = (css: string) =>
+export const reachesIntoNative = (css: string): boolean =>
   /::part\([^)]*\)[^{,]*::-(?:moz|webkit)-(?!details-marker)/.test(css);
 
 /**

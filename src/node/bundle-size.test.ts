@@ -16,7 +16,10 @@ const budget = {
 
   // Every element together, sharing what they share. About 89 KB for 79
   // elements when this was written, so a new element may need it raised.
-  total: 100_000,
+  // Raised to 105 KB when the format helpers left about 100 KB and popup
+  // `align` and `offset` added about half a kilobyte across nine elements.
+  // Raised to 110 KB when Autocomplete took it to about 107 KB.
+  total: 110_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);

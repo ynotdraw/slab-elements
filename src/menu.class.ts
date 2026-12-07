@@ -8,6 +8,11 @@ import {
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import popupPosition, {
+  type PopupAlign,
+  type PopupPlacement,
+} from './library/popup-position.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import assertSlot from './library/assert-slot.js';
@@ -60,14 +65,18 @@ function triggerOf(menu: Element): MenuItem | undefined {
  * Right swap.
  *
  * The popover is placed beside the anchor with CSS anchor positioning, the way
- * Popover's is. `placement` picks the side and nothing else.
+ * Popover's is. `placement` picks the side, `align` how it lines up with the
+ * anchor, and `offset` how much farther away it sits. A submenu ignores all
+ * three.
  *
  * Style it through its parts and `:state(open)`, and each Menu Item through
  * the states Menu Item sets.
  *
  * @attr {string} label - Names the menu.
+ * @attr {PopupAlign} [align='center'] - How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top.
+ * @attr {number} [offset=0] - How many pixels farther from its anchor it sits, on top of any margin on `::part(popover)`.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
- * @attr {'bottom'|'left'|'right'|'top'} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't. A submenu ignores it and opens beside its Menu Item.
+ * @attr {PopupPlacement} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't. A submenu ignores it and opens beside its Menu Item.
  *
  * @slot {MenuItem | MenuGroup | Menu}
  * @slot {Element} anchor - What opens the menu, usually a `<button>`, or a Menu Item for a submenu
@@ -107,7 +116,23 @@ export default class Menu extends LitElement {
    * there isn't. A submenu ignores it and opens beside its Menu Item.
    */
   @property({ reflect: true, useDefault: true })
-  placement: 'bottom' | 'left' | 'right' | 'top' = 'bottom';
+  placement: PopupPlacement = 'bottom';
+
+  /**
+   * How it lines up with its anchor: by their start edges, their centers, or
+   * their end edges. Above or below its anchor, "start" is the left in a
+   * left-to-right page and the right in a right-to-left one. Beside it, it's
+   * the top.
+   */
+  @property({ reflect: true, useDefault: true })
+  align: PopupAlign = 'center';
+
+  /**
+   * How many pixels farther from its anchor it sits, on top of any margin on
+   * `::part(popover)`.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  offset = 0;
 
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
@@ -175,6 +200,7 @@ export default class Menu extends LitElement {
       <div
         data-test="popover"
         part="popover"
+        style=${styleMap(this.#isSubmenu ? {} : popupPosition(this))}
         popover="auto"
         @beforetoggle=${this.#onPopoverBeforeToggle}
         @toggle=${this.#onPopoverToggle}
@@ -270,6 +296,8 @@ export default class Menu extends LitElement {
 
   #isOpenOnAnchorPointerDown = false;
 
+  #isSubmenu = false;
+
   // Focus is on the menu while it's open, so it's what points at the active
   // Menu Item.
   #items = new ItemsController(this, {
@@ -327,7 +355,16 @@ export default class Menu extends LitElement {
   #onAnchorSlotChange = () => {
     this.#anchor?.setAttribute('aria-haspopup', 'menu');
     this.#anchor?.setAttribute('aria-expanded', String(this.open));
-    this.#setState('submenu', this.#parentMenu !== undefined);
+    const isSubmenu = this.#parentMenu !== undefined;
+
+    this.#setState('submenu', isSubmenu);
+
+    // A submenu ignores `placement`, `align` and `offset`, so its own
+    // position in `styles` isn't overridden by theirs.
+    if (isSubmenu !== this.#isSubmenu) {
+      this.#isSubmenu = isSubmenu;
+      this.requestUpdate();
+    }
   };
 
   // it never gets a click.
