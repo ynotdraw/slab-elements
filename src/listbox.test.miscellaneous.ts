@@ -993,3 +993,170 @@ test(
     ).toBe(200);
   },
 );
+
+test(
+  'dispatches "loadmore" as the end of its Options nears the view',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-listbox::part(listbox) {
+              block-size: 5rem;
+              overflow: auto;
+            }
+
+            slab-option {
+              block-size: 2rem;
+              display: block;
+            }
+          </style>
+
+          <slab-listbox label="Label">
+            ${Array.from(
+              { length: 20 },
+              (_, index) => html`<slab-option>${index}</slab-option>`,
+            )}
+          </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+    const listbox = page.getByRole('listbox');
+
+    await expect(host).not.toDispatchEvents(
+      () => listbox.evaluate((element) => element.scrollBy(0, 64)),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () =>
+        listbox.evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        }),
+      [{ bubbles: true, composed: true, type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'asks for more again once it is no longer busy and the end is still in view',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label" busy>
+          <slab-option>One</slab-option>
+        </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'multiple', true),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'busy', false),
+      [{ type: 'loadmore' }],
+    );
+
+    // Nothing more was loaded, so it isn't asked for again.
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'multiple', false),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'does not ask for more while disabled',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label" busy disabled>
+          <slab-option>One</slab-option>
+        </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'busy', false),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'disabled', false),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'asks for more again when it is put back in the page',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label">
+          <slab-option>One</slab-option>
+        </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+
+    await expect(host).toDispatchEvents(
+      () =>
+        host.evaluate((element) => {
+          const parent = element.parentElement;
+
+          element.remove();
+          parent?.append(element);
+        }),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'shows its loading slot and is busy while busy',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label" busy>
+          <slab-option>One</slab-option>
+          <span slot="loading">Loading</span>
+        </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+    const loading = page.getByText('Loading');
+
+    await expect(loading).toBeVisible();
+
+    await expect(page.getByRole('listbox')).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(true);
+
+    await setProperty(host, 'busy', false);
+
+    await expect(loading).toBeHidden();
+
+    await expect(page.getByRole('listbox')).toHaveAttribute(
+      'aria-busy',
+      'false',
+    );
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(false);
+  },
+);

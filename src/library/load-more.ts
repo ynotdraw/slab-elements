@@ -1,0 +1,141 @@
+import {
+  html,
+  type ReactiveController,
+  type ReactiveControllerHost,
+} from 'lit';
+import { ref } from 'lit/directives/ref.js';
+import { styleMap, type StyleInfo } from 'lit/directives/style-map.js';
+
+export interface LoadMoreConfig {
+  /**
+   * Whether more can be asked for now: not while it's busy loading, and not
+   * while the user can't use it.
+   */
+  canLoad: () => boolean;
+
+  /**
+   * Styles for what's at the end of the list, such as a Table's, which lays it
+   * out as a caption so it's below the rows.
+   */
+  endStyles?: StyleInfo;
+
+  /**
+   * The element that scrolls the list, when it's always the one, such as a
+   * Combobox's popover. Without it, whatever clips the list or scrolls it, up
+   * to the viewport, is what the end has to come into view of.
+   */
+  root?: () => Element | undefined;
+
+  /**
+   * Asks for more. The host dispatches "loadmore" from here, so the analyzer
+   * finds it in the host's own module.
+   */
+  onLoadMore: () => void;
+}
+
+/**
+ * Asks for more items when the end of a list nears the user's view, for a
+ * Listbox, Combobox or Table that loads its items as they're scrolled to.
+ *
+ * It watches an element at the end of the list, which `render()` renders,
+ * with an `IntersectionObserver` that has no root, so it sees the end come
+ * into view whatever scrolls: the list's own scroller, a container around it,
+ * or the page. That element reaches back over the last stretch of the list,
+ * so more is asked for a little before the user gets to the end.
+ *
+ * It asks each time the end comes into view while `canLoad()`, and each time
+ * `canLoad()` turns true while the end is in view, as when loading finishes
+ * and what loaded didn't fill the view. A host that's asked and loads nothing,
+ * because there's nothing more, isn't asked again until the end leaves the
+ * view and comes back.
+ */
+export default class LoadMoreController implements ReactiveController {
+  hostUpdated() {
+    this.#check();
+  }
+
+  /**
+   * The end of the list: the watcher, then `content`, such as the "loading"
+   * slot. Hidden from the accessibility tree, since a listbox or a table may
+   * hold only its own roles, and the host's `aria-busy` says it's loading.
+   *
+   * Its functional styles are inline, set through the CSSOM so a Content
+   * Security Policy allows them, rather than in a stylesheet whose selectors
+   * consumers couldn't write. The watcher reaches back over the last stretch
+   * of the list, so more is asked for a little before the user gets to the
+   * end, and it takes no room and can't be clicked.
+   */
+  render(content: unknown) {
+    return html`<div
+      aria-hidden="true"
+      style=${styleMap({ position: 'relative', ...this.#config.endStyles })}
+    >
+      <div
+        data-test="load-more"
+        style=${styleMap({
+          'block-size': '8rem',
+          'inset-block-end': '0',
+          'inset-inline': '0',
+          'pointer-events': 'none',
+          position: 'absolute',
+          visibility: 'hidden',
+        })}
+        ${ref(this.#onWatcher)}
+      ></div>
+      ${content}
+    </div>`;
+  }
+
+  constructor(host: ReactiveControllerHost, config: LoadMoreConfig) {
+    this.#config = config;
+    host.addController(this);
+  }
+
+  #config: LoadMoreConfig;
+
+  #isInView = false;
+
+  #observer?: IntersectionObserver;
+
+  #wasReady = false;
+
+  // Called with the watcher when it's rendered or its host is connected again,
+  // and with nothing when its host is disconnected, when what was in view no
+  #onIntersection = (entries: IntersectionObserverEntry[]) => {
+    // The latest is what's true now, when more than one queued up.
+    for (const entry of entries) {
+      this.#isInView = entry.isIntersecting;
+    }
+
+    this.#check();
+  };
+
+  // longer is.
+  #onWatcher = (watcher?: Element) => {
+    this.#observer?.disconnect();
+    this.#isInView = false;
+    this.#wasReady = false;
+
+    if (watcher) {
+      this.#observer = new IntersectionObserver(this.#onIntersection, {
+        root: this.#config.root?.() ?? null,
+      });
+
+      this.#observer.observe(watcher);
+    }
+  };
+
+  // Asks once it's ready, where it wasn't before: the end is in view and more
+  // can be asked for.
+  #check() {
+    const isReady = this.#isInView && this.#config.canLoad();
+
+    if (isReady && !this.#wasReady) {
+      // After the update rather than during it, so a "loadmore" listener that
+      // sets `busy` doesn't update the host while it's updating.
+      queueMicrotask(this.#config.onLoadMore);
+    }
+
+    this.#wasReady = isReady;
+  }
+}

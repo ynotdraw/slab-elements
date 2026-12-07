@@ -91,6 +91,10 @@ As in a Table, rows are selected with their check boxes when the Data Grid is `s
 
 As in a Table, `virtual` lays out only the body rows in or near view, for a Data Grid with thousands. The arrow keys, Page Up and Page Down, and Control or Command with Home and End move to any row, and the Data Grid scrolls to it and renders it first. The row with the cell Tab comes back to stays in the accessibility tree when it's scrolled away from, so Tab still reaches the Data Grid. Give it a block size, since it scrolls. See [Table](/components/table/#long-tables) for the rest.
 
+## Loading more
+
+To load rows as they're scrolled to, listen for "loadmore" and set `busy` while you load, as on [Table](/components/table/#loading-more).
+
 ## Keyboard
 
 | Key                               | What it does                                                                                                                                       |

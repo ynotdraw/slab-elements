@@ -3336,6 +3336,10 @@
               "description": "The Options, in a popover beside the input"
             },
             {
+              "name": "loading",
+              "description": "Around the `loading` slot, at the end while it's `busy`"
+            },
+            {
               "name": "description",
               "description": "Text about the Combobox, and its validity message when it has one"
             },
@@ -3357,6 +3361,13 @@
               "name": "",
               "type": {
                 "text": "Option | OptionGroup"
+              }
+            },
+            {
+              "name": "loading",
+              "description": "Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+              "type": {
+                "text": "Element | string"
               }
             },
             {
@@ -3413,6 +3424,17 @@
               "description": "Lets the value be text that matches no Option.",
               "attribute": "allow-custom",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true,
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
               "kind": "field",
@@ -3621,6 +3643,15 @@
             },
             {
               "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the user has typed to filter the Options, which `filter` is given.\nEmpty once what's typed has been settled into a value, as when an Option\nis chosen or focus leaves.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "options",
               "type": {
                 "text": "Option[]"
@@ -3825,7 +3856,7 @@
                   "text": "void"
                 }
               },
-              "description": "Opens the listbox, unless there's nothing in it to choose: while it's\ndisabled, or when no Option matches what's typed."
+              "description": "Opens the listbox, unless there's nothing in it to choose: while it's\ndisabled, or when no Option matches what's typed and it isn't `busy`."
             },
             {
               "kind": "method",
@@ -3907,6 +3938,20 @@
               "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
             },
             {
+              "name": "loadmore",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more."
+            },
+            {
+              "name": "search",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user types, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it."
+            },
+            {
               "name": "beforetoggle",
               "type": {
                 "text": "ToggleEvent"
@@ -3932,6 +3977,15 @@
               "default": "false",
               "description": "Lets the value be text that matches no Option.",
               "fieldName": "allowCustom"
+            },
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
               "name": "disabled",
@@ -4041,6 +4095,10 @@
             }
           ],
           "cssStates": [
+            {
+              "description": "While it's `busy`, loading more.",
+              "name": "busy"
+            },
             {
               "description": "While it's disabled.",
               "name": "disabled"
@@ -5188,6 +5246,21 @@
             },
             {
               "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              },
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -5352,6 +5425,17 @@
                 "name": "Table",
                 "module": "src/table.class.ts"
               }
+            },
+            {
+              "name": "loading",
+              "description": "Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
             }
           ],
           "cssParts": [
@@ -5370,9 +5454,30 @@
                 "name": "Table",
                 "module": "src/table.class.ts"
               }
+            },
+            {
+              "name": "loading",
+              "description": "Around the `loading` slot, at the end while it's `busy`",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
             }
           ],
           "attributes": [
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              },
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
+            },
             {
               "name": "multiple",
               "type": {
@@ -5448,6 +5553,27 @@
                 "module": "src/table.class.ts"
               },
               "description": "When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it."
+            },
+            {
+              "name": "loadmore",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              },
+              "description": "When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more."
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's `busy`, loading more.",
+              "name": "busy",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
             }
           ]
         }
@@ -14810,6 +14936,10 @@
               "description": "The Options"
             },
             {
+              "name": "loading",
+              "description": "Around the `loading` slot, at the end while it's `busy`"
+            },
+            {
               "name": "description",
               "description": "Text about the Listbox, and its validity message when it has one"
             },
@@ -14823,6 +14953,13 @@
               "name": "",
               "type": {
                 "text": "Option | OptionGroup"
+              }
+            },
+            {
+              "name": "loading",
+              "description": "Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+              "type": {
+                "text": "Element | string"
               }
             },
             {
@@ -14859,6 +14996,17 @@
               "attribute": "label",
               "reflects": true,
               "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true,
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
               "kind": "field",
@@ -15211,6 +15359,13 @@
                 "text": "Event"
               },
               "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
+            },
+            {
+              "name": "loadmore",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more."
             }
           ],
           "attributes": [
@@ -15222,6 +15377,15 @@
               "fieldName": "label",
               "required": true,
               "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
               "name": "disabled",
@@ -15296,6 +15460,10 @@
             }
           ],
           "cssStates": [
+            {
+              "description": "While it's `busy`, loading more.",
+              "name": "busy"
+            },
             {
               "description": "While it's disabled.",
               "name": "disabled"
@@ -25912,6 +26080,10 @@
             {
               "name": "table",
               "description": "Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all."
+            },
+            {
+              "name": "loading",
+              "description": "Around the `loading` slot, at the end while it's `busy`"
             }
           ],
           "slots": [
@@ -25921,9 +26093,27 @@
               "type": {
                 "text": "TableBody | TableFoot | TableHead"
               }
+            },
+            {
+              "name": "loading",
+              "description": "Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+              "type": {
+                "text": "Element | string"
+              }
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true,
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
+            },
             {
               "kind": "field",
               "name": "multiple",
@@ -26040,9 +26230,25 @@
                 "text": "Event"
               },
               "description": "When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it."
+            },
+            {
+              "name": "loadmore",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more."
             }
           ],
           "attributes": [
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
+            },
             {
               "name": "multiple",
               "type": {
@@ -26085,6 +26291,12 @@
               "default": "false",
               "description": "Lays out only the body rows in or near view, for a Table with thousands.\nThe Table scrolls, so give it a block size. Rows are taken to be the same\nheight as each other.",
               "fieldName": "virtual"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's `busy`, loading more.",
+              "name": "busy"
             }
           ],
           "superclass": {

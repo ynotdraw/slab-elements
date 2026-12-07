@@ -431,3 +431,21 @@ test(
     await expect(page).toBeAccessible('slab-combobox');
   },
 );
+
+test(
+  'is accessible while busy',
+  { tag: '@accessibility' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label" busy>
+          <slab-option>One</slab-option>
+          <span slot="loading">Loading</span>
+        </slab-combobox>`,
+    );
+
+    await setProperty(page.locator('slab-combobox'), 'open', true);
+
+    await expect(page).toBeAccessible('slab-combobox');
+  },
+);

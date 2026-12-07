@@ -9,11 +9,13 @@ type Kind = 'cssParts' | 'cssStates' | 'events' | 'members' | 'slots';
 // property name, and an attribute takes its property's description.
 const shared: Record<Kind, Descriptions> = {
   cssParts: {
+    loading: "Around the `loading` slot, at the end while it's `busy`",
     'validity-message':
       'The validity message, which says why the value is invalid',
     input: 'The input',
   },
   cssStates: {
+    busy: "While it's `busy`, loading more.",
     active:
       "While it's the active one, which the keyboard moves through while focus stays on its container.",
     checked: "While it's checked.",
@@ -35,12 +37,15 @@ const shared: Record<Kind, Descriptions> = {
       "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.",
     input:
       "As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.",
+    loadmore:
+      "When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.",
     invalid:
       "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is.",
     toggle:
       "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.",
   },
   members: {
+    busy: "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set.",
     autocomplete:
       "What the browser may fill it with, as a native input's `autocomplete` says.",
     checkValidity:
@@ -111,6 +116,8 @@ const shared: Record<Kind, Descriptions> = {
       "Whether its validity is checked when its form submits. It isn't while it's disabled or read-only.",
   },
   slots: {
+    loading:
+      "Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
     description:
       "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
     'validity-message':
@@ -175,6 +182,10 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssStates: {
       empty:
         'While no option matches what the user typed, for a "no results" message of your own.',
+    },
+    events: {
+      search:
+        "As the user types, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it.",
     },
     members: {
       defaultValue:

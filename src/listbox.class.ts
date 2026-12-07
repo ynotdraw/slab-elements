@@ -25,6 +25,7 @@ import afterReflection from './library/after-reflection.js';
 import OptionsController from './library/options-controller.js';
 import browserValidationMessage from './library/browser-validation-message.js';
 import Virtualizer from './library/virtualizer.js';
+import LoadMoreController from './library/load-more.js';
 
 /**
  * A list of Options to select one or more from, with no visual styles.
@@ -53,11 +54,19 @@ import Virtualizer from './library/virtualizer.js';
  * to the first or last and moves there, and Control or Command with A selects
  * every Option, or none when all of them already are.
  *
- * Style it through its parts and through `:state(disabled)`, `:state(error)`,
- * and `:state(required)`, and each Option through `:state(active)`,
- * `:state(disabled)`, and `:state(selected)`.
+ * To load Options as they're scrolled to, add more when it dispatches
+ * "loadmore", which it does as the end of its Options nears the user's view,
+ * and set `busy` while you load them. While it's busy, screenreaders are told
+ * so, what's in the `loading` slot shows at the end, and it doesn't ask again.
+ * When there's nothing more, add nothing and leave `busy` unset. It asks again
+ * only once the end is scrolled away from and back to.
+ *
+ * Style it through its parts and through `:state(busy)`, `:state(disabled)`,
+ * `:state(error)`, and `:state(required)`, and each Option through
+ * `:state(active)`, `:state(disabled)`, and `:state(selected)`.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
+ * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
@@ -69,13 +78,16 @@ import Virtualizer from './library/virtualizer.js';
  *
  * @slot {Option | OptionGroup}
  * @slot {Element | string} [description] - Text that describes it, such as a hint or what the validity message means. It's its accessible description.
+ * @slot {Element | string} [loading] - Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.
  * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
  *
  * @csspart description - Text about the Listbox, and its validity message when it has one
  * @csspart label - The label
  * @csspart listbox - The Options
+ * @csspart loading - Around the `loading` slot, at the end while it's `busy`
  * @csspart validity-message - The validity message, which says why the value is invalid
  *
+ * @cssstate busy - While it's `busy`, loading more.
  * @cssstate disabled - While it's disabled.
  * @cssstate error - While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.
  * @cssstate required - While it's required, for styles such as an asterisk.
@@ -83,6 +95,7 @@ import Virtualizer from './library/virtualizer.js';
  * @fires {Event} change - When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.
  * @fires {Event} input - As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.
  * @fires {Event} invalid - When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is.
+ * @fires {Event} loadmore - When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.
  *
  * @prop {Option | null} activeOption - The Option the user is on, which Space, Enter and typeahead act from. It's pointed at rather than focused, so focus stays where it is.
  * @prop {string} defaultValue - The value it selects when none of its Options has `selected`, and goes back to when its form resets. It's the `value` attribute, so setting it sets the attribute, and `value` with it.
@@ -139,6 +152,9 @@ export default class Listbox extends LitElement {
   @property({ reflect: true })
   @required
   label?: string;
+
+  @property({ reflect: true, type: Boolean })
+  busy = false;
 
   @property({ reflect: true, type: Boolean })
   disabled = false;
@@ -333,6 +349,7 @@ export default class Listbox extends LitElement {
       </span>
 
       <div
+        aria-busy=${this.busy ? 'true' : 'false'}
         aria-describedby="description"
         aria-disabled=${this.#isDisabled ? 'true' : 'false'}
         aria-invalid=${this.#isShowValidationFeedback ? 'true' : 'false'}
@@ -357,6 +374,17 @@ export default class Listbox extends LitElement {
         </slot>
 
         ${this.#renderSpacer(this.#spacerAfterElementRef)}
+        ${this.#loadMore.render(
+          when(
+            this.busy,
+            () =>
+              html`<div part="loading">
+                <slot name="loading">
+                  <!-- @type {Element | string} -->
+                </slot>
+              </div>`,
+          ),
+        )}
       </div>
 
       <div id="description" part="description">
@@ -449,6 +477,7 @@ export default class Listbox extends LitElement {
       this.#updateFormValue();
     }
 
+    this.#setState('busy', this.busy);
     this.#setState('error', this.#isShowValidationFeedback);
 
     // Last, so it measures what's been rendered.
@@ -545,6 +574,15 @@ export default class Listbox extends LitElement {
   #invalidEvent?: Event;
 
   #listboxElementRef = createRef<HTMLDivElement>();
+
+  #loadMore = new LoadMoreController(this, {
+    canLoad: () => !this.busy && !this.#isDisabled,
+    onLoadMore: () => {
+      this.dispatchEvent(
+        new Event('loadmore', { bubbles: true, composed: true }),
+      );
+    },
+  });
 
   #options = new OptionsController(this, {
     activeDescendantElement: () => this.#listboxElementRef.value,

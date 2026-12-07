@@ -1224,3 +1224,188 @@ test(
       .toStrictEqual(['One', 'Two']);
   },
 );
+
+test(
+  'tells screenreaders how many Options are left once it is no longer busy',
+  { tag: '@keyboard' },
+  async ({ render, page, setProperty }) => {
+    await page.clock.install();
+
+    await render(
+      () =>
+        html`<slab-combobox label="Label" busy>
+          <slab-option>Apple</slab-option>
+          <slab-option>Banana</slab-option>
+        </slab-combobox>`,
+    );
+
+    // A stand-in for `ariaNotify()`, since not every browser has one, and a
+    // real one can't be listened to.
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(Element.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    const host = page.locator('slab-combobox');
+
+    await page.getByRole('combobox').pressSequentially('ap');
+
+    // Longer than typing has to pause for.
+    await page.clock.runFor(1000);
+    expect(await announcements()).toStrictEqual([]);
+
+    // What loaded while it was busy.
+    await host.evaluate((element) => {
+      const option = document.createElement('slab-option');
+      option.textContent = 'Apricot';
+      element.append(option);
+    });
+
+    await setProperty(host, 'busy', false);
+    await expect.poll(announcements).toStrictEqual(['2 results']);
+
+    // Only once.
+    await setProperty(host, 'busy', true);
+    await setProperty(host, 'busy', false);
+    await page.clock.runFor(1000);
+    expect(await announcements()).toStrictEqual(['2 results']);
+  },
+);
+
+test(
+  'stays open while busy with no Options matching what is typed',
+  { tag: '@keyboard' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label" busy>
+          <slab-option>Apple</slab-option>
+          <span slot="loading">Loading</span>
+        </slab-combobox>`,
+    );
+
+    const host = page.locator('slab-combobox');
+
+    await page.getByRole('combobox').pressSequentially('z');
+
+    await expect(page.getByText('Loading')).toBeVisible();
+    await expect(host).toHaveJSProperty('open', true);
+
+    await setProperty(host, 'busy', false);
+
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);
+
+test(
+  'dispatches "search" as the user types, with what is typed as its `query`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label">
+          <slab-option>Apple</slab-option>
+          <slab-option>Banana</slab-option>
+        </slab-combobox>`,
+    );
+
+    const host = page.locator('slab-combobox');
+    const combobox = page.getByRole('combobox');
+
+    await expect(host).toHaveJSProperty('query', '');
+
+    await expect(host).toDispatchEvents(
+      () => combobox.pressSequentially('ba'),
+      [
+        { bubbles: true, composed: true, type: 'search' },
+        { bubbles: true, composed: true, type: 'search' },
+      ],
+    );
+
+    await expect(host).toHaveJSProperty('query', 'ba');
+
+    // Settled into a value, there's nothing typed to search for.
+    await expect(host).not.toDispatchEvents(async () => {
+      await combobox.press('ArrowDown');
+      await combobox.press('Enter');
+    }, [{ type: 'search' }]);
+
+    await expect(host).toHaveJSProperty('value', 'Banana');
+    await expect(host).toHaveJSProperty('query', '');
+  },
+);
+
+test(
+  'shows the Options a "search" listener loads, while busy and after',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label">
+          <slab-option>Placeholder</slab-option>
+          <span slot="loading">Loading</span>
+        </slab-combobox>`,
+    );
+
+    const host = page.locator('slab-combobox');
+
+    // A stand-in for a server, which answers each search with Options of its
+    // own once the test says so.
+    await host.evaluate((element) => {
+      const combobox = element as HTMLElement & {
+        busy: boolean;
+        filter: () => boolean;
+        query: string;
+      };
+
+      combobox.filter = () => true;
+
+      combobox.addEventListener('search', () => {
+        combobox.busy = true;
+
+        Object.assign(globalThis, {
+          respond() {
+            const option = document.createElement('slab-option');
+            option.textContent = `${combobox.query} from the server`;
+
+            combobox.replaceChildren(
+              option,
+              ...combobox.querySelectorAll('[slot]'),
+            );
+
+            combobox.busy = false;
+          },
+        });
+      });
+    });
+
+    await page.getByRole('combobox').pressSequentially('zz');
+
+    await expect(page.getByText('Loading')).toBeVisible();
+    await expect(host).toHaveJSProperty('open', true);
+
+    await page.evaluate(() =>
+      (globalThis as unknown as { respond: () => void }).respond(),
+    );
+
+    await expect(
+      page.getByRole('option', { name: 'zz from the server' }),
+    ).toBeVisible();
+
+    await expect(page.getByText('Loading')).toBeHidden();
+  },
+);

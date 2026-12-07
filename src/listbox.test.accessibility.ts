@@ -36,6 +36,30 @@ test(
   },
 );
 
+test(
+  'is accessible while busy',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-listbox label="Label" busy>
+          <slab-option>One</slab-option>
+          <span slot="loading">Loading</span>
+        </slab-listbox>
+      `,
+    );
+
+    await expect(page).toBeAccessible('slab-listbox');
+
+    // The loading slot is left out, since a listbox holds only Options.
+    await expect(page.locator('slab-listbox')).toMatchAriaSnapshot(`
+      - text: Label
+      - listbox "Label":
+        - option "One"
+    `);
+  },
+);
+
 test('has a listbox', { tag: '@accessibility' }, async ({ render, page }) => {
   await render(
     () =>

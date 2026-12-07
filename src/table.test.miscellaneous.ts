@@ -1028,3 +1028,164 @@ test(
     await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '1');
   },
 );
+
+test(
+  'dispatches "loadmore" as its end nears the view',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table-row {
+              block-size: 10rem;
+            }
+          </style>
+
+          <slab-table aria-label="Pours">
+            <slab-table-body>
+              ${Array.from(
+                { length: 20 },
+                (_, index) =>
+                  html`<slab-table-row>
+                    <slab-table-cell>${index}</slab-table-cell>
+                  </slab-table-row>`,
+              )}
+            </slab-table-body>
+          </slab-table>`,
+    );
+
+    const host = page.locator('slab-table');
+
+    await expect(host).not.toDispatchEvents(
+      () => page.evaluate(() => window.scrollBy(0, 160)),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () =>
+        page.evaluate(() =>
+          window.scrollTo(0, document.documentElement.scrollHeight),
+        ),
+      [{ bubbles: true, composed: true, type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'shows its loading slot below its rows while busy, and asks for more after',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" busy>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+          <span slot="loading">Loading</span>
+        </slab-table>`,
+    );
+
+    const host = page.locator('slab-table');
+    const loading = page.getByText('Loading');
+
+    await expect(loading).toBeVisible();
+    await expect(host).toHaveAttribute('aria-busy', 'true');
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(true);
+
+    // Below the rows.
+    const rowBottom = await page
+      .getByRole('row')
+      .evaluate((element) => element.getBoundingClientRect().bottom);
+
+    const loadingTop = await loading.evaluate(
+      (element) => element.getBoundingClientRect().top,
+    );
+
+    expect(loadingTop).toBeGreaterThanOrEqual(rowBottom);
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'busy', false),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(loading).toBeHidden();
+    await expect(host).not.toHaveAttribute('aria-busy');
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(false);
+  },
+);
+
+test(
+  'leaves an aria-busy of your own until it is busy',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" aria-busy="true">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const host = page.locator('slab-table');
+
+    await setProperty(host, 'multiple', true);
+    await expect(host).toHaveAttribute('aria-busy', 'true');
+  },
+);
+
+test(
+  'dispatches "loadmore" as its end nears the view while virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table {
+              block-size: 200px;
+            }
+
+            slab-table-row {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-table aria-label="Pours" virtual>
+            <slab-table-body>
+              ${Array.from({ length: 1000 }, (_, index) => {
+                return html`<slab-table-row>
+                  <slab-table-cell>Pour ${index}</slab-table-cell>
+                </slab-table-row>`;
+              })}
+            </slab-table-body>
+            <span slot="loading">Loading</span>
+          </slab-table>`,
+    );
+
+    const host = page.locator('slab-table');
+    const scroller = page.locator('[part="scroller"]');
+
+    await expect(host).not.toDispatchEvents(
+      () => scroller.evaluate((element) => element.scrollBy(0, 2000)),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () =>
+        scroller.evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        }),
+      [{ type: 'loadmore' }],
+    );
+  },
+);

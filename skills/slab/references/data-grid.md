@@ -71,6 +71,10 @@ As in a Table, rows are selected with their check boxes when the Data Grid is `s
 
 As in a Table, `virtual` lays out only the body rows in or near view, for a Data Grid with thousands. The arrow keys, Page Up and Page Down, and Control or Command with Home and End move to any row, and the Data Grid scrolls to it and renders it first. The row with the cell Tab comes back to stays in the accessibility tree when it's scrolled away from, so Tab still reaches the Data Grid. Give it a block size, since it scrolls. See [Table](table.md#long-tables) for the rest.
 
+## Loading more
+
+To load rows as they're scrolled to, listen for "loadmore" and set `busy` while you load, as on [Table](table.md#loading-more).
+
 ## Keyboard
 
 | Key                               | What it does                                                                                                                                       |
@@ -112,6 +116,7 @@ With `virtual`, as in a Table, only the body rows in or near view are laid out. 
 
 | Name               | Type      | Default | Description                                                                                                                                                              |
 | ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.        |
 | `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.             |
 | `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
 | `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
@@ -135,22 +140,31 @@ With `virtual`, as in a Table, only the body rows in or near view are laid out. 
 
 #### Events
 
-| Name     | Type    | Description                                                                                                                      |
-| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `change` | `Event` | When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it. |
+| Name       | Type    | Description                                                                                                                                              |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `change`   | `Event` | When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.                         |
+| `loadmore` | `Event` | When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more. |
 
 #### Slots
 
-| Name      | Type                                  | Description                   |
-| --------- | ------------------------------------- | ----------------------------- |
-| (default) | `TableBody \| TableFoot \| TableHead` | The Table Head, Body and Foot |
+| Name      | Type                                  | Description                                                                                                                                        |
+| --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (default) | `TableBody \| TableFoot \| TableHead` | The Table Head, Body and Foot                                                                                                                      |
+| `loading` | `Element \| string`                   | Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading. |
 
 #### CSS parts
 
 | Name       | Description                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `loading`  | Around the `loading` slot, at the end while it's `busy`                                                                                                |
 | `scroller` | What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.                                                                |
 | `table`    | Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all. |
+
+#### CSS states
+
+| Name           | Description                      |
+| -------------- | -------------------------------- |
+| `:state(busy)` | While it's `busy`, loading more. |
 
 ### `<slab-table-head>`
 

@@ -977,3 +977,101 @@ test(
     await expect(page.getByRole('listbox')).toBeHidden();
   },
 );
+
+test(
+  'dispatches "loadmore" while open as the end of its Options nears the view',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-combobox::part(listbox) {
+              block-size: 5rem;
+            }
+
+            slab-option {
+              block-size: 2rem;
+              display: block;
+            }
+          </style>
+
+          <slab-combobox label="Label">
+            ${Array.from(
+              { length: 20 },
+              (_, index) => html`<slab-option>${index}</slab-option>`,
+            )}
+          </slab-combobox>`,
+    );
+
+    const host = page.locator('slab-combobox');
+    const listbox = page.getByRole('listbox');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'open', true),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () =>
+        listbox.evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        }),
+      [{ bubbles: true, composed: true, type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'asks for more only while it is open and not busy',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label" busy>
+          <slab-option>One</slab-option>
+          <span slot="loading">Loading</span>
+        </slab-combobox>`,
+    );
+
+    const host = page.locator('slab-combobox');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'busy', false),
+      [{ type: 'loadmore' }],
+    );
+
+    await setProperty(host, 'busy', true);
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'open', true),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(page.getByText('Loading')).toBeVisible();
+
+    await expect(page.getByRole('listbox')).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(true);
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'busy', false),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(page.getByText('Loading')).toBeHidden();
+
+    await expect(page.getByRole('listbox')).toHaveAttribute(
+      'aria-busy',
+      'false',
+    );
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(false);
+  },
+);

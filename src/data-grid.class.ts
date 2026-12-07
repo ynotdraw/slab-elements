@@ -86,6 +86,7 @@ interface Position {
  * out. The keys move to any row, rendering it first, and the row with the Tab
  * stop stays in the accessibility tree once it's scrolled away from.
  *
+ * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
@@ -93,11 +94,16 @@ interface Position {
  * @attr {boolean} [virtual=false] - Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other.
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
+ * @slot {Element | string} [loading] - Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.
  *
+ * @csspart loading - Around the `loading` slot, at the end while it's `busy`
  * @csspart scroller - What scrolls while the Table's virtual, filling it. It isn't laid out at all otherwise.
  * @csspart table - Its Head, Body and Foot, laid out as a table while the Table's virtual. The Table itself is laid out as one otherwise, and this isn't laid out at all.
  *
+ * @cssstate busy - While it's `busy`, loading more.
+ *
  * @fires {Event} change - When the user checks or unchecks a row's check box, or the head row's. Setting a row's `selected` from code doesn't dispatch it.
+ * @fires {Event} loadmore - When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.
  *
  * @readonly
  * @prop {TableColumnHeader[]} columnHeaders - Its Column Headers, in order.

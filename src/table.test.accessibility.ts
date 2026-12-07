@@ -529,3 +529,31 @@ test(
     await expect(row).toBeHidden();
   },
 );
+
+test(
+  'is accessible while busy',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" busy>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+          <span slot="loading">Loading</span>
+        </slab-table>`,
+    );
+
+    await expect(page).toBeAccessible('slab-table');
+
+    // The loading slot is left out, since a table holds only rows.
+    await expect(page.locator('slab-table')).toMatchAriaSnapshot(`
+      - table "Pours":
+        - rowgroup:
+          - row "Driveway":
+            - cell "Driveway"
+    `);
+  },
+);

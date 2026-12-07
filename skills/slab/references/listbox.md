@@ -64,6 +64,39 @@ Give `::part(listbox)` a block size so it scrolls. Options are taken to be the s
 </slab-listbox>
 ```
 
+## Loading more
+
+To load Options as they're scrolled to, listen for "loadmore". Listbox dispatches it as the end of its Options nears the user's view, whether the Listbox scrolls or the page does. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset, and it won't be dispatched again until the end is scrolled away from and back to.
+
+The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Listbox through `:state(busy)`. It works with `virtual` too.
+
+```html
+<slab-listbox label="City">
+  <slab-option>Aachen</slab-option>
+  <span slot="loading">Loading…</span>
+</slab-listbox>
+
+<script type="module">
+  const listbox = document.querySelector('slab-listbox');
+
+  listbox.addEventListener('loadmore', async () => {
+    listbox.busy = true;
+
+    const cities = await fetchCities({ after: listbox.options.length });
+
+    listbox.append(
+      ...cities.map((city) => {
+        const option = document.createElement('slab-option');
+        option.textContent = city;
+        return option;
+      }),
+    );
+
+    listbox.busy = false;
+  });
+</script>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                              |
@@ -94,13 +127,16 @@ Focus stays on the listbox, and the active Option is pointed at with `aria-activ
 
 The arrow keys, Home and End move the active Option, stopping at each end and skipping disabled Options. Typing moves it to the next Option whose label starts with what was typed. Space, Enter, and a click select it, or toggle it when `multiple` is set. Then, as in the APG's multi-select listbox, Shift with an arrow key moves and toggles, Shift with Space selects every Option from the one last selected to the active one, Control or Command with Shift and Home or End selects every Option from the active one to the first or last and moves there, and Control or Command with A selects every Option, or none when all of them already are.
 
-Style it through its parts and through `:state(disabled)`, `:state(error)`, and `:state(required)`, and each Option through `:state(active)`, `:state(disabled)`, and `:state(selected)`.
+To load Options as they're scrolled to, add more when it dispatches "loadmore", which it does as the end of its Options nears the user's view, and set `busy` while you load them. While it's busy, screenreaders are told so, what's in the `loading` slot shows at the end, and it doesn't ask again. When there's nothing more, add nothing and leave `busy` unset. It asks again only once the end is scrolled away from and back to.
+
+Style it through its parts and through `:state(busy)`, `:state(disabled)`, `:state(error)`, and `:state(required)`, and each Option through `:state(active)`, `:state(disabled)`, and `:state(selected)`.
 
 #### Attributes
 
 | Name               | Type      | Default | Description                                                                                                                                                                                                                                                                                                                |
 | ------------------ | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label` (required) | `string`  |         | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
+| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.                                                                                                                                                          |
 | `disabled`         | `boolean` | `false` | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
 | `hide-label`       | `boolean` | `false` | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
 | `multiple`         | `boolean` | `false` | Lets more than one be selected at a time.                                                                                                                                                                                                                                                                                  |
@@ -138,17 +174,19 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, and 
 
 #### Events
 
-| Name      | Type    | Description                                                                                                                                                                             |
-| --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `input`   | `Event` | As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.                                                                                    |
-| `change`  | `Event` | When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.                                                                                  |
-| `invalid` | `Event` | When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is. |
+| Name       | Type    | Description                                                                                                                                                                             |
+| ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input`    | `Event` | As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.                                                                                    |
+| `change`   | `Event` | When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.                                                                                  |
+| `invalid`  | `Event` | When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is. |
+| `loadmore` | `Event` | When the end of it nears the user's view, while it isn't `busy`, for loading more. Set `busy` while you load, and add nothing when there's nothing more.                                |
 
 #### Slots
 
 | Name               | Type                    | Description                                                                                                                                                                                                                                                 |
 | ------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | (default)          | `Option \| OptionGroup` |                                                                                                                                                                                                                                                             |
+| `loading`          | `Element \| string`     | Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.                                                                                                          |
 | `description`      | `Element \| string`     | Text that describes it, such as a hint or what the validity message means. It's its accessible description.                                                                                                                                                 |
 | `validity-message` | `Element \| string`     | Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s. |
 
@@ -159,12 +197,14 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, and 
 | `description`      | Text about the Listbox, and its validity message when it has one |
 | `label`            | The label                                                        |
 | `listbox`          | The Options                                                      |
+| `loading`          | Around the `loading` slot, at the end while it's `busy`          |
 | `validity-message` | The validity message, which says why the value is invalid        |
 
 #### CSS states
 
 | Name               | Description                                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `:state(busy)`     | While it's `busy`, loading more.                                                                                          |
 | `:state(disabled)` | While it's disabled.                                                                                                      |
 | `:state(error)`    | While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted. |
 | `:state(required)` | While it's required, for styles such as an asterisk.                                                                      |
