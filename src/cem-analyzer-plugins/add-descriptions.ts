@@ -651,9 +651,33 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     members: { selectedItem: 'The first selected Tree Item, or `null`.' },
   },
   'slab-tree-item': {
+    cssParts: {
+      loading:
+        "Around the `loading` slot, where its children go, while it's `busy`",
+    },
     cssStates: {
+      busy: "While it's `busy`, loading its children.",
+      'drop-after':
+        'While a Tree Item is dragged over it and would be dropped after it.',
+      'drop-before':
+        'While a Tree Item is dragged over it and would be dropped before it.',
+      'drop-inside':
+        'While a Tree Item is dragged over it and would be dropped inside it, as its last child.',
       expanded: "While it's expanded, showing its children.",
-      parent: 'While it has child items.',
+      grabbed: "While it's dragged.",
+      parent: 'While it has child items, or is `expandable`.',
+    },
+    events: {
+      move: "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Tree. It's already where it was moved to, so its `parentElement` and its place among its siblings are where it is now.",
+      toggle:
+        "When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Tree hears it. Load the children of one that's `expandable` here.",
+    },
+    members: {
+      busy: "Its children are loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows where its children go.",
+    },
+    slots: {
+      loading:
+        "Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
     },
   },
 };

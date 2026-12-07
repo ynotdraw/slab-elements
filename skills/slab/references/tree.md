@@ -27,6 +27,81 @@ import 'slab-elements/tree.item.js';
 </slab-tree>
 ```
 
+## Moving Tree Items
+
+Set `reorderable` and the user can move Tree Items, as in the example above. Drag one by its label and drop it on another: on the top quarter of its label to go before it, on the bottom quarter to go after it, and on the middle to go inside it, as its last child. A Tree Item can't go inside itself, its own children or a disabled one. Escape puts a dragged Tree Item back. Touch doesn't drag, so a tree can still be scrolled by touch, and every move can be made with the keyboard.
+
+With the keyboard, hold Control or Command and Shift, and press Up or Down to move the active Tree Item past its sibling, Right to move it into the sibling above it, and Left to move it out of its parent, after it. Left and Right are swapped when text runs right to left. Moving into a collapsed Tree Item expands it, so the moved one can still be seen. The tree is described with these keys while it's `reorderable`, from `instructions-label`, and screenreaders hear where a Tree Item lands, such as "Roof moved to position 1 of 2 in Framing", from `movedLabel`, which takes its label, its parent's label or `null` at the top, its position from 1 and the number of its siblings.
+
+Tree moves the Tree Item in the DOM itself, and the Tree Item dispatches "move", which bubbles. Read where it is now from its `parentElement` and its place among its siblings. In a framework that renders the tree from data, update the data on "move" and key each Tree Item, so the framework's tree and the DOM agree.
+
+While a Tree Item is dragged, it has `:state(grabbed)`, and the one it would land by has `:state(drop-before)`, `:state(drop-after)` or `:state(drop-inside)`, for showing where.
+
+```html
+<slab-tree label="Files" reorderable>
+  <slab-tree-item expanded>
+    src
+    <slab-tree-item>index.ts</slab-tree-item>
+  </slab-tree-item>
+  <slab-tree-item>README.md</slab-tree-item>
+</slab-tree>
+
+<script type="module">
+  document.querySelector('slab-tree').addEventListener('move', (event) => {
+    const item = event.target;
+    const parent = item.parentElement;
+
+    save({ id: item.id, parent: parent.id, index: parent.items.indexOf(item) });
+  });
+</script>
+```
+
+## Loading children
+
+To load a Tree Item's children when it's expanded, make it `expandable`. It's shown as having children before it has any, so it has `aria-expanded` and `:state(parent)`, and the keys and clicks expand it. Each Tree Item dispatches "toggle" as it expands or collapses, a `ToggleEvent` like a native `<details>` element's that bubbles to the Tree. Set `busy` while you load, then add the children and unset it. While it's busy, the Tree Item is `aria-busy`, and what's in its `loading` slot shows where its children go, through `::part(loading)`, hidden from the accessibility tree. When it turns out to have no children, remove `expandable`.
+
+```html
+<slab-tree label="Files">
+  <slab-tree-item id="src" expandable>
+    src
+    <span slot="loading">Loading…</span>
+  </slab-tree-item>
+</slab-tree>
+
+<script type="module">
+  document
+    .querySelector('slab-tree')
+    .addEventListener('toggle', async (event) => {
+      const item = event.target;
+
+      if (
+        event.newState !== 'open' ||
+        !item.expandable ||
+        item.items.length > 0 ||
+        item.busy
+      ) {
+        return;
+      }
+
+      item.busy = true;
+
+      const files = await fetchFiles(item.id);
+
+      item.append(
+        ...files.map((file) => {
+          const child = document.createElement('slab-tree-item');
+          child.textContent = file.name;
+          child.expandable = file.isFolder;
+          return child;
+        }),
+      );
+
+      item.expandable = files.length > 0;
+      item.busy = false;
+    });
+</script>
+```
+
 ## Long trees
 
 For thousands of Tree Items, set `virtual`. Only the Tree Items in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. A Tree Item whose children are in view is laid out without its label, since they're inside it. The Tree Items are still all there, so the keys, typeahead and selection reach every one, and the tree scrolls to whichever becomes active. Each Tree Item that's rendered gets `aria-posinset` and `aria-setsize`, counted among its siblings, so a screenreader still says "4 of 5,000".
@@ -51,15 +126,18 @@ Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be the s
 
 ## Keyboard
 
-| Key          | What it does                                                                   |
-| ------------ | ------------------------------------------------------------------------------ |
-| Up, Down     | Moves through the Tree Items that can be seen, skipping disabled ones.         |
-| Home, End    | Moves to the first or last Tree Item.                                          |
-| Right        | Expands a collapsed Tree Item, or moves to the first child of an expanded one. |
-| Left         | Collapses an expanded Tree Item, or moves to the parent of one that isn't.     |
-| *            | Expands every Tree Item with children at the active one's level.               |
-| A character  | Moves to the next Tree Item whose label starts with what's typed.              |
-| Enter, Space | Selects the active Tree Item, or toggles it when `multiple` is set.            |
+| Key                                        | What it does                                                                       |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Up, Down                                   | Moves through the Tree Items that can be seen, skipping disabled ones.             |
+| Home, End                                  | Moves to the first or last Tree Item.                                              |
+| Right                                      | Expands a collapsed Tree Item, or moves to the first child of an expanded one.     |
+| Left                                       | Collapses an expanded Tree Item, or moves to the parent of one that isn't.         |
+| *                                          | Expands every Tree Item with children, or `expandable`, at the active one's level. |
+| A character                                | Moves to the next Tree Item whose label starts with what's typed.                  |
+| Enter, Space                               | Selects the active Tree Item, or toggles it when `multiple` is set.                |
+| Control or Command with Shift and Up, Down | Moves the active Tree Item past its sibling, when `reorderable`.                   |
+| Control or Command with Shift and Right    | Moves the active Tree Item into the sibling above it, when `reorderable`.          |
+| Control or Command with Shift and Left     | Moves the active Tree Item out of its parent, when `reorderable`.                  |
 
 With `multiple`, Shift with Up or Down moves and toggles, Shift with Space
 selects from the last selected Tree Item to the active one, Control or
@@ -80,23 +158,30 @@ When `multiple` is set, Enter, Space and a click toggle the Tree Item instead, a
 
 With `virtual`, only the Tree Items in or near view are laid out, for a tree with thousands. Give `::part(tree)` a block size so it scrolls. Each rendered Tree Item gets `aria-posinset` and `aria-setsize`, counted among its siblings.
 
+With `reorderable`, the user moves Tree Items. Drag one by its label and drop it before or after another, or on the middle of one to put it inside, as its last child. Or hold Control or Command and Shift and press Up or Down to move the active one among its siblings, Right to move it into the one above it, and Left to move it out of its parent. The Tree Item is moved in the DOM, dispatches "move", and screenreaders are told where it is now, such as "Roof moved to position 1 of 2 in Framing". Change what they're told with `movedLabel`. Touch doesn't drag, so a tree can still be scrolled by touch.
+
+For children that load when their parent is expanded, make the parent `expandable`, load its children on its "toggle", and set its `busy` while they load.
+
 Style it through its part, and each Tree Item through its own parts and states.
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                                                                                               |
-| ------------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` (required) | `string`  |         | Names the tree.                                                                                                                                                                                                                           |
-| `multiple`         | `boolean` | `false` | Lets more than one be selected at a time.                                                                                                                                                                                                 |
-| `virtual`          | `boolean` | `false` | Lays out only the Tree Items in or near view, for a tree with thousands. Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be the same height as each other, and their `::part(group)` to add no height of its own. |
+| Name                 | Type      | Default | Description                                                                                                                                                                                                                               |
+| -------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` (required)   | `string`  |         | Names the tree.                                                                                                                                                                                                                           |
+| `instructions-label` | `string`  |         | Describes the tree to screenreaders while it's `reorderable`, with the keys that move a Tree Item. "To move the active item…" in English when unset.                                                                                      |
+| `multiple`           | `boolean` | `false` | Lets more than one be selected at a time.                                                                                                                                                                                                 |
+| `reorderable`        | `boolean` | `false` | Lets the user move Tree Items, by dragging them or with the keyboard.                                                                                                                                                                     |
+| `virtual`            | `boolean` | `false` | Lays out only the Tree Items in or near view, for a tree with thousands. Give `::part(tree)` a block size so it scrolls. Tree Items are taken to be the same height as each other, and their `::part(group)` to add no height of its own. |
 
 #### Properties
 
-| Name                        | Type               | Description                                         |
-| --------------------------- | ------------------ | --------------------------------------------------- |
-| `items` (read-only)         | `TreeItem[]`       | Every Tree Item, at every depth, in order.          |
-| `selectedItem` (read-only)  | `TreeItem \| null` | The first selected Tree Item, or `null`.            |
-| `selectedItems` (read-only) | `TreeItem[]`       | Every selected Tree Item, at every depth, in order. |
+| Name                        | Type               | Description                                                                                                                                                                                                                        |
+| --------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `movedLabel`                | `Announcement`     | What screenreaders are told when a Tree Item is moved, from its label, its parent's, or `null` at the top, and where it is among its siblings, from 1. "Roof moved to position 1 of 2 in Framing" and so on in English when unset. |
+| `items` (read-only)         | `TreeItem[]`       | Every Tree Item, at every depth, in order.                                                                                                                                                                                         |
+| `selectedItem` (read-only)  | `TreeItem \| null` | The first selected Tree Item, or `null`.                                                                                                                                                                                           |
+| `selectedItems` (read-only) | `TreeItem[]`       | Every selected Tree Item, at every depth, in order.                                                                                                                                                                                |
 
 #### Methods
 
@@ -136,12 +221,14 @@ Its Tree sets `:state(active)`. It sets `:state(disabled)`, `:state(expanded)`, 
 
 #### Attributes
 
-| Name       | Type      | Default | Description                                                                                                                               |
-| ---------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `disabled` | `boolean` | `false` | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.             |
-| `expanded` | `boolean` | `false` | Whether its children are shown, when it has any.                                                                                          |
-| `label`    | `string`  |         | Names the Tree Item in place of its text, and is what typeahead matches against.                                                          |
-| `selected` | `boolean` | `false` | Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`. |
+| Name         | Type      | Default | Description                                                                                                                               |
+| ------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `busy`       | `boolean` | `false` | Its children are loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows where its children go. |
+| `disabled`   | `boolean` | `false` | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.             |
+| `expandable` | `boolean` | `false` | Shows it as having children before it has any, so it can be expanded and its children loaded then. Listen for "toggle".                   |
+| `expanded`   | `boolean` | `false` | Whether its children are shown, when it has any.                                                                                          |
+| `label`      | `string`  |         | Names the Tree Item in place of its text, and is what typeahead matches against.                                                          |
+| `selected`   | `boolean` | `false` | Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`. |
 
 #### Properties
 
@@ -150,26 +237,40 @@ Its Tree sets `:state(active)`. It sets `:state(disabled)`, `:state(expanded)`, 
 | `items` (read-only) | `TreeItem[]` | Its children.                                                                                 |
 | `text` (read-only)  | `string`     | What the user reads as the Tree Item's name: its label, or its own text when it has no label. |
 
+#### Events
+
+| Name     | Type          | Description                                                                                                                                                                                            |
+| -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `move`   | `Event`       | When the user moves it, by dragging it or with the keyboard, in a `reorderable` Tree. It's already where it was moved to, so its `parentElement` and its place among its siblings are where it is now. |
+| `toggle` | `ToggleEvent` | When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Tree hears it. Load the children of one that's `expandable` here.    |
+
 #### Slots
 
-| Name      | Type                | Description                                                |
-| --------- | ------------------- | ---------------------------------------------------------- |
-| (default) | `Element \| string` | The label, plus anything else a design puts in a Tree Item |
-| `item`    | `TreeItem`          | Its children. A nested Tree Item puts itself here.         |
+| Name      | Type                | Description                                                                                                                                                   |
+| --------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (default) | `Element \| string` | The label, plus anything else a design puts in a Tree Item                                                                                                    |
+| `item`    | `TreeItem`          | Its children. A nested Tree Item puts itself here.                                                                                                            |
+| `loading` | `Element \| string` | Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading. |
 
 #### CSS parts
 
-| Name    | Description  |
-| ------- | ------------ |
-| `group` | Its children |
-| `label` | The label    |
+| Name      | Description                                                         |
+| --------- | ------------------------------------------------------------------- |
+| `group`   | Its children                                                        |
+| `label`   | The label                                                           |
+| `loading` | Around the `loading` slot, where its children go, while it's `busy` |
 
 #### CSS states
 
-| Name               | Description                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------- |
-| `:state(active)`   | While it's the active one, which the keyboard moves through while focus stays on its container. |
-| `:state(disabled)` | While it's disabled.                                                                            |
-| `:state(expanded)` | While it's expanded, showing its children.                                                      |
-| `:state(parent)`   | While it has child items.                                                                       |
-| `:state(selected)` | While it's selected.                                                                            |
+| Name                  | Description                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `:state(active)`      | While it's the active one, which the keyboard moves through while focus stays on its container. |
+| `:state(busy)`        | While it's `busy`, loading its children.                                                        |
+| `:state(disabled)`    | While it's disabled.                                                                            |
+| `:state(drop-after)`  | While a Tree Item is dragged over it and would be dropped after it.                             |
+| `:state(drop-before)` | While a Tree Item is dragged over it and would be dropped before it.                            |
+| `:state(drop-inside)` | While a Tree Item is dragged over it and would be dropped inside it, as its last child.         |
+| `:state(expanded)`    | While it's expanded, showing its children.                                                      |
+| `:state(grabbed)`     | While it's dragged.                                                                             |
+| `:state(parent)`      | While it has child items, or is `expandable`.                                                   |
+| `:state(selected)`    | While it's selected.                                                                            |
