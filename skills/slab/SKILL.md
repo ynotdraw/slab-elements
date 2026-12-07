@@ -101,6 +101,7 @@ slab-checkbox:state(checked)::part(checkbox) {
 - Prefer `:state(open)`, `:state(disabled)` and the rest over attribute selectors, since state can change without the attribute.
 - Hold space or hide slotted content until the element is defined with `:not(:defined)`.
 - A closed popup's part is `display: none`, as its native element is. To animate it in and out, put the transitions on the part, the open style under `:state(open)`, and where it opens from in `@starting-style`. Transition `display` and `overlay` with `allow-discrete`, so it stays shown and on top while it closes. [Animate opening and closing](https://slab-elements.dev/animation/) has the recipe for each element.
+- Popups sit beside their anchor through CSS anchor positioning and flip when there's no room. Pick the side with `placement`, line them up with the anchor's start, center or end with `align`, and move them farther away with `offset`, in pixels, on top of any margin on the part. Popover, Menu, Select, Tooltip and Hover Card default to `align="center"`; Combobox and the date pickers to `align="start"`. Don't hand-write `position-area` unless those can't express it.
 - To make a design-system component, subclass the element, set `static styles`, and register it under your own tag. Import the class from its class module, so the `slab-` tag isn't registered too. Slab's functional styles, like a visually hidden label, survive yours:
 
 ```js

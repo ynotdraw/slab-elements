@@ -51,20 +51,22 @@ A hover card is a preview, not the only way to what's in it, so whatever it hold
 
 Give it a `label`, such as "Profile preview", and the card is a group named by it, so Tab into the card says where focus went. Without one, the card's content is read as it is.
 
-It's placed beside its anchor with CSS anchor positioning, as Popover and Tooltip are, and flipped when it would leave the screen. `placement` picks the side and nothing else: the gap, the alignment, and every other visual choice are left to `::part(card)`. Where anchor positioning isn't supported, the card falls back to the browser's centering.
+It's placed beside its anchor with CSS anchor positioning, as Popover and Tooltip are, and flipped when it would leave the screen. `placement` picks the side, `align` how it lines up with the anchor, and `offset` how much farther away it sits. Every visual choice is left to `::part(card)`. Where anchor positioning isn't supported, the card falls back to the browser's centering.
 
 Style it through its `card` part and `:state(open)`.
 
 #### Attributes
 
-| Name          | Type                                     | Default    | Description                                                                        |
-| ------------- | ---------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `close-delay` | `number`                                 | `300`      | How many milliseconds it waits after the pointer and focus leave before it closes. |
-| `disabled`    | `boolean`                                | `false`    | The card doesn't open.                                                             |
-| `label`       | `string`                                 |            | Makes the card a group named by it, announced when focus moves into it.            |
-| `open-delay`  | `number`                                 | `700`      | How many milliseconds the pointer rests on the anchor before it opens.             |
-| `open`        | `boolean`                                | `false`    | Whether it's open. Set it to open or close it.                                     |
-| `placement`   | `'bottom' \| 'left' \| 'right' \| 'top'` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't.  |
+| Name          | Type             | Default    | Description                                                                                                                                                                                                                     |
+| ------------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `close-delay` | `number`         | `300`      | How many milliseconds it waits after the pointer and focus leave before it closes.                                                                                                                                              |
+| `disabled`    | `boolean`        | `false`    | The card doesn't open.                                                                                                                                                                                                          |
+| `label`       | `string`         |            | Makes the card a group named by it, announced when focus moves into it.                                                                                                                                                         |
+| `open-delay`  | `number`         | `700`      | How many milliseconds the pointer rests on the anchor before it opens.                                                                                                                                                          |
+| `open`        | `boolean`        | `false`    | Whether it's open. Set it to open or close it.                                                                                                                                                                                  |
+| `placement`   | `PopupPlacement` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't.                                                                                                                                               |
+| `align`       | `PopupAlign`     | `'center'` | How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top. |
+| `offset`      | `number`         | `0`        | How many pixels farther from its anchor it sits, on top of any margin on `::part(card)`.                                                                                                                                        |
 
 #### Methods
 
