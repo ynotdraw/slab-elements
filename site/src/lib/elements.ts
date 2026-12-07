@@ -264,6 +264,17 @@ export function styledSource(name: string): string {
   return styledSources[`../../../src/styled/${name}`] ?? '';
 }
 
+/**
+ * The files in `src/styled`, like "tabs.tab.ts": each styled element's own,
+ * or with `withStyles` the styles they import and the tokens they share too.
+ */
+export function styledModules(withStyles = false): string[] {
+  return Object.keys(styledSources)
+    .map((path) => path.split('/').at(-1)!)
+    .filter((name) => withStyles || !name.endsWith('.styles.ts'))
+    .toSorted();
+}
+
 /** The module that defines the element, like "tabs.tab" for `slab-tabs-tab`. */
 export function moduleName(tag: string): string {
   return basename(find(tag).path);

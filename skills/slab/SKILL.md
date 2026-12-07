@@ -120,7 +120,7 @@ customElements.define(
 );
 ```
 
-Each component's docs page (linked from its reference) has a styled example, `<slab-styled-*>`, to copy. Those styled tags aren't in the package. Don't import or use them.
+Each component's docs page (linked from its reference) has a styled example, `<slab-styled-*>`, to copy. Those styled tags aren't in the package. Don't import or use them. To start a design from all of them at once, the [starter kit](https://slab-elements.dev/starter-kit/) is a download of every styled example, as Lit subclasses to copy into the project and as plain CSS for the headless tags, themed with `--slab-styled-*` custom properties on `:root`.
 
 ## Frameworks
 

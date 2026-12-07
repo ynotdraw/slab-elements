@@ -449,6 +449,11 @@
     "eyebrow": "Showcase",
     "heading": "Studio"
   },
+  "starter-kit": {
+    "description": "Every styled example on this site, in one download. Theme it with six colors and three fonts, then change whatever you like. It's yours.",
+    "eyebrow": "Kit",
+    "heading": "Starter kit"
+  },
   "testing": {
     "description": "Pick an Option, a Menu Item or a day in your tests in one line, the way a user would, with the testers that ship with Slab.",
     "eyebrow": "Guide",

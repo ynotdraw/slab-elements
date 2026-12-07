@@ -8,6 +8,7 @@ import * as getStarted from '../lib/get-started.ts';
 import * as llms from '../lib/llms.ts';
 import { releases } from '../lib/releases.ts';
 import { showcases } from '../lib/showcases.ts';
+import * as starterKit from '../lib/starter-kit.ts';
 import * as testing from '../lib/testing.ts';
 import * as upgrade from '../lib/upgrade.ts';
 
@@ -115,6 +116,7 @@ export const GET: APIRoute = async () => {
   const guides = [
     { guide: getStarted, path: 'get-started/' },
     { guide: upgrade, path: 'upgrade/' },
+    { guide: starterKit, path: 'starter-kit/' },
     { guide: animation, path: 'animation/' },
     { guide: testing, path: 'testing/' },
     { guide: accessibility, path: 'accessibility/' },
