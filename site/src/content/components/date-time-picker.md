@@ -20,6 +20,117 @@ Picking a day sets the value's date and keeps its time. Changing the time sets t
 
 Like a native datetime-local input, it has no value until it has a date and a time. With no value, a time picked first waits in the time input until a day is picked, and a day picked first takes midnight, which the time input then changes.
 
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+export function Starts() {
+  function onChange(event) {
+    event.target.value; // "2026-12-02T07:30"
+  }
+
+  return (
+    <slab-date-time-picker
+      label="Starts"
+      name="starts"
+      onchange={onChange}
+    ></slab-date-time-picker>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+#onChange(event: Event) {
+  const picker =
+    event.target as HTMLElementTagNameMap['slab-date-time-picker'];
+
+  picker.value; // "2026-12-02T07:30"
+}
+
+render() {
+  return html`
+    <slab-date-time-picker
+      label="Starts"
+      name="starts"
+      @change=${this.#onChange}
+    ></slab-date-time-picker>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+function onChange(event) {
+  event.target.value; // "2026-12-02T07:30"
+}
+</script>
+
+<template>
+  <slab-date-time-picker
+    label="Starts"
+    name="starts"
+    @change="onChange"
+  ></slab-date-time-picker>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  function onchange(event) {
+    event.target.value; // "2026-12-02T07:30"
+  }
+</script>
+
+<slab-date-time-picker
+  label="Starts"
+  name="starts"
+  {onchange}
+></slab-date-time-picker>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onChange(event) {
+  event.target.value; // "2026-12-02T07:30"
+}
+
+<template>
+  <slab-date-time-picker
+    label="Starts"
+    name="starts"
+    {{on "change" onChange}}
+  ></slab-date-time-picker>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
 ```js
 const picker = document.querySelector('slab-date-time-picker');
 
@@ -27,6 +138,10 @@ picker.addEventListener('change', () => {
   picker.value; // "2026-12-02T07:30"
 });
 ```
+
+</slab-tabs-panel>
+
+</slab-tabs>
 
 Opening it focuses the selected day, or else today, kept between the days of `min` and `max`. `open` reflects whether it's open, and `showPicker()` and `hidePicker()` open and close it. Like a native input's, `showPicker()` only works from a user gesture, such as a click, and throws while it's disabled or read-only.
 

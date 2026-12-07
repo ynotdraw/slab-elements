@@ -56,6 +56,212 @@ To search for Options somewhere else, such as on a server, listen for "search". 
 
 A user types faster than a server answers, so check that `query` is still what you searched for before you use an answer.
 
+React:
+
+```jsx
+import { useState } from 'react';
+
+// Every Option matches, since they're already the results.
+const everyOption = () => true;
+
+export function CitySearch() {
+  const [busy, setBusy] = useState(false);
+  const [cities, setCities] = useState([]);
+
+  async function onSearch(event) {
+    const combobox = event.target;
+    const { query } = combobox;
+
+    setBusy(true);
+    const found = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    setCities(found);
+    setBusy(false);
+  }
+
+  return (
+    <slab-combobox
+      busy={busy}
+      filter={everyOption}
+      label="City"
+      onsearch={onSearch}
+    >
+      {cities.map((city) => (
+        <slab-option key={city}>{city}</slab-option>
+      ))}
+      <span slot="loading">Searching…</span>
+    </slab-combobox>
+  );
+}
+```
+
+Lit:
+
+```ts
+@state()
+private busy = false;
+
+@state()
+private cities: string[] = [];
+
+async #onSearch(event: Event) {
+  const combobox = event.target as HTMLElementTagNameMap['slab-combobox'];
+  const { query } = combobox;
+
+  this.busy = true;
+  const cities = await fetchCities({ query });
+
+  // Typed over by now.
+  if (combobox.query !== query) {
+    return;
+  }
+
+  this.cities = cities;
+  this.busy = false;
+}
+
+render() {
+  return html`
+    <slab-combobox
+      label="City"
+      .busy=${this.busy}
+      .filter=${() => true}
+      @search=${this.#onSearch}
+    >
+      ${this.cities.map((city) => html`<slab-option>${city}</slab-option>`)}
+      <span slot="loading">Searching…</span>
+    </slab-combobox>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const busy = ref(false);
+const cities = ref([]);
+
+// Every Option matches, since they're already the results.
+const everyOption = () => true;
+
+async function onSearch(event) {
+  const combobox = event.target;
+  const { query } = combobox;
+
+  busy.value = true;
+  const found = await fetchCities({ query });
+
+  // Typed over by now.
+  if (combobox.query !== query) {
+    return;
+  }
+
+  cities.value = found;
+  busy.value = false;
+}
+</script>
+
+<template>
+  <slab-combobox
+    label="City"
+    :busy="busy"
+    :filter="everyOption"
+    @search="onSearch"
+  >
+    <slab-option v-for="city in cities" :key="city">{{ city }}</slab-option>
+    <span slot="loading">Searching…</span>
+  </slab-combobox>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  let busy = $state(false);
+  let cities = $state([]);
+
+  async function onsearch(event) {
+    const combobox = event.target;
+    const { query } = combobox;
+
+    busy = true;
+    const found = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    cities = found;
+    busy = false;
+  }
+</script>
+
+<slab-combobox label="City" {busy} filter={() => true} {onsearch}>
+  {#each cities as city (city)}
+    <slab-option>{city}</slab-option>
+  {/each}
+  <span slot="loading">Searching…</span>
+</slab-combobox>
+```
+
+Ember:
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+
+export class CitySearch extends Component {
+  @tracked busy = false;
+  @tracked cities = [];
+
+  // Every Option matches, since they're already the results.
+  everyOption = () => true;
+
+  onSearch = async (event) => {
+    const combobox = event.target;
+    const { query } = combobox;
+
+    this.busy = true;
+    const cities = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    this.cities = cities;
+    this.busy = false;
+  };
+
+  <template>
+    <slab-combobox
+      label="City"
+      busy={{this.busy}}
+      filter={{this.everyOption}}
+      {{on "search" this.onSearch}}
+    >
+      {{#each this.cities as |city|}}
+        <slab-option>{{city}}</slab-option>
+      {{/each}}
+      <span slot="loading">Searching…</span>
+    </slab-combobox>
+  </template>
+}
+```
+
+HTML:
+
 ```html
 <slab-combobox label="City">
   <span slot="loading">Searching…</span>
@@ -96,6 +302,146 @@ A user types faster than a server answers, so check that `query` is still what y
 To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset.
 
 While it's busy, the listbox stays open even when no Option matches what's typed, so the `loading` slot shows, and the count of results that screenreaders hear waits until it isn't busy. The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Combobox through `:state(busy)`.
+
+React:
+
+```jsx
+import { useState } from 'react';
+
+export function CityPicker() {
+  const [busy, setBusy] = useState(false);
+  const [cities, setCities] = useState(['Aachen']);
+
+  async function onLoadMore() {
+    setBusy(true);
+    const more = await fetchCities({ after: cities.length });
+    setCities((cities) => [...cities, ...more]);
+    setBusy(false);
+  }
+
+  return (
+    <slab-combobox busy={busy} label="City" onloadmore={onLoadMore}>
+      {cities.map((city) => (
+        <slab-option key={city}>{city}</slab-option>
+      ))}
+      <span slot="loading">Loading…</span>
+    </slab-combobox>
+  );
+}
+```
+
+Lit:
+
+```ts
+@state()
+private busy = false;
+
+@state()
+private cities = ['Aachen'];
+
+async #onLoadMore() {
+  this.busy = true;
+  const more = await fetchCities({ after: this.cities.length });
+  this.cities = [...this.cities, ...more];
+  this.busy = false;
+}
+
+render() {
+  return html`
+    <slab-combobox
+      label="City"
+      .busy=${this.busy}
+      @loadmore=${this.#onLoadMore}
+    >
+      ${this.cities.map((city) => html`<slab-option>${city}</slab-option>`)}
+      <span slot="loading">Loading…</span>
+    </slab-combobox>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const busy = ref(false);
+const cities = ref(['Aachen']);
+
+async function onLoadMore() {
+  busy.value = true;
+  const more = await fetchCities({ after: cities.value.length });
+  cities.value.push(...more);
+  busy.value = false;
+}
+</script>
+
+<template>
+  <slab-combobox label="City" :busy="busy" @loadmore="onLoadMore">
+    <slab-option v-for="city in cities" :key="city">{{ city }}</slab-option>
+    <span slot="loading">Loading…</span>
+  </slab-combobox>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  let busy = $state(false);
+  let cities = $state(['Aachen']);
+
+  async function onloadmore() {
+    busy = true;
+    const more = await fetchCities({ after: cities.length });
+    cities.push(...more);
+    busy = false;
+  }
+</script>
+
+<slab-combobox label="City" {busy} {onloadmore}>
+  {#each cities as city (city)}
+    <slab-option>{city}</slab-option>
+  {/each}
+  <span slot="loading">Loading…</span>
+</slab-combobox>
+```
+
+Ember:
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+
+export class CityPicker extends Component {
+  @tracked busy = false;
+  @tracked cities = ['Aachen'];
+
+  onLoadMore = async () => {
+    this.busy = true;
+    const more = await fetchCities({ after: this.cities.length });
+    this.cities = [...this.cities, ...more];
+    this.busy = false;
+  };
+
+  <template>
+    <slab-combobox
+      label="City"
+      busy={{this.busy}}
+      {{on "loadmore" this.onLoadMore}}
+    >
+      {{#each this.cities as |city|}}
+        <slab-option>{{city}}</slab-option>
+      {{/each}}
+      <span slot="loading">Loading…</span>
+    </slab-combobox>
+  </template>
+}
+```
+
+HTML:
 
 ```html
 <slab-combobox label="City">
@@ -175,23 +521,25 @@ Style it through its parts and through `:state(busy)`, `:state(disabled)`, `:sta
 
 #### Attributes
 
-| Name               | Type                | Default    | Description                                                                                                                                                                                                                                                                                                                |
-| ------------------ | ------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` (required) | `string`            |            | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
-| `allow-custom`     | `boolean`           | `false`    | Lets the value be text that matches no Option.                                                                                                                                                                                                                                                                             |
-| `busy`             | `boolean`           | `false`    | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.                                                                                                                                                          |
-| `disabled`         | `boolean`           | `false`    | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
-| `hide-label`       | `boolean`           | `false`    | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
-| `multiple`         | `boolean`           | `false`    | Lets more than one Option be selected, each shown as a tag that removes it.                                                                                                                                                                                                                                                |
-| `name`             | `string`            | `''`       | The name its value is submitted under, as a native control's `name`.                                                                                                                                                                                                                                                       |
-| `open`             | `boolean`           | `false`    | Whether it's open. Set it to open or close it.                                                                                                                                                                                                                                                                             |
-| `placeholder`      | `string`            |            | Shown while it's empty, as a native input's `placeholder`. It's a hint, not a label.                                                                                                                                                                                                                                       |
-| `readonly`         | `boolean`           | `false`    | Shows the value without letting the user change it. The listbox doesn't open and the tags can't be removed. It's still focusable and submitted, and never invalid, as a native read-only input isn't.                                                                                                                      |
-| `placement`        | `'bottom' \| 'top'` | `'bottom'` | The side of the input the listbox opens on, when there's room. It flips when there isn't.                                                                                                                                                                                                                                  |
-| `required`         | `boolean`           | `false`    | Makes it invalid while it has no value, as `required` does a native control.                                                                                                                                                                                                                                               |
-| `virtual`          | `boolean`           | `false`    | Lays out only the Options in or near view, for a Combobox with thousands. Give `::part(listbox)` a maximum block size so it scrolls. Options are taken to be the same height as each other.                                                                                                                                |
-| `value`            | `string`            | `''`       | The selected Option's value, or the typed text when `allow-custom` is set and it matches no Option. The first of `values` when `multiple` is set. Setting it selects the Option with that value, and only that one. Like a native input, the attribute is the default value and the property is the current one.           |
-| `custom-validity`  | `string`            |            | Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid. |
+| Name               | Type                                         | Default    | Description                                                                                                                                                                                                                                                                                                                |
+| ------------------ | -------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` (required) | `string`                                     |            | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
+| `allow-custom`     | `boolean`                                    | `false`    | Lets the value be text that matches no Option.                                                                                                                                                                                                                                                                             |
+| `busy`             | `boolean`                                    | `false`    | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.                                                                                                                                                          |
+| `disabled`         | `boolean`                                    | `false`    | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
+| `hide-label`       | `boolean`                                    | `false`    | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
+| `multiple`         | `boolean`                                    | `false`    | Lets more than one Option be selected, each shown as a tag that removes it.                                                                                                                                                                                                                                                |
+| `name`             | `string`                                     | `''`       | The name its value is submitted under, as a native control's `name`.                                                                                                                                                                                                                                                       |
+| `open`             | `boolean`                                    | `false`    | Whether it's open. Set it to open or close it.                                                                                                                                                                                                                                                                             |
+| `placeholder`      | `string`                                     |            | Shown while it's empty, as a native input's `placeholder`. It's a hint, not a label.                                                                                                                                                                                                                                       |
+| `readonly`         | `boolean`                                    | `false`    | Shows the value without letting the user change it. The listbox doesn't open and the tags can't be removed. It's still focusable and submitted, and never invalid, as a native read-only input isn't.                                                                                                                      |
+| `placement`        | `Extract<PopupPlacement, 'bottom' \| 'top'>` | `'bottom'` | The side of the input the listbox opens on, when there's room. It flips when there isn't.                                                                                                                                                                                                                                  |
+| `align`            | `PopupAlign`                                 | `'start'`  | How it lines up with the input: by their start edges, their centers, or their end edges. "start" is the left in a left-to-right page and the right in a right-to-left one.                                                                                                                                                 |
+| `offset`           | `number`                                     | `0`        | How many pixels farther from the input it sits, on top of any margin on `::part(listbox)`.                                                                                                                                                                                                                                 |
+| `required`         | `boolean`                                    | `false`    | Makes it invalid while it has no value, as `required` does a native control.                                                                                                                                                                                                                                               |
+| `virtual`          | `boolean`                                    | `false`    | Lays out only the Options in or near view, for a Combobox with thousands. Give `::part(listbox)` a maximum block size so it scrolls. Options are taken to be the same height as each other.                                                                                                                                |
+| `value`            | `string`                                     | `''`       | The selected Option's value, or the typed text when `allow-custom` is set and it matches no Option. The first of `values` when `multiple` is set. Setting it selects the Option with that value, and only that one. Like a native input, the attribute is the default value and the property is the current one.           |
+| `custom-validity`  | `string`                                     |            | Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid. |
 
 #### Properties
 

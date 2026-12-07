@@ -952,6 +952,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system its months and years are in, such as \"hebrew\",\n\"islamic-umalqura\" or \"persian\", as `Intl` names them. Its language's\nown when unset, which is the Gregorian calendar in most languages, and\nthe Gregorian when the browser doesn't know it. `value`, `min` and `max`\nare Gregorian \"yyyy-mm-dd\" dates whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "isDateUnavailable",
               "type": {
                 "text": "(date: string) => boolean | undefined"
@@ -1058,10 +1068,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday.",
+              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday. Its\nlanguage's own when unset, such as Monday in \"de\" and Saturday in \"fa\",\nor Sunday when the browser doesn't know it.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -1110,6 +1119,14 @@
             }
           ],
           "attributes": [
+            {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system its months and years are in, such as \"hebrew\",\n\"islamic-umalqura\" or \"persian\", as `Intl` names them. Its language's\nown when unset, which is the Gregorian calendar in most languages, and\nthe Gregorian when the browser doesn't know it. `value`, `min` and `max`\nare Gregorian \"yyyy-mm-dd\" dates whatever it is.",
+              "fieldName": "calendar"
+            },
             {
               "name": "max",
               "type": {
@@ -1172,10 +1189,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday.",
+              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday. Its\nlanguage's own when unset, such as Monday in \"de\" and Saturday in \"fa\",\nor Sunday when the browser doesn't know it.",
               "fieldName": "weekStart"
             }
           ],
@@ -3524,11 +3540,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'top'"
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
               },
               "default": "'bottom'",
               "description": "The side of the input the listbox opens on, when there's room. It flips\nwhen there isn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How it lines up with the input: by their start edges, their centers, or\ntheir end edges. \"start\" is the left in a left-to-right page and the\nright in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the input it sits, on top of any margin on\n`::part(listbox)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -4052,11 +4090,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'top'"
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
               },
               "default": "'bottom'",
               "description": "The side of the input the listbox opens on, when there's room. It flips\nwhen there isn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How it lines up with the input: by their start edges, their centers, or\ntheir end edges. \"start\" is the left in a left-to-right page and the\nright in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the input it sits, on top of any margin on\n`::part(listbox)`.",
+              "fieldName": "offset"
             },
             {
               "name": "required",
@@ -6306,6 +6362,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -6346,12 +6412,44 @@
             },
             {
               "kind": "field",
-              "name": "weekStart",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "weekStart",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -6910,6 +7008,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -6936,12 +7042,38 @@
               "fieldName": "open"
             },
             {
-              "name": "week-start",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
+              "name": "week-start",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -8032,6 +8164,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -8072,12 +8214,44 @@
             },
             {
               "kind": "field",
-              "name": "weekStart",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "weekStart",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -8637,6 +8811,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -8663,12 +8845,38 @@
               "fieldName": "open"
             },
             {
-              "name": "week-start",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
               "type": {
                 "text": "number"
               },
               "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
+              "name": "week-start",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -9779,6 +9987,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -9819,6 +10037,39 @@
             },
             {
               "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "timeLabel",
               "type": {
                 "text": "string | undefined"
@@ -9831,10 +10082,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -10448,6 +10698,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -10474,6 +10732,33 @@
               "fieldName": "open"
             },
             {
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
               "name": "time-label",
               "type": {
                 "text": "string | undefined"
@@ -10484,10 +10769,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -14135,6 +14419,334 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/format-bytes.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatBytes",
+          "cssParts": [
+            {
+              "name": "data",
+              "description": "The data, its text the formatted size"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "More `Intl.NumberFormat` options, such as `{ maximumFractionDigits: 2 }`.\nThe attribute is the options as JSON. Its `style`, `unit` and\n`unitDisplay` are Format Bytes' own. One decimal place, at most, when\nunset.",
+              "attribute": "format-options"
+            },
+            {
+              "kind": "field",
+              "name": "unit",
+              "type": {
+                "text": "'bit' | 'byte'"
+              },
+              "default": "'byte'",
+              "description": "Whether `value` is bytes or bits.",
+              "attribute": "unit",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "unitDisplay",
+              "type": {
+                "text": "'long' | 'narrow' | 'short'"
+              },
+              "default": "'short'",
+              "description": "How the unit is written: \"MB\" when short, \"megabytes\" when long, and \"MB\"\nor \"M\", depending on the language, when narrow.",
+              "attribute": "unit-display",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number of bytes or bits.",
+              "attribute": "value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "More `Intl.NumberFormat` options, such as `{ maximumFractionDigits: 2 }`.\nThe attribute is the options as JSON. Its `style`, `unit` and\n`unitDisplay` are Format Bytes' own. One decimal place, at most, when\nunset.",
+              "fieldName": "formatOptions"
+            },
+            {
+              "name": "unit",
+              "type": {
+                "text": "'bit' | 'byte'"
+              },
+              "default": "'byte'",
+              "description": "Whether `value` is bytes or bits.",
+              "fieldName": "unit"
+            },
+            {
+              "name": "unit-display",
+              "type": {
+                "text": "'long' | 'narrow' | 'short'"
+              },
+              "default": "'short'",
+              "description": "How the unit is written: \"MB\" when short, \"megabytes\" when long, and \"MB\"\nor \"M\", depending on the language, when narrow.",
+              "fieldName": "unitDisplay"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number of bytes or bits.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-bytes",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatBytes",
+            "module": "src/format-bytes.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-bytes.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-bytes",
+          "declaration": {
+            "module": "src/format-bytes.class.ts",
+            "name": "FormatBytes"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-bytes.class.ts",
+            "name": "FormatBytes"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-date.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatDate",
+          "cssParts": [
+            {
+              "name": "time",
+              "description": "The time, its text the formatted date"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dateTime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07\" or\n\"2026-12-07T14:30:00Z\". The property also takes a `Date`. A date with no\ntime is that day where the user is. Now when unset.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.DateTimeFormatOptions | undefined"
+              },
+              "description": "Formats the date with `Intl.DateTimeFormat`, in the language of the\nnearest `lang`, using these options, such as `{ dateStyle: 'long' }`. The\nattribute is the options as JSON. `Intl`'s defaults, the date alone and\nnumeric, when unset.",
+              "attribute": "format-options"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "datetime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07\" or\n\"2026-12-07T14:30:00Z\". The property also takes a `Date`. A date with no\ntime is that day where the user is. Now when unset.",
+              "fieldName": "dateTime"
+            },
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.DateTimeFormatOptions | undefined"
+              },
+              "description": "Formats the date with `Intl.DateTimeFormat`, in the language of the\nnearest `lang`, using these options, such as `{ dateStyle: 'long' }`. The\nattribute is the options as JSON. `Intl`'s defaults, the date alone and\nnumeric, when unset.",
+              "fieldName": "formatOptions"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-date",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatDate",
+            "module": "src/format-date.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-date.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-date",
+          "declaration": {
+            "module": "src/format-date.class.ts",
+            "name": "FormatDate"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-date.class.ts",
+            "name": "FormatDate"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-number.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatNumber",
+          "cssParts": [
+            {
+              "name": "data",
+              "description": "The data, its text the formatted number"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "Formats the value with `Intl.NumberFormat`, in the language of the\nnearest `lang`, using these options, such as `{ style: 'currency',\ncurrency: 'USD' }`. The attribute is the options as JSON. A percent's\nvalue is a fraction, so 0.12 is \"12%\".",
+              "attribute": "format-options"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number.",
+              "attribute": "value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "Formats the value with `Intl.NumberFormat`, in the language of the\nnearest `lang`, using these options, such as `{ style: 'currency',\ncurrency: 'USD' }`. The attribute is the options as JSON. A percent's\nvalue is a fraction, so 0.12 is \"12%\".",
+              "fieldName": "formatOptions"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-number",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatNumber",
+            "module": "src/format-number.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-number.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-number",
+          "declaration": {
+            "module": "src/format-number.class.ts",
+            "name": "FormatNumber"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-number.class.ts",
+            "name": "FormatNumber"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/grid-list.class.ts",
       "declarations": [
         {
@@ -14714,11 +15326,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(card)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -14845,11 +15479,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(card)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
@@ -15620,11 +16272,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't. A submenu ignores it and opens beside its Menu Item.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -15734,11 +16408,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't. A submenu ignores it and opens beside its Menu Item.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(popover)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
@@ -19761,12 +20453,34 @@
           "members": [
             {
               "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string | undefined"
               },
               "description": "Makes the popover a dialog named by it. Leave it unset when the popover\nonly holds a few words about its anchor.",
               "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin\non `::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -19784,7 +20498,7 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't.",
@@ -19869,12 +20583,30 @@
           ],
           "attributes": [
             {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string | undefined"
               },
               "description": "Makes the popover a dialog named by it. Leave it unset when the popover\nonly holds a few words about its anchor.",
               "fieldName": "label"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin\non `::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "open",
@@ -19888,7 +20620,7 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't.",
@@ -22103,6 +22835,100 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/relative-time.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "RelativeTime",
+          "cssParts": [
+            {
+              "name": "time",
+              "description": "The time, its text how long ago or from now the date is"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dateTime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07T14:30:00Z\". The\nproperty also takes a `Date`.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.RelativeTimeFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'short' }`. The attribute\nis the options as JSON. `numeric` is \"auto\" when unset, so it's\n\"yesterday\" rather than \"1 day ago\".",
+              "attribute": "format-options"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "datetime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07T14:30:00Z\". The\nproperty also takes a `Date`.",
+              "fieldName": "dateTime"
+            },
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.RelativeTimeFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'short' }`. The attribute\nis the options as JSON. `numeric` is \"auto\" when unset, so it's\n\"yesterday\" rather than \"1 day ago\".",
+              "fieldName": "formatOptions"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-relative-time",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "RelativeTime",
+            "module": "src/relative-time.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/relative-time.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-relative-time",
+          "declaration": {
+            "module": "src/relative-time.class.ts",
+            "name": "RelativeTime"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/relative-time.class.ts",
+            "name": "RelativeTime"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/search-field.class.ts",
       "declarations": [
         {
@@ -23006,11 +23832,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -23431,11 +24279,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "required",
@@ -31511,11 +32377,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(tooltip)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -31634,11 +32522,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(tooltip)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [

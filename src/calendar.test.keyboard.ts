@@ -77,6 +77,86 @@ test(
 );
 
 test(
+  "moves to the start and end of its language's week via Home and End",
+  { tag: '@keyboard' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<div lang="en-GB">
+          <slab-calendar value="2026-10-15"></slab-calendar>
+        </div>`,
+    );
+
+    await callMethod(page.locator('slab-calendar'), 'focus');
+
+    await page.keyboard.press('Home');
+    expect(await getFocused(page)).toBe('2026-10-12');
+
+    await page.keyboard.press('End');
+    expect(await getFocused(page)).toBe('2026-10-18');
+  },
+);
+
+test(
+  'moves a month and a year of `calendar` via Page Up and Page Down',
+  { tag: '@keyboard' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<slab-calendar
+          calendar="hebrew"
+          value="2026-10-16"
+        ></slab-calendar>`,
+    );
+
+    await callMethod(page.locator('slab-calendar'), 'focus');
+
+    // 5 Heshvan 5787 to 5 Kislev.
+    await page.keyboard.press('PageDown');
+    expect(await getFocused(page)).toBe('2026-11-15');
+
+    // To 5 Tishri.
+    await page.keyboard.press('PageUp');
+    await page.keyboard.press('PageUp');
+    expect(await getFocused(page)).toBe('2026-09-16');
+
+    // 5787 is a leap year, with 13 months, so 12 later is 5 Elul.
+    await page.keyboard.press('Shift+PageDown');
+    expect(await getFocused(page)).toBe('2027-09-07');
+
+    await page.keyboard.press('Shift+PageUp');
+    expect(await getFocused(page)).toBe('2026-09-16');
+  },
+);
+
+test(
+  'moves into and out of a calendar’s short month via Page Up and Page Down',
+  { tag: '@keyboard' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<slab-calendar
+          calendar="ethiopic"
+          value="2026-09-05"
+        ></slab-calendar>`,
+    );
+
+    await callMethod(page.locator('slab-calendar'), 'focus');
+
+    // Nehasse 30 to Pagumen 5, its last day.
+    await page.keyboard.press('PageDown');
+    expect(await getFocused(page)).toBe('2026-09-10');
+
+    // To Meskerem 5 of the next year.
+    await page.keyboard.press('PageDown');
+    expect(await getFocused(page)).toBe('2026-09-15');
+
+    await page.keyboard.press('PageUp');
+    expect(await getFocused(page)).toBe('2026-09-10');
+  },
+);
+
+test(
   'moves a month via Page Up and Page Down, and a year with Shift',
   { tag: '@keyboard' },
   async ({ callMethod, render, page }) => {

@@ -9,6 +9,7 @@ import * as llms from '../lib/llms.ts';
 import { releases } from '../lib/releases.ts';
 import { showcases } from '../lib/showcases.ts';
 import * as starterKit from '../lib/starter-kit.ts';
+import * as testing from '../lib/testing.ts';
 import * as upgrade from '../lib/upgrade.ts';
 
 // What the site's search looks through: every component, every section of
@@ -117,6 +118,7 @@ export const GET: APIRoute = async () => {
     { guide: upgrade, path: 'upgrade/' },
     { guide: starterKit, path: 'starter-kit/' },
     { guide: animation, path: 'animation/' },
+    { guide: testing, path: 'testing/' },
     { guide: accessibility, path: 'accessibility/' },
     { guide: llms, path: 'llms/' },
     ...comparisons.map((guide) => ({ guide, path: `compare/${guide.slug}/` })),

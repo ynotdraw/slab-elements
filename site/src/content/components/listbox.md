@@ -64,6 +64,164 @@ To load Options as they're scrolled to, listen for "loadmore". Listbox dispatche
 
 The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Listbox through `:state(busy)`. It works with `virtual` too.
 
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+import { useState } from 'react';
+
+export function CityList() {
+  const [busy, setBusy] = useState(false);
+  const [cities, setCities] = useState(['Aachen']);
+
+  async function onLoadMore() {
+    setBusy(true);
+    const more = await fetchCities({ after: cities.length });
+    setCities((cities) => [...cities, ...more]);
+    setBusy(false);
+  }
+
+  return (
+    <slab-listbox busy={busy} label="City" onloadmore={onLoadMore}>
+      {cities.map((city) => (
+        <slab-option key={city}>{city}</slab-option>
+      ))}
+      <span slot="loading">Loading…</span>
+    </slab-listbox>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+@state()
+private busy = false;
+
+@state()
+private cities = ['Aachen'];
+
+async #onLoadMore() {
+  this.busy = true;
+  const more = await fetchCities({ after: this.cities.length });
+  this.cities = [...this.cities, ...more];
+  this.busy = false;
+}
+
+render() {
+  return html`
+    <slab-listbox
+      label="City"
+      .busy=${this.busy}
+      @loadmore=${this.#onLoadMore}
+    >
+      ${this.cities.map((city) => html`<slab-option>${city}</slab-option>`)}
+      <span slot="loading">Loading…</span>
+    </slab-listbox>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const busy = ref(false);
+const cities = ref(['Aachen']);
+
+async function onLoadMore() {
+  busy.value = true;
+  const more = await fetchCities({ after: cities.value.length });
+  cities.value.push(...more);
+  busy.value = false;
+}
+</script>
+
+<template>
+  <slab-listbox label="City" :busy="busy" @loadmore="onLoadMore">
+    <slab-option v-for="city in cities" :key="city">{{ city }}</slab-option>
+    <span slot="loading">Loading…</span>
+  </slab-listbox>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  let busy = $state(false);
+  let cities = $state(['Aachen']);
+
+  async function onloadmore() {
+    busy = true;
+    const more = await fetchCities({ after: cities.length });
+    cities.push(...more);
+    busy = false;
+  }
+</script>
+
+<slab-listbox label="City" {busy} {onloadmore}>
+  {#each cities as city (city)}
+    <slab-option>{city}</slab-option>
+  {/each}
+  <span slot="loading">Loading…</span>
+</slab-listbox>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+
+export class CityList extends Component {
+  @tracked busy = false;
+  @tracked cities = ['Aachen'];
+
+  onLoadMore = async () => {
+    this.busy = true;
+    const more = await fetchCities({ after: this.cities.length });
+    this.cities = [...this.cities, ...more];
+    this.busy = false;
+  };
+
+  <template>
+    <slab-listbox
+      label="City"
+      busy={{this.busy}}
+      {{on "loadmore" this.onLoadMore}}
+    >
+      {{#each this.cities as |city|}}
+        <slab-option>{{city}}</slab-option>
+      {{/each}}
+      <span slot="loading">Loading…</span>
+    </slab-listbox>
+  </template>
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
 ```html
 <slab-listbox label="City">
   <slab-option>Aachen</slab-option>
@@ -90,6 +248,10 @@ The `loading` slot is hidden from the accessibility tree, since a listbox may ho
   });
 </script>
 ```
+
+</slab-tabs-panel>
+
+</slab-tabs>
 
 ## Keyboard
 

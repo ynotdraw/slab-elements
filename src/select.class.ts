@@ -9,6 +9,11 @@ import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import popupPosition, {
+  type PopupAlign,
+  type PopupPlacement,
+} from './library/popup-position.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import handleLabelClicks from './library/label-click.js';
@@ -56,21 +61,24 @@ import browserValidationMessage from './library/browser-validation-message.js';
  * what Tab does, without moving focus.
  *
  * The popover is anchored to the combobox with CSS anchor positioning, the
- * way Popover's is. `placement` picks the side and nothing else.
+ * way Popover's is. `placement` picks the side, `align` how it lines up with
+ * the combobox, and `offset` how much farther away it sits.
  *
  * Style it through its parts and through `:state(disabled)`, `:state(error)`,
  * `:state(open)`, `:state(placeholder-shown)`, and `:state(required)`, and
  * each Option through the states Option sets.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
+ * @attr {PopupAlign} [align='center'] - How it lines up with the combobox: by their start edges, their centers, or their end edges. Above or below the combobox, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
  * @attr {boolean} [multiple=false] - Lets more than one be selected at a time.
  * @attr {string} [name=''] - The name its value is submitted under, as a native control's `name`.
+ * @attr {number} [offset=0] - How many pixels farther from the combobox it sits, on top of any margin on `::part(popover)`.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  * @attr {string} [placeholder] - Shown in place of a value when no Option is selected.
- * @attr {'bottom'|'left'|'right'|'top'} [placement='bottom'] - The side of the combobox it opens on, when there's room. It flips when there isn't.
+ * @attr {PopupPlacement} [placement='bottom'] - The side of the combobox it opens on, when there's room. It flips when there isn't.
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {string} [value=''] - The value of the first selected and enabled Option. Setting it selects the Option with that value, and only that one. Not reflected, to match a native control.
  *
@@ -188,7 +196,23 @@ export default class Select extends LitElement {
    * there isn't.
    */
   @property({ reflect: true, useDefault: true })
-  placement: 'bottom' | 'left' | 'right' | 'top' = 'bottom';
+  placement: PopupPlacement = 'bottom';
+
+  /**
+   * How it lines up with the combobox: by their start edges, their centers, or
+   * their end edges. Above or below the combobox, "start" is the left in a
+   * left-to-right page and the right in a right-to-left one. Beside it, it's
+   * the top.
+   */
+  @property({ reflect: true, useDefault: true })
+  align: PopupAlign = 'center';
+
+  /**
+   * How many pixels farther from the combobox it sits, on top of any margin on
+   * `::part(popover)`.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  offset = 0;
 
   @property({ reflect: true, type: Boolean })
   required = false;
@@ -391,6 +415,7 @@ export default class Select extends LitElement {
       <div
         data-test="popover"
         part="popover"
+        style=${styleMap(popupPosition(this))}
         popover="auto"
         @mousedown=${this.#onPopoverMouseDown}
         @beforetoggle=${this.#onPopoverBeforeToggle}
