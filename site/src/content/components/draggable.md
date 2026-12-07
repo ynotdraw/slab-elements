@@ -31,6 +31,164 @@ It dispatches the drag events native drag and drop does, as `DragEvent`s with a 
 
 Neither element moves anything. Only your page knows what a drop means, so do it in the Drop Zone's "drop", as a page with native drag and drop does:
 
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+export function Tasks() {
+  function onDragStart(event) {
+    event.dataTransfer.setData('application/x-task', 'footings');
+  }
+
+  function onDrop(event) {
+    const task = event.dataTransfer.getData('application/x-task');
+    // Move the task to Done.
+  }
+
+  return (
+    <>
+      <slab-drop-zone label="To do" accept="application/x-task">
+        <slab-draggable label="Footings" ondragstart={onDragStart}>
+          Footings
+        </slab-draggable>
+      </slab-drop-zone>
+      <slab-drop-zone
+        label="Done"
+        accept="application/x-task"
+        ondrop={onDrop}
+      ></slab-drop-zone>
+    </>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+#onDragStart(event: DragEvent) {
+  event.dataTransfer?.setData('application/x-task', 'footings');
+}
+
+#onDrop(event: DragEvent) {
+  const task = event.dataTransfer?.getData('application/x-task');
+  // Move the task to Done.
+}
+
+render() {
+  return html`
+    <slab-drop-zone label="To do" accept="application/x-task">
+      <slab-draggable label="Footings" @dragstart=${this.#onDragStart}>
+        Footings
+      </slab-draggable>
+    </slab-drop-zone>
+    <slab-drop-zone
+      label="Done"
+      accept="application/x-task"
+      @drop=${this.#onDrop}
+    ></slab-drop-zone>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+function onDragStart(event) {
+  event.dataTransfer.setData('application/x-task', 'footings');
+}
+
+function onDrop(event) {
+  const task = event.dataTransfer.getData('application/x-task');
+  // Move the task to Done.
+}
+</script>
+
+<template>
+  <slab-drop-zone label="To do" accept="application/x-task">
+    <slab-draggable label="Footings" @dragstart="onDragStart">
+      Footings
+    </slab-draggable>
+  </slab-drop-zone>
+  <slab-drop-zone
+    label="Done"
+    accept="application/x-task"
+    @drop="onDrop"
+  ></slab-drop-zone>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  function ondragstart(event) {
+    event.dataTransfer.setData('application/x-task', 'footings');
+  }
+
+  function ondrop(event) {
+    const task = event.dataTransfer.getData('application/x-task');
+    // Move the task to Done.
+  }
+</script>
+
+<slab-drop-zone label="To do" accept="application/x-task">
+  <slab-draggable label="Footings" {ondragstart}>Footings</slab-draggable>
+</slab-drop-zone>
+<slab-drop-zone
+  label="Done"
+  accept="application/x-task"
+  {ondrop}
+></slab-drop-zone>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onDragStart(event) {
+  event.dataTransfer.setData('application/x-task', 'footings');
+}
+
+function onDrop(event) {
+  const task = event.dataTransfer.getData('application/x-task');
+  // Move the task to Done.
+}
+
+<template>
+  <slab-drop-zone label="To do" accept="application/x-task">
+    <slab-draggable label="Footings" {{on "dragstart" onDragStart}}>
+      Footings
+    </slab-draggable>
+  </slab-drop-zone>
+  <slab-drop-zone
+    label="Done"
+    accept="application/x-task"
+    {{on "drop" onDrop}}
+  ></slab-drop-zone>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
 ```js
 draggable.addEventListener('dragstart', (event) => {
   event.dataTransfer.setData('application/x-task', 'footings');
@@ -41,6 +199,10 @@ done.addEventListener('drop', (event) => {
   // Move the task to Done.
 });
 ```
+
+</slab-tabs-panel>
+
+</slab-tabs>
 
 A Draggable carries its `label` as "text/plain" to start, and whatever you set in "dragstart" too. Cancel "dragstart" to stop the drag. A Drop Zone takes a drop only of what matches its `accept`, a comma-separated list of data types such as "application/x-task" or "text/\*", and of anything when it's unset. It takes nothing while it's `disabled`. `drop-effect`, "move" by default, is set as the drag's `dropEffect`, so "dragend" can tell whether the Draggable was moved, copied or not dropped at all ("none"), and a drag's `effectAllowed` keeps it off Drop Zones whose effect it doesn't allow.
 

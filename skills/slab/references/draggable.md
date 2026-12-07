@@ -33,6 +33,146 @@ It dispatches the drag events native drag and drop does, as `DragEvent`s with a 
 
 Neither element moves anything. Only your page knows what a drop means, so do it in the Drop Zone's "drop", as a page with native drag and drop does:
 
+React:
+
+```jsx
+export function Tasks() {
+  function onDragStart(event) {
+    event.dataTransfer.setData('application/x-task', 'footings');
+  }
+
+  function onDrop(event) {
+    const task = event.dataTransfer.getData('application/x-task');
+    // Move the task to Done.
+  }
+
+  return (
+    <>
+      <slab-drop-zone label="To do" accept="application/x-task">
+        <slab-draggable label="Footings" ondragstart={onDragStart}>
+          Footings
+        </slab-draggable>
+      </slab-drop-zone>
+      <slab-drop-zone
+        label="Done"
+        accept="application/x-task"
+        ondrop={onDrop}
+      ></slab-drop-zone>
+    </>
+  );
+}
+```
+
+Lit:
+
+```ts
+#onDragStart(event: DragEvent) {
+  event.dataTransfer?.setData('application/x-task', 'footings');
+}
+
+#onDrop(event: DragEvent) {
+  const task = event.dataTransfer?.getData('application/x-task');
+  // Move the task to Done.
+}
+
+render() {
+  return html`
+    <slab-drop-zone label="To do" accept="application/x-task">
+      <slab-draggable label="Footings" @dragstart=${this.#onDragStart}>
+        Footings
+      </slab-draggable>
+    </slab-drop-zone>
+    <slab-drop-zone
+      label="Done"
+      accept="application/x-task"
+      @drop=${this.#onDrop}
+    ></slab-drop-zone>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+function onDragStart(event) {
+  event.dataTransfer.setData('application/x-task', 'footings');
+}
+
+function onDrop(event) {
+  const task = event.dataTransfer.getData('application/x-task');
+  // Move the task to Done.
+}
+</script>
+
+<template>
+  <slab-drop-zone label="To do" accept="application/x-task">
+    <slab-draggable label="Footings" @dragstart="onDragStart">
+      Footings
+    </slab-draggable>
+  </slab-drop-zone>
+  <slab-drop-zone
+    label="Done"
+    accept="application/x-task"
+    @drop="onDrop"
+  ></slab-drop-zone>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  function ondragstart(event) {
+    event.dataTransfer.setData('application/x-task', 'footings');
+  }
+
+  function ondrop(event) {
+    const task = event.dataTransfer.getData('application/x-task');
+    // Move the task to Done.
+  }
+</script>
+
+<slab-drop-zone label="To do" accept="application/x-task">
+  <slab-draggable label="Footings" {ondragstart}>Footings</slab-draggable>
+</slab-drop-zone>
+<slab-drop-zone
+  label="Done"
+  accept="application/x-task"
+  {ondrop}
+></slab-drop-zone>
+```
+
+Ember:
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onDragStart(event) {
+  event.dataTransfer.setData('application/x-task', 'footings');
+}
+
+function onDrop(event) {
+  const task = event.dataTransfer.getData('application/x-task');
+  // Move the task to Done.
+}
+
+<template>
+  <slab-drop-zone label="To do" accept="application/x-task">
+    <slab-draggable label="Footings" {{on "dragstart" onDragStart}}>
+      Footings
+    </slab-draggable>
+  </slab-drop-zone>
+  <slab-drop-zone
+    label="Done"
+    accept="application/x-task"
+    {{on "drop" onDrop}}
+  ></slab-drop-zone>
+</template>
+```
+
+HTML:
+
 ```js
 draggable.addEventListener('dragstart', (event) => {
   event.dataTransfer.setData('application/x-task', 'footings');

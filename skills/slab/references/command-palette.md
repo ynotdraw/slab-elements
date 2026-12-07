@@ -27,6 +27,177 @@ import 'slab-elements/command-palette.js';
 
 It's [Dialog](dialog.md) with a [Combobox](combobox.md)'s input and listbox inside, and its Options are the same ones Combobox uses. Open it as a modal with `showModal()`, or non-modally by setting `open` or calling `show()`. Choosing an Option closes it with that Option's `value` as `returnValue`, so a "close" handler knows what to run. Its Close button, Escape, or a click outside with `closedby="any"` closes it with an empty `returnValue`. The Close button is there because not every browser supports `closedby` (iOS Safari doesn't), so on a phone it's the only way out short of choosing something. Slot your own text or icon into `close` to change what it says.
 
+React:
+
+```jsx
+import { useEffect, useRef } from 'react';
+
+export function Commands() {
+  const palette = useRef(null);
+
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        palette.current.showModal();
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  function onClose(event) {
+    if (event.target.returnValue) {
+      run(event.target.returnValue);
+    }
+  }
+
+  return (
+    <slab-command-palette label="Commands" onclose={onClose} ref={palette}>
+      <slab-option value="new-file">New file</slab-option>
+      <slab-option value="settings">Settings</slab-option>
+    </slab-command-palette>
+  );
+}
+```
+
+Lit:
+
+```ts
+@query('slab-command-palette')
+private palette?: HTMLElementTagNameMap['slab-command-palette'];
+
+#onKeyDown = (event: KeyboardEvent) => {
+  if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    this.palette?.showModal();
+  }
+};
+
+connectedCallback() {
+  super.connectedCallback();
+  document.addEventListener('keydown', this.#onKeyDown);
+}
+
+disconnectedCallback() {
+  super.disconnectedCallback();
+  document.removeEventListener('keydown', this.#onKeyDown);
+}
+
+#onClose() {
+  if (this.palette?.returnValue) {
+    run(this.palette.returnValue);
+  }
+}
+
+render() {
+  return html`
+    <slab-command-palette label="Commands" @close=${this.#onClose}>
+      <slab-option value="new-file">New file</slab-option>
+      <slab-option value="settings">Settings</slab-option>
+    </slab-command-palette>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+import { onMounted, onUnmounted, useTemplateRef } from 'vue';
+
+const palette = useTemplateRef('palette');
+
+function onKeyDown(event) {
+  if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    palette.value.showModal();
+  }
+}
+
+onMounted(() => document.addEventListener('keydown', onKeyDown));
+onUnmounted(() => document.removeEventListener('keydown', onKeyDown));
+
+function onClose() {
+  if (palette.value.returnValue) {
+    run(palette.value.returnValue);
+  }
+}
+</script>
+
+<template>
+  <slab-command-palette label="Commands" ref="palette" @close="onClose">
+    <slab-option value="new-file">New file</slab-option>
+    <slab-option value="settings">Settings</slab-option>
+  </slab-command-palette>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  let palette;
+
+  function onkeydown(event) {
+    if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      palette.showModal();
+    }
+  }
+
+  function onclose() {
+    if (palette.returnValue) {
+      run(palette.returnValue);
+    }
+  }
+</script>
+
+<svelte:document {onkeydown} />
+
+<slab-command-palette bind:this={palette} label="Commands" {onclose}>
+  <slab-option value="new-file">New file</slab-option>
+  <slab-option value="settings">Settings</slab-option>
+</slab-command-palette>
+```
+
+Ember:
+
+```gjs
+import { on } from '@ember/modifier';
+import { modifier } from 'ember-modifier';
+
+const openOnModK = modifier((palette) => {
+  function onKeyDown(event) {
+    if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      palette.showModal();
+    }
+  }
+
+  document.addEventListener('keydown', onKeyDown);
+
+  return () => document.removeEventListener('keydown', onKeyDown);
+});
+
+function onClose(event) {
+  if (event.target.returnValue) {
+    run(event.target.returnValue);
+  }
+}
+
+<template>
+  <slab-command-palette label="Commands" {{openOnModK}} {{on "close" onClose}}>
+    <slab-option value="new-file">New file</slab-option>
+    <slab-option value="settings">Settings</slab-option>
+  </slab-command-palette>
+</template>
+```
+
+HTML:
+
 ```js
 const palette = document.querySelector('slab-command-palette');
 
