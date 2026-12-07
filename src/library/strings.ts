@@ -20,6 +20,7 @@ export interface Strings {
   ) => string;
   alertDialogCancel: string;
   alertDismiss: string;
+  autocompleteResults: (count: number) => string;
   breadcrumb: string;
   calendarNextMonth: string;
   calendarPreviousMonth: string;
@@ -134,6 +135,11 @@ export const alertStrings = {
 
 export const alertDialogStrings = {
   alertDialogCancel: 'Cancel',
+} satisfies Partial<Strings>;
+
+export const autocompleteStrings = {
+  autocompleteResults: (count) =>
+    count === 0 ? 'No results' : count === 1 ? '1 result' : `${count} results`,
 } satisfies Partial<Strings>;
 
 export const breadcrumbStrings = {

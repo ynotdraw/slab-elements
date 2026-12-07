@@ -29,7 +29,7 @@ import 'slab-elements/tabs.tab.js';
 import 'slab-elements/tabs.panel.js';
 
 import 'slab-elements/select.js';
-import 'slab-elements/option.js'; // <slab-option>, shared by Select, Combobox, Listbox and Command Palette
+import 'slab-elements/option.js'; // <slab-option>, shared by Select, Combobox, Listbox, Autocomplete and Command Palette
 ```
 
 Every element's module has a class module beside it, `slab-elements/<module>.class.js`, which exports the same class and registers nothing. Use it to register your own tag names, in a scoped registry, or where two versions of Slab could share a page. It registers none of the element's parts either, so register those too. Default to the registering modules.
@@ -46,10 +46,10 @@ These hold for every element. Follow them rather than habits from React componen
 - **Every control needs a name.** Give it `label`. An element that needs one and has none throws during development on localhost, and goes unnamed anywhere else. To hide the label visually and keep it for screen readers, add `hide-label`. Don't put `aria-label` or `aria-labelledby` on the host instead, since they don't reach the control inside in every browser.
 - **Open and close the native way.** Anything with `open` reflects it, dispatches a `ToggleEvent` named `toggle` (with `oldState` and `newState`, and not bubbling, like a popover's) and matches `:state(open)`. Popups such as Popover, Menu, Select, Combobox, Tooltip and Hover Card have `show()` and `hide()`, as a popover does, and dispatch a cancelable `beforetoggle` first. They, Context Menu and Navigation Menu Item also have `toggle(force?)`, like `togglePopover()`, and Select and Combobox have `showPicker()`, which needs a user gesture. Check the reference before calling a method.
 - **Dialogs are `<dialog>`.** `showModal()` opens Dialog, Alert Dialog, Drawer and Command Palette as a modal. `show()` or setting `open` opens a non-modal one, as on `<dialog>`. Add Slab's `modal` attribute when `open` is bound declaratively (as a framework does) and you want a modal. `close(returnValue)`, `requestClose()`, `<form method="dialog">` and the `cancel` and `close` events work as natively.
-- **Choices are `multiple` and `values`.** Listbox, Select, Combobox, Tree, Tags Input, Toggle Group and Checkbox Group take `multiple`. `values` is the array, and `value` is the first of them.
+- **Choices are `multiple` and `values`.** Listbox, Autocomplete, Select, Combobox, Tree, Tags Input, Toggle Group and Checkbox Group take `multiple`. `values` is the array, and `value` is the first of them.
 - **Numbers match the native element.** Meter and Progress take numbers. Slider and Number take strings, like `<input type=range>`, and add `valueAsNumber`. Number's `format-options` takes `Intl.NumberFormat` options as JSON, for a currency, percent or unit. Its value is still a plain number string, and a percent's is a fraction, so 0.12 shows as 12%.
 - **Drag and drop has the native events.** Draggable dispatches `dragstart` and `dragend`, and Drop Zones get `dragenter`, `dragover`, `dragleave` and `drop`, as `DragEvent`s with a `DataTransfer`, whether the drag is by mouse, touch or keyboard. Set data with `event.dataTransfer.setData()` in `dragstart`, and read it in `drop`. Slab never moves anything on a drop: your `drop` listener does. To reorder a list, or move items between lists that share a `group`, use Sortable List instead.
-- **Loading more is yours, on `loadmore`.** Listbox, Combobox, Table and Data Grid dispatch `loadmore` as the end of their items nears the user's view. Set `busy` while you fetch and append, then unset it. While busy they're `aria-busy`, show the `loading` slot at the end and don't ask again. When there's nothing more, append nothing and leave `busy` unset. To search as the user types, listen for Combobox's `search`, read its `query`, and set `filter` to `() => true` so it shows what you load. Feed has `busy` too, with loading left to you.
+- **Loading more is yours, on `loadmore`.** Listbox, Autocomplete, Combobox, Table and Data Grid dispatch `loadmore` as the end of their items nears the user's view. Set `busy` while you fetch and append, then unset it. While busy they're `aria-busy`, show the `loading` slot at the end and don't ask again. When there's nothing more, append nothing and leave `busy` unset. To search as the user types, listen for Combobox's or Autocomplete's `search`, read its `query`, and set `filter` to `() => true` so it shows what you load. Feed has `busy` too, with loading left to you.
 - **`readonly` only where native has it**: fields that take typing, Combobox, Tags Input and Rating. Checkbox, Select and Slider don't have it.
 - **Toggle buttons aren't form controls.** For a set of choices in a form, use Checkbox Group or Radio Group, not Toggle Group.
 
@@ -205,6 +205,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 
 ### Selection
 
+- [Autocomplete](references/autocomplete.md): `slab-autocomplete`, built on `<input role=combobox> + [role=listbox]`. A search input over a list of Options that stays in view, filtering it as you type. A Listbox with a search, for picking labels in a Popover or filters in a panel.
 - [Combobox](references/combobox.md): `slab-combobox`, built on `<input role=combobox>`. A text input that filters a list of Options as you type, to pick one or, with `multiple`, several as removable tags.
 - [Listbox](references/listbox.md): `slab-listbox`, `slab-option`, `slab-option-group`, built on `[role=listbox]`. A list of Options to pick one or more from, right on the page instead of in a popup.
 - [Select](references/select.md): `slab-select`, built on `[role=combobox] + [role=listbox]`. A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.

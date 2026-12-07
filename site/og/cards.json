@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 64 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 65 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "64 elements"
+    "heading": "65 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -38,6 +38,11 @@
     "description": "A modal dialog that asks before something can't be undone. Focus starts on Cancel, and a click outside doesn't close it.",
     "eyebrow": "Overlays",
     "heading": "Alert Dialog"
+  },
+  "components/autocomplete": {
+    "description": "A search input over a list of Options that stays in view, filtering it as you type. A Listbox with a search, for picking labels in a Popover or filters in a panel.",
+    "eyebrow": "Selection",
+    "heading": "Autocomplete"
   },
   "components/breadcrumb": {
     "description": "The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.",
