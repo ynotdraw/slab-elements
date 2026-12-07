@@ -952,6 +952,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system its months and years are in, such as \"hebrew\",\n\"islamic-umalqura\" or \"persian\", as `Intl` names them. Its language's\nown when unset, which is the Gregorian calendar in most languages, and\nthe Gregorian when the browser doesn't know it. `value`, `min` and `max`\nare Gregorian \"yyyy-mm-dd\" dates whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "isDateUnavailable",
               "type": {
                 "text": "(date: string) => boolean | undefined"
@@ -1058,10 +1068,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday.",
+              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday. Its\nlanguage's own when unset, such as Monday in \"de\" and Saturday in \"fa\",\nor Sunday when the browser doesn't know it.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -1110,6 +1119,14 @@
             }
           ],
           "attributes": [
+            {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system its months and years are in, such as \"hebrew\",\n\"islamic-umalqura\" or \"persian\", as `Intl` names them. Its language's\nown when unset, which is the Gregorian calendar in most languages, and\nthe Gregorian when the browser doesn't know it. `value`, `min` and `max`\nare Gregorian \"yyyy-mm-dd\" dates whatever it is.",
+              "fieldName": "calendar"
+            },
             {
               "name": "max",
               "type": {
@@ -1172,10 +1189,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday.",
+              "description": "The day weeks start on, from 0 for Sunday to 6 for Saturday. Its\nlanguage's own when unset, such as Monday in \"de\" and Saturday in \"fa\",\nor Sunday when the browser doesn't know it.",
               "fieldName": "weekStart"
             }
           ],
@@ -6306,6 +6322,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -6348,10 +6374,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -6910,6 +6935,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -6938,10 +6971,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -8032,6 +8064,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -8074,10 +8116,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -8637,6 +8678,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -8665,10 +8714,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {
@@ -9779,6 +9827,16 @@
             },
             {
               "kind": "field",
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "buttonLabel",
               "type": {
                 "text": "string | undefined"
@@ -9831,10 +9889,9 @@
               "kind": "field",
               "name": "weekStart",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "attribute": "week-start",
               "reflects": true
             },
@@ -10448,6 +10505,14 @@
           ],
           "attributes": [
             {
+              "name": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The calendar system the Calendar's months and years are in, such as\n\"hebrew\" or \"persian\", as `Intl` names them. Its language's own when\nunset, as on Calendar. The value is a Gregorian date whatever it is.",
+              "fieldName": "calendar"
+            },
+            {
               "name": "button-label",
               "type": {
                 "text": "string | undefined"
@@ -10484,10 +10549,9 @@
             {
               "name": "week-start",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday.",
+              "description": "The day the Calendar's weeks start on, from 0 for Sunday to 6 for\nSaturday. Its language's own when unset, as on Calendar.",
               "fieldName": "weekStart"
             },
             {

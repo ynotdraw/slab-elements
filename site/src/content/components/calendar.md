@@ -50,6 +50,24 @@ Set `months` to show that many months side by side, from the one the tabbable da
 <slab-calendar months="2" range></slab-calendar>
 ```
 
+## Week start and calendar systems
+
+A Calendar is in the language of the nearest `lang` attribute, or the browser's. Its month and weekday names, each day's full date and its numbers come from `Intl` in that language, and so does the day its weeks start on: Sunday in "en-US", Monday in "en-GB" and "de", and Saturday in "fa". Set `week-start` to start them on another day, from 0 for Sunday to 6 for Saturday. A browser that can't tell the language's first day of the week starts on Sunday.
+
+Its months and years are the language's calendar system's too. That's the Gregorian calendar in most languages, and the Persian in "fa". Set `calendar` to show another, such as "hebrew", "islamic-umalqura", "persian", "ethiopic" or "japanese", by the name `Intl` gives it, or add it to the language, as in `lang="en-u-ca-hebrew"`. The grid then shows that calendar's months, with as many days as each has, and the keys and buttons move a month or a year of it. A calendar the browser doesn't know is the Gregorian.
+
+`value`, `min`, `max` and the days `isDateUnavailable` is given stay Gregorian "yyyy-mm-dd" dates whatever the calendar, as a native date input's do, so they mean the same day to a server.
+
+```html
+<slab-calendar calendar="hebrew" value="2026-10-16"></slab-calendar>
+
+<div lang="fa">
+  <slab-calendar value="2026-10-16"></slab-calendar>
+</div>
+```
+
+Date Picker, Date Range Picker and Date Time Picker pass `calendar` and `week-start` to their Calendar, and their language with them.
+
 ## Keyboard
 
 | Key                | What it does                                             |

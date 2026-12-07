@@ -98,6 +98,146 @@ test(
 );
 
 test(
+  "starts its weeks on its language's first day of the week unless `week-start` is set",
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<div lang="en-GB">
+            <slab-calendar data-test="gb" value="2026-02-01"></slab-calendar>
+          </div>
+          <div lang="en-US">
+            <slab-calendar data-test="us" value="2026-02-01"></slab-calendar>
+          </div>`,
+    );
+
+    const gb = page.locator('[data-test="gb"]');
+    const us = page.locator('[data-test="us"]');
+
+    await expect(gb.getByRole('columnheader').first()).toHaveAttribute(
+      'abbr',
+      'Monday',
+    );
+
+    await expect(us.getByRole('columnheader').first()).toHaveAttribute(
+      'abbr',
+      'Sunday',
+    );
+
+    await setProperty(gb, 'weekStart', 0);
+
+    await expect(gb.getByRole('columnheader').first()).toHaveAttribute(
+      'abbr',
+      'Sunday',
+    );
+
+    await expect(gb).toHaveAttribute('week-start', '0');
+
+    // Counted round the week, so 7 is Sunday again and -1 is Saturday.
+    await setProperty(gb, 'weekStart', -1);
+
+    await expect(gb.getByRole('columnheader').first()).toHaveAttribute(
+      'abbr',
+      'Saturday',
+    );
+
+    await setProperty(gb, 'weekStart', undefined);
+
+    await expect(gb.getByRole('columnheader').first()).toHaveAttribute(
+      'abbr',
+      'Monday',
+    );
+  },
+);
+
+test(
+  'shows the months of `calendar`, with Gregorian dates as its value',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await page.clock.setFixedTime(new Date('2026-01-15T12:00:00'));
+
+    await render(
+      () =>
+        html`<div lang="en-US">
+          <slab-calendar calendar="hebrew" value="2026-10-16"></slab-calendar>
+        </div>`,
+    );
+
+    const host = page.locator('slab-calendar');
+    const heading = page.locator('[part="heading"]');
+    const days = page.locator('[part~="day"]');
+
+    // 1 Heshvan 5787 is October 12th, 2026.
+    await expect(heading).toHaveText('Heshvan 5787');
+    await expect(days.first()).toHaveAttribute('data-date', '2026-10-12');
+    await expect(days.first()).toHaveText('1');
+
+    await expect(
+      page.getByRole('gridcell', { name: 'Friday, 5 Heshvan 5787' }),
+    ).toHaveAttribute('part', 'day selected');
+
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await expect(heading).toHaveText('Kislev 5787');
+
+    // A calendar `Intl` doesn't know, or that isn't the shape of one, is the
+    // Gregorian.
+    await setProperty(host, 'calendar', 'not a calendar');
+    await expect(heading).toHaveText('November 2026');
+
+    await setProperty(host, 'calendar', 'unknown');
+    await expect(heading).toHaveText('November 2026');
+  },
+);
+
+test(
+  "uses its language's calendar system when `calendar` isn't set",
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div lang="fa">
+          <slab-calendar value="2026-10-16"></slab-calendar>
+        </div>`,
+    );
+
+    const days = page.locator('[part~="day"]');
+
+    // Mehr 1405 runs from September 23rd to October 22nd, 2026, and its
+    // weeks start on Saturday.
+    await expect(days).toHaveCount(30);
+    await expect(days.first()).toHaveAttribute('data-date', '2026-09-23');
+    await expect(days.last()).toHaveAttribute('data-date', '2026-10-22');
+    await expect(days.first()).toHaveText('۱');
+
+    await expect(page.getByRole('columnheader').first()).toHaveAttribute(
+      'abbr',
+      'شنبه',
+    );
+  },
+);
+
+test(
+  'shows a calendar’s short months, such as the Ethiopic Pagumen',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div lang="en-US">
+          <slab-calendar calendar="ethiopic" value="2026-09-08"></slab-calendar>
+        </div>`,
+    );
+
+    const days = page.locator('[part~="day"]');
+
+    await expect(page.locator('[part="heading"]')).toContainText('Pagumen');
+
+    await expect(days).toHaveCount(5);
+    await expect(days.first()).toHaveAttribute('data-date', '2026-09-06');
+    await expect(days.last()).toHaveAttribute('data-date', '2026-09-10');
+  },
+);
+
+test(
   'uses the language of the nearest `lang`',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

@@ -49,8 +49,8 @@ const calendarRegistry = scopedRegistry({ 'slab-calendar': Calendar });
  * first day starts over, and Escape otherwise, or a click outside, closes it
  * without picking anything, the way a native popover closes.
  *
- * `week-start`, `months` and `isDateUnavailable` are passed to the Calendar,
- * and so are `min` and `max`, so days outside them can't be picked. The Calendar's language is the field's
+ * `calendar`, `week-start`, `months` and `isDateUnavailable` are passed to the
+ * Calendar, and so are `min` and `max`, so days outside them can't be picked. The Calendar's language is the field's
  * nearest `lang`.
  *
  * `open` reflects whether the calendar is open, and setting it opens or closes
@@ -63,6 +63,7 @@ const calendarRegistry = scopedRegistry({ 'slab-calendar': Calendar });
  *
  * @attr {string} label - Names the group. Each input is named by it and its own label.
  * @attr {string} [button-label] - The button's text and so its accessible name. "Choose dates" in English when unset.
+ * @attr {string} [calendar] - The calendar system the Calendar's months and years are in, such as "hebrew" or "persian", as `Intl` names them. Its language's own when unset, as on Calendar. The value is a Gregorian date whatever it is.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {string} [end-label] - The end input's label, read after `label`. "End" in English when unset.
@@ -77,7 +78,7 @@ const calendarRegistry = scopedRegistry({ 'slab-calendar': Calendar });
  * @attr {boolean} [required=false] - Requires both dates.
  * @attr {string} [start-label] - The start input's label, read after `label`. "Start" in English when unset.
  * @attr {string} [start-value=''] - The first day of the range, as "yyyy-mm-dd". Like a native input's `value`, the attribute is the default and the property is the current value.
- * @attr {number} [week-start=0] - The day the Calendar's weeks start on, from 0 for Sunday to 6 for Saturday.
+ * @attr {number} [week-start] - The day the Calendar's weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset, as on Calendar.
  *
  * @slot {Element | string} [description] - Text that describes it, such as a hint or what the validity message means. It's its accessible description.
  * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
@@ -167,6 +168,14 @@ export default class DateRangePicker extends DateRangeField {
   };
 
   /**
+   * The calendar system the Calendar's months and years are in, such as
+   * "hebrew" or "persian", as `Intl` names them. Its language's own when
+   * unset, as on Calendar. The value is a Gregorian date whatever it is.
+   */
+  @property({ reflect: true })
+  calendar?: string;
+
+  /**
    * The button's text and so its accessible name. "Choose dates" in English
    * when unset.
    */
@@ -197,15 +206,10 @@ export default class DateRangePicker extends DateRangeField {
 
   /**
    * The day the Calendar's weeks start on, from 0 for Sunday to 6 for
-   * Saturday.
+   * Saturday. Its language's own when unset, as on Calendar.
    */
-  @property({
-    attribute: 'week-start',
-    reflect: true,
-    type: Number,
-    useDefault: true,
-  })
-  weekStart = 0;
+  @property({ attribute: 'week-start', reflect: true, type: Number })
+  weekStart?: number;
 
   override formDisabledCallback(isDisabled: boolean): void {
     super.formDisabledCallback(isDisabled);
@@ -260,6 +264,7 @@ export default class DateRangePicker extends DateRangeField {
       >
         <!-- The popover the Calendar is in -->
         <slab-calendar
+          calendar=${ifDefined(this.calendar)}
           data-test="calendar"
           exportparts="day, disabled, empty, grid, header, heading, month, month-heading, months, next, preview, previous, range-end, range-start, selected, today, unavailable, weekday"
           lang=${ifDefined(langOf(this) || undefined)}
@@ -268,7 +273,7 @@ export default class DateRangePicker extends DateRangeField {
           months=${this.months}
           part="calendar"
           range
-          week-start=${this.weekStart}
+          week-start=${ifDefined(this.weekStart)}
           .isDateUnavailable=${this.isDateUnavailable}
           .value=${this.#calendarValue}
           @change=${this.#onCalendarChange}
