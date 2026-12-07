@@ -58,6 +58,7 @@
     "./dist/alert.js",
     "./dist/autocomplete.js",
     "./dist/breadcrumb.js",
+    "./dist/button-group.js",
     "./dist/calendar.js",
     "./dist/carousel.js",
     "./dist/checkbox-group.js",
