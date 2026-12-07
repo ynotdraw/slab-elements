@@ -128,6 +128,21 @@ function groupOf(group: unknown, id: string) {
   return found;
 }
 
+/**
+ * A page's framework tabs, written as Slab Tabs around fences in its prose, as
+ * a label above each fence instead, as the site's Markdown copies have them,
+ * since a Markdown reader has no tabs.
+ */
+function frameworkTabsAsLabels(body: string): string {
+  return body
+    .replaceAll(
+      /<slab-tabs class="frameworks-tabs"[^>]*>\n(?:<slab-tabs-tab\b.*\n)*\n/g,
+      '',
+    )
+    .replaceAll(/<slab-tabs-panel name="([^"]+)">/g, '$1:')
+    .replaceAll(/<\/slab-tabs-panel>\n\n|<\/slab-tabs>\n?/g, '');
+}
+
 export async function pages(): Promise<Page[]> {
   const entries = await readdir(content);
   const files = entries.filter((file) => file.endsWith('.md')).toSorted();
@@ -145,7 +160,7 @@ export async function pages(): Promise<Page[]> {
       return {
         // `../disclosure/` from the site's page is `disclosure.md` from this
         // one, and `/components/menu/` is `menu.md`.
-        body: body
+        body: frameworkTabsAsLabels(body)
           .trim()
           .replaceAll(
             /\]\((?:\.\.|\/components)\/([\w-]+)\/(#[\w-]+)?\)/g,

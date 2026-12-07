@@ -104,15 +104,7 @@ not your page's. Slot your own into `validity-message`. You don't need to
 make the control invalid yourself: the slot shows whenever it's invalid, for
 any reason, and its message shows.
 
-<slab-tabs class="frameworks-tabs" label="Framework">
-<slab-tabs-tab panel="React">React</slab-tabs-tab>
-<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
-<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
-<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
-<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
-<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
-
-<slab-tabs-panel name="React">
+React:
 
 ```jsx
 export function JobName() {
@@ -126,9 +118,7 @@ export function JobName() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Lit">
+Lit:
 
 ```ts
 render() {
@@ -142,9 +132,7 @@ render() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Vue">
+Vue:
 
 ```vue
 <template>
@@ -156,9 +144,7 @@ render() {
 </template>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Svelte">
+Svelte:
 
 ```svelte
 <slab-text-field label="Job name" name="job" required>
@@ -168,9 +154,7 @@ render() {
 </slab-text-field>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Ember">
+Ember:
 
 ```gjs
 <template>
@@ -182,9 +166,7 @@ render() {
 </template>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="HTML">
+HTML:
 
 ```html
 <slab-text-field label="Job name" name="job" required>
@@ -193,10 +175,6 @@ render() {
   </span>
 </slab-text-field>
 ```
-
-</slab-tabs-panel>
-
-</slab-tabs>
 
 It's markup, so a link works too. `validationMessage` stays the browser's
 message, or the one you set.
@@ -207,15 +185,7 @@ The slot shows the same thing whatever went wrong. Can a field fail more than
 one way? Pick the words on "invalid", which fires just before the message
 shows. `validity` says what's wrong.
 
-<slab-tabs class="frameworks-tabs" label="Framework">
-<slab-tabs-tab panel="React">React</slab-tabs-tab>
-<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
-<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
-<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
-<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
-<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
-
-<slab-tabs-panel name="React">
+React:
 
 ```jsx
 import { useEffect, useRef, useState } from 'react';
@@ -254,9 +224,7 @@ export function Email() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Lit">
+Lit:
 
 ```ts
 @state()
@@ -285,9 +253,7 @@ render() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Vue">
+Vue:
 
 ```vue
 <script setup>
@@ -315,9 +281,7 @@ function onInvalid(event) {
 </template>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Svelte">
+Svelte:
 
 ```svelte
 <script>
@@ -335,9 +299,7 @@ function onInvalid(event) {
 </slab-text-field>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Ember">
+Ember:
 
 ```gjs
 import Component from '@glimmer/component';
@@ -361,9 +323,7 @@ export class Email extends Component {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="HTML">
+HTML:
 
 ```js
 const field = document.querySelector('slab-text-field[name="email"]');
@@ -376,10 +336,6 @@ field.addEventListener('invalid', () => {
 });
 ```
 
-</slab-tabs-panel>
-
-</slab-tabs>
-
 ### Errors from your server
 
 Some errors only your server knows about, like an email that's already
@@ -391,15 +347,7 @@ The error stays until you take it away, just like `setCustomValidity()`, and
 it stops the form from submitting. Clear it once the user changes the value.
 An empty string, or no attribute at all, makes the control valid again.
 
-<slab-tabs class="frameworks-tabs" label="Framework">
-<slab-tabs-tab panel="React">React</slab-tabs-tab>
-<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
-<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
-<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
-<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
-<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
-
-<slab-tabs-panel name="React">
+React:
 
 ```jsx
 import { useState } from 'react';
@@ -420,9 +368,7 @@ export function Email({ error: serverError }) {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Lit">
+Lit:
 
 ```ts
 // What your server said, such as "That email is already taken".
@@ -442,9 +388,7 @@ render() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Vue">
+Vue:
 
 ```vue
 <script setup>
@@ -466,9 +410,7 @@ const error = ref(props.error);
 </template>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Svelte">
+Svelte:
 
 ```svelte
 <script>
@@ -486,9 +428,7 @@ const error = ref(props.error);
 ></slab-text-field>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Ember">
+Ember:
 
 ```gjs
 import Component from '@glimmer/component';
@@ -513,9 +453,7 @@ export class Email extends Component {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="HTML">
+HTML:
 
 ```html
 <slab-text-field
@@ -534,25 +472,13 @@ export class Email extends Component {
 </script>
 ```
 
-</slab-tabs-panel>
-
-</slab-tabs>
-
 ### Rules of your own
 
 For a rule only your page knows, like two passwords that have to match, call
 `setCustomValidity()` whenever the value changes. An empty string makes it
 valid again.
 
-<slab-tabs class="frameworks-tabs" label="Framework">
-<slab-tabs-tab panel="React">React</slab-tabs-tab>
-<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
-<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
-<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
-<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
-<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
-
-<slab-tabs-panel name="React">
+React:
 
 ```jsx
 import { useRef } from 'react';
@@ -588,9 +514,7 @@ export function Passwords() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Lit">
+Lit:
 
 ```ts
 @query('[name="password"]')
@@ -615,9 +539,7 @@ render() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Vue">
+Vue:
 
 ```vue
 <script setup>
@@ -651,9 +573,7 @@ function onInput() {
 </template>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Svelte">
+Svelte:
 
 ```svelte
 <script>
@@ -671,9 +591,7 @@ function onInput() {
 <slab-password-field bind:this={confirm} label="Confirm password" name="confirm" {oninput}></slab-password-field>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Ember">
+Ember:
 
 ```gjs
 import Component from '@glimmer/component';
@@ -702,9 +620,7 @@ export class Passwords extends Component {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="HTML">
+HTML:
 
 ```js
 const password = document.querySelector('[name="password"]');
@@ -720,10 +636,6 @@ password.addEventListener('input', onInput);
 confirm.addEventListener('input', onInput);
 ```
 
-</slab-tabs-panel>
-
-</slab-tabs>
-
 `setValidity()` does the same with the flags of your choice, as
 `ElementInternals.setValidity()` does, when a rule should read as
 `rangeUnderflow` or `patternMismatch` rather than `customError`.
@@ -736,15 +648,7 @@ control doesn't match `:state(error)`, and on a submit it isn't focused.
 That goes for a blur, a submit and `reportValidity()` alike. The control is
 still invalid, so `validity`, `:invalid` and a blocked submit work as usual.
 
-<slab-tabs class="frameworks-tabs" label="Framework">
-<slab-tabs-tab panel="React">React</slab-tabs-tab>
-<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
-<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
-<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
-<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
-<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
-
-<slab-tabs-panel name="React">
+React:
 
 ```jsx
 import { useEffect, useRef } from 'react';
@@ -773,9 +677,7 @@ export function Email() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Lit">
+Lit:
 
 ```ts
 render() {
@@ -791,9 +693,7 @@ render() {
 }
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Vue">
+Vue:
 
 ```vue
 <template>
@@ -807,9 +707,7 @@ render() {
 </template>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Svelte">
+Svelte:
 
 ```svelte
 <slab-text-field
@@ -821,9 +719,7 @@ render() {
 ></slab-text-field>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="Ember">
+Ember:
 
 ```gjs
 import { on } from '@ember/modifier';
@@ -835,9 +731,7 @@ const preventDefault = (event) => event.preventDefault();
 </template>
 ```
 
-</slab-tabs-panel>
-
-<slab-tabs-panel name="HTML">
+HTML:
 
 ```js
 const field = document.querySelector('slab-text-field[name="email"]');
@@ -846,10 +740,6 @@ field.addEventListener('invalid', (event) => {
   event.preventDefault();
 });
 ```
-
-</slab-tabs-panel>
-
-</slab-tabs>
 
 ## Elements
 
