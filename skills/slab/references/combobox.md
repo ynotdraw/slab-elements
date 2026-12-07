@@ -56,6 +56,212 @@ To search for Options somewhere else, such as on a server, listen for "search". 
 
 A user types faster than a server answers, so check that `query` is still what you searched for before you use an answer.
 
+React:
+
+```jsx
+import { useState } from 'react';
+
+// Every Option matches, since they're already the results.
+const everyOption = () => true;
+
+export function CitySearch() {
+  const [busy, setBusy] = useState(false);
+  const [cities, setCities] = useState([]);
+
+  async function onSearch(event) {
+    const combobox = event.target;
+    const { query } = combobox;
+
+    setBusy(true);
+    const found = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    setCities(found);
+    setBusy(false);
+  }
+
+  return (
+    <slab-combobox
+      busy={busy}
+      filter={everyOption}
+      label="City"
+      onsearch={onSearch}
+    >
+      {cities.map((city) => (
+        <slab-option key={city}>{city}</slab-option>
+      ))}
+      <span slot="loading">Searching…</span>
+    </slab-combobox>
+  );
+}
+```
+
+Lit:
+
+```ts
+@state()
+private busy = false;
+
+@state()
+private cities: string[] = [];
+
+async #onSearch(event: Event) {
+  const combobox = event.target as HTMLElementTagNameMap['slab-combobox'];
+  const { query } = combobox;
+
+  this.busy = true;
+  const cities = await fetchCities({ query });
+
+  // Typed over by now.
+  if (combobox.query !== query) {
+    return;
+  }
+
+  this.cities = cities;
+  this.busy = false;
+}
+
+render() {
+  return html`
+    <slab-combobox
+      label="City"
+      .busy=${this.busy}
+      .filter=${() => true}
+      @search=${this.#onSearch}
+    >
+      ${this.cities.map((city) => html`<slab-option>${city}</slab-option>`)}
+      <span slot="loading">Searching…</span>
+    </slab-combobox>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const busy = ref(false);
+const cities = ref([]);
+
+// Every Option matches, since they're already the results.
+const everyOption = () => true;
+
+async function onSearch(event) {
+  const combobox = event.target;
+  const { query } = combobox;
+
+  busy.value = true;
+  const found = await fetchCities({ query });
+
+  // Typed over by now.
+  if (combobox.query !== query) {
+    return;
+  }
+
+  cities.value = found;
+  busy.value = false;
+}
+</script>
+
+<template>
+  <slab-combobox
+    label="City"
+    :busy="busy"
+    :filter="everyOption"
+    @search="onSearch"
+  >
+    <slab-option v-for="city in cities" :key="city">{{ city }}</slab-option>
+    <span slot="loading">Searching…</span>
+  </slab-combobox>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  let busy = $state(false);
+  let cities = $state([]);
+
+  async function onsearch(event) {
+    const combobox = event.target;
+    const { query } = combobox;
+
+    busy = true;
+    const found = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    cities = found;
+    busy = false;
+  }
+</script>
+
+<slab-combobox label="City" {busy} filter={() => true} {onsearch}>
+  {#each cities as city (city)}
+    <slab-option>{city}</slab-option>
+  {/each}
+  <span slot="loading">Searching…</span>
+</slab-combobox>
+```
+
+Ember:
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+
+export class CitySearch extends Component {
+  @tracked busy = false;
+  @tracked cities = [];
+
+  // Every Option matches, since they're already the results.
+  everyOption = () => true;
+
+  onSearch = async (event) => {
+    const combobox = event.target;
+    const { query } = combobox;
+
+    this.busy = true;
+    const cities = await fetchCities({ query });
+
+    // Typed over by now.
+    if (combobox.query !== query) {
+      return;
+    }
+
+    this.cities = cities;
+    this.busy = false;
+  };
+
+  <template>
+    <slab-combobox
+      label="City"
+      busy={{this.busy}}
+      filter={{this.everyOption}}
+      {{on "search" this.onSearch}}
+    >
+      {{#each this.cities as |city|}}
+        <slab-option>{{city}}</slab-option>
+      {{/each}}
+      <span slot="loading">Searching…</span>
+    </slab-combobox>
+  </template>
+}
+```
+
+HTML:
+
 ```html
 <slab-combobox label="City">
   <span slot="loading">Searching…</span>
@@ -96,6 +302,146 @@ A user types faster than a server answers, so check that `query` is still what y
 To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset.
 
 While it's busy, the listbox stays open even when no Option matches what's typed, so the `loading` slot shows, and the count of results that screenreaders hear waits until it isn't busy. The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Combobox through `:state(busy)`.
+
+React:
+
+```jsx
+import { useState } from 'react';
+
+export function CityPicker() {
+  const [busy, setBusy] = useState(false);
+  const [cities, setCities] = useState(['Aachen']);
+
+  async function onLoadMore() {
+    setBusy(true);
+    const more = await fetchCities({ after: cities.length });
+    setCities((cities) => [...cities, ...more]);
+    setBusy(false);
+  }
+
+  return (
+    <slab-combobox busy={busy} label="City" onloadmore={onLoadMore}>
+      {cities.map((city) => (
+        <slab-option key={city}>{city}</slab-option>
+      ))}
+      <span slot="loading">Loading…</span>
+    </slab-combobox>
+  );
+}
+```
+
+Lit:
+
+```ts
+@state()
+private busy = false;
+
+@state()
+private cities = ['Aachen'];
+
+async #onLoadMore() {
+  this.busy = true;
+  const more = await fetchCities({ after: this.cities.length });
+  this.cities = [...this.cities, ...more];
+  this.busy = false;
+}
+
+render() {
+  return html`
+    <slab-combobox
+      label="City"
+      .busy=${this.busy}
+      @loadmore=${this.#onLoadMore}
+    >
+      ${this.cities.map((city) => html`<slab-option>${city}</slab-option>`)}
+      <span slot="loading">Loading…</span>
+    </slab-combobox>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const busy = ref(false);
+const cities = ref(['Aachen']);
+
+async function onLoadMore() {
+  busy.value = true;
+  const more = await fetchCities({ after: cities.value.length });
+  cities.value.push(...more);
+  busy.value = false;
+}
+</script>
+
+<template>
+  <slab-combobox label="City" :busy="busy" @loadmore="onLoadMore">
+    <slab-option v-for="city in cities" :key="city">{{ city }}</slab-option>
+    <span slot="loading">Loading…</span>
+  </slab-combobox>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  let busy = $state(false);
+  let cities = $state(['Aachen']);
+
+  async function onloadmore() {
+    busy = true;
+    const more = await fetchCities({ after: cities.length });
+    cities.push(...more);
+    busy = false;
+  }
+</script>
+
+<slab-combobox label="City" {busy} {onloadmore}>
+  {#each cities as city (city)}
+    <slab-option>{city}</slab-option>
+  {/each}
+  <span slot="loading">Loading…</span>
+</slab-combobox>
+```
+
+Ember:
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+
+export class CityPicker extends Component {
+  @tracked busy = false;
+  @tracked cities = ['Aachen'];
+
+  onLoadMore = async () => {
+    this.busy = true;
+    const more = await fetchCities({ after: this.cities.length });
+    this.cities = [...this.cities, ...more];
+    this.busy = false;
+  };
+
+  <template>
+    <slab-combobox
+      label="City"
+      busy={{this.busy}}
+      {{on "loadmore" this.onLoadMore}}
+    >
+      {{#each this.cities as |city|}}
+        <slab-option>{{city}}</slab-option>
+      {{/each}}
+      <span slot="loading">Loading…</span>
+    </slab-combobox>
+  </template>
+}
+```
+
+HTML:
 
 ```html
 <slab-combobox label="City">
