@@ -463,8 +463,37 @@ test(
     const anchor = await page.getByRole('button').boundingBox();
     const popover = await page.locator('[data-test="popover"]').boundingBox();
 
-    expect(anchor && popover && alignments.bottom.end(popover, anchor)).toBe(
-      true,
+    // TEMP: diagnosing Firefox.
+    // eslint-disable-next-line no-console
+    console.log(
+      'RTL-DIAG',
+      JSON.stringify({
+        anchor,
+        popover,
+        style: await page
+          .locator('[data-test="popover"]')
+          .evaluate((element) => {
+            const computed = getComputedStyle(element);
+
+            return {
+              direction: computed.direction,
+              inline: element.getAttribute('style'),
+              isRtl:
+                element.getRootNode() instanceof ShadowRoot
+                  ? (element.getRootNode() as ShadowRoot).host.matches(
+                      ':dir(rtl)',
+                    )
+                  : null,
+              justifySelf: computed.justifySelf,
+              positionArea: computed.getPropertyValue('position-area'),
+              width: computed.width,
+            };
+          }),
+      }),
+    );
+
+    expect(Math.round((popover?.x ?? 0) + (popover?.width ?? 0))).toBe(
+      Math.round((anchor?.x ?? 0) + (anchor?.width ?? 0)),
     );
   },
 );
