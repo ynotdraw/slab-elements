@@ -429,6 +429,11 @@
     "eyebrow": "Showcase",
     "heading": "Studio"
   },
+  "testing": {
+    "description": "Pick an Option, a Menu Item or a day in your tests in one line, the way a user would, with the testers that ship with Slab.",
+    "eyebrow": "Guide",
+    "heading": "Test with Playwright"
+  },
   "upgrade": {
     "description": "Every change since 0.1 that can break something, and what to change for it.",
     "eyebrow": "Guide",

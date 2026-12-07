@@ -283,7 +283,7 @@ import type {} from 'slab-elements/react.js';`,
     id: 'testing',
     heading: 'Test it in a browser',
     text: "Test what you build with Slab in a real browser. Playwright, Cypress, WebdriverIO and Vitest's browser mode all work great. Why not jsdom or happy-dom? Slab leans on the platform: popovers, form association and custom states. They don't have enough of it for an element to render.",
-    coda: "The good news: you find a Slab element the same way you find a native one. Playwright's `getByRole()` and `getByLabel()` reach through shadow roots, so `getByRole('switch', { name: 'Notifications' })` finds a Switch. From there, assert on `checked`, `value` and its events. It's how Slab tests itself!",
+    coda: "The good news: you find a Slab element the same way you find a native one. Playwright's `getByRole()` and `getByLabel()` reach through shadow roots, so `getByRole('switch', { name: 'Notifications' })` finds a Switch. From there, assert on `checked`, `value` and its events. It's how Slab tests itself! For a Select, a Menu or a Calendar, which take a few steps to drive, Slab ships [testers for Playwright](testing/) that take them for you.",
   },
   {
     id: 'browsers',

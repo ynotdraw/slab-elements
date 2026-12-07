@@ -161,6 +161,15 @@ Slab does the ARIA, focus and keyboard for you, following the ARIA Authoring Pra
 
 Test Slab in a real browser: Playwright, Cypress, WebdriverIO or Vitest's browser mode. jsdom and happy-dom lack popovers, form association and custom states, so Slab elements can't render there. Query them as you would native ones. Playwright's `getByRole` and `getByLabel` reach through shadow roots, so `page.getByRole('switch', { name: 'Notifications' })` finds a Switch. Then assert on properties like `checked` and `value`, and on events.
 
+For Playwright, the package ships testers that drive the elements that take several steps, the way a user would: `SelectTester`, `ComboboxTester`, `ListboxTester`, `MenuTester`, `ContextMenuTester`, `CalendarTester`, `DatePickerTester`, `DateRangePickerTester`, `DateTimePickerTester` and `TreeTester`, from `slab-elements/testing/playwright.js`. Make one with a locator for the element, and pass `{ interaction: 'keyboard' }` to use only keys. Prefer them to clicking an element's internals yourself.
+
+```ts
+import { MenuTester, SelectTester } from 'slab-elements/testing/playwright.js';
+
+await new SelectTester(page.locator('slab-select')).selectOption('Banana');
+await new MenuTester(page.locator('slab-menu')).clickItem('Share', 'Email');
+```
+
 ## Browsers
 
 Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills for popovers or custom states.
