@@ -134,6 +134,7 @@
     "./dist/text-field.js",
     "./dist/textarea.js",
     "./dist/time-field.js",
+    "./dist/timer.js",
     "./dist/toast.js",
     "./dist/toggle-button.js",
     "./dist/toggle-group.button.js",

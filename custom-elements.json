@@ -32154,6 +32154,232 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/timer.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Timer",
+          "cssParts": [
+            {
+              "name": "time",
+              "description": "The time, its text how long has passed or, with countdown, how long is left"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Starts it as soon as it's on the page, as a native `<video>`'s\n`autoplay` does.",
+              "attribute": "autoplay",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "countdown",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the time that's left of `duration`, rather than the time that's\npassed.",
+              "attribute": "countdown",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "duration",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many seconds it runs for before it stops and dispatches \"ended\". It\ncounts up for as long as it plays when unset.",
+              "attribute": "duration",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.DurationFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.DurationFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'long' }`. The attribute\nis the options as JSON. It's `{ style: 'digital', hoursDisplay: 'auto' }`\nwhen unset, such as \"01:05\". `fractionalDigits` shows fractions of a\nsecond, and has it render as often.",
+              "attribute": "format-options"
+            },
+            {
+              "kind": "field",
+              "name": "currentTime",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many seconds have passed, as a native `<video>`'s `currentTime` is.\nSet it to skip ahead or back, or to 0 to start again. It's kept between\n0 and `duration`.",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "ended",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it's at the end of its `duration`, as a native `<video>`'s\n`ended` is.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it's paused, as a native `<video>`'s `paused` is. It starts out\npaused, unless it has `autoplay`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Pauses it, as a native `<video>`'s `pause()` does, and dispatches\n\"pause\"."
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Starts it, as a native `<video>`'s `play()` does, and dispatches \"play\".\nIt starts again from the beginning when it has ended."
+            }
+          ],
+          "events": [
+            {
+              "name": "pause",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When it's paused, by `pause()` or by reaching the end of its `duration`, as a native `<video>`'s does."
+            },
+            {
+              "name": "play",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When `play()` starts it, as a native `<video>`'s does."
+            },
+            {
+              "name": "timeupdate",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the time it shows changes while it plays, as a native `<video>`'s does. Setting `currentTime` doesn't dispatch it."
+            },
+            {
+              "name": "ended",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When it reaches the end of its `duration`, after \"pause\", as a native `<video>`'s does."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Starts it as soon as it's on the page, as a native `<video>`'s\n`autoplay` does.",
+              "fieldName": "autoplay"
+            },
+            {
+              "name": "countdown",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the time that's left of `duration`, rather than the time that's\npassed.",
+              "fieldName": "countdown"
+            },
+            {
+              "name": "duration",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many seconds it runs for before it stops and dispatches \"ended\". It\ncounts up for as long as it plays when unset.",
+              "fieldName": "duration"
+            },
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.DurationFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.DurationFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'long' }`. The attribute\nis the options as JSON. It's `{ style: 'digital', hoursDisplay: 'auto' }`\nwhen unset, such as \"01:05\". `fractionalDigits` shows fractions of a\nsecond, and has it render as often.",
+              "fieldName": "formatOptions"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's at the end of its `duration`.",
+              "name": "ended"
+            },
+            {
+              "description": "While it's paused, as a native `<video>` matches `:paused`.",
+              "name": "paused"
+            },
+            {
+              "description": "While it's playing, as a native `<video>` matches `:playing`.",
+              "name": "playing"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-timer",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Timer",
+            "module": "src/timer.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/timer.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-timer",
+          "declaration": {
+            "module": "src/timer.class.ts",
+            "name": "Timer"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/timer.class.ts",
+            "name": "Timer"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/toast.class.ts",
       "declarations": [
         {

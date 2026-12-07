@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 69 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 70 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "69 elements"
+    "heading": "70 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -338,6 +338,11 @@
     "description": "A time field built on the native time input. The browser shows a 12- or 24-hour clock for the locale.",
     "eyebrow": "Form",
     "heading": "Time Field"
+  },
+  "components/timer": {
+    "description": "A stopwatch, or a countdown from a duration, that you play and pause the way you would a video.",
+    "eyebrow": "Data",
+    "heading": "Timer"
   },
   "components/toast": {
     "description": "A polite heads-up that something just happened. It lives on the page up front, so screen readers actually hear it.",
