@@ -429,6 +429,11 @@
     "eyebrow": "Showcase",
     "heading": "Studio"
   },
+  "starter-kit": {
+    "description": "Every styled example on this site, in one download. Theme it with six colors and three fonts, then change whatever you like. It's yours.",
+    "eyebrow": "Kit",
+    "heading": "Starter kit"
+  },
   "upgrade": {
     "description": "Every change since 0.1 that can break something, and what to change for it.",
     "eyebrow": "Guide",
