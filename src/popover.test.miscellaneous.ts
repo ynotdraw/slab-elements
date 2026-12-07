@@ -377,6 +377,157 @@ test(
   },
 );
 
+// Each compares the edges that `align` lines up, rounded a pixel either way.
+const alignments = {
+  bottom: {
+    center: (popover: Box, anchor: Box) =>
+      Math.abs(popover.x + popover.width / 2 - (anchor.x + anchor.width / 2)) <=
+      1,
+    end: (popover: Box, anchor: Box) =>
+      Math.abs(popover.x + popover.width - (anchor.x + anchor.width)) <= 1,
+    start: (popover: Box, anchor: Box) => Math.abs(popover.x - anchor.x) <= 1,
+  },
+  right: {
+    center: (popover: Box, anchor: Box) =>
+      Math.abs(
+        popover.y + popover.height / 2 - (anchor.y + anchor.height / 2),
+      ) <= 1,
+    end: (popover: Box, anchor: Box) =>
+      Math.abs(popover.y + popover.height - (anchor.y + anchor.height)) <= 1,
+    start: (popover: Box, anchor: Box) => Math.abs(popover.y - anchor.y) <= 1,
+  },
+};
+
+for (const [placement, aligns] of Object.entries(alignments)) {
+  for (const [align, isAligned] of Object.entries(aligns)) {
+    test(
+      `placement="${placement}" align="${align}"`,
+      { tag: '@miscellaneous' },
+      async ({ render, setAttribute, page }) => {
+        // The anchor is bigger than the popover both ways, so each alignment
+        // puts the popover somewhere different.
+        await render(
+          () =>
+            html`<div
+              style="display: grid; place-items: center; block-size: 100vh;"
+            >
+              <slab-popover open>
+                <button
+                  slot="anchor"
+                  style="block-size: 8rem; inline-size: 16rem;"
+                >
+                  Anchor
+                </button>
+                <span style="display: block; inline-size: 2rem;">Content</span>
+              </slab-popover>
+            </div>`,
+        );
+
+        await setAttribute(
+          page.locator('slab-popover'),
+          'placement',
+          placement,
+        );
+
+        await setAttribute(page.locator('slab-popover'), 'align', align);
+
+        const anchor = await page.getByRole('button').boundingBox();
+
+        const popover = await page
+          .locator('[data-test="popover"]')
+          .boundingBox();
+
+        expect(anchor && popover && isAligned(popover, anchor)).toBe(true);
+      },
+    );
+  }
+}
+
+test(
+  'lines up with the start of a right-to-left anchor',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div
+          dir="rtl"
+          style="display: grid; place-items: center; block-size: 100vh;"
+        >
+          <slab-popover align="start" open>
+            <button slot="anchor" style="inline-size: 16rem;">Anchor</button>
+            <span style="display: block; inline-size: 2rem;">Content</span>
+          </slab-popover>
+        </div>`,
+    );
+
+    const anchor = await page.getByRole('button').boundingBox();
+    const popover = await page.locator('[data-test="popover"]').boundingBox();
+
+    expect(anchor && popover && alignments.bottom.end(popover, anchor)).toBe(
+      true,
+    );
+  },
+);
+
+test(
+  'sits `offset` pixels farther from its anchor',
+  { tag: '@miscellaneous' },
+  async ({ render, setAttribute, page }) => {
+    await render(
+      () =>
+        html`<div
+          style="display: grid; place-items: center; block-size: 100vh;"
+        >
+          <slab-popover open>
+            <button slot="anchor">Anchor</button>
+            Content
+          </slab-popover>
+        </div>`,
+    );
+
+    const popover = page.locator('[data-test="popover"]');
+    const before = await popover.boundingBox();
+
+    await setAttribute(page.locator('slab-popover'), 'offset', '12');
+
+    const after = await popover.boundingBox();
+
+    expect(after && before && Math.round(after.y - before.y)).toBe(12);
+
+    // On the side it's on, so it moves the other way above its anchor.
+    await setAttribute(page.locator('slab-popover'), 'placement', 'top');
+
+    const anchor = await page.getByRole('button').boundingBox();
+    const above = await popover.boundingBox();
+
+    expect(
+      anchor && above && Math.round(anchor.y - (above.y + above.height)),
+    ).toBe(12);
+  },
+);
+
+test(
+  'keeps its offset when it flips',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    // At the top of the page, so there's no room above and it flips below.
+    await render(
+      () =>
+        html`<slab-popover offset="12" placement="top" open>
+          <button slot="anchor">Anchor</button>
+          Content
+        </slab-popover>`,
+    );
+
+    const anchor = await page.getByRole('button').boundingBox();
+    const popover = await page.locator('[data-test="popover"]').boundingBox();
+
+    expect(
+      anchor && popover && Math.round(popover.y - (anchor.y + anchor.height)),
+    ).toBe(12);
+  },
+);
+
 // Slab ships no styles, so restyling means subclassing: a consumer extends the
 // class, sets `styles`, and registers the subclass under a tag of their own.
 test(

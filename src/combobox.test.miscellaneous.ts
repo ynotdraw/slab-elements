@@ -324,6 +324,32 @@ test(
 );
 
 test(
+  'lines its listbox up with the end of the input given `align="end"`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div
+          style="display: grid; place-items: center; block-size: 100vh;"
+        >
+          <slab-combobox align="end" label="Label" open>
+            <slab-option>One</slab-option>
+          </slab-combobox>
+        </div>`,
+    );
+
+    const input = await page.getByRole('combobox').boundingBox();
+    const listbox = await page.getByRole('listbox').boundingBox();
+
+    expect(
+      input &&
+        listbox &&
+        Math.round(listbox.x + listbox.width - (input.x + input.width)),
+    ).toBe(0);
+  },
+);
+
+test(
   'ignores options that are not its children',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

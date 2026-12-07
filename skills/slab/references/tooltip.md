@@ -42,19 +42,21 @@ It opens when the anchor is hovered, after `open-delay`, and at once when the an
 
 The anchor is described by the tooltip's content. ARIA references can't cross a shadow root, so the content is slotted rather than rendered: it stays in the anchor's tree, and the anchor's `aria-describedby` points at it. A Slab anchor, such as a Copy Button, passes that on to the element in its shadow root that has focus.
 
-It's placed beside its anchor with CSS anchor positioning, as Popover is, and flipped when it would leave the screen. `placement` picks the side and nothing else: the gap, the alignment, and every other visual choice are left to `::part(tooltip)`. Where anchor positioning isn't supported, the tooltip falls back to the browser's centering.
+It's placed beside its anchor with CSS anchor positioning, as Popover is, and flipped when it would leave the screen. `placement` picks the side, `align` how it lines up with the anchor, and `offset` how much farther away it sits. Every visual choice is left to `::part(tooltip)`. Where anchor positioning isn't supported, the tooltip falls back to the browser's centering.
 
 Style it through its `tooltip` part and `:state(open)`.
 
 #### Attributes
 
-| Name          | Type                                     | Default    | Description                                                                        |
-| ------------- | ---------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `close-delay` | `number`                                 | `200`      | How many milliseconds it waits after the pointer and focus leave before it closes. |
-| `disabled`    | `boolean`                                | `false`    | The tooltip doesn't open and doesn't describe its anchor.                          |
-| `open-delay`  | `number`                                 | `300`      | How many milliseconds the pointer rests on the anchor before it opens.             |
-| `open`        | `boolean`                                | `false`    | Whether it's open. Set it to open or close it.                                     |
-| `placement`   | `'bottom' \| 'left' \| 'right' \| 'top'` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't.  |
+| Name          | Type             | Default    | Description                                                                                                                                                                                                                     |
+| ------------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `close-delay` | `number`         | `200`      | How many milliseconds it waits after the pointer and focus leave before it closes.                                                                                                                                              |
+| `disabled`    | `boolean`        | `false`    | The tooltip doesn't open and doesn't describe its anchor.                                                                                                                                                                       |
+| `open-delay`  | `number`         | `300`      | How many milliseconds the pointer rests on the anchor before it opens.                                                                                                                                                          |
+| `open`        | `boolean`        | `false`    | Whether it's open. Set it to open or close it.                                                                                                                                                                                  |
+| `placement`   | `PopupPlacement` | `'bottom'` | The side of its anchor it opens on, when there's room. It flips when there isn't.                                                                                                                                               |
+| `align`       | `PopupAlign`     | `'center'` | How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top. |
+| `offset`      | `number`         | `0`        | How many pixels farther from its anchor it sits, on top of any margin on `::part(tooltip)`.                                                                                                                                     |
 
 #### Methods
 

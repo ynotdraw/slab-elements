@@ -13,7 +13,8 @@ export default [
     /*
       Functional, not visual. The popover is put beside the combobox and kept
       on screen, the way Popover's is beside its anchor, and nothing more.
-      The anchor name is tree-scoped to this shadow root.
+      Its side and alignment are inline styles, from "placement", "align" and
+      "offset". The anchor name is tree-scoped to this shadow root.
     */
     [part~='combobox'] {
       anchor-name: --combobox;
@@ -29,20 +30,7 @@ export default [
       inset: auto;
       margin: 0;
       position-anchor: --combobox;
-      position-area: bottom;
       position-try-fallbacks: flip-block, flip-inline;
-    }
-
-    :host([placement='top']) [part~='popover'] {
-      position-area: top;
-    }
-
-    :host([placement='left']) [part~='popover'] {
-      position-area: left;
-    }
-
-    :host([placement='right']) [part~='popover'] {
-      position-area: right;
     }
   `,
 ];

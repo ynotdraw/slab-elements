@@ -3524,11 +3524,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'top'"
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
               },
               "default": "'bottom'",
               "description": "The side of the input the listbox opens on, when there's room. It flips\nwhen there isn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How it lines up with the input: by their start edges, their centers, or\ntheir end edges. \"start\" is the left in a left-to-right page and the\nright in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the input it sits, on top of any margin on\n`::part(listbox)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -4052,11 +4074,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'top'"
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
               },
               "default": "'bottom'",
               "description": "The side of the input the listbox opens on, when there's room. It flips\nwhen there isn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How it lines up with the input: by their start edges, their centers, or\ntheir end edges. \"start\" is the left in a left-to-right page and the\nright in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the input it sits, on top of any margin on\n`::part(listbox)`.",
+              "fieldName": "offset"
             },
             {
               "name": "required",
@@ -6346,6 +6386,39 @@
             },
             {
               "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "weekStart",
               "type": {
                 "text": "number"
@@ -6934,6 +7007,33 @@
               "default": "false",
               "description": "Whether the calendar is open, however it got there or went away. Setting\nit opens or closes the calendar.",
               "fieldName": "open"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "week-start",
@@ -8072,6 +8172,39 @@
             },
             {
               "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "weekStart",
               "type": {
                 "text": "number"
@@ -8661,6 +8794,33 @@
               "default": "false",
               "description": "Whether the calendar is open, however it got there or went away. Setting\nit opens or closes the calendar.",
               "fieldName": "open"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "week-start",
@@ -9819,6 +9979,39 @@
             },
             {
               "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "timeLabel",
               "type": {
                 "text": "string | undefined"
@@ -10472,6 +10665,33 @@
               "default": "false",
               "description": "Whether the picker is open, however it got there or went away. Setting it\nopens or closes the picker.",
               "fieldName": "open"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "Extract<PopupPlacement, 'bottom' | 'top'>"
+              },
+              "default": "'bottom'",
+              "description": "The side of the field the calendar opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'start'",
+              "description": "How the calendar lines up with the field: by their start edges, their\ncenters, or their end edges. \"start\" is the left in a left-to-right page\nand the right in a right-to-left one.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the field the calendar sits, on top of any\nmargin on `::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "time-label",
@@ -14714,11 +14934,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(card)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -14845,11 +15087,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(card)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
@@ -15620,11 +15880,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't. A submenu ignores it and opens beside its Menu Item.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -15734,11 +16016,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't. A submenu ignores it and opens beside its Menu Item.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(popover)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
@@ -19761,12 +20061,34 @@
           "members": [
             {
               "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string | undefined"
               },
               "description": "Makes the popover a dialog named by it. Leave it unset when the popover\nonly holds a few words about its anchor.",
               "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin\non `::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -19784,7 +20106,7 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't.",
@@ -19869,12 +20191,30 @@
           ],
           "attributes": [
             {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string | undefined"
               },
               "description": "Makes the popover a dialog named by it. Leave it unset when the popover\nonly holds a few words about its anchor.",
               "fieldName": "label"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin\non `::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "open",
@@ -19888,7 +20228,7 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when\nthere isn't.",
@@ -23006,11 +23346,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -23431,11 +23793,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "fieldName": "offset"
             },
             {
               "name": "required",
@@ -31511,11 +31891,33 @@
               "kind": "field",
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(tooltip)`.",
+              "attribute": "offset",
               "reflects": true
             },
             {
@@ -31634,11 +32036,29 @@
             {
               "name": "placement",
               "type": {
-                "text": "'bottom' | 'left' | 'right' | 'top'"
+                "text": "PopupPlacement"
               },
               "default": "'bottom'",
               "description": "The side of its anchor it opens on, when there's room. It flips when there\nisn't.",
               "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with its anchor: by their start edges, their centers, or\ntheir end edges. Above or below its anchor, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from its anchor it sits, on top of any margin on\n`::part(tooltip)`.",
+              "fieldName": "offset"
             }
           ],
           "cssStates": [
