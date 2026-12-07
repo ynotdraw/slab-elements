@@ -96,8 +96,9 @@ export default class RelativeTime extends LitElement {
   override render() {
     this.#next = undefined;
 
-    // Unset only until `@required` throws, where it does.
-    const date = toDate(this.dateTime ?? '');
+    // It's required, so it's only unset where `@required` doesn't throw. It's
+    // then now, as an unset Format Date is.
+    const date = toDate(this.dateTime);
 
     if (!isValidDate(date)) {
       return html`<time part="time"
