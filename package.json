@@ -89,6 +89,7 @@
     "./dist/format-number.js",
     "./dist/grid-list.item.js",
     "./dist/grid-list.js",
+    "./dist/highlight.js",
     "./dist/hover-card.js",
     "./dist/listbox.js",
     "./dist/menu.group.js",
