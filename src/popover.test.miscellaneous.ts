@@ -444,21 +444,29 @@ for (const [placement, aligns] of Object.entries(alignments)) {
 }
 
 test(
-  'lines up with the start of a right-to-left anchor',
+  'lines up with the start of its anchor in a right-to-left page',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
+    // On the root rather than on an element around the popover, because
+    // Firefox mirrors every anchor-positioned popover, Slab's or not, across
+    // the viewport when an element between it and the root is right-to-left.
     await render(
       () =>
         html`<div
-          dir="rtl"
           style="display: grid; place-items: center; block-size: 100vh;"
         >
-          <slab-popover align="start" open>
+          <slab-popover align="start">
             <button slot="anchor" style="inline-size: 16rem;">Anchor</button>
             <span style="display: block; inline-size: 2rem;">Content</span>
           </slab-popover>
         </div>`,
     );
+
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+    });
+
+    await page.getByRole('button').click();
 
     const anchor = await page.getByRole('button').boundingBox();
     const popover = await page.locator('[data-test="popover"]').boundingBox();
