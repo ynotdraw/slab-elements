@@ -33532,6 +33532,579 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/tour.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Tour",
+          "cssParts": [
+            {
+              "name": "highlight"
+            },
+            {
+              "name": "popover",
+              "description": "The dialog"
+            },
+            {
+              "name": "title",
+              "description": "The current step's \\`label\\`, which names the dialog. It's hidden while the step has none."
+            },
+            {
+              "name": "actions",
+              "description": "The progress and the Back and Next buttons"
+            },
+            {
+              "name": "progress",
+              "description": "How far through the tour the current step is, such as \"2 of 5\""
+            },
+            {
+              "name": "back",
+              "description": "The button to the previous step"
+            },
+            {
+              "name": "next",
+              "description": "The button to the next step, which closes the tour on the last one"
+            },
+            {
+              "name": "close",
+              "description": "The button that closes the tour"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The Tour Steps",
+              "type": {
+                "text": "TourStep"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "backLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Back button's text and so its accessible name. \"Back\" in English\nwhen unset.",
+              "attribute": "back-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The close button's text and so its accessible name. \"Close tour\" in\nEnglish when unset.",
+              "attribute": "close-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "doneLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text and so its accessible name on the last step.\n\"Done\" in English when unset.",
+              "attribute": "done-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The current step's, from 0.",
+              "attribute": "index",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the tour's dialog while the current step has no `label` of its\nown.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text and so its accessible name. \"Next\" in English\nwhen unset.",
+              "attribute": "next-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "open",
+              "reflects": true,
+              "description": "Whether it's open. Set it to open or close it."
+            },
+            {
+              "kind": "field",
+              "name": "progressLabel",
+              "type": {
+                "text": "(index: number, total: number) => string"
+              },
+              "description": "The progress's text, from the current step's index and how many steps\nthere are. \"1 of 3\" and so on in English when unset."
+            },
+            {
+              "kind": "field",
+              "name": "returnValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "How it was last closed: \"done\" by Next on the last step, and \"\" any other\nway, as a `<dialog>`'s is the `value` of the button that closed it."
+            },
+            {
+              "kind": "field",
+              "name": "steps",
+              "type": {
+                "text": "TourStep[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes it."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens it."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "force",
+                  "optional": true,
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Opens it when it's closed, and closes it when it's open, as a native popover's `togglePopover()` does. `true` only opens it and `false` only closes it. Returns whether it's open."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "beforetoggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "back-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Back button's text and so its accessible name. \"Back\" in English\nwhen unset.",
+              "fieldName": "backLabel"
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The close button's text and so its accessible name. \"Close tour\" in\nEnglish when unset.",
+              "fieldName": "closeLabel"
+            },
+            {
+              "name": "done-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text and so its accessible name on the last step.\n\"Done\" in English when unset.",
+              "fieldName": "doneLabel"
+            },
+            {
+              "name": "index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The current step's, from 0.",
+              "fieldName": "index"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the tour's dialog while the current step has no `label` of its\nown.",
+              "fieldName": "label",
+              "required": true
+            },
+            {
+              "name": "next-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text and so its accessible name. \"Next\" in English\nwhen unset.",
+              "fieldName": "nextLabel"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "open",
+              "description": "Whether it's open. Set it to open or close it."
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "anchored"
+            },
+            {
+              "name": "first"
+            },
+            {
+              "name": "last"
+            },
+            {
+              "description": "While it's open.",
+              "name": "open"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-tour",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Tour",
+            "module": "src/tour.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tour.step.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "TourStep",
+          "slots": [
+            {
+              "name": "",
+              "description": "The step's content",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How the popup lines up with the anchor: by their start edges, their\ncenters, or their end edges. Above or below its anchor, \"start\" is the\nleft in a left-to-right page and the right in a right-to-left one. Beside\nit, it's the top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "anchor",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The `id` of the element the step points at. Without one, or when there's\nno such element, the step opens in the middle of the viewport.",
+              "attribute": "anchor",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The step's title, shown at the top of the Tour's dialog while this is\nthe current step, and its name. The Tour's own `label` names the dialog\notherwise.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the anchor the popup sits, on top of any\nmargin on the Tour's `::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "PopupPlacement"
+              },
+              "default": "'bottom'",
+              "description": "The side of the anchor the popup opens on, when there's room. It flips\nwhen there isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "anchorElement",
+              "type": {
+                "text": "Element | null"
+              },
+              "description": "The element the step points at: the one set here, or else the one\n`anchor` names, looked up in the step's own document or shadow root.\n`null` when there's neither.",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "private-step-change",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How the popup lines up with the anchor: by their start edges, their\ncenters, or their end edges. Above or below its anchor, \"start\" is the\nleft in a left-to-right page and the right in a right-to-left one. Beside\nit, it's the top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "anchor",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The `id` of the element the step points at. Without one, or when there's\nno such element, the step opens in the middle of the viewport.",
+              "fieldName": "anchor"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The step's title, shown at the top of the Tour's dialog while this is\nthe current step, and its name. The Tour's own `label` names the dialog\notherwise.",
+              "fieldName": "label"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the anchor the popup sits, on top of any\nmargin on the Tour's `::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "PopupPlacement"
+              },
+              "default": "'bottom'",
+              "description": "The side of the anchor the popup opens on, when there's room. It flips\nwhen there isn't.",
+              "fieldName": "placement"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-tour-step",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "TourStep",
+            "module": "src/tour.step.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tour.step.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/tour.step.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tour.step.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-tour-step",
+          "declaration": {
+            "module": "src/tour.step.class.ts",
+            "name": "TourStep"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/tour.step.class.ts",
+            "name": "TourStep"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tour.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/tour.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tour.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-tour",
+          "declaration": {
+            "module": "src/tour.class.ts",
+            "name": "Tour"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/tour.class.ts",
+            "name": "Tour"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/tree.class.ts",
       "declarations": [
         {

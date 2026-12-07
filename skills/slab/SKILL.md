@@ -192,6 +192,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Popover](references/popover.md): `slab-popover`, built on `[popover]`. Content that pops up beside the element that opened it, in the top layer, and gets dismissed the way a native popover does.
 - [Toast](references/toast.md): `slab-toast`, built on `[role=status]`. A polite heads-up that something just happened. It lives on the page up front, so screen readers actually hear it.
 - [Tooltip](references/tooltip.md): `slab-tooltip`, built on `[role=tooltip]`. A short description that shows up beside an element on hover and focus.
+- [Tour](references/tour.md): `slab-tour`, `slab-tour-step`, built on `[role=dialog][popover]`. A guided walk through a page, one step at a time, each in a non-modal dialog beside the element it points at, with Back, Next and a way out.
 
 ### Disclosure
 
