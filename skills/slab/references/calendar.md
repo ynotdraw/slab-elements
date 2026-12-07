@@ -28,6 +28,90 @@ With `range`, the first day picked starts a range and the second ends it, in eit
 
 To keep days from being picked, such as weekends or ones already booked, set `isDateUnavailable` to a function of a "yyyy-mm-dd" day that returns `true` for each one. It's a property, so it's set from script. Unlike days outside `min` and `max`, an unavailable day can still be focused, so the keys move across it as across any other, but it can't be selected. It's `aria-disabled` and `::part(unavailable)`. With `range`, a range can't span one: once the first day is picked, the days past the nearest unavailable day on either side are `::part(disabled)` until the last is picked. The function is called as the days are drawn, so set a new one when what it returns changes.
 
+React:
+
+```jsx
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+export function Booking() {
+  return (
+    <slab-calendar isDateUnavailable={isUnavailable} range></slab-calendar>
+  );
+}
+```
+
+Lit:
+
+```ts
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date: string) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+// In your element:
+render() {
+  return html`
+    <slab-calendar range .isDateUnavailable=${isUnavailable}></slab-calendar>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+</script>
+
+<template>
+  <slab-calendar :isDateUnavailable="isUnavailable" range></slab-calendar>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  const booked = new Set(['2026-10-21', '2026-10-22']);
+
+  function isUnavailable(date) {
+    const day = new Date(date).getUTCDay();
+    return day === 0 || day === 6 || booked.has(date);
+  }
+</script>
+
+<slab-calendar isDateUnavailable={isUnavailable} range></slab-calendar>
+```
+
+Ember:
+
+```gjs
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+<template>
+  <slab-calendar isDateUnavailable={{isUnavailable}} range></slab-calendar>
+</template>
+```
+
+HTML:
+
 ```html
 <slab-calendar range></slab-calendar>
 

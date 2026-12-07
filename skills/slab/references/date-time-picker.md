@@ -33,6 +33,99 @@ Picking a day sets the value's date and keeps its time. Changing the time sets t
 
 Like a native datetime-local input, it has no value until it has a date and a time. With no value, a time picked first waits in the time input until a day is picked, and a day picked first takes midnight, which the time input then changes.
 
+React:
+
+```jsx
+export function Starts() {
+  function onChange(event) {
+    event.target.value; // "2026-12-02T07:30"
+  }
+
+  return (
+    <slab-date-time-picker
+      label="Starts"
+      name="starts"
+      onchange={onChange}
+    ></slab-date-time-picker>
+  );
+}
+```
+
+Lit:
+
+```ts
+#onChange(event: Event) {
+  const picker =
+    event.target as HTMLElementTagNameMap['slab-date-time-picker'];
+
+  picker.value; // "2026-12-02T07:30"
+}
+
+render() {
+  return html`
+    <slab-date-time-picker
+      label="Starts"
+      name="starts"
+      @change=${this.#onChange}
+    ></slab-date-time-picker>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+function onChange(event) {
+  event.target.value; // "2026-12-02T07:30"
+}
+</script>
+
+<template>
+  <slab-date-time-picker
+    label="Starts"
+    name="starts"
+    @change="onChange"
+  ></slab-date-time-picker>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  function onchange(event) {
+    event.target.value; // "2026-12-02T07:30"
+  }
+</script>
+
+<slab-date-time-picker
+  label="Starts"
+  name="starts"
+  {onchange}
+></slab-date-time-picker>
+```
+
+Ember:
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onChange(event) {
+  event.target.value; // "2026-12-02T07:30"
+}
+
+<template>
+  <slab-date-time-picker
+    label="Starts"
+    name="starts"
+    {{on "change" onChange}}
+  ></slab-date-time-picker>
+</template>
+```
+
+HTML:
+
 ```js
 const picker = document.querySelector('slab-date-time-picker');
 
