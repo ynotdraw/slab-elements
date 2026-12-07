@@ -20,23 +20,18 @@ import handleLabelClicks from './library/label-click.js';
 import required from './library/required.js';
 import RovingTabindex from './library/roving-tabindex.js';
 import StringsController, { colorPickerStrings } from './library/strings.js';
+import {
+  black,
+  clamp,
+  colorOf,
+  parse,
+  toHex,
+  withChanges,
+  type Color,
+} from './library/color.js';
 import styles from './color-picker.styles.js';
 
 type Control = 'alpha' | 'area' | 'hue';
-
-// Hue in degrees, from 0 to 360. Saturation, brightness and alpha as
-// percentages, from 0 to 100. Brightness is HSV's value, named so it isn't
-// mistaken for the picker's `value`.
-interface Color {
-  alpha: number;
-  brightness: number;
-  hue: number;
-  saturation: number;
-}
-
-// Before the class rather than after it, since an element already on the page
-// is upgraded as the class is defined.
-const black: Color = { alpha: 100, brightness: 0, hue: 0, saturation: 0 };
 
 // The thumb each channel's range input is in.
 const controls: Record<keyof Color, Control> = {
@@ -920,14 +915,7 @@ export default class ColorPicker extends LitElement {
   #change(changes: Partial<Color>) {
     const old = this.value;
 
-    this.#color = {
-      ...this.#color,
-      ...Object.fromEntries(
-        Object.entries(changes).map(([key, value]) => {
-          return [key, clamp(value, 0, key === 'hue' ? 360 : 100)];
-        }),
-      ),
-    };
+    this.#color = withChanges(this.#color, changes);
 
     // Without the name and old value, since a change that leaves `value` as it
     // was, such as to the hue of a gray, still moves a thumb.
@@ -942,23 +930,8 @@ export default class ColorPicker extends LitElement {
     return true;
   }
 
-  // A color from a string, keeping the current hue for a gray, which has none,
-  // and the current saturation as well for black, which has neither. So
-  // dragging to black and back, or setting a gray and then a saturation, picks
-  // up where it was.
   #colorOf(value: string) {
-    const color = parse(value);
-
-    if (!color) {
-      return;
-    }
-
-    return {
-      ...color,
-      hue: color.saturation === 0 ? this.#color.hue : color.hue,
-      saturation:
-        color.brightness === 0 ? this.#color.saturation : color.saturation,
-    };
+    return colorOf(value, this.#color);
   }
 
   #moveTo(event: PointerEvent, track: HTMLElement, control: Control) {
@@ -1060,75 +1033,4 @@ function channelOf(target: EventTarget | null) {
   return target instanceof HTMLInputElement && target.type === 'range'
     ? (target.dataset.channel as keyof Color)
     : undefined;
-}
-
-function clamp(value: number, low: number, high: number) {
-  return Math.min(Math.max(value, low), high);
-}
-
-// "#rgb", "#rgba", "#rrggbb" and "#rrggbbaa", in either case, as the hue,
-// saturation and brightness they are.
-function parse(value: string): Color | undefined {
-  const digits = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
-    .exec(value.trim())
-    ?.at(1);
-
-  if (!digits) {
-    return;
-  }
-
-  // Doubled when short, and opaque when without alpha.
-  const long = (
-    digits.length <= 4 ? digits.replaceAll(/./g, '$&$&') : digits
-  ).padEnd(8, 'f');
-
-  const [red, green, blue, alpha] = [0, 2, 4, 6].map((index) => {
-    return Number.parseInt(long.slice(index, index + 2), 16);
-  }) as [number, number, number, number];
-
-  const max = Math.max(red, green, blue);
-  const delta = max - Math.min(red, green, blue);
-
-  const hue =
-    delta === 0
-      ? 0
-      : max === red
-        ? ((green - blue) / delta + 6) % 6
-        : max === green
-          ? (blue - red) / delta + 2
-          : (red - green) / delta + 4;
-
-  return {
-    alpha: (alpha / 255) * 100,
-    brightness: (max / 255) * 100,
-    hue: hue * 60,
-    saturation: max === 0 ? 0 : (delta / max) * 100,
-  };
-}
-
-// A color as "#rrggbb", or as "#rrggbbaa" when `hasAlpha` and it isn't
-// opaque.
-function toHex(color: Color, hasAlpha: boolean) {
-  const saturation = color.saturation / 100;
-  const brightness = color.brightness / 100;
-
-  const channel = (n: number) => {
-    const k = (n + color.hue / 60) % 6;
-
-    return (
-      brightness - brightness * saturation * Math.max(0, Math.min(k, 4 - k, 1))
-    );
-  };
-
-  const alpha = Math.round((color.alpha / 100) * 255);
-
-  const bytes = [channel(5), channel(3), channel(1)].map((value) => {
-    return Math.round(value * 255);
-  });
-
-  if (hasAlpha && alpha < 255) {
-    bytes.push(alpha);
-  }
-
-  return `#${bytes.map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 }
