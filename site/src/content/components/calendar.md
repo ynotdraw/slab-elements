@@ -21,6 +21,108 @@ With `range`, the first day picked starts a range and the second ends it, in eit
 
 To keep days from being picked, such as weekends or ones already booked, set `isDateUnavailable` to a function of a "yyyy-mm-dd" day that returns `true` for each one. It's a property, so it's set from script. Unlike days outside `min` and `max`, an unavailable day can still be focused, so the keys move across it as across any other, but it can't be selected. It's `aria-disabled` and `::part(unavailable)`. With `range`, a range can't span one: once the first day is picked, the days past the nearest unavailable day on either side are `::part(disabled)` until the last is picked. The function is called as the days are drawn, so set a new one when what it returns changes.
 
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+export function Booking() {
+  return (
+    <slab-calendar isDateUnavailable={isUnavailable} range></slab-calendar>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date: string) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+// In your element:
+render() {
+  return html`
+    <slab-calendar range .isDateUnavailable=${isUnavailable}></slab-calendar>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+</script>
+
+<template>
+  <slab-calendar :isDateUnavailable="isUnavailable" range></slab-calendar>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  const booked = new Set(['2026-10-21', '2026-10-22']);
+
+  function isUnavailable(date) {
+    const day = new Date(date).getUTCDay();
+    return day === 0 || day === 6 || booked.has(date);
+  }
+</script>
+
+<slab-calendar isDateUnavailable={isUnavailable} range></slab-calendar>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+<template>
+  <slab-calendar isDateUnavailable={{isUnavailable}} range></slab-calendar>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
 ```html
 <slab-calendar range></slab-calendar>
 
@@ -33,6 +135,10 @@ To keep days from being picked, such as weekends or ones already booked, set `is
   };
 </script>
 ```
+
+</slab-tabs-panel>
+
+</slab-tabs>
 
 ## More than one month
 
@@ -49,6 +155,24 @@ Set `months` to show that many months side by side, from the one the tabbable da
 
 <slab-calendar months="2" range></slab-calendar>
 ```
+
+## Week start and calendar systems
+
+A Calendar is in the language of the nearest `lang` attribute, or the browser's. Its month and weekday names, each day's full date and its numbers come from `Intl` in that language, and so does the day its weeks start on: Sunday in "en-US", Monday in "en-GB" and "de", and Saturday in "fa". Set `week-start` to start them on another day, from 0 for Sunday to 6 for Saturday. A browser that can't tell the language's first day of the week starts on Sunday.
+
+Its months and years are the language's calendar system's too. That's the Gregorian calendar in most languages, and the Persian in "fa". Set `calendar` to show another, such as "hebrew", "islamic-umalqura", "persian", "ethiopic" or "japanese", by the name `Intl` gives it, or add it to the language, as in `lang="en-u-ca-hebrew"`. The grid then shows that calendar's months, with as many days as each has, and the keys and buttons move a month or a year of it. A calendar the browser doesn't know is the Gregorian.
+
+`value`, `min`, `max` and the days `isDateUnavailable` is given stay Gregorian "yyyy-mm-dd" dates whatever the calendar, as a native date input's do, so they mean the same day to a server.
+
+```html
+<slab-calendar calendar="hebrew" value="2026-10-16"></slab-calendar>
+
+<div lang="fa">
+  <slab-calendar value="2026-10-16"></slab-calendar>
+</div>
+```
+
+Date Picker, Date Range Picker and Date Time Picker pass `calendar` and `week-start` to their Calendar, and their language with them.
 
 ## Keyboard
 

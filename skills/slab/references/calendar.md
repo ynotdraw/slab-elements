@@ -28,6 +28,90 @@ With `range`, the first day picked starts a range and the second ends it, in eit
 
 To keep days from being picked, such as weekends or ones already booked, set `isDateUnavailable` to a function of a "yyyy-mm-dd" day that returns `true` for each one. It's a property, so it's set from script. Unlike days outside `min` and `max`, an unavailable day can still be focused, so the keys move across it as across any other, but it can't be selected. It's `aria-disabled` and `::part(unavailable)`. With `range`, a range can't span one: once the first day is picked, the days past the nearest unavailable day on either side are `::part(disabled)` until the last is picked. The function is called as the days are drawn, so set a new one when what it returns changes.
 
+React:
+
+```jsx
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+export function Booking() {
+  return (
+    <slab-calendar isDateUnavailable={isUnavailable} range></slab-calendar>
+  );
+}
+```
+
+Lit:
+
+```ts
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date: string) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+// In your element:
+render() {
+  return html`
+    <slab-calendar range .isDateUnavailable=${isUnavailable}></slab-calendar>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+</script>
+
+<template>
+  <slab-calendar :isDateUnavailable="isUnavailable" range></slab-calendar>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  const booked = new Set(['2026-10-21', '2026-10-22']);
+
+  function isUnavailable(date) {
+    const day = new Date(date).getUTCDay();
+    return day === 0 || day === 6 || booked.has(date);
+  }
+</script>
+
+<slab-calendar isDateUnavailable={isUnavailable} range></slab-calendar>
+```
+
+Ember:
+
+```gjs
+const booked = new Set(['2026-10-21', '2026-10-22']);
+
+function isUnavailable(date) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || booked.has(date);
+}
+
+<template>
+  <slab-calendar isDateUnavailable={{isUnavailable}} range></slab-calendar>
+</template>
+```
+
+HTML:
+
 ```html
 <slab-calendar range></slab-calendar>
 
@@ -56,6 +140,24 @@ Set `months` to show that many months side by side, from the one the tabbable da
 
 <slab-calendar months="2" range></slab-calendar>
 ```
+
+## Week start and calendar systems
+
+A Calendar is in the language of the nearest `lang` attribute, or the browser's. Its month and weekday names, each day's full date and its numbers come from `Intl` in that language, and so does the day its weeks start on: Sunday in "en-US", Monday in "en-GB" and "de", and Saturday in "fa". Set `week-start` to start them on another day, from 0 for Sunday to 6 for Saturday. A browser that can't tell the language's first day of the week starts on Sunday.
+
+Its months and years are the language's calendar system's too. That's the Gregorian calendar in most languages, and the Persian in "fa". Set `calendar` to show another, such as "hebrew", "islamic-umalqura", "persian", "ethiopic" or "japanese", by the name `Intl` gives it, or add it to the language, as in `lang="en-u-ca-hebrew"`. The grid then shows that calendar's months, with as many days as each has, and the keys and buttons move a month or a year of it. A calendar the browser doesn't know is the Gregorian.
+
+`value`, `min`, `max` and the days `isDateUnavailable` is given stay Gregorian "yyyy-mm-dd" dates whatever the calendar, as a native date input's do, so they mean the same day to a server.
+
+```html
+<slab-calendar calendar="hebrew" value="2026-10-16"></slab-calendar>
+
+<div lang="fa">
+  <slab-calendar value="2026-10-16"></slab-calendar>
+</div>
+```
+
+Date Picker, Date Range Picker and Date Time Picker pass `calendar` and `week-start` to their Calendar, and their language with them.
 
 ## Keyboard
 
@@ -88,20 +190,23 @@ With `range`, two days are picked rather than one: the first and the last of a r
 
 The month's name, the weekdays', each day's full date and its number are the browser's own, from `Intl`, in the language of the nearest `lang` attribute. The only words that aren't the browser's are the previous and next buttons', which `previous-label` and `next-label` set, and what screenreaders are told about a range, or else the strings registered for that language with `registerStrings()`.
 
+Weeks start on the language's first day of the week, such as Monday in "de", unless `week-start` says otherwise. The months and years are its language's calendar system's, which is the Gregorian calendar in most languages and the Persian in "fa", unless `calendar` names another, such as "hebrew" or "islamic-umalqura". The month's days are then that calendar's, and so are the heading and each day's full date. `value`, `min`, `max` and `isDateUnavailable`'s days are Gregorian "yyyy-mm-dd" dates whatever it is, as a native date input's are.
+
 Style it through its parts. A day is also `::part(selected)`, `::part(today)`, `::part(disabled)` and `::part(unavailable)` when it's those, and with `range`, `::part(range-start)`, `::part(range-end)` and `::part(preview)`. The first day picked of a range is its start and end until the last is picked. With `months`, lay the months out through `::part(months)`, which holds a `::part(month)` for each.
 
 #### Attributes
 
-| Name             | Type      | Default | Description                                                                                                                                                                                                                 |
-| ---------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `max`            | `string`  |         | The latest date that can be selected, as "yyyy-mm-dd".                                                                                                                                                                      |
-| `min`            | `string`  |         | The earliest date that can be selected, as "yyyy-mm-dd".                                                                                                                                                                    |
-| `months`         | `number`  | `1`     | How many months to show side by side, from the one the tabbable day is in.                                                                                                                                                  |
-| `next-label`     | `string`  |         | The next month button's text and so its accessible name. "Next month" in English when unset.                                                                                                                                |
-| `previous-label` | `string`  |         | The previous month button's text and so its accessible name. "Previous month" when unset.                                                                                                                                   |
-| `range`          | `boolean` | `false` | Selects a range of days rather than one.                                                                                                                                                                                    |
-| `value`          | `string`  | `''`    | The selected date, as "yyyy-mm-dd", or with `range` the selected range, as "yyyy-mm-dd/yyyy-mm-dd". Otherwise an empty string. Like a native input, the attribute is the default value and the property is the current one. |
-| `week-start`     | `number`  | `0`     | The day weeks start on, from 0 for Sunday to 6 for Saturday.                                                                                                                                                                |
+| Name             | Type      | Default | Description                                                                                                                                                                                                                                                                                                                               |
+| ---------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calendar`       | `string`  |         | The calendar system its months and years are in, such as "hebrew", "islamic-umalqura" or "persian", as `Intl` names them. Its language's own when unset, which is the Gregorian calendar in most languages, and the Gregorian when the browser doesn't know it. `value`, `min` and `max` are Gregorian "yyyy-mm-dd" dates whatever it is. |
+| `max`            | `string`  |         | The latest date that can be selected, as "yyyy-mm-dd".                                                                                                                                                                                                                                                                                    |
+| `min`            | `string`  |         | The earliest date that can be selected, as "yyyy-mm-dd".                                                                                                                                                                                                                                                                                  |
+| `months`         | `number`  | `1`     | How many months to show side by side, from the one the tabbable day is in.                                                                                                                                                                                                                                                                |
+| `next-label`     | `string`  |         | The next month button's text and so its accessible name. "Next month" in English when unset.                                                                                                                                                                                                                                              |
+| `previous-label` | `string`  |         | The previous month button's text and so its accessible name. "Previous month" when unset.                                                                                                                                                                                                                                                 |
+| `range`          | `boolean` | `false` | Selects a range of days rather than one.                                                                                                                                                                                                                                                                                                  |
+| `value`          | `string`  | `''`    | The selected date, as "yyyy-mm-dd", or with `range` the selected range, as "yyyy-mm-dd/yyyy-mm-dd". Otherwise an empty string. Like a native input, the attribute is the default value and the property is the current one.                                                                                                               |
+| `week-start`     | `number`  |         | The day weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset, such as Monday in "de" and Saturday in "fa", or Sunday when the browser doesn't know it.                                                                                                                                                      |
 
 #### Properties
 

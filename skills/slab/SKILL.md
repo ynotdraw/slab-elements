@@ -162,6 +162,15 @@ Slab does the ARIA, focus and keyboard for you, following the ARIA Authoring Pra
 
 Test Slab in a real browser: Playwright, Cypress, WebdriverIO or Vitest's browser mode. jsdom and happy-dom lack popovers, form association and custom states, so Slab elements can't render there. Query them as you would native ones. Playwright's `getByRole` and `getByLabel` reach through shadow roots, so `page.getByRole('switch', { name: 'Notifications' })` finds a Switch. Then assert on properties like `checked` and `value`, and on events.
 
+For Playwright, the package ships testers that drive the elements that take several steps, the way a user would: `SelectTester`, `ComboboxTester`, `ListboxTester`, `MenuTester`, `ContextMenuTester`, `CalendarTester`, `DatePickerTester`, `DateRangePickerTester`, `DateTimePickerTester` and `TreeTester`, from `slab-elements/testing/playwright.js`. Make one with a locator for the element, and pass `{ interaction: 'keyboard' }` to use only keys. Prefer them to clicking an element's internals yourself.
+
+```ts
+import { MenuTester, SelectTester } from 'slab-elements/testing/playwright.js';
+
+await new SelectTester(page.locator('slab-select')).selectOption('Banana');
+await new MenuTester(page.locator('slab-menu')).clickItem('Share', 'Email');
+```
+
 ## Browsers
 
 Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills for popovers or custom states.
@@ -248,9 +257,13 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Data Grid](references/data-grid.md): `slab-data-grid`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=grid] + rowgroups, rows and grid cells`. A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.
 - [Draggable](references/draggable.md): `slab-draggable`, `slab-drop-zone`, built on `handle <button> + [role=group]`. Something the user drags onto a drop zone, by its handle or with the keyboard, with the same drag events native drag and drop has.
 - [Feed](references/feed.md): `slab-feed`, built on `[role=feed] + <article>s`. A list of articles that grows as the user scrolls, like a timeline. Page Down and Page Up move between articles, and a screenreader hears where each one is.
+- [Format Bytes](references/format-bytes.md): `slab-format-bytes`, built on `<data>`. A file size or data rate, like "1.5 MB" or "320 kb", in the unit that reads best, in the reader's language.
+- [Format Date](references/format-date.md): `slab-format-date`, built on `<time>`. A date or time, written the way the reader's language writes it, in a machine-readable <time>.
+- [Format Number](references/format-number.md): `slab-format-number`, built on `<data>`. A number, written the way the reader's language writes it, as currency, a percent, a unit or compact, in a machine-readable <data>.
 - [Grid List](references/grid-list.md): `slab-grid-list`, `slab-grid-list-item`, built on `[role=grid] + rows`. A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.
 - [Meter](references/meter.md): `slab-meter`, built on `<meter>`. A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.
 - [Progress](references/progress.md): `slab-progress`, built on `<progress>`. How far along a task is, or just that it's happening when you don't know yet. That's your spinner, too.
+- [Relative Time](references/relative-time.md): `slab-relative-time`, built on `<time>`. How long ago or from now a date is, like "3 minutes ago" or "in 2 days", kept current as time passes.
 - [Sortable List](references/sortable-list.md): `slab-sortable-list`, `slab-sortable-list-item`, built on `[role=list] + handle <button>s`. A list the user puts in order, by dragging each item by its handle or with the keyboard, while a screenreader hears where the item is as it moves.
 - [Table](references/table.md): `slab-table`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=table] + rowgroups, rows and cells`. Rows and columns, laid out and announced like a native table, that components can render into. Column headers can be buttons that sort, and rows can be selected.
 

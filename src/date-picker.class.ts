@@ -50,8 +50,8 @@ const calendarRegistry = scopedRegistry({ 'slab-calendar': Calendar });
  * and puts focus back on the button. Escape and a click outside close it
  * without picking anything, the way a native popover closes.
  *
- * `week-start`, `months` and `isDateUnavailable` are passed to the Calendar,
- * and so are `min` and `max`, so days outside them can't be picked. `step` isn't: a day the Calendar offers can
+ * `calendar`, `week-start`, `months` and `isDateUnavailable` are passed to the
+ * Calendar, and so are `min` and `max`, so days outside them can't be picked. `step` isn't: a day the Calendar offers can
  * still be a `stepMismatch`. The Calendar's language is the field's nearest
  * `lang`.
  *
@@ -70,6 +70,7 @@ const calendarRegistry = scopedRegistry({ 'slab-calendar': Calendar });
  * @attr {PopupAlign} [align='start'] - How the calendar lines up with the field: by their start edges, their centers, or their end edges. "start" is the left in a left-to-right page and the right in a right-to-left one.
  * @attr {HTMLInputElement['autocomplete']} [autocomplete] - What the browser may fill it with, as a native input's `autocomplete` says.
  * @attr {string} [button-label] - The button's text and so its accessible name. "Choose date" in English when unset.
+ * @attr {string} [calendar] - The calendar system the Calendar's months and years are in, such as "hebrew" or "persian", as `Intl` names them. Its language's own when unset, as on Calendar. The value is a Gregorian date whatever it is.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
@@ -84,7 +85,7 @@ const calendarRegistry = scopedRegistry({ 'slab-calendar': Calendar });
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {string} [step] - In days, or "any". Counted from `min` when there is one.
  * @attr {string} [value=''] - An ISO "yyyy-mm-dd" string. Like a native input, the attribute is the default value and the property is the current one, so the attribute doesn't change as the field is edited.
- * @attr {number} [week-start=0] - The day the Calendar's weeks start on, from 0 for Sunday to 6 for Saturday.
+ * @attr {number} [week-start] - The day the Calendar's weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset, as on Calendar.
  *
  * @slot {Element | string} [description] - Text that describes it, such as a hint or what the validity message means. It's its accessible description.
  * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
@@ -165,6 +166,14 @@ export default class DatePicker extends DateField {
   };
 
   /**
+   * The calendar system the Calendar's months and years are in, such as
+   * "hebrew" or "persian", as `Intl` names them. Its language's own when
+   * unset, as on Calendar. The value is a Gregorian date whatever it is.
+   */
+  @property({ reflect: true })
+  calendar?: string;
+
+  /**
    * The button's text and so its accessible name. "Choose date" in English
    * when unset.
    */
@@ -217,15 +226,10 @@ export default class DatePicker extends DateField {
 
   /**
    * The day the Calendar's weeks start on, from 0 for Sunday to 6 for
-   * Saturday.
+   * Saturday. Its language's own when unset, as on Calendar.
    */
-  @property({
-    attribute: 'week-start',
-    reflect: true,
-    type: Number,
-    useDefault: true,
-  })
-  weekStart = 0;
+  @property({ attribute: 'week-start', reflect: true, type: Number })
+  weekStart?: number;
 
   override formDisabledCallback(isDisabled: boolean): void {
     super.formDisabledCallback(isDisabled);
@@ -281,6 +285,7 @@ export default class DatePicker extends DateField {
       >
         <!-- The popover the Calendar is in -->
         <slab-calendar
+          calendar=${ifDefined(this.calendar)}
           data-test="calendar"
           exportparts="day, disabled, empty, grid, header, heading, month, month-heading, months, next, previous, selected, today, unavailable, weekday"
           lang=${ifDefined(langOf(this) || undefined)}
@@ -288,7 +293,7 @@ export default class DatePicker extends DateField {
           min=${ifDefined(this.min)}
           months=${this.months}
           part="calendar"
-          week-start=${this.weekStart}
+          week-start=${ifDefined(this.weekStart)}
           .isDateUnavailable=${this.isDateUnavailable}
           .value=${this.value}
           @change=${this.#onCalendarChange}

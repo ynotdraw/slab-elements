@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 64 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 68 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "64 elements"
+    "heading": "68 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -169,6 +169,21 @@
     "eyebrow": "Form",
     "heading": "Form"
   },
+  "components/format-bytes": {
+    "description": "A file size or data rate, like \"1.5 MB\" or \"320 kb\", in the unit that reads best, in the reader's language.",
+    "eyebrow": "Data",
+    "heading": "Format Bytes"
+  },
+  "components/format-date": {
+    "description": "A date or time, written the way the reader's language writes it, in a machine-readable <time>.",
+    "eyebrow": "Data",
+    "heading": "Format Date"
+  },
+  "components/format-number": {
+    "description": "A number, written the way the reader's language writes it, as currency, a percent, a unit or compact, in a machine-readable <data>.",
+    "eyebrow": "Data",
+    "heading": "Format Number"
+  },
   "components/grid-list": {
     "description": "A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.",
     "eyebrow": "Data",
@@ -248,6 +263,11 @@
     "description": "A row of native radios from 1 to `max`, with one label and one value, that previews the value under the pointer.",
     "eyebrow": "Form",
     "heading": "Rating"
+  },
+  "components/relative-time": {
+    "description": "How long ago or from now a date is, like \"3 minutes ago\" or \"in 2 days\", kept current as time passes.",
+    "eyebrow": "Data",
+    "heading": "Relative Time"
   },
   "components/search-field": {
     "description": "A search input with a button that clears it, and Escape that does the same.",
@@ -428,6 +448,11 @@
     "description": "A pottery studio’s booking page: soft clay colors, round corners and room to breathe.",
     "eyebrow": "Showcase",
     "heading": "Studio"
+  },
+  "testing": {
+    "description": "Pick an Option, a Menu Item or a day in your tests in one line, the way a user would, with the testers that ship with Slab.",
+    "eyebrow": "Guide",
+    "heading": "Test with Playwright"
   },
   "upgrade": {
     "description": "Every change since 0.1 that can break something, and what to change for it.",

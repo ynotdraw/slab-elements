@@ -30,6 +30,9 @@ test(
       })
       .map((file) => fileURLToPath(new URL(file, directory)));
 
+    // The testing helpers, which are published too, from a folder of their own.
+    files.push(fileURLToPath(new URL('testing/playwright.d.ts', directory)));
+
     expect(files.length).toBeGreaterThan(0);
 
     const program = ts.createProgram(files, {
