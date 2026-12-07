@@ -204,7 +204,13 @@
     "release": "changeset publish"
   },
   "peerDependencies": {
+    "@playwright/test": ">=1.51.0",
     "lit": "^3.2.1"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

@@ -1,4 +1,4 @@
-import { readdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { build, type Rollup } from 'vite';
 import { expect, test } from '../playwright/test.js';
@@ -90,5 +90,33 @@ test(
     } finally {
       await rm(all);
     }
+  },
+);
+
+// The Playwright testing helpers are for an app's tests, in Node.js, and
+// must never be imported by an element, or every app would ship them.
+test(
+  'keeps the testing helpers out of every element',
+  { tag: '@miscellaneous' },
+  async () => {
+    const files = await readdir(directory);
+
+    const modules = files.filter((file) => {
+      return (
+        file.endsWith('.js') &&
+        !file.includes('.test.') &&
+        !file.includes('.stories.')
+      );
+    });
+
+    const sources = await Promise.all(
+      modules.map((file) => readFile(new URL(file, directory), 'utf8')),
+    );
+
+    const importers = modules.filter((_, index) => {
+      return sources[index]?.includes('testing/');
+    });
+
+    expect(importers).toStrictEqual([]);
   },
 );

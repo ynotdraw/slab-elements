@@ -50,6 +50,7 @@ export const GET: APIRoute = async ({ site }) => {
     ['get-started/', guide('get-started')],
     ['upgrade/', guide('upgrade')],
     ['animation/', guide('animation')],
+    ['testing/', guide('testing')],
     ['accessibility/', guide('accessibility')],
     ['llms/', guide('llms')],
     ...comparisons.map(({ slug }): [string, string[]] => [
