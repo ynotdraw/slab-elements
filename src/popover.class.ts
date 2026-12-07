@@ -8,6 +8,11 @@ import {
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import popupPosition, {
+  type PopupAlign,
+  type PopupPlacement,
+} from './library/popup-position.js';
 import slab from './library/version.js';
 import styles from './popover.styles.js';
 
@@ -47,13 +52,16 @@ import styles from './popover.styles.js';
  * the browser, a popover is centered in the viewport, not by its anchor, which
  * isn't a look so much as not working. So it's put beside its anchor with CSS
  * anchor positioning and flipped when it would leave the screen. `placement`
- * picks the side and nothing else: the gap, the alignment, and every other
- * visual choice are left to `::part(popover)`. Where anchor positioning isn't
+ * picks the side, `align` how it lines up with the anchor, and `offset` how
+ * much farther away it sits. Every visual choice is left to `::part(popover)`,
+ * which can also position it itself. Where anchor positioning isn't
  * supported, the popover falls back to the browser's centering.
  *
+ * @attr {PopupAlign} [align='center'] - How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top.
  * @attr {string} [label] - Makes the popover a dialog named by it. Leave it unset when the popover only holds a few words about its anchor.
+ * @attr {number} [offset=0] - How many pixels farther from its anchor it sits, on top of any margin on `::part(popover)`.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
- * @attr {'bottom'|'left'|'right'|'top'} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't.
+ * @attr {PopupPlacement} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't.
  *
  * @slot {Element | string}
  * @slot {Element} [anchor] - What opens it, such as a button
@@ -74,11 +82,27 @@ import styles from './popover.styles.js';
  */
 export default class Popover extends LitElement {
   /**
+   * How it lines up with its anchor: by their start edges, their centers, or
+   * their end edges. Above or below its anchor, "start" is the left in a
+   * left-to-right page and the right in a right-to-left one. Beside it, it's
+   * the top.
+   */
+  @property({ reflect: true, useDefault: true })
+  align: PopupAlign = 'center';
+
+  /**
    * Makes the popover a dialog named by it. Leave it unset when the popover
    * only holds a few words about its anchor.
    */
   @property({ reflect: true })
   label?: string;
+
+  /**
+   * How many pixels farther from its anchor it sits, on top of any margin
+   * on `::part(popover)`.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  offset = 0;
 
   @property({ reflect: true, type: Boolean })
   open = false;
@@ -88,7 +112,7 @@ export default class Popover extends LitElement {
    * there isn't.
    */
   @property({ reflect: true, useDefault: true })
-  placement: 'bottom' | 'left' | 'right' | 'top' = 'bottom';
+  placement: PopupPlacement = 'bottom';
 
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
@@ -121,6 +145,7 @@ export default class Popover extends LitElement {
         part="popover"
         popover="auto"
         role=${ifDefined(this.label ? 'dialog' : undefined)}
+        style=${styleMap(popupPosition(this))}
         @beforetoggle=${this.#onPopoverBeforeToggle}
         @toggle=${this.#onPopoverToggle}
         ${ref(this.#popoverElementRef)}

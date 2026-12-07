@@ -23,8 +23,10 @@ export default [
       Functional, not visual. A popover in the top layer is centered in the
       viewport by the browser's own styles, nowhere near the input. These put
       the listbox beside it and keep it on screen, and nothing more: the gap,
-      the width and the look are left to "::part(listbox)". The anchor name is
-      tree-scoped to this shadow root, so it can't collide with another.
+      the width and the look are left to "::part(listbox)". Its side and
+      alignment are inline styles, from "placement", "align" and "offset". The
+      anchor name is tree-scoped to this shadow root, so it can't collide with
+      another.
     */
     [part~='input'] {
       anchor-name: --input;
@@ -34,12 +36,7 @@ export default [
       inset: auto;
       margin: 0;
       position-anchor: --input;
-      position-area: bottom span-right;
-      position-try-fallbacks: flip-block;
-    }
-
-    :host([placement='top']) [part~='listbox'] {
-      position-area: top span-right;
+      position-try-fallbacks: flip-block, flip-inline;
     }
 
     /*
