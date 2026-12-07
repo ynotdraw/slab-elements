@@ -15,8 +15,9 @@ const budget = {
   element: 18_000,
 
   // Every element together, sharing what they share. About 89 KB for 79
-  // elements when this was written, so a new element may need it raised.
-  total: 100_000,
+  // elements when this was written, so a new element may need it raised. It
+  // was raised from 100 KB when Autocomplete took it just past.
+  total: 110_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);
