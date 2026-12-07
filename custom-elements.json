@@ -14135,6 +14135,331 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/format-bytes.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatBytes",
+          "cssParts": [
+            {
+              "name": "data"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "More `Intl.NumberFormat` options, such as `{ maximumFractionDigits: 2 }`.\nThe attribute is the options as JSON. Its `style`, `unit` and\n`unitDisplay` are Format Bytes' own. One decimal place, at most, when\nunset.",
+              "attribute": "format-options"
+            },
+            {
+              "kind": "field",
+              "name": "unit",
+              "type": {
+                "text": "'bit' | 'byte'"
+              },
+              "default": "'byte'",
+              "description": "Whether `value` is bytes or bits.",
+              "attribute": "unit",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "unitDisplay",
+              "type": {
+                "text": "'long' | 'narrow' | 'short'"
+              },
+              "default": "'short'",
+              "description": "How the unit is written: \"MB\" when short, \"megabytes\" when long, and \"MB\"\nor \"M\", depending on the language, when narrow.",
+              "attribute": "unit-display",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number of bytes or bits.",
+              "attribute": "value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "More `Intl.NumberFormat` options, such as `{ maximumFractionDigits: 2 }`.\nThe attribute is the options as JSON. Its `style`, `unit` and\n`unitDisplay` are Format Bytes' own. One decimal place, at most, when\nunset.",
+              "fieldName": "formatOptions"
+            },
+            {
+              "name": "unit",
+              "type": {
+                "text": "'bit' | 'byte'"
+              },
+              "default": "'byte'",
+              "description": "Whether `value` is bytes or bits.",
+              "fieldName": "unit"
+            },
+            {
+              "name": "unit-display",
+              "type": {
+                "text": "'long' | 'narrow' | 'short'"
+              },
+              "default": "'short'",
+              "description": "How the unit is written: \"MB\" when short, \"megabytes\" when long, and \"MB\"\nor \"M\", depending on the language, when narrow.",
+              "fieldName": "unitDisplay"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number of bytes or bits.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-bytes",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatBytes",
+            "module": "src/format-bytes.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-bytes.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-bytes",
+          "declaration": {
+            "module": "src/format-bytes.class.ts",
+            "name": "FormatBytes"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-bytes.class.ts",
+            "name": "FormatBytes"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-date.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatDate",
+          "cssParts": [
+            {
+              "name": "time"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dateTime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07\" or\n\"2026-12-07T14:30:00Z\". The property also takes a `Date`. A date with no\ntime is that day where the user is. Now when unset.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.DateTimeFormatOptions | undefined"
+              },
+              "description": "Formats the date with `Intl.DateTimeFormat`, in the language of the\nnearest `lang`, using these options, such as `{ dateStyle: 'long' }`. The\nattribute is the options as JSON. `Intl`'s defaults, the date alone and\nnumeric, when unset.",
+              "attribute": "format-options"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "datetime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07\" or\n\"2026-12-07T14:30:00Z\". The property also takes a `Date`. A date with no\ntime is that day where the user is. Now when unset.",
+              "fieldName": "dateTime"
+            },
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.DateTimeFormatOptions | undefined"
+              },
+              "description": "Formats the date with `Intl.DateTimeFormat`, in the language of the\nnearest `lang`, using these options, such as `{ dateStyle: 'long' }`. The\nattribute is the options as JSON. `Intl`'s defaults, the date alone and\nnumeric, when unset.",
+              "fieldName": "formatOptions"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-date",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatDate",
+            "module": "src/format-date.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-date.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-date",
+          "declaration": {
+            "module": "src/format-date.class.ts",
+            "name": "FormatDate"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-date.class.ts",
+            "name": "FormatDate"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-number.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "FormatNumber",
+          "cssParts": [
+            {
+              "name": "data"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "Formats the value with `Intl.NumberFormat`, in the language of the\nnearest `lang`, using these options, such as `{ style: 'currency',\ncurrency: 'USD' }`. The attribute is the options as JSON. A percent's\nvalue is a fraction, so 0.12 is \"12%\".",
+              "attribute": "format-options"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number.",
+              "attribute": "value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "Formats the value with `Intl.NumberFormat`, in the language of the\nnearest `lang`, using these options, such as `{ style: 'currency',\ncurrency: 'USD' }`. The attribute is the options as JSON. A percent's\nvalue is a fraction, so 0.12 is \"12%\".",
+              "fieldName": "formatOptions"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The number.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-format-number",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormatNumber",
+            "module": "src/format-number.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/format-number.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-format-number",
+          "declaration": {
+            "module": "src/format-number.class.ts",
+            "name": "FormatNumber"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/format-number.class.ts",
+            "name": "FormatNumber"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/grid-list.class.ts",
       "declarations": [
         {
@@ -22097,6 +22422,99 @@
           "declaration": {
             "module": "src/rating.class.ts",
             "name": "Rating"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/relative-time.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "RelativeTime",
+          "cssParts": [
+            {
+              "name": "time"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dateTime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07T14:30:00Z\". The\nproperty also takes a `Date`.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "formatOptions",
+              "type": {
+                "text": "Intl.RelativeTimeFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'short' }`. The attribute\nis the options as JSON. `numeric` is \"auto\" when unset, so it's\n\"yesterday\" rather than \"1 day ago\".",
+              "attribute": "format-options"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "datetime",
+              "type": {
+                "text": "Date | string | undefined"
+              },
+              "description": "The date, as `new Date()` reads it, such as \"2026-12-07T14:30:00Z\". The\nproperty also takes a `Date`.",
+              "fieldName": "dateTime"
+            },
+            {
+              "name": "format-options",
+              "type": {
+                "text": "Intl.RelativeTimeFormatOptions | undefined"
+              },
+              "description": "Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'short' }`. The attribute\nis the options as JSON. `numeric` is \"auto\" when unset, so it's\n\"yesterday\" rather than \"1 day ago\".",
+              "fieldName": "formatOptions"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-relative-time",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "RelativeTime",
+            "module": "src/relative-time.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/relative-time.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-relative-time",
+          "declaration": {
+            "module": "src/relative-time.class.ts",
+            "name": "RelativeTime"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/relative-time.class.ts",
+            "name": "RelativeTime"
           }
         }
       ]

@@ -1,0 +1,192 @@
+import { html, LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
+import {
+  formatOptionsConverter,
+  isValidDate,
+  localeOf,
+  toDate,
+} from './library/format.js';
+import required from './library/required.js';
+import slab from './library/version.js';
+
+const second = 1000;
+const minute = 60 * second;
+const hour = 60 * minute;
+const day = 24 * hour;
+const week = 7 * day;
+
+// Each unit, how long one is, and the count, rounded, from which the next
+// unit takes over, so it's "59 minutes ago" and then "1 hour ago". A month
+// and a year are their average lengths in the Gregorian calendar.
+const units = [
+  ['second', second, 60],
+  ['minute', minute, 60],
+  ['hour', hour, 24],
+  ['day', day, 7],
+  ['week', week, 5],
+  ['month', 30.436875 * day, 12],
+  ['year', 365.2425 * day, Infinity],
+] as const;
+
+// `setTimeout()` runs at once when given more than this, a little under 25
+// days.
+const longestTimeout = 2 ** 31 - 1;
+
+/**
+ * How long ago or from now a date is, such as "3 minutes ago", "yesterday"
+ * or "in 2 weeks", formatted for the user's language with
+ * `Intl.RelativeTimeFormat`, in a native `<time>` whose `datetime` is the
+ * date itself, so it stays machine-readable.
+ *
+ * Set `datetime` to any date `new Date()` reads, such as
+ * "2026-12-07T14:30:00Z", or the property to a `Date`.
+ *
+ * It keeps itself current while it's connected, "1 minute ago" becoming "2
+ * minutes ago", and renders again only when the text would change.
+ *
+ * It's in the largest unit it's at least one of, rounded, from seconds to
+ * years. It's formatted in the language of the nearest `lang`, or the
+ * browser's when there's none, with `format-options`, such as `{ "style":
+ * "short" }` for "3 min. ago". `numeric` is "auto" when unset, so it's
+ * "yesterday" rather than "1 day ago" and "now" rather than "in 0 seconds".
+ * Set it to "always" for numbers. A date that doesn't parse renders nothing.
+ *
+ * Style it through its part.
+ *
+ * @attr {Date|string} [datetime] - The date, as `new Date()` reads it, such as "2026-12-07T14:30:00Z". The property also takes a `Date`.
+ * @attr {Intl.RelativeTimeFormatOptions} [format-options] - Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest `lang`, using these options, such as `{ style: 'short' }`. The attribute is the options as JSON. `numeric` is "auto" when unset, so it's "yesterday" rather than "1 day ago".
+ *
+ * @csspart time
+ */
+export default class RelativeTime extends LitElement {
+  /**
+   * The date, as `new Date()` reads it, such as "2026-12-07T14:30:00Z". The
+   * property also takes a `Date`.
+   */
+  @property({ attribute: 'datetime' })
+  @required
+  dateTime?: Date | string;
+
+  /**
+   * Formats it with `Intl.RelativeTimeFormat`, in the language of the nearest
+   * `lang`, using these options, such as `{ style: 'short' }`. The attribute
+   * is the options as JSON. `numeric` is "auto" when unset, so it's
+   * "yesterday" rather than "1 day ago".
+   */
+  @property({ attribute: 'format-options', converter: formatOptionsConverter })
+  formatOptions?: Intl.RelativeTimeFormatOptions;
+
+  /** @internal Which version of Slab this is, for debugging. Not public API. */
+  @property({ reflect: true })
+  readonly version: string = slab.version;
+
+  override connectedCallback() {
+    super.connectedCallback();
+
+    // The time it shows went stale while it was disconnected, and its timer
+    // was cleared.
+    this.requestUpdate();
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this.#timeout);
+  }
+
+  override render() {
+    this.#next = undefined;
+
+    // Unset only until `@required` throws, where it does.
+    const date = toDate(this.dateTime ?? '');
+
+    if (!isValidDate(date)) {
+      return html`<time part="time"></time>`;
+    }
+
+    const difference = date.getTime() - Date.now();
+
+    const index = units.findIndex(([, size, limit]) => {
+      return Math.abs(Math.round(difference / size)) < limit;
+    });
+
+    const found = units[index];
+
+    // Narrowing rather than a guard. A year's limit is `Infinity`, so one
+    // is always found.
+    /* v8 ignore next 3 */
+    if (!found) {
+      return html`<time part="time"></time>`;
+    }
+
+    const [unit, size] = found;
+
+    this.#next = { below: units[index - 1], difference, size };
+
+    return html`<time datetime=${date.toISOString()} part="time"
+      >${new Intl.RelativeTimeFormat(localeOf(this), {
+        numeric: 'auto',
+        ...this.formatOptions,
+      }).format(Math.round(difference / size), unit)}</time
+    >`;
+  }
+
+  override updated() {
+    clearTimeout(this.#timeout);
+
+    if (!this.#next || !this.isConnected) {
+      return;
+    }
+
+    this.#schedule(this.#next);
+  }
+
+  // What the last render showed, for when to render again. Unset when it
+  // showed nothing.
+  #next?: {
+    below?: (typeof units)[number];
+    difference: number;
+    size: number;
+  };
+
+  #timeout?: ReturnType<typeof setTimeout>;
+
+  // Renders again when the text would change. That's when the difference
+  // next crosses a half unit, as "1 minute ago" turns into "2 minutes ago" at
+  // a minute and a half. A date in the future also changes to the unit below
+  // as it nears, as "in 1 minute" turns into "in 59 seconds" at 59.5 seconds.
+  #schedule({
+    below,
+    difference,
+    size,
+  }: {
+    below?: (typeof units)[number];
+    difference: number;
+    size: number;
+  }) {
+    const elapsed = Math.abs(difference) % size;
+    const half = size / 2;
+
+    let delay: number;
+
+    if (difference <= 0) {
+      // Further away, so the count goes up.
+      delay = (elapsed < half ? half : size + half) - elapsed;
+    } else {
+      // Closer, so the count goes down.
+      delay = elapsed > half ? elapsed - half : elapsed + half;
+
+      if (below) {
+        const [, size, limit] = below;
+
+        delay = Math.min(delay, difference - (limit - 0.5) * size);
+      }
+    }
+
+    this.#timeout = setTimeout(
+      () => {
+        this.requestUpdate();
+      },
+      Math.min(Math.ceil(delay) + 1, longestTimeout),
+    );
+  }
+}
