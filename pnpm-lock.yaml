@@ -125,8 +125,8 @@ importers:
         specifier: ^4.13.0
         version: 4.14.0(playwright-core@1.64.1)
       '@changesets/changelog-github':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^2.0.0
+        version: 2.0.0
       '@changesets/cli':
         specifier: ^3.0.3
         version: 3.0.3
@@ -302,17 +302,17 @@ importers:
         specifier: ^41.0.0
         version: 41.1.0(stylelint@18.1.0)
       stylelint-order:
-        specifier: ^8.1.3
-        version: 8.1.3(stylelint@18.1.0)
+        specifier: ^9.0.0
+        version: 9.0.0(stylelint@18.1.0)
       stylelint-prettier:
         specifier: ^5.0.3
         version: 5.1.0(prettier@3.10.1)(stylelint@18.1.0)
       stylelint-use-logical:
-        specifier: ^2.1.3
-        version: 2.1.3(stylelint@18.1.0)
+        specifier: ^3.0.0
+        version: 3.0.0(stylelint@18.1.0)
       stylelint-use-nesting:
-        specifier: ^6.0.2
-        version: 6.0.2(stylelint@18.1.0)
+        specifier: ^7.0.0
+        version: 7.0.0(stylelint@18.1.0)
       ts-lit-plugin:
         specifier: ^2.0.2
         version: 2.0.2
@@ -647,8 +647,8 @@ packages:
     resolution: {integrity: sha512-3Dst2Ime2Op5nd4XmWJLPIgp11ZFqJqSkVug9izK6TDcIV4YlhPS4ECbEVR+eGI0bk0r1ItogD4j2Oli87bJrA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/changelog-github@1.0.1':
-    resolution: {integrity: sha512-QUcrV7878yHlWPXXPA6gqSxNKwtVHCd1K22L7ZAoJw2yGy8K4QvjwOStD75+1Q9KD9ZSUgGS94HuYdd7HOVtpA==}
+  '@changesets/changelog-github@2.0.0':
+    resolution: {integrity: sha512-i2c9rub+cYmgzYZ+xc6cFP/mOXRkd0pgcINOdsjC2rVGBWw95Kds7Nfpl9PHIB7QSmTfQdvkThVaUeYsW9tI8w==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/cli@3.0.3':
@@ -698,6 +698,10 @@ packages:
 
   '@changesets/types@7.0.0':
     resolution: {integrity: sha512-c5GoiQyt3pxiXjrWSNoP8/GRf4kG+VnKzovx1OQM8dYYALlSwgedmkPmJ+ZqGxqwg9D3Bkj85Uo4KLd5BN3A0w==}
+    engines: {node: ^22.11 || ^24 || >=26}
+
+  '@changesets/types@7.1.0':
+    resolution: {integrity: sha512-UmpOTft7EIMCJRpLy5oy8rLNXdyhTBMMOaNi5t4B/2zEiluyys3pKc1jBXDE22SXmmwMgKtJ/m2qxgD/w1iJJA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/write@1.0.1':
@@ -4217,8 +4221,8 @@ packages:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
     engines: {node: '>=4'}
 
-  postcss-sorting@10.0.0:
-    resolution: {integrity: sha512-TXbU+h6vVRW+86c/+ewhWq9k7pr7ijASTnepVhCQiC87zAOTkvB1v2dHyWP+ggstSTX/PNvjzS+IOqzejndz9w==}
+  postcss-sorting@11.0.0:
+    resolution: {integrity: sha512-7+2QRoi+2f1h/KP0ZTHQZiwKG5DDQo504XbnY5YB9nmLdTfQ1DKCIB86Zhm3WHGAT13Q+iYBByz9Lj4eedE5cg==}
     peerDependencies:
       postcss: ^8.4.20
 
@@ -4613,8 +4617,8 @@ packages:
     peerDependencies:
       stylelint: ^18.0.0
 
-  stylelint-order@8.1.3:
-    resolution: {integrity: sha512-sItAojls5EBcn4iQMe0p0wwcs8twQoEZ3G36yBriXOM4okA0vxScP8XQnE2WfRpnxtEpVcaWmcaFYpxGMuo26w==}
+  stylelint-order@9.0.0:
+    resolution: {integrity: sha512-zcDFbwWU6yDpjkhsiZiv3T27nLYqleYZJS/pSe0pdwp3lHLeR8eXFjRUHyr0D/iEVkZ4yFSGoAS3nesPeggzTg==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       stylelint: ^16.18.0 || ^17.0.0 || ^18.0.0
@@ -4626,17 +4630,17 @@ packages:
       prettier: '>=3.0.0'
       stylelint: '>=16.0.0'
 
-  stylelint-use-logical@2.1.3:
-    resolution: {integrity: sha512-haPkgxKre+eSqr4IZJnHwNT/9/wICykeFZIaz7rZbe4SohTHkw7vBahMOrZJZpdny/EBVHAcPH2IBeoiUcZWWw==}
-    engines: {node: '>=14.0.0'}
+  stylelint-use-logical@3.0.0:
+    resolution: {integrity: sha512-XinyE4l8Z35orx6UCrKK4Ynas659vnhKR3WZYAXJqYZcNB9QUGxDNUFHCR82TNGtgQLsxVlgK4i98PxHApyiUg==}
+    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      stylelint: '>= 11 < 18'
+      stylelint: '> 18'
 
-  stylelint-use-nesting@6.0.2:
-    resolution: {integrity: sha512-1YeOfI7pMucTO0GKAiBOz12EaNN5qzbbboAli/jDC47nTfNsOVd9c4WmTshQnnaMDRF8ZZ0ovGzBjw0WUE4tvg==}
-    engines: {node: '>=20.0.0'}
+  stylelint-use-nesting@7.0.0:
+    resolution: {integrity: sha512-q07hbOeELj8D8Lcp/SIsV4PUrpSRqA4a0O/A6qVPPD6ziZJS19M7b7HGMEP7UMA/vSeKq690SRZsH0wB7FvIQA==}
+    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      stylelint: '>= 16.9.0'
+      stylelint: '> 18'
 
   stylelint@18.1.0:
     resolution: {integrity: sha512-QbF/IY7KY6lZRhYU/vmPU1KYxc71wgkXdgeptqzTh3lbnZps6WHaskfPjpL6Fh4JaCzwkKKitVcMrpfQTSwwPA==}
@@ -5466,10 +5470,10 @@ snapshots:
     dependencies:
       '@changesets/types': 7.0.0
 
-  '@changesets/changelog-github@1.0.1':
+  '@changesets/changelog-github@2.0.0':
     dependencies:
       '@changesets/get-github-info': 1.0.1
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/cli@3.0.3':
     dependencies:
@@ -5549,6 +5553,8 @@ snapshots:
       '@changesets/types': 7.0.0
 
   '@changesets/types@7.0.0': {}
+
+  '@changesets/types@7.1.0': {}
 
   '@changesets/write@1.0.1':
     dependencies:
@@ -8998,7 +9004,7 @@ snapshots:
     dependencies:
       util-deprecate: 1.0.2
 
-  postcss-sorting@10.0.0(postcss@8.5.33):
+  postcss-sorting@11.0.0(postcss@8.5.33):
     dependencies:
       postcss: 8.5.33
 
@@ -9496,10 +9502,10 @@ snapshots:
       stylelint: 18.1.0
       stylelint-config-recommended: 19.0.0(stylelint@18.1.0)
 
-  stylelint-order@8.1.3(stylelint@18.1.0):
+  stylelint-order@9.0.0(stylelint@18.1.0):
     dependencies:
       postcss: 8.5.33
-      postcss-sorting: 10.0.0(postcss@8.5.33)
+      postcss-sorting: 11.0.0(postcss@8.5.33)
       stylelint: 18.1.0
 
   stylelint-prettier@5.1.0(prettier@3.10.1)(stylelint@18.1.0):
@@ -9508,11 +9514,11 @@ snapshots:
       prettier-linter-helpers: 1.0.1
       stylelint: 18.1.0
 
-  stylelint-use-logical@2.1.3(stylelint@18.1.0):
+  stylelint-use-logical@3.0.0(stylelint@18.1.0):
     dependencies:
       stylelint: 18.1.0
 
-  stylelint-use-nesting@6.0.2(stylelint@18.1.0):
+  stylelint-use-nesting@7.0.0(stylelint@18.1.0):
     dependencies:
       postcss-selector-parser: 7.2.1
       stylelint: 18.1.0
