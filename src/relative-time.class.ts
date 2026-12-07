@@ -115,7 +115,7 @@ export default class RelativeTime extends LitElement {
 
     // Narrowing rather than a guard. A year's limit is `Infinity`, so one
     // is always found.
-    /* v8 ignore next 3 */
+    /* v8 ignore next 5 */
     if (!found) {
       return html`<time part="time"
         ><!-- The time, its text how long ago or from now the date is --></time
