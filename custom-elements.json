@@ -33565,6 +33565,24 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the tree to screenreaders while it's `reorderable`, with the\nkeys that move a Tree Item. \"To move the active item…\" in English when\nunset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "Announcement"
+              },
+              "description": "What screenreaders are told when a Tree Item is moved, from its label, its\nparent's, or `null` at the top, and where it is among its siblings, from\n1. \"Roof moved to position 1 of 2 in Framing\" and so on in English when\nunset."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -33573,6 +33591,17 @@
               "attribute": "multiple",
               "reflects": true,
               "description": "Lets more than one be selected at a time."
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Tree Items, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -33667,6 +33696,14 @@
               "required": true
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the tree to screenreaders while it's `reorderable`, with the\nkeys that move a Tree Item. \"To move the active item…\" in English when\nunset.",
+              "fieldName": "instructionsLabel"
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -33674,6 +33711,15 @@
               "default": "false",
               "fieldName": "multiple",
               "description": "Lets more than one be selected at a time."
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Tree Items, by dragging them or with the keyboard.",
+              "fieldName": "reorderable"
             },
             {
               "name": "virtual",
@@ -33720,6 +33766,10 @@
             {
               "name": "group",
               "description": "Its children"
+            },
+            {
+              "name": "loading",
+              "description": "Around the `loading` slot, where its children go, while it's `busy`"
             }
           ],
           "slots": [
@@ -33736,9 +33786,27 @@
               "type": {
                 "text": "TreeItem"
               }
+            },
+            {
+              "name": "loading",
+              "description": "Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+              "type": {
+                "text": "Element | string"
+              }
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Its children are loading. A screenreader waits until it's unset, as\n`aria-busy` says, and the `loading` slot shows where its children go.",
+              "attribute": "busy",
+              "reflects": true
+            },
             {
               "kind": "field",
               "name": "disabled",
@@ -33749,6 +33817,17 @@
               "attribute": "disabled",
               "reflects": true,
               "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "expandable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows it as having children before it has any, so it can be expanded and\nits children loaded then. Listen for \"toggle\".",
+              "attribute": "expandable",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -33828,6 +33907,13 @@
               }
             },
             {
+              "name": "move",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Tree. It's already where it was moved to, so its `parentElement` and its place among its siblings are where it is now."
+            },
+            {
               "name": "private-selected-change",
               "type": {
                 "text": "Event"
@@ -33840,6 +33926,13 @@
               }
             },
             {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Tree hears it. Load the children of one that's `expandable` here."
+            },
+            {
               "name": "private-expanded-change",
               "type": {
                 "text": "Event"
@@ -33848,6 +33941,15 @@
           ],
           "attributes": [
             {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Its children are loading. A screenreader waits until it's unset, as\n`aria-busy` says, and the `loading` slot shows where its children go.",
+              "fieldName": "busy"
+            },
+            {
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -33855,6 +33957,15 @@
               "default": "false",
               "fieldName": "disabled",
               "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "expandable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows it as having children before it has any, so it can be expanded and\nits children loaded then. Listen for \"toggle\".",
+              "fieldName": "expandable"
             },
             {
               "name": "expanded",
@@ -33889,15 +34000,35 @@
               "name": "active"
             },
             {
+              "description": "While it's `busy`, loading its children.",
+              "name": "busy"
+            },
+            {
               "description": "While it's disabled.",
               "name": "disabled"
+            },
+            {
+              "description": "While a Tree Item is dragged over it and would be dropped after it.",
+              "name": "drop-after"
+            },
+            {
+              "description": "While a Tree Item is dragged over it and would be dropped before it.",
+              "name": "drop-before"
+            },
+            {
+              "description": "While a Tree Item is dragged over it and would be dropped inside it, as its last child.",
+              "name": "drop-inside"
             },
             {
               "description": "While it's expanded, showing its children.",
               "name": "expanded"
             },
             {
-              "description": "While it has child items.",
+              "description": "While it's dragged.",
+              "name": "grabbed"
+            },
+            {
+              "description": "While it has child items, or is `expandable`.",
               "name": "parent"
             },
             {

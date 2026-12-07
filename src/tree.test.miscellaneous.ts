@@ -2,6 +2,7 @@ import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import { viteUrl } from './playwright/constants.js';
 import type Tree from './tree.js';
+import type TreeItem from './tree.item.js';
 
 test('defines itself', { tag: '@miscellaneous' }, async ({ render, page }) => {
   await render(
@@ -522,5 +523,218 @@ test(
         .nth(1)
         .evaluate((element) => element.matches(':state(active)')),
     ).toBe(true);
+  },
+);
+
+test(
+  'dispatches "toggle" as a Tree Item expands or collapses, but not as it is first rendered',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => {
+      const events: string[] = [];
+
+      Object.assign(globalThis, { events });
+
+      document.addEventListener('toggle', (event) => {
+        const { newState, oldState, target } = event as ToggleEvent;
+
+        events.push(
+          `${String((target as Element).getAttribute('aria-label'))} ${oldState} ${newState}`,
+        );
+      });
+
+      return html`<slab-tree label="Label">
+        <slab-tree-item expanded>
+          One
+          <slab-tree-item>Two</slab-tree-item>
+        </slab-tree-item>
+      </slab-tree>`;
+    });
+
+    const one = page.locator('slab-tree-item').first();
+
+    await one.evaluate((element: TreeItem) => {
+      element.expanded = false;
+    });
+
+    await one.evaluate((element: TreeItem) => {
+      element.expanded = true;
+    });
+
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (globalThis as unknown as { events: string[] }).events,
+        ),
+      )
+      .toStrictEqual(['One open closed', 'One closed open']);
+  },
+);
+
+test(
+  'shows an `expandable` Tree Item as a parent before it has children',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label">
+          <slab-tree-item expandable>One</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    const one = page.locator('slab-tree-item');
+
+    await expect(one).toHaveAttribute('aria-expanded', 'false');
+
+    expect(
+      await one.evaluate((element) => element.matches(':state(parent)')),
+    ).toBe(true);
+
+    await one.evaluate((element: TreeItem) => {
+      element.expandable = false;
+    });
+
+    await expect(one).not.toHaveAttribute('aria-expanded');
+
+    expect(
+      await one.evaluate((element) => element.matches(':state(parent)')),
+    ).toBe(false);
+  },
+);
+
+test(
+  'shows its `loading` slot where its children go while a Tree Item is `busy`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label">
+          <slab-tree-item expandable expanded>
+            One
+            <span slot="loading">Loading…</span>
+          </slab-tree-item>
+        </slab-tree>`,
+    );
+
+    const one = page.locator('slab-tree-item');
+
+    await expect(page.getByText('Loading…')).toBeHidden();
+    await expect(one).toHaveAttribute('aria-busy', 'false');
+
+    await one.evaluate((element: TreeItem) => {
+      element.busy = true;
+    });
+
+    await expect(page.getByText('Loading…')).toBeVisible();
+    await expect(one).toHaveAttribute('aria-busy', 'true');
+
+    expect(
+      await one.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(true);
+
+    // Not while it's collapsed, where its children would be hidden.
+    await one.evaluate((element: TreeItem) => {
+      element.expanded = false;
+    });
+
+    await expect(page.getByText('Loading…')).toBeHidden();
+
+    await one.evaluate((element: TreeItem) => {
+      element.busy = false;
+      element.expanded = true;
+    });
+
+    await expect(page.getByText('Loading…')).toBeHidden();
+
+    expect(
+      await one.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(false);
+  },
+);
+
+test(
+  'puts a Tree Item in the default slot when it is moved out of another',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label">
+          <slab-tree-item expanded>
+            One
+            <slab-tree-item>Two</slab-tree-item>
+          </slab-tree-item>
+        </slab-tree>`,
+    );
+
+    const two = page.locator('slab-tree-item').nth(1);
+
+    await expect(two).toHaveAttribute('slot', 'item');
+
+    await two.evaluate((element) => {
+      element.closest('slab-tree')?.append(element);
+    });
+
+    await expect(two).not.toHaveAttribute('slot');
+    await expect(two).toBeVisible();
+
+    // One of the consumer's own is left alone.
+    await two.evaluate((element) => {
+      const tree = element.parentElement;
+
+      element.slot = 'other';
+      element.remove();
+      tree?.append(element);
+    });
+
+    await expect(two).toHaveAttribute('slot', 'other');
+  },
+);
+
+test(
+  'announces where a moved Tree Item is with `movedLabel`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label" reorderable>
+          <slab-tree-item>One</slab-tree-item>
+          <slab-tree-item>
+            Two
+            <slab-tree-item>Three</slab-tree-item>
+          </slab-tree-item>
+        </slab-tree>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(Element.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    await page.locator('slab-tree').evaluate((element: Tree) => {
+      element.movedLabel = (label, parent, position, total) =>
+        `${label}, ${String(parent)}, ${position}, ${total}`;
+    });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowRight');
+
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (globalThis as unknown as { announcements: string[] })
+              .announcements,
+        ),
+      )
+      .toStrictEqual(['One, null, 2, 2', 'One, Two, 2, 2']);
   },
 );

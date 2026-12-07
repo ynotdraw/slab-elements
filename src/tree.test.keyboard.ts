@@ -942,3 +942,223 @@ test(
     expect(await isActive(parent)).toBe(true);
   },
 );
+
+// The Tree's structure, such as "One(Two, Three), Four".
+function getStructure(page: import('@playwright/test').Page) {
+  return page.locator('slab-tree').evaluate((tree) => {
+    const outline = (element: Element): string =>
+      [...element.children]
+        .filter((child) => child.localName === 'slab-tree-item')
+        .map((child) => {
+          const text = child.getAttribute('aria-label') ?? '';
+          const children = outline(child);
+
+          return children ? `${text}(${children})` : text;
+        })
+        .join(', ');
+
+    return outline(tree);
+  });
+}
+
+test(
+  'moves the active Tree Item via Control or Command with Shift and the arrow keys when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label" reorderable>
+          <slab-tree-item>One</slab-tree-item>
+          <slab-tree-item>Two</slab-tree-item>
+          <slab-tree-item>Three</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    const one = getItem(page, 'One');
+
+    await page.keyboard.press('Tab');
+
+    await expect(one).toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowDown'),
+      [{ type: 'move', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(await getStructure(page)).toBe('Two, One, Three');
+
+    // Into Two, which expands, so it can still be seen.
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowRight');
+    expect(await getStructure(page)).toBe('Two(One), Three');
+    await expect(getItem(page, 'Two')).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(() => isActive(one)).toBe(true);
+
+    // Nowhere further in, up or down, since it has no siblings.
+    await expect(one).not.toDispatchEvents(async () => {
+      await page.keyboard.press('ControlOrMeta+Shift+ArrowRight');
+      await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+      await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+    }, [{ type: 'move' }]);
+
+    // Out, after Two.
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowLeft');
+    expect(await getStructure(page)).toBe('Two, One, Three');
+
+    // No further out than the top.
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowLeft');
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    expect(await getStructure(page)).toBe('One, Two, Three');
+
+    // Still the active one, and still not selected.
+    await expect.poll(() => isActive(one)).toBe(true);
+    await expect(one).toHaveJSProperty('selected', false);
+  },
+);
+
+test(
+  'moves the active Tree Item into the one above it only when that one is enabled when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label" reorderable>
+          <slab-tree-item disabled>One</slab-tree-item>
+          <slab-tree-item>Two</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await expect.poll(() => isActive(getItem(page, 'Two'))).toBe(true);
+
+    await expect(page.locator('slab-tree')).not.toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowRight'),
+      [{ type: 'move' }],
+    );
+
+    // Past it, though.
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    expect(await getStructure(page)).toBe('Two, One');
+  },
+);
+
+test(
+  'swaps Left and Right for moving the active Tree Item in a right-to-left tree when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div dir="rtl">
+          <slab-tree label="Label" reorderable>
+            <slab-tree-item>One</slab-tree-item>
+            <slab-tree-item>Two</slab-tree-item>
+          </slab-tree>
+        </div>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowLeft');
+    expect(await getStructure(page)).toBe('One(Two)');
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowRight');
+    expect(await getStructure(page)).toBe('One, Two');
+  },
+);
+
+test(
+  'does not move Tree Items via Control or Command with Shift and the arrow keys when not `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label">
+          <slab-tree-item>One</slab-tree-item>
+          <slab-tree-item>Two</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getStructure(page)).toBe('One, Two');
+  },
+);
+
+test(
+  'expands an `expandable` Tree Item with no children via ArrowRight',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label">
+          <slab-tree-item expandable>One</slab-tree-item>
+          <slab-tree-item>Two</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    const one = getItem(page, 'One');
+
+    await page.keyboard.press('Tab');
+
+    await expect(one).toDispatchEvents(
+      () => page.keyboard.press('ArrowRight'),
+      [
+        {
+          type: 'toggle',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+        },
+      ],
+    );
+
+    await expect(one).toHaveAttribute('aria-expanded', 'true');
+
+    // Nothing to move to until its children arrive.
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => isActive(one)).toBe(true);
+
+    await one.evaluate((element) => {
+      const child = document.createElement('slab-tree-item');
+      child.textContent = 'Child';
+      element.append(child);
+    });
+
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => isActive(getItem(page, 'Child'))).toBe(true);
+
+    await page.keyboard.press('ArrowLeft');
+
+    await expect(one).toDispatchEvents(
+      () => page.keyboard.press('ArrowLeft'),
+      [
+        {
+          type: 'toggle',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+        },
+      ],
+    );
+  },
+);
+
+test(
+  "expands `expandable` Tree Items at the active one's level via *",
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree label="Label">
+          <slab-tree-item>One</slab-tree-item>
+          <slab-tree-item expandable>Two</slab-tree-item>
+        </slab-tree>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('*');
+
+    await expect(getItem(page, 'Two')).toHaveAttribute('aria-expanded', 'true');
+    await expect(getItem(page, 'One')).not.toHaveAttribute('aria-expanded');
+  },
+);
