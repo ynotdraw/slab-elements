@@ -20,6 +20,7 @@ export interface Strings {
   ) => string;
   alertDialogCancel: string;
   alertDismiss: string;
+  autocompleteResults: (count: number) => string;
   breadcrumb: string;
   calendarNextMonth: string;
   calendarPreviousMonth: string;
@@ -113,6 +114,13 @@ export interface Strings {
   tagsInputAdded: (text: string) => string;
   tagsInputRemove: (text: string) => string;
   tagsInputRemoved: (text: string) => string;
+  treeInstructions: string;
+  treeMoved: (
+    label: string,
+    parent: string | null,
+    position: number,
+    total: number,
+  ) => string;
 }
 
 export const activeItemStrings = {
@@ -134,6 +142,11 @@ export const alertStrings = {
 
 export const alertDialogStrings = {
   alertDialogCancel: 'Cancel',
+} satisfies Partial<Strings>;
+
+export const autocompleteStrings = {
+  autocompleteResults: (count) =>
+    count === 0 ? 'No results' : count === 1 ? '1 result' : `${count} results`,
 } satisfies Partial<Strings>;
 
 export const breadcrumbStrings = {
@@ -298,6 +311,15 @@ export const tagsInputStrings = {
   tagsInputAdded: (text) => `${text} added`,
   tagsInputRemove: (text) => `Remove ${text}`,
   tagsInputRemoved: (text) => `${text} removed`,
+} satisfies Partial<Strings>;
+
+export const treeStrings = {
+  treeInstructions:
+    'To move the active item, hold Control or Command and Shift, and press the up or down arrow key to move it among the items beside it, or the left or right arrow key to move it out of its parent or into the item above it.',
+  treeMoved: (label, parent, position, total) =>
+    parent === null
+      ? `${label} moved to position ${position} of ${total}`
+      : `${label} moved to position ${position} of ${total} in ${parent}`,
 } satisfies Partial<Strings>;
 
 // Kept under a registered symbol rather than in this module, so more than one

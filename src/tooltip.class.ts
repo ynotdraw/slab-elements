@@ -7,6 +7,11 @@ import {
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import popupPosition, {
+  type PopupAlign,
+  type PopupPlacement,
+} from './library/popup-position.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import assertSlot from './library/assert-slot.js';
@@ -30,18 +35,20 @@ import styles from './tooltip.styles.js';
  * shadow root that has focus.
  *
  * It's placed beside its anchor with CSS anchor positioning, as Popover is, and
- * flipped when it would leave the screen. `placement` picks the side and
- * nothing else: the gap, the alignment, and every other visual choice are left
- * to `::part(tooltip)`. Where anchor positioning isn't supported, the tooltip
+ * flipped when it would leave the screen. `placement` picks the side, `align`
+ * how it lines up with the anchor, and `offset` how much farther away it sits.
+ * Every visual choice is left to `::part(tooltip)`. Where anchor positioning isn't supported, the tooltip
  * falls back to the browser's centering.
  *
  * Style it through its `tooltip` part and `:state(open)`.
  *
+ * @attr {PopupAlign} [align='center'] - How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top.
  * @attr {number} [close-delay=200] - How many milliseconds it waits after the pointer and focus leave before it closes.
  * @attr {boolean} [disabled=false] - The tooltip doesn't open and doesn't describe its anchor.
+ * @attr {number} [offset=0] - How many pixels farther from its anchor it sits, on top of any margin on `::part(tooltip)`.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  * @attr {number} [open-delay=300] - How many milliseconds the pointer rests on the anchor before it opens.
- * @attr {'bottom'|'left'|'right'|'top'} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't.
+ * @attr {PopupPlacement} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't.
  *
  * @slot {Element} - The tooltip's content, which describes the anchor
  * @slot {Element} anchor - The element the tooltip is for. It should be one that can be focused.
@@ -92,7 +99,23 @@ export default class Tooltip extends LitElement {
    * isn't.
    */
   @property({ reflect: true, useDefault: true })
-  placement: 'bottom' | 'left' | 'right' | 'top' = 'bottom';
+  placement: PopupPlacement = 'bottom';
+
+  /**
+   * How it lines up with its anchor: by their start edges, their centers, or
+   * their end edges. Above or below its anchor, "start" is the left in a
+   * left-to-right page and the right in a right-to-left one. Beside it, it's
+   * the top.
+   */
+  @property({ reflect: true, useDefault: true })
+  align: PopupAlign = 'center';
+
+  /**
+   * How many pixels farther from its anchor it sits, on top of any margin on
+   * `::part(tooltip)`.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  offset = 0;
 
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
@@ -157,6 +180,7 @@ export default class Tooltip extends LitElement {
       -->
       <div
         part="tooltip"
+        style=${styleMap(popupPosition(this))}
         .popover=${'manual'}
         role="tooltip"
         @beforetoggle=${this.#onTooltipBeforeToggle}

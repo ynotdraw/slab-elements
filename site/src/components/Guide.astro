@@ -22,6 +22,16 @@ type Props = {
 const { eyebrow = 'Guide', markdown, sections, summary, title } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
+// What a page adds to a section, in a slot named for the section's id, like
+// the starter kit's theme builder. It goes after the section's code.
+const extras = new Map(
+  await Promise.all(
+    sections
+      .filter(({ id }) => Astro.slots.has(id))
+      .map(async ({ id }) => [id, await Astro.slots.render(id)] as const),
+  ),
+);
+
 // The sections, as the sidebar's one group.
 const sidebar = [
   {
@@ -81,6 +91,7 @@ const sidebar = [
               </>
             )}
             {code && <CodeBlock code={code.code} label={code.label} lang={code.lang} />}
+            {extras.has(id) && <Fragment set:html={extras.get(id)} />}
             {coda && <p set:html={html(coda, base)} />}
           </section>
         ))

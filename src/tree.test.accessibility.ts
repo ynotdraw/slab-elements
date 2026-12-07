@@ -1,5 +1,6 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type Tree from './tree.js';
 
 test('is accessible', { tag: '@accessibility' }, async ({ render, page }) => {
   await render(
@@ -205,5 +206,71 @@ test(
       - tree "Label":
         - treeitem "Item 0"
     `);
+  },
+);
+
+test(
+  'is accessible when `reorderable`, with `expandable` and `busy` Tree Items',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-tree label="Label" reorderable>
+          <slab-tree-item expandable expanded busy>
+            One
+            <span slot="loading">Loading…</span>
+          </slab-tree-item>
+          <slab-tree-item expandable>Two</slab-tree-item>
+          <slab-tree-item>Three</slab-tree-item>
+        </slab-tree>
+      `,
+    );
+
+    // The same false positive as in "is accessible": the loading text is in
+    // the Tree Item's text, but not its visible label, which is its name.
+    await expect(page).toBeAccessible('slab-tree', [
+      'label-content-name-mismatch',
+    ]);
+
+    // The loading text is hidden, where `aria-busy` says it's loading.
+    await expect(page.locator('slab-tree')).toMatchAriaSnapshot(`
+      - tree "Label":
+        - treeitem "One" [expanded]
+        - treeitem "Two"
+        - treeitem "Three"
+    `);
+
+    await expect(page.getByRole('tree')).toHaveAccessibleDescription(
+      'To move the active item, hold Control or Command and Shift, and press the up or down arrow key to move it among the items beside it, or the left or right arrow key to move it out of its parent or into the item above it.',
+    );
+
+    await expect(page.getByRole('treeitem', { name: 'One' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+  },
+);
+
+test(
+  'describes the tree with `instructions-label` when `reorderable`',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-tree label="Label" instructions-label="Instructions" reorderable>
+          <slab-tree-item>One</slab-tree-item>
+        </slab-tree>
+      `,
+    );
+
+    await expect(page.getByRole('tree')).toHaveAccessibleDescription(
+      'Instructions',
+    );
+
+    await page.locator('slab-tree').evaluate((element: Tree) => {
+      element.reorderable = false;
+    });
+
+    await expect(page.getByRole('tree')).toHaveAccessibleDescription('');
   },
 );

@@ -96,6 +96,32 @@ test(
 );
 
 test(
+  'opens its calendar on the side and alignment given by `placement` and `align`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div
+          style="display: grid; place-items: center; block-size: 100vh;"
+        >
+          <slab-date-picker align="end" label="Label" placement="top" open>
+          </slab-date-picker>
+        </div>`,
+    );
+
+    const field = await page.locator('[part="control"]').boundingBox();
+    const popover = await page.locator('[data-test="popover"]').boundingBox();
+
+    expect(
+      field &&
+        popover &&
+        popover.y + popover.height <= field.y + 1 &&
+        Math.round(popover.x + popover.width - (field.x + field.width)) === 0,
+    ).toBe(true);
+  },
+);
+
+test(
   'stays closed when `open` is set while it is disabled',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

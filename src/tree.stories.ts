@@ -18,7 +18,7 @@ const meta: Meta = {
   ],
   parameters: {
     actions: {
-      handles: ['change'],
+      handles: ['change', 'move', 'toggle'],
     },
     docs: {
       story: {
@@ -31,6 +31,7 @@ const meta: Meta = {
     'slot="default"': '',
     'addEventListener(event, handler)': '',
     multiple: false,
+    reorderable: false,
     version: '',
   },
   argTypes: {
@@ -67,6 +68,12 @@ const meta: Meta = {
         type: { summary: 'boolean' },
       },
     },
+    reorderable: {
+      table: {
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' },
+      },
+    },
     version: {
       control: false,
       table: {
@@ -81,6 +88,7 @@ const meta: Meta = {
     return html`<slab-tree
       label=${arguments_.label}
       ?multiple=${arguments_.multiple}
+      ?reorderable=${arguments_.reorderable}
     >
       <slab-tree-item expanded>
         One
@@ -98,3 +106,7 @@ const meta: Meta = {
 export default meta;
 
 export const Tree: StoryObj = {};
+
+export const Reorderable: StoryObj = {
+  args: { reorderable: true },
+};

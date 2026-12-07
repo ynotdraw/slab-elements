@@ -1,6 +1,7 @@
 import {
   html,
   LitElement,
+  nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -212,6 +213,11 @@ export default class Listbox extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
+  // Whether the listbox itself takes focus, as it does unless a subclass
+  // keeps focus elsewhere. See `focusElement`.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected readonly isListboxFocusable: boolean = true;
+
   /**
    * The Option the user is on, which Space, Enter and typeahead act from.
    * It's pointed at rather than focused, so focus stays where it is.
@@ -288,6 +294,31 @@ export default class Listbox extends LitElement {
     this.#options.values = values;
   }
 
+  // The element that takes focus and points at the active Option with
+  // `aria-activedescendant`: the listbox, unless a subclass such as
+  // Autocomplete keeps focus in an input of its own.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get focusElement(): HTMLElement | undefined {
+    return this.#listboxElementRef.value;
+  }
+
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get internals(): ElementInternals {
+    return this.#internals;
+  }
+
+  // Whether it's disabled, by `disabled` or by a disabled `<fieldset>`.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get isEffectivelyDisabled(): boolean {
+    return this.#isDisabled;
+  }
+
+  // Whether the validity message and `:state(error)` show.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get isShowingValidityFeedback(): boolean {
+    return this.#isShowValidationFeedback;
+  }
+
   checkValidity(): boolean {
     // So the "invalid" handler knows not to take focus. `checkValidity()`
     // reports nothing to the user, so nothing should move.
@@ -299,7 +330,7 @@ export default class Listbox extends LitElement {
   }
 
   override focus(options?: FocusOptions) {
-    this.#listboxElementRef.value?.focus(options);
+    this.focusElement?.focus(options);
   }
 
   formDisabledCallback(isDisabled: boolean): void {
@@ -328,6 +359,35 @@ export default class Listbox extends LitElement {
     this.#deriveValue();
   }
 
+  // What the focus element does when it loses focus, for a subclass whose
+  // focus element isn't the listbox.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected handleBlur(): void {
+    this.#onListboxBlur();
+  }
+
+  // What the focus element does when it gains focus. See `handleBlur()`.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected handleFocus(): void {
+    this.#onListboxFocus();
+  }
+
+  // The listbox's keyboard, for a subclass to hand it the keys it doesn't
+  // keep. See `handleBlur()`.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected handleKeydown(event: KeyboardEvent): void {
+    this.#onListboxKeydown(event);
+  }
+
+  // Whether an Option is shown. One that isn't can't be active, and the keys
+  // skip it, which is how a subclass filters them. The Option is for the
+  // subclass's override.
+  /** @internal For Slab's own subclasses. Not public API. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected isOptionShown(option: Option): boolean {
+    return true;
+  }
+
   override render() {
     // ARIA goes on attributes rather than on ElementInternals. Screenreaders
     // read both. But Playwright's role queries and ARIA snapshots, and Axe,
@@ -348,6 +408,8 @@ export default class Listbox extends LitElement {
         ${this.label}
       </span>
 
+      ${this.renderBeforeListbox()}
+
       <div
         aria-busy=${this.busy ? 'true' : 'false'}
         aria-describedby="description"
@@ -357,13 +419,17 @@ export default class Listbox extends LitElement {
         aria-multiselectable=${this.multiple ? 'true' : 'false'}
         aria-required=${this.required ? 'true' : 'false'}
         data-test="listbox"
+        id="listbox"
         part="listbox"
         role="listbox"
-        tabindex=${ifDefined(this.#isDisabled ? undefined : 0)}
+        tabindex=${ifDefined(
+          this.#isDisabled || !this.isListboxFocusable ? undefined : 0,
+        )}
         @blur=${this.#onListboxBlur}
         @click=${this.#onListboxClick}
         @focus=${this.#onListboxFocus}
         @keydown=${this.#onListboxKeydown}
+        @mousedown=${this.#onListboxMousedown}
         ${ref(this.#listboxElementRef)}
       >
         ${this.#renderSpacer(this.#spacerBeforeElementRef)}
@@ -387,6 +453,8 @@ export default class Listbox extends LitElement {
         )}
       </div>
 
+      ${this.renderAfterListbox()}
+
       <div id="description" part="description">
         <!-- Text about the Listbox, and its validity message when it has one -->
         <slot name="description">
@@ -404,6 +472,18 @@ export default class Listbox extends LitElement {
             </span>`,
         )}
       </div>`;
+  }
+
+  // What a subclass renders after the listbox, before the description.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected renderAfterListbox(): unknown {
+    return nothing;
+  }
+
+  // What a subclass renders between the label and the listbox.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected renderBeforeListbox(): unknown {
+    return nothing;
   }
 
   reportValidity(): boolean {
@@ -585,10 +665,11 @@ export default class Listbox extends LitElement {
   });
 
   #options = new OptionsController(this, {
-    activeDescendantElement: () => this.#listboxElementRef.value,
+    activeDescendantElement: () => this.focusElement,
     groupClass: OptionGroup,
     isDisabled: () => this.#isDisabled,
     isMultiple: () => this.multiple,
+    isShown: (option) => this.isOptionShown(option),
     onChange: () => {
       this.#deriveValue();
     },
@@ -613,7 +694,7 @@ export default class Listbox extends LitElement {
     isEnabled: () => this.virtual,
     rows: () => this.options,
     scroller: () => this.#listboxElementRef.value,
-    shownRows: () => this.options,
+    shownRows: () => this.options.filter((row) => this.isOptionShown(row)),
     spacers: () => [
       this.#spacerBeforeElementRef.value,
       this.#spacerAfterElementRef.value,
@@ -623,7 +704,7 @@ export default class Listbox extends LitElement {
   // What a validation message is anchored to, so reporting validity takes
   // focus somewhere sensible.
   get #anchor() {
-    return this.#listboxElementRef.value;
+    return this.focusElement;
   }
 
   get #isDisabled() {
@@ -778,6 +859,15 @@ export default class Listbox extends LitElement {
     // One character rather than a key name like "Tab" or "Escape".
     if ([...event.key].length === 1) {
       options.typeahead(event.key);
+    }
+  };
+
+  // A click on an Option leaves focus where it is when that isn't the listbox,
+  // so a subclass's input keeps it, and takes it there from anywhere else.
+  #onListboxMousedown = (event: MouseEvent) => {
+    if (!this.isListboxFocusable) {
+      event.preventDefault();
+      this.focus();
     }
   };
 

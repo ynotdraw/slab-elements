@@ -8,6 +8,11 @@ import {
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import popupPosition, {
+  type PopupAlign,
+  type PopupPlacement,
+} from './library/popup-position.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import assertSlot from './library/assert-slot.js';
@@ -41,18 +46,20 @@ import styles from './hover-card.styles.js';
  *
  * It's placed beside its anchor with CSS anchor positioning, as Popover and
  * Tooltip are, and flipped when it would leave the screen. `placement` picks
- * the side and nothing else: the gap, the alignment, and every other visual
- * choice are left to `::part(card)`. Where anchor positioning isn't supported,
+ * the side, `align` how it lines up with the anchor, and `offset` how much
+ * farther away it sits. Every visual choice is left to `::part(card)`. Where anchor positioning isn't supported,
  * the card falls back to the browser's centering.
  *
  * Style it through its `card` part and `:state(open)`.
  *
+ * @attr {PopupAlign} [align='center'] - How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top.
  * @attr {number} [close-delay=300] - How many milliseconds it waits after the pointer and focus leave before it closes.
  * @attr {boolean} [disabled=false] - The card doesn't open.
  * @attr {string} [label] - Makes the card a group named by it, announced when focus moves into it.
+ * @attr {number} [offset=0] - How many pixels farther from its anchor it sits, on top of any margin on `::part(card)`.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  * @attr {number} [open-delay=700] - How many milliseconds the pointer rests on the anchor before it opens.
- * @attr {'bottom'|'left'|'right'|'top'} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't.
+ * @attr {PopupPlacement} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't.
  *
  * @slot {Element} - The card's content, which can hold links, buttons and anything else that can be focused
  * @slot {Element} anchor - The element the card is for, usually a link. It should be one that can be focused.
@@ -109,7 +116,23 @@ export default class HoverCard extends LitElement {
    * isn't.
    */
   @property({ reflect: true, useDefault: true })
-  placement: 'bottom' | 'left' | 'right' | 'top' = 'bottom';
+  placement: PopupPlacement = 'bottom';
+
+  /**
+   * How it lines up with its anchor: by their start edges, their centers, or
+   * their end edges. Above or below its anchor, "start" is the left in a
+   * left-to-right page and the right in a right-to-left one. Beside it, it's
+   * the top.
+   */
+  @property({ reflect: true, useDefault: true })
+  align: PopupAlign = 'center';
+
+  /**
+   * How many pixels farther from its anchor it sits, on top of any margin on
+   * `::part(card)`.
+   */
+  @property({ reflect: true, type: Number, useDefault: true })
+  offset = 0;
 
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
@@ -178,6 +201,7 @@ export default class HoverCard extends LitElement {
         aria-label=${ifDefined(this.label)}
         data-test="card"
         part="card"
+        style=${styleMap(popupPosition(this))}
         .popover=${'manual'}
         role=${ifDefined(this.label ? 'group' : undefined)}
         @beforetoggle=${this.#onCardBeforeToggle}

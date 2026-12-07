@@ -12,6 +12,7 @@ import { GET as index } from './index.md.ts';
 import { GET as llms } from './llms.md.ts';
 import { GET as releases } from './releases.md.ts';
 import { GET as release } from './releases/[version].md.ts';
+import { GET as starterKit } from './starter-kit.md.ts';
 import { GET as testing } from './testing.md.ts';
 import { GET as upgrade } from './upgrade.md.ts';
 
@@ -44,6 +45,7 @@ export const GET: APIRoute = async ({ site }) => {
     twin(index, 'index.md'),
     twin(getStarted, 'get-started.md'),
     twin(upgrade, 'upgrade.md'),
+    twin(starterKit, 'starter-kit.md'),
     twin(animation, 'animation.md'),
     twin(testing, 'testing.md'),
     twin(accessibility, 'accessibility.md'),
