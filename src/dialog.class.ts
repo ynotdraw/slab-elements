@@ -129,8 +129,13 @@ export default class Dialog extends LitElement {
 
   close(returnValue?: string): void {
     // Straight to the `<dialog>`, so `returnValue` is set and "close" is
-    // dispatched the way they would be natively. `open` follows from "close".
+    // dispatched the way they would be natively.
     this.#dialogElementRef.value?.close(returnValue);
+
+    // Now rather than on "close", which comes a task later, so `show()` or
+    // `showModal()` right after this opens it again, as natively.
+    this.#isModal = undefined;
+    this.open = false;
   }
 
   override firstUpdated() {
