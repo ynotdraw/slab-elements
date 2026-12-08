@@ -453,11 +453,13 @@ test(
         });
     };
 
-    expect(await isLabelShown()).toBe(false);
+    // Polled, since the scroll is handled a frame or so later, and only then
+    // does the virtual Tree stop rendering the rows scrolled past.
+    await expect.poll(isLabelShown).toBe(false);
 
     await setProperty(page.locator('slab-tree'), 'virtual', false);
 
-    expect(await isLabelShown()).toBe(true);
+    await expect.poll(isLabelShown).toBe(true);
 
     await expect(
       page.getByRole('treeitem', { name: 'Child 99', exact: true }),

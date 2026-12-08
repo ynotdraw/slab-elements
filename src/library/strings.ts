@@ -34,6 +34,8 @@ export interface Strings {
   carouselSlideRole: string;
   carouselStart: string;
   carouselStop: string;
+  colorAreaBrightness: string;
+  colorAreaSaturation: string;
   colorPickerAlpha: string;
   colorPickerArea: string;
   colorPickerBrightness: string;
@@ -174,6 +176,11 @@ export const carouselStrings = {
   carouselSlideRole: 'slide',
   carouselStart: 'Start slide rotation',
   carouselStop: 'Stop slide rotation',
+} satisfies Partial<Strings>;
+
+export const colorAreaStrings = {
+  colorAreaBrightness: 'Brightness',
+  colorAreaSaturation: 'Saturation',
 } satisfies Partial<Strings>;
 
 export const colorPickerStrings = {

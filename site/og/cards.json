@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 74 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 78 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "74 elements"
+    "heading": "78 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -74,10 +74,30 @@
     "eyebrow": "Form",
     "heading": "Checkbox Group"
   },
+  "components/color-area": {
+    "description": "A two-dimensional area for a color's saturation and brightness, one of the parts of a color picker of your own.",
+    "eyebrow": "Form",
+    "heading": "Color Area"
+  },
   "components/color-picker": {
     "description": "A color picker with a saturation and brightness area, hue and alpha sliders, a hex field and swatches.",
     "eyebrow": "Form",
     "heading": "Color Picker"
+  },
+  "components/color-slider": {
+    "description": "A slider for one channel of a color, its hue, saturation, brightness or alpha, one of the parts of a color picker of your own.",
+    "eyebrow": "Form",
+    "heading": "Color Slider"
+  },
+  "components/color-swatch-picker": {
+    "description": "Swatches to pick a color from, on their own or as one of the parts of a color picker of your own.",
+    "eyebrow": "Form",
+    "heading": "Color Swatch Picker"
+  },
+  "components/color-wheel": {
+    "description": "A ring of hues to pick a color's hue from, one of the parts of a color picker of your own.",
+    "eyebrow": "Form",
+    "heading": "Color Wheel"
   },
   "components/combobox": {
     "description": "A text input that filters a list of Options as you type, to pick one or, with `multiple`, several as removable tags.",

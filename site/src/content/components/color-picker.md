@@ -12,6 +12,8 @@ usage: |
   <slab-color-picker label="Fill" name="fill" value="#3399ff" swatches="#ff0000 #00ff00 #0000ff" alpha></slab-color-picker>
 ---
 
+For a picker laid out your way, such as with a wheel for the hue, its parts are elements of their own: [Color Area](../color-area/), [Color Slider](../color-slider/), [Color Wheel](../color-wheel/) and [Color Swatch Picker](../color-swatch-picker/). [Color Area](../color-area/#make-a-color-picker-of-your-own) shows how to put them together.
+
 Each thumb holds a visually hidden range input, named by `label` and then its own label, so a screenreader reads "Fill Hue". It's what has focus and what a screenreader reads, which lets screenreaders on phones adjust it with a swipe up or down. The area's input is its saturation, and its value text reads both of its values, "Saturation 60%, Brightness 100%". The area has a second input for its brightness, "Fill Brightness", which is left out of the tab order since the arrow keys already change both. Give the area and the sliders a size, since their thumbs are placed along them. The form gets `value` under `name`.
 
 Since a thumb isn't focused itself, it can't match `:focus-visible`. Style its focus ring through `::part(focus-visible)`, which the thumb has while its input's focus is visible.
