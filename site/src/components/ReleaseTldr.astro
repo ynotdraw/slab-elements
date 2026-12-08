@@ -280,13 +280,13 @@ const stats = [
         </p>
         <ul class="checks">
           {
-            checks.map(({ after, before, text, title }) => (
+            checks.map(({ after, before, lang = 'css', text, title }) => (
               <li>
                 <h3>{title}</h3>
                 <p set:html={inline(text)} />
                 <div class="diff">
-                  <CodeBlock code={before} label="Before" lang="css" />
-                  <CodeBlock code={after} label="After" lang="css" />
+                  <CodeBlock code={before} label="Before" lang={lang} />
+                  <CodeBlock code={after} label="After" lang={lang} />
                 </div>
               </li>
             ))

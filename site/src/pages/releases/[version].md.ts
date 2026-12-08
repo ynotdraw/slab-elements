@@ -106,12 +106,12 @@ const tldrSections = async (
     checks.length > 0 &&
       [
         '## Before you upgrade',
-        ...checks.map(({ after, before, text, title }) =>
+        ...checks.map(({ after, before, lang = 'css', text, title }) =>
           [
             `### ${title}`,
             text,
-            `Before:\n\n\`\`\`css\n${before}\n\`\`\``,
-            `After:\n\n\`\`\`css\n${after}\n\`\`\``,
+            `Before:\n\n\`\`\`${lang}\n${before}\n\`\`\``,
+            `After:\n\n\`\`\`${lang}\n${after}\n\`\`\``,
           ].join('\n\n'),
         ),
       ].join('\n\n'),
