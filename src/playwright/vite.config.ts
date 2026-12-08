@@ -2,16 +2,17 @@ import { type Plugin } from 'vite';
 
 // Vite adds its client, a module of a few hundred kilobytes, to every HTML
 // page it serves. The client is there for hot module replacement, which is off
-// below, and it was fetched and run before every test in every browser. So the
-// page `render()` loads is served as it's written, without the client.
+// below, and it was fetched and run before every test in every browser. So it's
+// taken out of the page `render()` loads. See `index.html` for the one thing
+// the client did that the tests relied on.
 const withoutViteClient: Plugin = {
   name: 'without-vite-client',
   transformIndexHtml: {
     order: 'post',
     handler(html) {
       return html.replace(
-        /<script type="module" src="\/@vite\/client"><\/script>/,
-        '<script type="module"></script>',
+        /\s*<script type="module" src="\/@vite\/client"><\/script>/,
+        '',
       );
     },
   },

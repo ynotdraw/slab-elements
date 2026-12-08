@@ -200,61 +200,6 @@ export default test.extend<{
           }
         }
 
-        // TEMPORARY diagnostic for WebKit. Remove before merging.
-        {
-          const diagnosis = await page.evaluate(
-            async ({ tags, modules }) => {
-              const missing = [
-                ...new Set(
-                  [...document.body.querySelectorAll('*')]
-                    .map((element) => element.tagName.toLowerCase())
-                    .filter((tag) => tag.startsWith('slab')),
-                ),
-              ].filter((tag) => !window.customElements.get(tag));
-
-              if (missing.length === 0) {
-                return;
-              }
-
-              const imported = await Promise.all(
-                missing.map((tag) =>
-                  import(modules[tag] ?? '')
-                    .then(
-                      (module: object) =>
-                        `ok(${Object.keys(module).join(',')})`,
-                    )
-                    .catch(
-                      (error: unknown) =>
-                        `rejected(${error instanceof Error ? error.message : String(error)})`,
-                    ),
-                ),
-              );
-
-              return JSON.stringify({
-                discovered: tags,
-                missing,
-                url: location.href,
-                imported,
-                definedAfterImport: missing.map((tag) =>
-                  Boolean(window.customElements.get(tag)),
-                ),
-                scripts: [...document.querySelectorAll('script')].map(
-                  (script) => `${script.type}:${script.src || 'inline'}`,
-                ),
-                readyState: document.readyState,
-                errors: (window as unknown as { slabRenderErrors: string[] })
-                  .slabRenderErrors,
-                html: document.documentElement.outerHTML.slice(0, 600),
-              });
-            },
-            { tags: unregisteredTags, modules: registeringModules },
-          );
-
-          if (diagnosis) {
-            throw new Error(`WEBKIT-DIAGNOSIS ${diagnosis}`);
-          }
-        }
-
         const errorMessage = await page.evaluate(async () => {
           for (const element of document.body.querySelectorAll('*')) {
             if ('updateComplete' in element) {
