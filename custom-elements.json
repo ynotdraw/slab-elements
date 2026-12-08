@@ -33540,7 +33540,8 @@
           "name": "Tour",
           "cssParts": [
             {
-              "name": "highlight"
+              "name": "highlight",
+              "description": "An invisible box over the current step's anchor, behind the dialog, that lets clicks through. Outline the anchor with it, or dim the rest of the page with a large `box-shadow`. It's only shown while the step has an anchor."
             },
             {
               "name": "popover",
@@ -33548,7 +33549,7 @@
             },
             {
               "name": "title",
-              "description": "The current step's \\`label\\`, which names the dialog. It's hidden while the step has none."
+              "description": "The current step's label, which names the dialog. It's hidden while the step has none."
             },
             {
               "name": "actions",
@@ -33676,7 +33677,8 @@
               "type": {
                 "text": "TourStep[]"
               },
-              "readonly": true
+              "readonly": true,
+              "description": "Its Tour Steps, in order."
             },
             {
               "kind": "method",
@@ -33751,7 +33753,7 @@
               "type": {
                 "text": "Event"
               },
-              "description": "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+              "description": "When the user moves to another step with Back or Next. Setting `index` doesn't dispatch it."
             },
             {
               "name": "beforetoggle",
@@ -33824,12 +33826,15 @@
           ],
           "cssStates": [
             {
+              "description": "While the current step is beside its anchor, rather than in the middle of the viewport.",
               "name": "anchored"
             },
             {
+              "description": "While its first step shows.",
               "name": "first"
             },
             {
+              "description": "While its last step shows.",
               "name": "last"
             },
             {

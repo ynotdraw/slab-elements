@@ -67,26 +67,26 @@ import styles from './tour.styles.js';
  * @csspart actions - The progress and the Back and Next buttons
  * @csspart back - The button to the previous step
  * @csspart close - The button that closes the tour
- * @csspart highlight
+ * @csspart highlight - An invisible box over the current step's anchor, behind the dialog, that lets clicks through. Outline the anchor with it, or dim the rest of the page with a large `box-shadow`. It's only shown while the step has an anchor.
  * @csspart next - The button to the next step, which closes the tour on the last one
  * @csspart popover - The dialog
  * @csspart progress - How far through the tour the current step is, such as "2 of 5"
- * @csspart title - The current step's \`label\`, which names the dialog. It's hidden while the step has none.
+ * @csspart title - The current step's label, which names the dialog. It's hidden while the step has none.
  *
- * @cssstate anchored
- * @cssstate first
- * @cssstate last
+ * @cssstate anchored - While the current step is beside its anchor, rather than in the middle of the viewport.
+ * @cssstate first - While its first step shows.
+ * @cssstate last - While its last step shows.
  * @cssstate open - While it's open.
  *
  * @fires {ToggleEvent} beforetoggle - Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed.
- * @fires {Event} change - When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.
+ * @fires {Event} change - When the user moves to another step with Back or Next. Setting `index` doesn't dispatch it.
  * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
  *
  * @prop {(index: number, total: number) => string} progressLabel - The progress's text, from the current step's index and how many steps there are. "1 of 3" and so on in English when unset.
  * @prop {string} returnValue - How it was last closed: "done" by Next on the last step, and "" any other way, as a `<dialog>`'s is the `value` of the button that closed it.
  *
  * @readonly
- * @prop {TourStep[]} steps
+ * @prop {TourStep[]} steps - Its Tour Steps, in order.
  *
  * @method hide - Closes it.
  * @method show - Opens it.
@@ -201,7 +201,7 @@ export default class Tour extends LitElement {
       >
         <!-- The dialog -->
         <div id="title" part="title" ?hidden=${!title}>
-          <!-- The current step's \`label\`, which names the dialog. It's hidden while the step has none. -->
+          <!-- The current step's label, which names the dialog. It's hidden while the step has none. -->
           ${title}
         </div>
 

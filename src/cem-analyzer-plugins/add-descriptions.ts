@@ -658,6 +658,23 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssParts: { tooltip: 'The tooltip' },
     slots: { anchor: 'What the tooltip describes, such as a button' },
   },
+  'slab-tour': {
+    cssParts: {
+      highlight:
+        "An invisible box over the current step's anchor, behind the dialog, that lets clicks through. Outline the anchor with it, or dim the rest of the page with a large `box-shadow`. It's only shown while the step has an anchor.",
+    },
+    cssStates: {
+      anchored:
+        'While the current step is beside its anchor, rather than in the middle of the viewport.',
+      first: 'While its first step shows.',
+      last: 'While its last step shows.',
+    },
+    events: {
+      change:
+        "When the user moves to another step with Back or Next. Setting `index` doesn't dispatch it.",
+    },
+    members: { steps: 'Its Tour Steps, in order.' },
+  },
   'slab-tree': {
     members: { selectedItem: 'The first selected Tree Item, or `null`.' },
   },

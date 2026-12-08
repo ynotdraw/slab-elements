@@ -298,7 +298,7 @@ Style it through its parts and `:state(open)`, `:state(first)`, `:state(last)` a
 | ------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `progressLabel`     | `(index: number, total: number) => string` | The progress's text, from the current step's index and how many steps there are. "1 of 3" and so on in English when unset.                    |
 | `returnValue`       | `string`                                   | How it was last closed: "done" by Next on the last step, and "" any other way, as a `<dialog>`'s is the `value` of the button that closed it. |
-| `steps` (read-only) | `TourStep[]`                               |                                                                                                                                               |
+| `steps` (read-only) | `TourStep[]`                               | Its Tour Steps, in order.                                                                                                                     |
 
 #### Methods
 
@@ -313,7 +313,7 @@ Style it through its parts and `:state(open)`, `:state(first)`, `:state(last)` a
 | Name           | Type          | Description                                                                                                          |
 | -------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `toggle`       | `ToggleEvent` | When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. |
-| `change`       | `Event`       | When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it.               |
+| `change`       | `Event`       | When the user moves to another step with Back or Next. Setting `index` doesn't dispatch it.                          |
 | `beforetoggle` | `ToggleEvent` | Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed.   |
 
 #### Slots
@@ -324,25 +324,25 @@ Style it through its parts and `:state(open)`, `:state(first)`, `:state(last)` a
 
 #### CSS parts
 
-| Name        | Description                                                                                |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `actions`   | The progress and the Back and Next buttons                                                 |
-| `back`      | The button to the previous step                                                            |
-| `close`     | The button that closes the tour                                                            |
-| `highlight` |                                                                                            |
-| `next`      | The button to the next step, which closes the tour on the last one                         |
-| `popover`   | The dialog                                                                                 |
-| `progress`  | How far through the tour the current step is, such as "2 of 5"                             |
-| `title`     | The current step's \`label\`, which names the dialog. It's hidden while the step has none. |
+| Name        | Description                                                                                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `actions`   | The progress and the Back and Next buttons                                                                                                                                                                                     |
+| `back`      | The button to the previous step                                                                                                                                                                                                |
+| `close`     | The button that closes the tour                                                                                                                                                                                                |
+| `highlight` | An invisible box over the current step's anchor, behind the dialog, that lets clicks through. Outline the anchor with it, or dim the rest of the page with a large `box-shadow`. It's only shown while the step has an anchor. |
+| `next`      | The button to the next step, which closes the tour on the last one                                                                                                                                                             |
+| `popover`   | The dialog                                                                                                                                                                                                                     |
+| `progress`  | How far through the tour the current step is, such as "2 of 5"                                                                                                                                                                 |
+| `title`     | The current step's label, which names the dialog. It's hidden while the step has none.                                                                                                                                         |
 
 #### CSS states
 
-| Name               | Description      |
-| ------------------ | ---------------- |
-| `:state(anchored)` |                  |
-| `:state(first)`    |                  |
-| `:state(last)`     |                  |
-| `:state(open)`     | While it's open. |
+| Name               | Description                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `:state(anchored)` | While the current step is beside its anchor, rather than in the middle of the viewport. |
+| `:state(first)`    | While its first step shows.                                                             |
+| `:state(last)`     | While its last step shows.                                                              |
+| `:state(open)`     | While it's open.                                                                        |
 
 ### `<slab-tour-step>`
 
