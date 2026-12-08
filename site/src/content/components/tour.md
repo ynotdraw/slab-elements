@@ -271,6 +271,17 @@ slab-tour:state(anchored)::part(popover) {
 }
 ```
 
+## Close button
+
+The close button reads "Close tour", or what `close-label` says. Slot an icon into `close-icon` to show it instead of the text. The button is still named by `close-label`, so leave the icon without a name of its own:
+
+```html
+<slab-tour label="Product tour" close-label="Skip tour">
+  <svg slot="close-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  …
+</slab-tour>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                       |

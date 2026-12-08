@@ -33579,6 +33579,13 @@
               "type": {
                 "text": "TourStep"
               }
+            },
+            {
+              "name": "close-icon",
+              "description": "An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.",
+              "type": {
+                "text": "Element"
+              }
             }
           ],
           "members": [
@@ -33598,7 +33605,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The close button's text and so its accessible name. \"Close tour\" in\nEnglish when unset.",
+              "description": "The close button's text and so its accessible name, which it stays when\nan icon is slotted into `close-icon`. \"Close tour\" in English when unset.",
               "attribute": "close-label",
               "reflects": true
             },
@@ -33777,7 +33784,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The close button's text and so its accessible name. \"Close tour\" in\nEnglish when unset.",
+              "description": "The close button's text and so its accessible name, which it stays when\nan icon is slotted into `close-icon`. \"Close tour\" in English when unset.",
               "fieldName": "closeLabel"
             },
             {

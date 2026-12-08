@@ -56,13 +56,14 @@ import styles from './tour.styles.js';
  *
  * @attr {string} label - Names the tour's dialog while the current step has no `label` of its own.
  * @attr {string} [back-label] - The Back button's text and so its accessible name. "Back" in English when unset.
- * @attr {string} [close-label] - The close button's text and so its accessible name. "Close tour" in English when unset.
+ * @attr {string} [close-label] - The close button's text and so its accessible name, which it stays when an icon is slotted into `close-icon`. "Close tour" in English when unset.
  * @attr {string} [done-label] - The Next button's text and so its accessible name on the last step. "Done" in English when unset.
  * @attr {number} [index=0] - The current step's, from 0.
  * @attr {string} [next-label] - The Next button's text and so its accessible name. "Next" in English when unset.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  *
  * @slot {TourStep} - The Tour Steps
+ * @slot {Element} [close-icon] - An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.
  *
  * @csspart actions - The progress and the Back and Next buttons
  * @csspart back - The button to the previous step
@@ -104,8 +105,8 @@ export default class Tour extends LitElement {
   backLabel?: string;
 
   /**
-   * The close button's text and so its accessible name. "Close tour" in
-   * English when unset.
+   * The close button's text and so its accessible name, which it stays when
+   * an icon is slotted into `close-icon`. "Close tour" in English when unset.
    */
   @property({ attribute: 'close-label', reflect: true })
   closeLabel?: string;
@@ -176,6 +177,10 @@ export default class Tour extends LitElement {
     const title = this.#step?.label;
     const isLast = this.#isLast;
 
+    // On the button as well as in it, so it's still the button's name when
+    // an icon is slotted in place of the text.
+    const closeLabel = this.closeLabel ?? this.#strings.value.tourClose;
+
     return html`<div
         data-test="highlight"
         part="highlight"
@@ -239,9 +244,20 @@ export default class Tour extends LitElement {
           </button>
         </div>
 
-        <button part="close" type="button" @click=${this.#onCloseClick}>
+        <button
+          aria-label=${closeLabel}
+          part="close"
+          type="button"
+          @click=${this.#onCloseClick}
+        >
           <!-- The button that closes the tour -->
-          ${this.closeLabel ?? this.#strings.value.tourClose}
+          <slot name="close-icon">
+            <!--
+              An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.
+              @type {Element}
+            -->
+            ${closeLabel}
+          </slot>
         </button>
       </div>`;
   }

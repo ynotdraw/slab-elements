@@ -70,3 +70,23 @@ test(
     `);
   },
 );
+
+test(
+  'names its close button by `close-label` when an icon is slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tour label="Tour" close-label="Skip" open>
+          <slab-tour-step>One</slab-tour-step>
+          <svg slot="close-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" />
+          </svg>
+        </slab-tour>`,
+    );
+
+    await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
+    await expect(page.getByText('Skip')).toBeHidden();
+    await expect(page).toBeAccessible('slab-tour');
+  },
+);
