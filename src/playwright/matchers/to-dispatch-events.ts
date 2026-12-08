@@ -79,19 +79,51 @@ export default expect.extend({
 
     await action();
 
-    await new Promise((resolve) => {
-      // Timeouts are obviously a source of flakiness. But actions can take some time
-      // to run, especially in CI.
-      //
-      // Try increasing this number slightly if you see a test passing locally but
-      // failing in CI. Most likely not enough time has passed for the listener to be
-      // called after the action.
-      //
-      // The magic number is the lowest one that results in no flakiness. Any test that
-      // uses this matcher will take at least as long as the timeout. So any number
-      // higher than the magical one will result in an unnecessarily slow test.
-      setTimeout(resolve, 1000);
-    });
+    // Actions can take some time to dispatch their events, especially in CI. So
+    // the matcher waits up to `timeout` for them.
+    //
+    // `.not` waits the whole time, because only the whole time can show that
+    // an event never came. Otherwise the matcher stops waiting once as many
+    // events as expected have arrived, then waits `settle` longer so an extra
+    // event, such as a second "change", still fails the test. That ends most
+    // calls in a fraction of `timeout`, and this matcher is used hundreds of
+    // times in every browser.
+    const timeout = 1000;
+    const settle = 200;
+
+    await locator.evaluate(
+      (_, { count, settle, timeout }) => {
+        const windowWithEvents = window as typeof window & {
+          events: SerializableEvent[];
+        };
+
+        const start = performance.now();
+
+        return new Promise<void>((resolve) => {
+          const check = () => {
+            const elapsed = performance.now() - start;
+
+            if (elapsed >= timeout) {
+              resolve();
+            } else if (
+              count !== null &&
+              windowWithEvents.events.length >= count
+            ) {
+              setTimeout(resolve, Math.min(settle, timeout - elapsed));
+            } else {
+              setTimeout(check, 10);
+            }
+          };
+
+          check();
+        });
+      },
+      {
+        count: this.isNot ? null : expectedEvents.length,
+        settle,
+        timeout,
+      },
+    );
 
     const receivedEvents = await locator
       .evaluate(() => {

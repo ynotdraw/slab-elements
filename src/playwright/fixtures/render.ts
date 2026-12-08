@@ -7,6 +7,20 @@ import { v8CoverageAnnotationType, viteUrl } from './../constants.js';
 
 type Context<Type> = Type extends void ? void : Type;
 
+// Each tag and the module that registers it. Digging through the manifest is
+// necessary because a part's tag doesn't map directly to its filename:
+// `slab-button-group-button`, for example, is registered by
+// `button-group.button.ts` rather than `button-group-button.ts`.
+const registeringModules: Record<string, string> = {};
+
+for (const module of customElements.modules) {
+  for (const { kind, name } of module.exports) {
+    if (kind === 'custom-element-definition') {
+      registeringModules[name] = '/' + module.path;
+    }
+  }
+}
+
 type Render = <Type = void>(
   template: (context: Type) => TemplateResult | Promise<TemplateResult>,
   context?: Context<Type>,
@@ -138,99 +152,88 @@ export default test.extend<{
           },
         );
 
-        const componentTags = await page.evaluate(() => {
-          const tags: string[] = [];
-          const elements = document.body.querySelectorAll('*');
+        // The rest happens in one evaluation rather than a round trip per
+        // tag, which adds up over thousands of tests in three browsers.
+        const result = await page.evaluate(
+          async ({
+            modules,
+          }): Promise<
+            | { unknownTag: string }
+            | { failedModule: string; error: string }
+            | { errorMessage: string | undefined }
+          > => {
+            const tags: string[] = [];
 
-          for (const element of elements) {
-            const isComponent = element.tagName.startsWith('SLAB');
-            const isDuplicate = tags.includes(element.tagName.toLowerCase());
+            for (const element of document.body.querySelectorAll('*')) {
+              const tag = element.tagName.toLowerCase();
 
-            if (isComponent && !isDuplicate) {
-              tags.push(element.tagName.toLowerCase());
-            }
-          }
-
-          return tags;
-        });
-
-        for (const tag of componentTags) {
-          const isAlreadyDefined = await page.evaluate((tag) => {
-            return Boolean(window.customElements.get(tag));
-          }, tag);
-
-          // Some components import other components because they depend on them. So a
-          // tag may already be registered. If it is, we move on so we don't cause an
-          // error when the component is registered again via `addScriptTag()` below.
-          if (isAlreadyDefined) {
-            continue;
-          }
-
-          let scriptPath: string | undefined;
-
-          // Digging through the manifest is only necessary because sub-component names don't
-          // map directly to filenames.
-          //
-          // For example, `slab-button-group-button` maps to `button-group.button.ts`
-          // on disk instead of mapping to `button-group-button.ts`.
-          //
-          // If they were mapped to the latter, we wouldn't have to do any of this.
-          for (const module of customElements.modules) {
-            const isDefinedHere = module.exports.some(({ kind, name }) => {
-              return kind === 'custom-element-definition' && name === tag;
-            });
-
-            // The module with the definition registers the element. The
-            // definition's own `module` is the one its class is in.
-            if (isDefinedHere) {
-              scriptPath = '/' + module.path;
-              break;
-            }
-          }
-
-          if (!scriptPath) {
-            throw new Error(
-              `"${tag}" wasn't found in \`custom-elements.json\`. Does the component exist? If so, is the manifest up to date? Run \`pnpm start\` to update the manifest.`,
-            );
-          }
-
-          try {
-            await page.addScriptTag({
-              url: scriptPath,
-              type: 'module',
-            });
-          } catch {
-            if (testInfo.config.webServer?.url) {
-              const url = new URL(testInfo.config.webServer.url);
-
-              url.pathname = scriptPath;
-
-              throw new Error(`Failed to load "${url.href}".`);
+              if (tag.startsWith('slab') && !tags.includes(tag)) {
+                tags.push(tag);
+              }
             }
 
-            throw new Error(`Failed to load "${scriptPath}".`);
-          }
+            for (const tag of tags) {
+              // Some components import other components because they depend
+              // on them. So a tag may already be registered by the time its
+              // turn comes, and importing its module again is unnecessary.
+              if (window.customElements.get(tag)) {
+                continue;
+              }
+
+              const module = modules[tag];
+
+              if (!module) {
+                return { unknownTag: tag };
+              }
+
+              try {
+                await import(module);
+              } catch (error) {
+                return {
+                  failedModule: module,
+                  error: error instanceof Error ? error.message : String(error),
+                };
+              }
+            }
+
+            for (const element of document.body.querySelectorAll('*')) {
+              if ('updateComplete' in element) {
+                await element.updateComplete;
+              }
+            }
+
+            // A rejection is reported in a task queued after the microtasks
+            // that left it unhandled. Waiting out two more tasks gives it room
+            // to run first whatever task source a browser queues it on.
+            await new Promise((resolve) => setTimeout(resolve));
+            await new Promise((resolve) => setTimeout(resolve));
+
+            return {
+              errorMessage: (
+                window as unknown as { slabRenderErrors: string[] }
+              ).slabRenderErrors.at(0),
+            };
+          },
+          { modules: registeringModules },
+        );
+
+        if ('unknownTag' in result) {
+          throw new Error(
+            `"${result.unknownTag}" wasn't found in \`custom-elements.json\`. Does the component exist? If so, is the manifest up to date? Run \`pnpm start\` to update the manifest.`,
+          );
         }
 
-        const errorMessage = await page.evaluate(async () => {
-          const elements = document.body.querySelectorAll('*');
+        if ('failedModule' in result) {
+          const serverUrl = testInfo.config.webServer?.url;
 
-          for (const element of elements) {
-            if ('updateComplete' in element) {
-              await element.updateComplete;
-            }
-          }
+          const url = serverUrl
+            ? new URL(result.failedModule, serverUrl).href
+            : result.failedModule;
 
-          // A rejection is reported in a task queued after the microtasks
-          // that left it unhandled. Waiting out two more tasks gives it room
-          // to run first whatever task source a browser queues it on.
-          await new Promise((resolve) => setTimeout(resolve));
-          await new Promise((resolve) => setTimeout(resolve));
+          throw new Error(`Failed to load "${url}": ${result.error}`);
+        }
 
-          return (
-            window as unknown as { slabRenderErrors: string[] }
-          ).slabRenderErrors.at(0);
-        });
+        const { errorMessage } = result;
 
         if (pageError) {
           throw pageError;
