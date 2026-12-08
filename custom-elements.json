@@ -16241,6 +16241,164 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/highlight.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Highlight",
+          "cssParts": [
+            {
+              "name": "mark",
+              "description": "Each match"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The text. It's read for its text content and isn't shown itself: what's shown is that text with its matches marked.",
+              "type": {
+                "text": "Text"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "matchCase",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Matches only where the case is the query's too, so \"Pour\" doesn't match\n\"pour\".",
+              "attribute": "match-case",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "matchDiacritics",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Matches only where the accents are the query's too, so \"creme\" doesn't\nmatch \"crème\".",
+              "attribute": "match-diacritics",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The text to mark, everywhere it appears. Nothing is marked when it's\nempty.",
+              "attribute": "query",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "wholeWords",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Matches only whole words, so \"slab\" doesn't match \"slabs\".",
+              "attribute": "whole-words",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "matchCount",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many matches are marked.",
+              "readonly": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "match-case",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Matches only where the case is the query's too, so \"Pour\" doesn't match\n\"pour\".",
+              "fieldName": "matchCase"
+            },
+            {
+              "name": "match-diacritics",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Matches only where the accents are the query's too, so \"creme\" doesn't\nmatch \"crème\".",
+              "fieldName": "matchDiacritics"
+            },
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The text to mark, everywhere it appears. Nothing is marked when it's\nempty.",
+              "fieldName": "query"
+            },
+            {
+              "name": "whole-words",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Matches only whole words, so \"slab\" doesn't match \"slabs\".",
+              "fieldName": "wholeWords"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-highlight",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Highlight",
+            "module": "src/highlight.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/highlight.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-highlight",
+          "declaration": {
+            "module": "src/highlight.class.ts",
+            "name": "Highlight"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/highlight.class.ts",
+            "name": "Highlight"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/hover-card.class.ts",
       "declarations": [
         {
