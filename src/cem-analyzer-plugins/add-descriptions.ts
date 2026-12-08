@@ -506,6 +506,34 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'While the pointer rests on a rating other than its value, showing what it would change to.',
     },
   },
+  'slab-scroll-area': {
+    cssParts: {
+      horizontal: 'The horizontal scrollbar and its thumb',
+      scrollbar:
+        "Each scrollbar, the track its thumb moves along. It's hidden while there's nothing to scroll that way.",
+      thumb:
+        "Each scrollbar's thumb, sized by how much of what's in the viewport is in view. It moves in its scrollbar's padding box, so give the scrollbar a border, not padding, to inset it.",
+      vertical: 'The vertical scrollbar and its thumb',
+    },
+    cssStates: {
+      'overflow-x': "While what's in it is wider than its viewport.",
+      'overflow-x-end':
+        "While there's more to scroll to toward the inline end, such as for a fade at that edge.",
+      'overflow-x-start':
+        "While there's more to scroll back to toward the inline start.",
+      'overflow-y': "While what's in it is taller than its viewport.",
+      'overflow-y-end': "While there's more to scroll to below.",
+      'overflow-y-start': "While there's more to scroll back to above.",
+      scrolling:
+        'While it scrolls, and for a moment after, for scrollbars that show only then.',
+    },
+    events: {
+      scroll:
+        'As its viewport scrolls, however it\'s scrolled. Like a native "scroll", it doesn\'t bubble.',
+      scrollend:
+        'When its viewport stops scrolling, in browsers that dispatch a native "scrollend". It doesn\'t bubble.',
+    },
+  },
   'slab-select': {
     cssStates: {
       'placeholder-shown':

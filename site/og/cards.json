@@ -49,6 +49,11 @@
     "eyebrow": "Navigation",
     "heading": "Breadcrumb"
   },
+  "components/button-group": {
+    "description": "Buttons that belong together, named as a group. Make a split button from one with a Menu.",
+    "eyebrow": "Navigation",
+    "heading": "Button Group"
+  },
   "components/calendar": {
     "description": "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.",
     "eyebrow": "Data",
@@ -273,6 +278,11 @@
     "description": "How long ago or from now a date is, like \"3 minutes ago\" or \"in 2 days\", kept current as time passes.",
     "eyebrow": "Data",
     "heading": "Relative Time"
+  },
+  "components/scroll-area": {
+    "description": "A scrolling region with scrollbars you style, over the native scrolling the wheel, touch, the keyboard and screenreaders already know.",
+    "eyebrow": "Disclosure",
+    "heading": "Scroll Area"
   },
   "components/search-field": {
     "description": "A search input with a button that clears it, and Escape that does the same.",
