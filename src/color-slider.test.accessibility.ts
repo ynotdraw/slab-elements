@@ -68,9 +68,9 @@ test(
         </slab-color-slider>`,
     );
 
-    await expect(page.getByRole('slider', { name: 'Label' })).toHaveAccessibleDescription(
-      'Description',
-    );
+    await expect(
+      page.getByRole('slider', { name: 'Label' }),
+    ).toHaveAccessibleDescription('Description');
   },
 );
 

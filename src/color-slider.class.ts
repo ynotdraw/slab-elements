@@ -192,6 +192,8 @@ export default class ColorSlider extends LitElement {
   /**
    * The hue, from 0 to 360, which a gray keeps though `value` can't say it.
    * Setting it changes `value` unless the color is a gray.
+   *
+   * @default 0
    */
   @property({ attribute: false, type: Number })
   get hue(): number {
@@ -268,7 +270,10 @@ export default class ColorSlider extends LitElement {
     // The colors along the track, from its start to its end.
     const stops = {
       alpha: [toHex({ ...this.#color, alpha: 0 }, true), opaque],
-      brightness: ['#000000', toHex({ ...this.#color, alpha: 100, brightness: 100 }, false)],
+      brightness: [
+        '#000000',
+        toHex({ ...this.#color, alpha: 100, brightness: 100 }, false),
+      ],
       hue: ['#f00', '#ff0', '#0f0', '#0ff', '#00f', '#f0f', '#f00'],
       saturation: [
         toHex({ ...this.#color, alpha: 100, saturation: 0 }, false),
@@ -316,9 +321,11 @@ export default class ColorSlider extends LitElement {
           <input
             aria-describedby="description"
             aria-invalid=${this.#customValidity.isShowingFeedback ? 'true' : 'false'}
-            aria-valuetext=${channel === 'hue'
-              ? `${Math.round(current)}°`
-              : `${Math.round(current)}%`}
+            aria-valuetext=${
+              channel === 'hue'
+                ? `${Math.round(current)}°`
+                : `${Math.round(current)}%`
+            }
             data-test="input"
             id="input"
             max=${maximum}
@@ -448,11 +455,13 @@ export default class ColorSlider extends LitElement {
 
   // The color before the pointer went down, to tell whether the drag changed
   // anything.
-  #drag?: Color;
+  #dragStart: Color = black;
 
   #inputElementRef = createRef<HTMLInputElement>();
 
   #internals: ElementInternals;
+
+  #isDragging = false;
 
   // One that isn't a channel is taken as "hue", the default.
   get #channel(): keyof Color {
@@ -511,11 +520,10 @@ export default class ColorSlider extends LitElement {
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
   #onLostPointerCapture = () => {
-    // Only ever lost after it's captured, when the pointer went down.
-    const start = this.#drag as Color;
+    const start = this.#dragStart;
     const isChanged = start[this.#channel] !== this.#color[this.#channel];
 
-    this.#drag = undefined;
+    this.#isDragging = false;
     this.#setState('dragging', false);
 
     if (isChanged) {
@@ -537,7 +545,8 @@ export default class ColorSlider extends LitElement {
     // where the pointer leaves off.
     event.preventDefault();
 
-    this.#drag = this.#color;
+    this.#dragStart = this.#color;
+    this.#isDragging = true;
     this.#setState('dragging', true);
 
     track.setPointerCapture(event.pointerId);
@@ -548,7 +557,7 @@ export default class ColorSlider extends LitElement {
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (this.#drag) {
+    if (this.#isDragging) {
       this.#moveTo(event, event.currentTarget as HTMLElement);
     }
   };
@@ -611,10 +620,7 @@ export default class ColorSlider extends LitElement {
     const inline = this.#isRtl ? 1 - x : x;
     const channel = this.#channel;
 
-    this.#change(
-      { [channel]: Math.round(inline * maximums[channel]) },
-      false,
-    );
+    this.#change({ [channel]: Math.round(inline * maximums[channel]) }, false);
   }
 
   #setState(state: string, isActive: boolean) {

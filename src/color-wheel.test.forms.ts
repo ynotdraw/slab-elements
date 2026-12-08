@@ -11,11 +11,9 @@ test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
     `,
   );
 
-  const hasForm = await page
-    .locator('slab-color-wheel')
-    .evaluate((element) => {
-      return 'form' in element && element.form instanceof HTMLFormElement;
-    });
+  const hasForm = await page.locator('slab-color-wheel').evaluate((element) => {
+    return 'form' in element && element.form instanceof HTMLFormElement;
+  });
 
   expect(hasForm).toBe(true);
 });

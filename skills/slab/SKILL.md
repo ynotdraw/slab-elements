@@ -226,7 +226,11 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 
 - [Checkbox](references/checkbox.md): `slab-checkbox`, built on `<input type=checkbox>`. A checkbox built on the native one, with an indeterminate state and real form validation.
 - [Checkbox Group](references/checkbox-group.md): `slab-checkbox-group`, built on `[role=group]`. A set of Checkboxes with one label, one value, and one validity between them.
+- [Color Area](references/color-area.md): `slab-color-area`, built on `<input type=range>`. A two-dimensional area for a color's saturation and brightness, one of the parts of a color picker of your own.
 - [Color Picker](references/color-picker.md): `slab-color-picker`, built on `<input type=range>`. A color picker with a saturation and brightness area, hue and alpha sliders, a hex field and swatches.
+- [Color Slider](references/color-slider.md): `slab-color-slider`, built on `<input type=range>`. A slider for one channel of a color, its hue, saturation, brightness or alpha, one of the parts of a color picker of your own.
+- [Color Swatch Picker](references/color-swatch-picker.md): `slab-color-swatch-picker`, built on `[role=listbox]`. Swatches to pick a color from, on their own or as one of the parts of a color picker of your own.
+- [Color Wheel](references/color-wheel.md): `slab-color-wheel`, built on `<input type=range>`. A ring of hues to pick a color's hue from, one of the parts of a color picker of your own.
 - [Copy Button](references/copy-button.md): `slab-copy-button`, built on `<button>`. Copy text to the clipboard with a button, and say so once it has.
 - [Date Field](references/date-field.md): `slab-date-field`, built on `<input type=date>`. A date field built on the native date input. The browser brings its own picker.
 - [Date Picker](references/date-picker.md): `slab-date-picker`, built on `<input type=date>`. A Date Field with a button that opens a Calendar in a popover, so the picker is the same in every browser and yours to style.

@@ -185,6 +185,8 @@ export default class ColorWheel extends LitElement {
   /**
    * The hue, from 0 to 360, which a gray keeps though `value` can't say it.
    * Setting it changes `value` unless the color is a gray.
+   *
+   * @default 0
    */
   @property({ attribute: false, type: Number })
   get hue(): number {
@@ -296,7 +298,7 @@ export default class ColorWheel extends LitElement {
           <input
             aria-describedby="description"
             aria-invalid=${this.#customValidity.isShowingFeedback ? 'true' : 'false'}
-            aria-valuetext=${`${hue}°`}
+            aria-valuetext="${hue}°"
             data-test="input"
             id="input"
             max="359"
@@ -426,11 +428,13 @@ export default class ColorWheel extends LitElement {
 
   // The color before the pointer went down, to tell whether the drag changed
   // anything.
-  #drag?: Color;
+  #dragStart: Color = black;
 
   #inputElementRef = createRef<HTMLInputElement>();
 
   #internals: ElementInternals;
+
+  #isDragging = false;
 
   get #isDisabled() {
     return this.disabled || this.isFormDisabled;
@@ -478,11 +482,10 @@ export default class ColorWheel extends LitElement {
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
   #onLostPointerCapture = () => {
-    // Only ever lost after it's captured, when the pointer went down.
-    const start = this.#drag as Color;
+    const start = this.#dragStart;
     const isChanged = start.hue !== this.#color.hue;
 
-    this.#drag = undefined;
+    this.#isDragging = false;
     this.#setState('dragging', false);
 
     if (isChanged) {
@@ -504,7 +507,8 @@ export default class ColorWheel extends LitElement {
     // where the pointer leaves off.
     event.preventDefault();
 
-    this.#drag = this.#color;
+    this.#dragStart = this.#color;
+    this.#isDragging = true;
     this.#setState('dragging', true);
 
     wheel.setPointerCapture(event.pointerId);
@@ -515,7 +519,7 @@ export default class ColorWheel extends LitElement {
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (this.#drag) {
+    if (this.#isDragging) {
       this.#moveTo(event, event.currentTarget as HTMLElement);
     }
   };

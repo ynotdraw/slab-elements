@@ -24,7 +24,6 @@ export default [
     */
     [part~='track'] {
       background: linear-gradient(to right, var(--color-slider-stops));
-      position: relative;
 
       /*
         So a touch drags the thumb rather than scrolling the page. Forced
@@ -32,6 +31,7 @@ export default [
         background, so they're kept.
       */
       forced-color-adjust: none;
+      position: relative;
       touch-action: none;
     }
 

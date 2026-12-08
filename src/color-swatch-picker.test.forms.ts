@@ -6,7 +6,10 @@ test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
   await render(
     () => html`
       <form>
-        <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+        <slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+        ></slab-color-swatch-picker>
       </form>
     `,
   );
@@ -43,7 +46,11 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00" name="name"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+            name="name"
+          ></slab-color-swatch-picker>
         </form>
       `,
     );
@@ -60,7 +67,8 @@ test(
       () => html`
         <form>
           <slab-color-swatch-picker
-            label="Label" swatches="#ff0000 #00ff00"
+            label="Label"
+            swatches="#ff0000 #00ff00"
             name="name"
             value="#ff0000"
           ></slab-color-swatch-picker>
@@ -82,7 +90,8 @@ test(
       () => html`
         <form>
           <slab-color-swatch-picker
-            label="Label" swatches="#ff0000 #00ff00"
+            label="Label"
+            swatches="#ff0000 #00ff00"
             name="name"
             disabled
           ></slab-color-swatch-picker>
@@ -101,7 +110,10 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+          ></slab-color-swatch-picker>
         </form>
       `,
     );
@@ -119,7 +131,8 @@ test('can be reset', { tag: '@forms' }, async ({ render, page }) => {
     () => html`
       <form>
         <slab-color-swatch-picker
-          label="Label" swatches="#ff0000 #00ff00"
+          label="Label"
+          swatches="#ff0000 #00ff00"
           name="name"
           value="#ff0000"
         ></slab-color-swatch-picker>
@@ -146,12 +159,20 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00" name="name"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+            name="name"
+          ></slab-color-swatch-picker>
         </form>
       `,
     );
 
-    await setProperty(page.locator('slab-color-swatch-picker'), 'value', '#ff0000');
+    await setProperty(
+      page.locator('slab-color-swatch-picker'),
+      'value',
+      '#ff0000',
+    );
 
     await page
       .locator('form')
@@ -169,7 +190,11 @@ test(
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
     await render(
-      () => html`<slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>`,
+      () =>
+        html`<slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+        ></slab-color-swatch-picker>`,
     );
 
     const host = page.locator('slab-color-swatch-picker');
@@ -186,7 +211,11 @@ test('restores its state', { tag: '@forms' }, async ({ render, page }) => {
   await render(
     () => html`
       <form>
-        <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00" name="name"></slab-color-swatch-picker>
+        <slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+          name="name"
+        ></slab-color-swatch-picker>
       </form>
     `,
   );
@@ -216,7 +245,11 @@ test(
       () => html`
         <form>
           <fieldset>
-            <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00" name="name"></slab-color-swatch-picker>
+            <slab-color-swatch-picker
+              label="Label"
+              swatches="#ff0000 #00ff00"
+              name="name"
+            ></slab-color-swatch-picker>
           </fieldset>
         </form>
       `,
@@ -244,7 +277,10 @@ test(
     await render(
       () =>
         html`<form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+          ></slab-color-swatch-picker>
         </form>`,
     );
 
@@ -272,7 +308,11 @@ test(
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
     await render(
-      () => html`<slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>`,
+      () =>
+        html`<slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+        ></slab-color-swatch-picker>`,
     );
 
     const host = page.locator('slab-color-swatch-picker');
@@ -310,7 +350,11 @@ test(
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
     await render(
-      () => html`<slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>`,
+      () =>
+        html`<slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+        ></slab-color-swatch-picker>`,
     );
 
     const host = page.locator('slab-color-swatch-picker');
@@ -335,7 +379,10 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+          ></slab-color-swatch-picker>
           <button>Submit</button>
         </form>
       `,
@@ -371,7 +418,11 @@ test(
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
     await render(
-      () => html`<slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>`,
+      () =>
+        html`<slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+        ></slab-color-swatch-picker>`,
     );
 
     const host = page.locator('slab-color-swatch-picker');
@@ -394,7 +445,10 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+          ></slab-color-swatch-picker>
         </form>
       `,
     );
@@ -418,12 +472,13 @@ test(
 test(
   'is current inside its "input" and "change" listeners',
   { tag: '@forms' },
-  async ({ render, page }) => {
+  async ({ browserName, render, page }) => {
     await render(
       () => html`
         <form>
           <slab-color-swatch-picker
-            label="Label" swatches="#ff0000 #00ff00"
+            label="Label"
+            swatches="#ff0000 #00ff00"
             name="name"
             value="#ff0000"
           ></slab-color-swatch-picker>
@@ -454,7 +509,7 @@ test(
       }
     });
 
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
     await page.keyboard.press('ArrowRight');
 
     const { after, seen } = await page.evaluate(async () => {
@@ -486,7 +541,11 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00" name="name"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+            name="name"
+          ></slab-color-swatch-picker>
         </form>
       `,
     );
@@ -525,7 +584,10 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+          ></slab-color-swatch-picker>
         </form>
       `,
     );
@@ -553,7 +615,11 @@ test('has a `labels` property', { tag: '@forms' }, async ({ render, page }) => {
 
       <label id="around">
         Around
-        <slab-color-swatch-picker id="control" label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+        <slab-color-swatch-picker
+          id="control"
+          label="Label"
+          swatches="#ff0000 #00ff00"
+        ></slab-color-swatch-picker>
       </label>
     `,
   );
@@ -574,7 +640,11 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker custom-validity="Taken" label="Label" swatches="#ff0000 #00ff00">
+          <slab-color-swatch-picker
+            custom-validity="Taken"
+            label="Label"
+            swatches="#ff0000 #00ff00"
+          >
           </slab-color-swatch-picker>
         </form>
       `,
@@ -636,7 +706,10 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-swatch-picker label="Label" swatches="#ff0000 #00ff00"></slab-color-swatch-picker>
+          <slab-color-swatch-picker
+            label="Label"
+            swatches="#ff0000 #00ff00"
+          ></slab-color-swatch-picker>
         </form>
       `,
     );

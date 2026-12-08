@@ -12,7 +12,12 @@ export interface Color {
   saturation: number;
 }
 
-export const black: Color = { alpha: 100, brightness: 0, hue: 0, saturation: 0 };
+export const black: Color = {
+  alpha: 100,
+  brightness: 0,
+  hue: 0,
+  saturation: 0,
+};
 
 // The most each channel goes to.
 export const maximums: Record<keyof Color, number> = {

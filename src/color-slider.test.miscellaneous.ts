@@ -144,13 +144,11 @@ test(
 
     const read = () => {
       return host.evaluate((element) => {
-        const track = element.shadowRoot?.querySelector<HTMLElement>(
-          '[part~="track"]',
-        );
+        const track =
+          element.shadowRoot?.querySelector<HTMLElement>('[part~="track"]');
 
-        const thumb = element.shadowRoot?.querySelector<HTMLElement>(
-          '[part~="thumb"]',
-        );
+        const thumb =
+          element.shadowRoot?.querySelector<HTMLElement>('[part~="thumb"]');
 
         return {
           hue: track?.style.getPropertyValue('--color-slider-hue'),
@@ -171,14 +169,17 @@ test(
     expect(hue.stops).toBe('#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00');
 
     await setAttribute(host, 'channel', 'saturation');
-    expect((await read()).stops).toBe('#999999, #00994d');
+    const saturation = await read();
+    expect(saturation.stops).toBe('#999999, #00994d');
 
     await setAttribute(host, 'channel', 'brightness');
-    expect((await read()).stops).toBe('#000000, #55ffaa');
+    const brightness = await read();
+    expect(brightness.stops).toBe('#000000, #55ffaa');
 
     await setAttribute(host, 'channel', 'alpha');
-    expect((await read()).stops).toBe('#33996600, #339966');
-    expect((await read()).inline).toBeCloseTo(50.2, 1);
+    const alpha = await read();
+    expect(alpha.stops).toBe('#33996600, #339966');
+    expect(alpha.inline).toBeCloseTo(50.2, 1);
   },
 );
 

@@ -22,7 +22,10 @@ test(
               block-size: 10px;
             }
           </style>
-          <slab-color-slider label="Label" value="#ff0000"></slab-color-slider>`,
+          <slab-color-slider
+            label="Label"
+            value="#ff0000"
+          ></slab-color-slider>`,
     );
 
     const host = page.locator('slab-color-slider');
@@ -63,7 +66,10 @@ test(
               block-size: 10px;
             }
           </style>
-          <slab-color-slider label="Label" value="#ff0000"></slab-color-slider>`,
+          <slab-color-slider
+            label="Label"
+            value="#ff0000"
+          ></slab-color-slider>`,
     );
 
     const host = page.locator('slab-color-slider');
@@ -119,7 +125,10 @@ test(
               block-size: 10px;
             }
           </style>
-          <slab-color-slider label="Label" value="#00ff00"></slab-color-slider>`,
+          <slab-color-slider
+            label="Label"
+            value="#00ff00"
+          ></slab-color-slider>`,
     );
 
     const host = page.locator('slab-color-slider');
@@ -155,7 +164,10 @@ test(
             }
           </style>
           <div dir="rtl">
-            <slab-color-slider label="Label" value="#ff0000"></slab-color-slider>
+            <slab-color-slider
+              label="Label"
+              value="#ff0000"
+            ></slab-color-slider>
           </div>`,
     );
 
@@ -188,7 +200,10 @@ test(
               block-size: 10px;
             }
           </style>
-          <slab-color-slider label="Label" value="#ff0000"></slab-color-slider>`,
+          <slab-color-slider
+            label="Label"
+            value="#ff0000"
+          ></slab-color-slider>`,
     );
 
     const host = page.locator('slab-color-slider');

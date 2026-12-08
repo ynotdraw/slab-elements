@@ -3714,7 +3714,8 @@
               "type": {
                 "text": "number"
               },
-              "description": "The hue, from 0 to 360, which a gray keeps though `value` can't say it.\nSetting it changes `value` unless the color is a gray."
+              "description": "The hue, from 0 to 360, which a gray keeps though `value` can't say it.\nSetting it changes `value` unless the color is a gray.",
+              "default": "0"
             },
             {
               "kind": "field",
@@ -4927,7 +4928,8 @@
               "type": {
                 "text": "number"
               },
-              "description": "The hue, from 0 to 360, which a gray keeps though `value` can't say it.\nSetting it changes `value` unless the color is a gray."
+              "description": "The hue, from 0 to 360, which a gray keeps though `value` can't say it.\nSetting it changes `value` unless the color is a gray.",
+              "default": "0"
             },
             {
               "kind": "field",
@@ -5947,7 +5949,8 @@
               "type": {
                 "text": "number"
               },
-              "description": "The hue, from 0 to 360, which a gray keeps though `value` can't say it.\nSetting it changes `value` unless the color is a gray."
+              "description": "The hue, from 0 to 360, which a gray keeps though `value` can't say it.\nSetting it changes `value` unless the color is a gray.",
+              "default": "0"
             },
             {
               "kind": "field",

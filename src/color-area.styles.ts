@@ -27,7 +27,6 @@ export default [
       background:
         linear-gradient(to top, #000, transparent),
         linear-gradient(to right, #fff, hsl(var(--color-area-hue) 100% 50%));
-      position: relative;
 
       /*
         So a touch drags the thumb rather than scrolling the page. Forced
@@ -35,6 +34,7 @@ export default [
         background, so they're kept.
       */
       forced-color-adjust: none;
+      position: relative;
       touch-action: none;
     }
 

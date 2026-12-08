@@ -15,10 +15,7 @@ test('is accessible', { tag: '@accessibility' }, async ({ render, page }) => {
 test('label', { tag: '@accessibility' }, async ({ render, page }) => {
   await render(
     () =>
-      html`<slab-color-wheel
-        label="Label"
-        value="#00ff00"
-      ></slab-color-wheel>`,
+      html`<slab-color-wheel label="Label" value="#00ff00"></slab-color-wheel>`,
   );
 
   await expect(page.locator('slab-color-wheel')).toMatchAriaSnapshot(`
@@ -57,9 +54,9 @@ test(
         </slab-color-wheel>`,
     );
 
-    await expect(page.getByRole('slider', { name: 'Label' })).toHaveAccessibleDescription(
-      'Description',
-    );
+    await expect(
+      page.getByRole('slider', { name: 'Label' }),
+    ).toHaveAccessibleDescription('Description');
   },
 );
 
@@ -68,8 +65,7 @@ test(
   { tag: '@accessibility' },
   async ({ render, page }) => {
     await render(
-      () =>
-        html`<slab-color-wheel label="Label" disabled></slab-color-wheel>`,
+      () => html`<slab-color-wheel label="Label" disabled></slab-color-wheel>`,
     );
 
     await expect(page.getByRole('slider', { name: 'Label' })).toBeDisabled();

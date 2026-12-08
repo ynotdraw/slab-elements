@@ -11,11 +11,9 @@ test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
     `,
   );
 
-  const hasForm = await page
-    .locator('slab-color-area')
-    .evaluate((element) => {
-      return 'form' in element && element.form instanceof HTMLFormElement;
-    });
+  const hasForm = await page.locator('slab-color-area').evaluate((element) => {
+    return 'form' in element && element.form instanceof HTMLFormElement;
+  });
 
   expect(hasForm).toBe(true);
 });
@@ -68,7 +66,9 @@ test(
       `,
     );
 
-    await page.getByRole('slider', { name: 'Label', exact: true }).press('PageDown');
+    await page
+      .getByRole('slider', { name: 'Label', exact: true })
+      .press('PageDown');
 
     await expect(page.locator('form')).toHaveFormData('name', '#e60000');
   },
@@ -81,11 +81,7 @@ test(
     await render(
       () => html`
         <form>
-          <slab-color-area
-            label="Label"
-            name="name"
-            disabled
-          ></slab-color-area>
+          <slab-color-area label="Label" name="name" disabled></slab-color-area>
         </form>
       `,
     );
@@ -127,7 +123,9 @@ test('can be reset', { tag: '@forms' }, async ({ render, page }) => {
     `,
   );
 
-  await page.getByRole('slider', { name: 'Label', exact: true }).press('PageDown');
+  await page
+    .getByRole('slider', { name: 'Label', exact: true })
+    .press('PageDown');
 
   await page.locator('form').evaluate((form: HTMLFormElement) => form.reset());
 
@@ -168,9 +166,7 @@ test(
   'is always valid',
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
-    await render(
-      () => html`<slab-color-area label="Label"></slab-color-area>`,
-    );
+    await render(() => html`<slab-color-area label="Label"></slab-color-area>`);
 
     const host = page.locator('slab-color-area');
 
@@ -233,7 +229,9 @@ test(
 
     await expect(page.locator('form')).toHaveFormData('name', []);
 
-    await expect(page.getByRole('slider', { name: 'Label', exact: true })).toBeDisabled();
+    await expect(
+      page.getByRole('slider', { name: 'Label', exact: true }),
+    ).toBeDisabled();
   },
 );
 
@@ -271,9 +269,7 @@ test(
   'is invalid with a custom validity message, shown once reported',
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
-    await render(
-      () => html`<slab-color-area label="Label"></slab-color-area>`,
-    );
+    await render(() => html`<slab-color-area label="Label"></slab-color-area>`);
 
     const host = page.locator('slab-color-area');
     const message = page.getByTestId('validity-message');
@@ -309,9 +305,7 @@ test(
   'takes a validity of its own',
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
-    await render(
-      () => html`<slab-color-area label="Label"></slab-color-area>`,
-    );
+    await render(() => html`<slab-color-area label="Label"></slab-color-area>`);
 
     const host = page.locator('slab-color-area');
 
@@ -361,7 +355,11 @@ test(
     await page.getByRole('button', { name: 'Submit' }).click();
 
     await expect(page.getByTestId('validity-message')).toHaveText('Message');
-    await expect(page.getByRole('slider', { name: 'Label', exact: true })).toBeFocused();
+
+    await expect(
+      page.getByRole('slider', { name: 'Label', exact: true }),
+    ).toBeFocused();
+
     expect(isSubmitted).toBe(false);
   },
 );
@@ -370,9 +368,7 @@ test(
   'shows its validity message when focus leaves',
   { tag: '@forms' },
   async ({ callMethod, render, page }) => {
-    await render(
-      () => html`<slab-color-area label="Label"></slab-color-area>`,
-    );
+    await render(() => html`<slab-color-area label="Label"></slab-color-area>`);
 
     const host = page.locator('slab-color-area');
 

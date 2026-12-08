@@ -134,4 +134,29 @@ export function listen(): void {
 
     body.append(...rows);
   });
+
+  // Color parts that share a `data-color` hand their color along as it
+  // changes, as a color picker of your own made of them would. `hue` goes
+  // too, since a gray's `value` can't say it.
+  document.addEventListener('input', (event) => {
+    const source = event.target;
+
+    if (!(source instanceof HTMLElement) || !source.dataset.color) {
+      return;
+    }
+
+    type Part = HTMLElement & { hue?: number; value: string };
+
+    for (const part of document.querySelectorAll<Part>(
+      `[data-color="${source.dataset.color}"]`,
+    )) {
+      if (part !== source) {
+        part.value = (source as Part).value;
+
+        if ('hue' in source && 'hue' in part) {
+          part.hue = (source as Part).hue;
+        }
+      }
+    }
+  });
 }

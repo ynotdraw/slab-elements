@@ -41,6 +41,12 @@ export default [
     [part~='track'] {
       background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
       border-radius: 50%;
+
+      /*
+        Forced colors would replace the hues being picked from with the
+        user's background, so they're kept.
+      */
+      forced-color-adjust: none;
       inset: 0;
       mask: radial-gradient(
         farthest-side,
@@ -48,12 +54,6 @@ export default [
         #000 calc(100% - var(--color-wheel-thickness) + 0.5px)
       );
       position: absolute;
-
-      /*
-        Forced colors would replace the hues being picked from with the
-        user's background, so they're kept.
-      */
-      forced-color-adjust: none;
     }
   `,
   css`

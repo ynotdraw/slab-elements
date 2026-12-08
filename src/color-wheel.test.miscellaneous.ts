@@ -3,13 +3,11 @@ import { expect, test } from './playwright/test.js';
 import { viteUrl } from './playwright/constants.js';
 
 test('defines itself', { tag: '@miscellaneous' }, async ({ render, page }) => {
-  await render(
-    () => html`<slab-color-wheel label="Label"></slab-color-wheel>`,
-  );
+  await render(() => html`<slab-color-wheel label="Label"></slab-color-wheel>`);
 
-  await expect(
-    page.locator('slab-color-wheel'),
-  ).toBeInTheCustomElementRegistry('slab-color-wheel');
+  await expect(page.locator('slab-color-wheel')).toBeInTheCustomElementRegistry(
+    'slab-color-wheel',
+  );
 });
 
 test(
@@ -32,10 +30,7 @@ test(
   async ({ render, page }) => {
     await render(
       () =>
-        html`<slab-color-wheel
-          label="Label"
-          value="#F00"
-        ></slab-color-wheel>`,
+        html`<slab-color-wheel label="Label" value="#F00"></slab-color-wheel>`,
     );
 
     const host = page.locator('slab-color-wheel');
@@ -142,19 +137,19 @@ test(
         x:
           0 +
           Math.round(
-          (thumb?.x ?? 0) +
-            (thumb?.width ?? 0) / 2 -
-            (wheel?.x ?? 0) -
-            (wheel?.width ?? 0) / 2,
-        ),
+            (thumb?.x ?? 0) +
+              (thumb?.width ?? 0) / 2 -
+              (wheel?.x ?? 0) -
+              (wheel?.width ?? 0) / 2,
+          ),
         y:
           0 +
           Math.round(
-          (thumb?.y ?? 0) +
-            (thumb?.height ?? 0) / 2 -
-            (wheel?.y ?? 0) -
-            (wheel?.height ?? 0) / 2,
-        ),
+            (thumb?.y ?? 0) +
+              (thumb?.height ?? 0) / 2 -
+              (wheel?.y ?? 0) -
+              (wheel?.height ?? 0) / 2,
+          ),
       };
     };
 
@@ -171,9 +166,8 @@ test(
     expect(await read()).toStrictEqual({ x: -90, y: 0 });
 
     const properties = await host.evaluate((element) => {
-      const wheel = element.shadowRoot?.querySelector<HTMLElement>(
-        '[part~="wheel"]',
-      );
+      const wheel =
+        element.shadowRoot?.querySelector<HTMLElement>('[part~="wheel"]');
 
       return {
         hue: wheel?.style.getPropertyValue('--color-wheel-hue'),
@@ -210,10 +204,7 @@ test(
             }
           </style>
           <div dir="rtl">
-            <slab-color-wheel
-              label="Label"
-              value="#80ff00"
-            ></slab-color-wheel>
+            <slab-color-wheel label="Label" value="#80ff00"></slab-color-wheel>
           </div>`,
     );
 

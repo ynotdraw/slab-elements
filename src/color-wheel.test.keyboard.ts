@@ -22,7 +22,6 @@ test(
         { type: 'change', bubbles: true, cancelable: false, composed: true },
       ],
     );
-
   },
 );
 

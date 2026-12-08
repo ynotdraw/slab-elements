@@ -199,6 +199,8 @@ export default class ColorArea extends LitElement {
   /**
    * The hue, from 0 to 360, which a gray keeps though `value` can't say it.
    * Setting it changes `value` unless the color is a gray.
+   *
+   * @default 0
    */
   @property({ attribute: false, type: Number })
   get hue(): number {
@@ -312,7 +314,7 @@ export default class ColorArea extends LitElement {
           <input
             aria-describedby="description"
             aria-invalid=${this.#customValidity.isShowingFeedback ? 'true' : 'false'}
-            aria-valuetext=${`${saturationText}, ${brightnessText}`}
+            aria-valuetext="${saturationText}, ${brightnessText}"
             data-channel="saturation"
             data-test="input"
             id="input"
@@ -462,11 +464,13 @@ export default class ColorArea extends LitElement {
 
   // The color before the pointer went down, to tell whether the drag changed
   // anything.
-  #drag?: Color;
+  #dragStart: Color = black;
 
   #inputElementRef = createRef<HTMLInputElement>();
 
   #internals: ElementInternals;
+
+  #isDragging = false;
 
   #strings = new StringsController(this, colorAreaStrings);
 
@@ -521,14 +525,13 @@ export default class ColorArea extends LitElement {
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
   #onLostPointerCapture = () => {
-    // Only ever lost after it's captured, when the pointer went down.
-    const start = this.#drag as Color;
+    const start = this.#dragStart;
 
     const isChanged =
       start.saturation !== this.#color.saturation ||
       start.brightness !== this.#color.brightness;
 
-    this.#drag = undefined;
+    this.#isDragging = false;
     this.#setState('dragging', false);
 
     if (isChanged) {
@@ -550,7 +553,8 @@ export default class ColorArea extends LitElement {
     // where the pointer leaves off.
     event.preventDefault();
 
-    this.#drag = this.#color;
+    this.#dragStart = this.#color;
+    this.#isDragging = true;
     this.#setState('dragging', true);
 
     area.setPointerCapture(event.pointerId);
@@ -561,7 +565,7 @@ export default class ColorArea extends LitElement {
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (this.#drag) {
+    if (this.#isDragging) {
       this.#moveTo(event, event.currentTarget as HTMLElement);
     }
   };
