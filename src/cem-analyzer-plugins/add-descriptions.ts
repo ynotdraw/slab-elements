@@ -652,6 +652,22 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       rows: "How many lines tall it is, as a native textarea's `rows`.",
     },
   },
+  'slab-timer': {
+    cssStates: {
+      ended: "While it's at the end of its `duration`.",
+      paused: "While it's paused, as a native `<video>` matches `:paused`.",
+      playing: "While it's playing, as a native `<video>` matches `:playing`.",
+    },
+    events: {
+      ended:
+        'When it reaches the end of its `duration`, after "pause", as a native `<video>`\'s does.',
+      pause:
+        "When it's paused, by `pause()` or by reaching the end of its `duration`, as a native `<video>`'s does.",
+      play: "When `play()` starts it, as a native `<video>`'s does.",
+      timeupdate:
+        "As the time it shows changes while it plays, as a native `<video>`'s does. Setting `currentTime` doesn't dispatch it.",
+    },
+  },
   'slab-toast': {
     cssParts: { region: "The region it's shown in" },
     cssStates: {

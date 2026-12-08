@@ -354,6 +354,11 @@
     "eyebrow": "Form",
     "heading": "Time Field"
   },
+  "components/timer": {
+    "description": "A stopwatch, or a countdown from a duration, that you play and pause the way you would a video.",
+    "eyebrow": "Data",
+    "heading": "Timer"
+  },
   "components/toast": {
     "description": "A polite heads-up that something just happened. It lives on the page up front, so screen readers actually hear it.",
     "eyebrow": "Overlays",

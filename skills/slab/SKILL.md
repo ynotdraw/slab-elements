@@ -173,7 +173,7 @@ await new MenuTester(page.locator('slab-menu')).clickItem('Share', 'Email');
 
 ## Browsers
 
-Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills for popovers or custom states.
+Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills for popovers or custom states. Timer formats with `Intl.DurationFormat`, which needs Chrome 129 and Firefox 136. Before those it shows plain digits, such as "01:05", so don't polyfill that either.
 
 ## Components
 
@@ -270,5 +270,6 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Relative Time](references/relative-time.md): `slab-relative-time`, built on `<time>`. How long ago or from now a date is, like "3 minutes ago" or "in 2 days", kept current as time passes.
 - [Sortable List](references/sortable-list.md): `slab-sortable-list`, `slab-sortable-list-item`, built on `[role=list] + handle <button>s`. A list the user puts in order, by dragging each item by its handle or with the keyboard, while a screenreader hears where the item is as it moves.
 - [Table](references/table.md): `slab-table`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=table] + rowgroups, rows and cells`. Rows and columns, laid out and announced like a native table, that components can render into. Column headers can be buttons that sort, and rows can be selected.
+- [Timer](references/timer.md): `slab-timer`, built on `<time role=timer>`. A stopwatch, or a countdown from a duration, that you play and pause the way you would a video.
 
 <!-- components:end -->

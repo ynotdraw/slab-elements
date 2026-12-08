@@ -26,7 +26,7 @@ export function listen(): void {
     const button =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>(
-            '[data-open], [data-show], [data-show-modal], [data-announce]',
+            '[data-open], [data-show], [data-show-modal], [data-announce], [data-play], [data-pause], [data-reset]',
           )
         : null;
 
@@ -34,7 +34,8 @@ export function listen(): void {
       return;
     }
 
-    const { announce, message, open, show, showModal } = button.dataset;
+    const { announce, message, open, pause, play, reset, show, showModal } =
+      button.dataset;
 
     if (open) {
       document.getElementById(open)?.setAttribute('open', '');
@@ -52,6 +53,30 @@ export function listen(): void {
         (HTMLElement & { show(): Promise<void> }) | null;
 
       void toast?.show();
+    }
+
+    // Timers are played and paused as a `<video>` is, and reset by setting
+    // their `currentTime` back to 0.
+    const timerId = play ?? pause ?? reset;
+
+    if (timerId) {
+      const timer = document.getElementById(timerId) as
+        | (HTMLElement & {
+            currentTime: number;
+            pause(): void;
+            play(): void;
+          })
+        | null;
+
+      if (play) {
+        timer?.play();
+      } else {
+        timer?.pause();
+      }
+
+      if (reset && timer) {
+        timer.currentTime = 0;
+      }
     }
 
     if (announce) {
