@@ -152,88 +152,71 @@ export default test.extend<{
           },
         );
 
-        // The rest happens in one evaluation rather than a round trip per
-        // tag, which adds up over thousands of tests in three browsers.
-        const result = await page.evaluate(
-          async ({
-            modules,
-          }): Promise<
-            | { unknownTag: string }
-            | { failedModule: string; error: string }
-            | { errorMessage: string | undefined }
-          > => {
-            const tags: string[] = [];
+        // One evaluation finds the components that aren't registered yet,
+        // rather than a round trip per tag, which adds up over thousands of
+        // tests in three browsers.
+        const unregisteredTags = await page.evaluate(() => {
+          const tags: string[] = [];
 
-            for (const element of document.body.querySelectorAll('*')) {
-              const tag = element.tagName.toLowerCase();
+          for (const element of document.body.querySelectorAll('*')) {
+            const tag = element.tagName.toLowerCase();
 
-              if (tag.startsWith('slab') && !tags.includes(tag)) {
-                tags.push(tag);
-              }
+            if (
+              tag.startsWith('slab') &&
+              !tags.includes(tag) &&
+              !window.customElements.get(tag)
+            ) {
+              tags.push(tag);
             }
+          }
 
-            for (const tag of tags) {
-              // Some components import other components because they depend
-              // on them. So a tag may already be registered by the time its
-              // turn comes, and importing its module again is unnecessary.
-              if (window.customElements.get(tag)) {
-                continue;
-              }
+          return tags;
+        });
 
-              const module = modules[tag];
+        for (const tag of unregisteredTags) {
+          const scriptPath = registeringModules[tag];
 
-              if (!module) {
-                return { unknownTag: tag };
-              }
+          if (!scriptPath) {
+            throw new Error(
+              `"${tag}" wasn't found in \`custom-elements.json\`. Does the component exist? If so, is the manifest up to date? Run \`pnpm start\` to update the manifest.`,
+            );
+          }
 
-              try {
-                await import(module);
-              } catch (error) {
-                return {
-                  failedModule: module,
-                  error: error instanceof Error ? error.message : String(error),
-                };
-              }
-            }
+          // A script tag rather than `import()` in an evaluation, which left
+          // components unregistered in WebKit in CI. A module that's already run,
+          // because a component loaded before this one imports it, isn't run
+          // again.
+          try {
+            await page.addScriptTag({
+              url: scriptPath,
+              type: 'module',
+            });
+          } catch {
+            const serverUrl = testInfo.config.webServer?.url;
 
-            for (const element of document.body.querySelectorAll('*')) {
-              if ('updateComplete' in element) {
-                await element.updateComplete;
-              }
-            }
-
-            // A rejection is reported in a task queued after the microtasks
-            // that left it unhandled. Waiting out two more tasks gives it room
-            // to run first whatever task source a browser queues it on.
-            await new Promise((resolve) => setTimeout(resolve));
-            await new Promise((resolve) => setTimeout(resolve));
-
-            return {
-              errorMessage: (
-                window as unknown as { slabRenderErrors: string[] }
-              ).slabRenderErrors.at(0),
-            };
-          },
-          { modules: registeringModules },
-        );
-
-        if ('unknownTag' in result) {
-          throw new Error(
-            `"${result.unknownTag}" wasn't found in \`custom-elements.json\`. Does the component exist? If so, is the manifest up to date? Run \`pnpm start\` to update the manifest.`,
-          );
+            throw new Error(
+              `Failed to load "${serverUrl ? new URL(scriptPath, serverUrl).href : scriptPath}".`,
+            );
+          }
         }
 
-        if ('failedModule' in result) {
-          const serverUrl = testInfo.config.webServer?.url;
+        const errorMessage = await page.evaluate(async () => {
+          for (const element of document.body.querySelectorAll('*')) {
+            if ('updateComplete' in element) {
+              await element.updateComplete;
+            }
+          }
 
-          const url = serverUrl
-            ? new URL(result.failedModule, serverUrl).href
-            : result.failedModule;
+          // A rejection is reported in a task queued after the microtasks
+          // that left it unhandled. Waiting out two more tasks gives it room
+          // to run first whatever task source a browser queues it on.
+          await new Promise((resolve) => setTimeout(resolve));
+          await new Promise((resolve) => setTimeout(resolve));
 
-          throw new Error(`Failed to load "${url}": ${result.error}`);
-        }
-
-        const { errorMessage } = result;
+          return (
+            window as unknown as { slabRenderErrors: string[] }
+          ).slabRenderErrors.at(0);
+        });
 
         if (pageError) {
           throw pageError;
