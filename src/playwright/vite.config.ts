@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { type Plugin } from 'vite';
 
 // Vite adds its client, a module of a few hundred kilobytes, to every HTML
@@ -8,22 +6,14 @@ import { type Plugin } from 'vite';
 // page `render()` loads is served as it's written, without the client.
 const withoutViteClient: Plugin = {
   name: 'without-vite-client',
-  configureServer(server) {
-    const html = readFileSync(
-      path.join(import.meta.dirname, 'index.html'),
-      'utf8',
-    );
-
-    server.middlewares.use((request, response, next) => {
-      const { pathname } = new URL(request.url ?? '/', 'http://localhost');
-
-      if (pathname === '/src/playwright/index.html') {
-        response.setHeader('Content-Type', 'text/html');
-        response.end(html);
-      } else {
-        next();
-      }
-    });
+  transformIndexHtml: {
+    order: 'post',
+    handler(html) {
+      return html.replace(
+        /<script type="module" src="\/@vite\/client"><\/script>/,
+        '<script type="module"></script>',
+      );
+    },
   },
 };
 

@@ -201,12 +201,16 @@ export default test.extend<{
         }
 
         // TEMPORARY diagnostic for WebKit. Remove before merging.
-        if (unregisteredTags.length > 0) {
+        {
           const diagnosis = await page.evaluate(
             async ({ tags, modules }) => {
-              const missing = tags.filter(
-                (tag) => !window.customElements.get(tag),
-              );
+              const missing = [
+                ...new Set(
+                  [...document.body.querySelectorAll('*')]
+                    .map((element) => element.tagName.toLowerCase())
+                    .filter((tag) => tag.startsWith('slab')),
+                ),
+              ].filter((tag) => !window.customElements.get(tag));
 
               if (missing.length === 0) {
                 return;
@@ -227,7 +231,9 @@ export default test.extend<{
               );
 
               return JSON.stringify({
+                discovered: tags,
                 missing,
+                url: location.href,
                 imported,
                 definedAfterImport: missing.map((tag) =>
                   Boolean(window.customElements.get(tag)),
