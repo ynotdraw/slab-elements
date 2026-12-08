@@ -7,6 +7,20 @@ import { v8CoverageAnnotationType, viteUrl } from './../constants.js';
 
 type Context<Type> = Type extends void ? void : Type;
 
+// Each tag and the module that registers it. Digging through the manifest is
+// necessary because a part's tag doesn't map directly to its filename:
+// `slab-button-group-button`, for example, is registered by
+// `button-group.button.ts` rather than `button-group-button.ts`.
+const registeringModules: Record<string, string> = {};
+
+for (const module of customElements.modules) {
+  for (const { kind, name } of module.exports) {
+    if (kind === 'custom-element-definition') {
+      registeringModules[name] = '/' + module.path;
+    }
+  }
+}
+
 type Render = <Type = void>(
   template: (context: Type) => TemplateResult | Promise<TemplateResult>,
   context?: Context<Type>,
@@ -138,55 +152,29 @@ export default test.extend<{
           },
         );
 
-        const componentTags = await page.evaluate(() => {
+        // One evaluation finds the components that aren't registered yet,
+        // rather than a round trip per tag, which adds up over thousands of
+        // tests in three browsers.
+        const unregisteredTags = await page.evaluate(() => {
           const tags: string[] = [];
-          const elements = document.body.querySelectorAll('*');
 
-          for (const element of elements) {
-            const isComponent = element.tagName.startsWith('SLAB');
-            const isDuplicate = tags.includes(element.tagName.toLowerCase());
+          for (const element of document.body.querySelectorAll('*')) {
+            const tag = element.tagName.toLowerCase();
 
-            if (isComponent && !isDuplicate) {
-              tags.push(element.tagName.toLowerCase());
+            if (
+              tag.startsWith('slab') &&
+              !tags.includes(tag) &&
+              !window.customElements.get(tag)
+            ) {
+              tags.push(tag);
             }
           }
 
           return tags;
         });
 
-        for (const tag of componentTags) {
-          const isAlreadyDefined = await page.evaluate((tag) => {
-            return Boolean(window.customElements.get(tag));
-          }, tag);
-
-          // Some components import other components because they depend on them. So a
-          // tag may already be registered. If it is, we move on so we don't cause an
-          // error when the component is registered again via `addScriptTag()` below.
-          if (isAlreadyDefined) {
-            continue;
-          }
-
-          let scriptPath: string | undefined;
-
-          // Digging through the manifest is only necessary because sub-component names don't
-          // map directly to filenames.
-          //
-          // For example, `slab-button-group-button` maps to `button-group.button.ts`
-          // on disk instead of mapping to `button-group-button.ts`.
-          //
-          // If they were mapped to the latter, we wouldn't have to do any of this.
-          for (const module of customElements.modules) {
-            const isDefinedHere = module.exports.some(({ kind, name }) => {
-              return kind === 'custom-element-definition' && name === tag;
-            });
-
-            // The module with the definition registers the element. The
-            // definition's own `module` is the one its class is in.
-            if (isDefinedHere) {
-              scriptPath = '/' + module.path;
-              break;
-            }
-          }
+        for (const tag of unregisteredTags) {
+          const scriptPath = registeringModules[tag];
 
           if (!scriptPath) {
             throw new Error(
@@ -194,28 +182,26 @@ export default test.extend<{
             );
           }
 
+          // A script tag rather than `import()` in an evaluation, which left
+          // components unregistered in WebKit in CI. A module that's already run,
+          // because a component loaded before this one imports it, isn't run
+          // again.
           try {
             await page.addScriptTag({
               url: scriptPath,
               type: 'module',
             });
           } catch {
-            if (testInfo.config.webServer?.url) {
-              const url = new URL(testInfo.config.webServer.url);
+            const serverUrl = testInfo.config.webServer?.url;
 
-              url.pathname = scriptPath;
-
-              throw new Error(`Failed to load "${url.href}".`);
-            }
-
-            throw new Error(`Failed to load "${scriptPath}".`);
+            throw new Error(
+              `Failed to load "${serverUrl ? new URL(scriptPath, serverUrl).href : scriptPath}".`,
+            );
           }
         }
 
         const errorMessage = await page.evaluate(async () => {
-          const elements = document.body.querySelectorAll('*');
-
-          for (const element of elements) {
+          for (const element of document.body.querySelectorAll('*')) {
             if ('updateComplete' in element) {
               await element.updateComplete;
             }

@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { type Locator, expect } from '@playwright/test';
 
 interface SerializableEvent {
@@ -79,19 +80,39 @@ export default expect.extend({
 
     await action();
 
-    await new Promise((resolve) => {
-      // Timeouts are obviously a source of flakiness. But actions can take some time
-      // to run, especially in CI.
-      //
-      // Try increasing this number slightly if you see a test passing locally but
-      // failing in CI. Most likely not enough time has passed for the listener to be
-      // called after the action.
-      //
-      // The magic number is the lowest one that results in no flakiness. Any test that
-      // uses this matcher will take at least as long as the timeout. So any number
-      // higher than the magical one will result in an unnecessarily slow test.
-      setTimeout(resolve, 1000);
-    });
+    // Actions can take some time to dispatch their events, especially in CI. So
+    // the matcher waits up to `timeout` for them.
+    //
+    // `.not` waits the whole time, because only the whole time can show that
+    // an event never came. Otherwise the matcher stops waiting once as many
+    // events as expected have arrived, then waits `settle` longer so an extra
+    // event, such as a second "change", still fails the test. That ends most
+    // calls in a fraction of `timeout`, and this matcher is used hundreds of
+    // times in every browser.
+    const timeout = 1000;
+    const settle = 200;
+
+    // Timed here, in Node.js, rather than in the page, where a test may have
+    // paused the clock with `page.clock`.
+    const start = Date.now();
+
+    if (this.isNot) {
+      await sleep(timeout);
+    } else {
+      while (Date.now() - start < timeout) {
+        const count = await locator.evaluate(() => {
+          return (window as typeof window & { events: SerializableEvent[] })
+            .events.length;
+        });
+
+        if (count >= expectedEvents.length) {
+          await sleep(Math.min(settle, timeout - (Date.now() - start)));
+          break;
+        }
+
+        await sleep(10);
+      }
+    }
 
     const receivedEvents = await locator
       .evaluate(() => {

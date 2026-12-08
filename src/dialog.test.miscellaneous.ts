@@ -200,6 +200,35 @@ test(
 );
 
 test(
+  'opens again when `showModal()` is called right after `close()`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => html`<slab-dialog label="Label">Content</slab-dialog>`);
+
+    // Before "close", which comes a task after the dialog closes.
+    const result = await page
+      .locator('slab-dialog')
+      .evaluate(async (host: Dialog) => {
+        host.show();
+        await host.updateComplete;
+
+        host.close();
+        host.showModal();
+        await host.updateComplete;
+
+        return {
+          isModal:
+            host.shadowRoot?.querySelector('dialog')?.matches(':modal') ??
+            false,
+          open: host.open,
+        };
+      });
+
+    expect(result).toStrictEqual({ isModal: true, open: true });
+  },
+);
+
+test(
   'leaves the rest of the page interactive when `show()` opens it',
   { tag: '@miscellaneous' },
   async ({ callMethod, render, page }) => {
