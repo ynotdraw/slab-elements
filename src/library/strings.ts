@@ -116,6 +116,11 @@ export interface Strings {
   tagsInputAdded: (text: string) => string;
   tagsInputRemove: (text: string) => string;
   tagsInputRemoved: (text: string) => string;
+  tourBack: string;
+  tourClose: string;
+  tourDone: string;
+  tourNext: string;
+  tourProgress: (index: number, total: number) => string;
   treeInstructions: string;
   treeMoved: (
     label: string,
@@ -318,6 +323,14 @@ export const tagsInputStrings = {
   tagsInputAdded: (text) => `${text} added`,
   tagsInputRemove: (text) => `Remove ${text}`,
   tagsInputRemoved: (text) => `${text} removed`,
+} satisfies Partial<Strings>;
+
+export const tourStrings = {
+  tourBack: 'Back',
+  tourClose: 'Close tour',
+  tourDone: 'Done',
+  tourNext: 'Next',
+  tourProgress: (index, total) => `${index + 1} of ${total}`,
 } satisfies Partial<Strings>;
 
 export const treeStrings = {
