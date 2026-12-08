@@ -117,3 +117,22 @@ test(
   `);
   },
 );
+
+test(
+  'names its clear button by `clear-label` when an icon is slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-search-field label="Label" clear-label="Empty" value="One">
+          <svg slot="clear-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+        </slab-search-field>`,
+    );
+
+    await expect(page.getByRole('button', { name: 'Empty' })).toBeVisible();
+    await expect(page.getByText('Empty')).toBeHidden();
+    await expect(page).toBeAccessible('slab-search-field');
+  },
+);

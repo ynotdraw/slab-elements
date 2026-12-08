@@ -116,3 +116,22 @@ test(
   `);
   },
 );
+
+test(
+  'names its button by `toggle-label` when an icon is slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-password-field label="Label" toggle-label="Reveal">
+          <svg slot="toggle-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+        </slab-password-field>`,
+    );
+
+    await expect(page.getByRole('button', { name: 'Reveal' })).toBeVisible();
+    await expect(page.getByText('Reveal')).toBeHidden();
+    await expect(page).toBeAccessible('slab-password-field');
+  },
+);

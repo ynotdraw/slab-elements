@@ -53,12 +53,16 @@ import styles from './carousel.styles.js';
  * @attr {number} [index=0] - The current slide's, from 0.
  * @attr {number} [interval=5000] - How long each slide shows for when `autoplay` is set, in milliseconds.
  * @attr {boolean} [loop=false] - Previous and Next wrap from one end to the other.
- * @attr {string} [next-label] - The next button's text and so its accessible name. "Next slide" in English when unset.
- * @attr {string} [previous-label] - The previous button's text and so its accessible name. "Previous slide" in English when unset.
- * @attr {string} [start-label] - The rotation button's text while rotation is stopped. "Start slide rotation" when unset.
- * @attr {string} [stop-label] - The rotation button's text while the slides rotate. "Stop slide rotation" in English when unset.
+ * @attr {string} [next-label] - The next button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next slide" in English when unset.
+ * @attr {string} [previous-label] - The previous button's text and so its accessible name, which it stays when an icon is slotted into `previous-icon`. "Previous slide" in English when unset.
+ * @attr {string} [start-label] - The rotation button's text while rotation is stopped, and its name when an icon is slotted into `start-icon`. "Start slide rotation" when unset.
+ * @attr {string} [stop-label] - The rotation button's text while the slides rotate, and its name when an icon is slotted into `stop-icon`. "Stop slide rotation" in English when unset.
  *
  * @slot {Element} - The slides
+ * @slot {Element} [next-icon] - An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.
+ * @slot {Element} [previous-icon] - An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.
+ * @slot {Element} [start-icon] - An icon to show in the rotation button while rotation is stopped, in place of its text, such as an SVG. The button is still named by its start-label.
+ * @slot {Element} [stop-icon] - An icon to show in the rotation button while the slides rotate, in place of its text, such as an SVG. The button is still named by its stop-label.
  *
  * @csspart carousel - The region
  * @csspart controls - The rotation, previous and next buttons
@@ -123,15 +127,16 @@ export default class Carousel extends LitElement {
     this.#strings.value.carouselMarker(index);
 
   /**
-   * The next button's text and so its accessible name. "Next slide" in
-   * English when unset.
+   * The next button's text and so its accessible name, which it stays when an
+   * icon is slotted into `next-icon`. "Next slide" in English when unset.
    */
   @property({ attribute: 'next-label', reflect: true })
   nextLabel?: string;
 
   /**
-   * The previous button's text and so its accessible name. "Previous slide"
-   * in English when unset.
+   * The previous button's text and so its accessible name, which it stays
+   * when an icon is slotted into `previous-icon`. "Previous slide" in English
+   * when unset.
    */
   @property({ attribute: 'previous-label', reflect: true })
   previousLabel?: string;
@@ -145,15 +150,16 @@ export default class Carousel extends LitElement {
     this.#strings.value.carouselSlide(index, total);
 
   /**
-   * The rotation button's text while rotation is stopped. "Start slide
-   * rotation" when unset.
+   * The rotation button's text while rotation is stopped, and its name when
+   * an icon is slotted into `start-icon`. "Start slide rotation" when unset.
    */
   @property({ attribute: 'start-label', reflect: true })
   startLabel?: string;
 
   /**
-   * The rotation button's text while the slides rotate. "Stop slide rotation"
-   * in English when unset.
+   * The rotation button's text while the slides rotate, and its name when an
+   * icon is slotted into `stop-icon`. "Stop slide rotation" in English when
+   * unset.
    */
   @property({ attribute: 'stop-label', reflect: true })
   stopLabel?: string;
@@ -163,9 +169,10 @@ export default class Carousel extends LitElement {
   readonly version: string = slab.version;
 
   // Children rather than what's slotted, so they're known before the first
-  // render, and `index` isn't clamped to a carousel with no slides.
+  // render, and `index` isn't clamped to a carousel with no slides. Children
+  // with a `slot` are the buttons' icons, not slides.
   get slides(): Element[] {
-    return [...this.children];
+    return [...this.children].filter((child) => !child.slot);
   }
 
   override disconnectedCallback() {
@@ -175,6 +182,16 @@ export default class Carousel extends LitElement {
   }
 
   override render() {
+    // On the buttons as well as in them, so they're still the buttons' names
+    // when icons are slotted in place of the text.
+    const nextLabel = this.nextLabel ?? this.#strings.value.carouselNext;
+
+    const previousLabel =
+      this.previousLabel ?? this.#strings.value.carouselPrevious;
+
+    const startLabel = this.startLabel ?? this.#strings.value.carouselStart;
+    const stopLabel = this.stopLabel ?? this.#strings.value.carouselStop;
+
     // The slides are live only while they aren't rotating, so a screenreader
     // isn't interrupted every `interval`.
     return html`<section
@@ -191,6 +208,7 @@ export default class Carousel extends LitElement {
         ${
           this.autoplay
             ? html`<button
+                aria-label=${this.isRotating ? stopLabel : startLabel}
                 data-test="rotation"
                 part="rotation"
                 type="button"
@@ -199,8 +217,20 @@ export default class Carousel extends LitElement {
                 <!-- The button that starts and stops rotation -->
                 ${
                   this.isRotating
-                    ? (this.stopLabel ?? this.#strings.value.carouselStop)
-                    : (this.startLabel ?? this.#strings.value.carouselStart)
+                    ? html`<slot name="stop-icon">
+                        <!--
+                          An icon to show in the rotation button while the slides rotate, in place of its text, such as an SVG. The button is still named by its stop-label.
+                          @type {Element}
+                        -->
+                        ${stopLabel}
+                      </slot>`
+                    : html`<slot name="start-icon">
+                        <!--
+                          An icon to show in the rotation button while rotation is stopped, in place of its text, such as an SVG. The button is still named by its start-label.
+                          @type {Element}
+                        -->
+                        ${startLabel}
+                      </slot>`
                 }
               </button>`
             : ''
@@ -209,23 +239,37 @@ export default class Carousel extends LitElement {
         <button
           aria-controls="slides"
           aria-disabled=${this.#isFirst ? 'true' : 'false'}
+          aria-label=${previousLabel}
           part="previous"
           type="button"
           @click=${this.#onPreviousClick}
         >
           <!-- The button to the previous slide -->
-          ${this.previousLabel ?? this.#strings.value.carouselPrevious}
+          <slot name="previous-icon">
+            <!--
+              An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.
+              @type {Element}
+            -->
+            ${previousLabel}
+          </slot>
         </button>
 
         <button
           aria-controls="slides"
           aria-disabled=${this.#isLast ? 'true' : 'false'}
+          aria-label=${nextLabel}
           part="next"
           type="button"
           @click=${this.#onNextClick}
         >
           <!-- The button to the next slide -->
-          ${this.nextLabel ?? this.#strings.value.carouselNext}
+          <slot name="next-icon">
+            <!--
+              An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.
+              @type {Element}
+            -->
+            ${nextLabel}
+          </slot>
         </button>
       </div>
 

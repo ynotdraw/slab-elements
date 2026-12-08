@@ -271,12 +271,14 @@ slab-tour:state(anchored)::part(popover) {
 }
 ```
 
-## Close button
+## Icons in the buttons
 
-The close button reads "Close tour", or what `close-label` says. Slot an icon into `close-icon` to show it instead of the text. The button is still named by `close-label`, so leave the icon without a name of its own:
+The buttons read "Back", "Next", "Done" on the last step, and "Close tour", or what `back-label`, `next-label`, `done-label` and `close-label` say. Slot icons into `back-icon`, `next-icon`, `done-icon` and `close-icon` to show them instead of the text. Each button is still named by its label, so leave the icons without names of their own:
 
 ```html
 <slab-tour label="Product tour" close-label="Skip tour">
+  <svg slot="back-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
   <svg slot="close-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
   …
 </slab-tour>

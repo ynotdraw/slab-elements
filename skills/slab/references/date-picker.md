@@ -31,6 +31,18 @@ Opening it focuses the selected day, or else today, kept between `min` and `max`
 
 `months` and `isDateUnavailable` are passed to the Calendar, to show more than one month and to keep days such as weekends from being picked, as on [Calendar](calendar.md#unavailable-dates). A day typed into the input isn't checked against `isDateUnavailable`, since validity is the native input's. To make one invalid, call `setCustomValidity()` on "change".
 
+## Icons in the buttons
+
+The button reads "Choose date", or what `button-label` says. Slot an icon into `button-icon` to show it instead of the text, and icons into `previous-icon` and `next-icon` for the Calendar's month buttons. The buttons keep their names, so leave the icons without names of their own:
+
+```html
+<slab-date-picker label="…">
+  <svg slot="button-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-date-picker>
+```
+
 ## Keyboard
 
 | Key                  | What it does                                                                |
@@ -66,7 +78,7 @@ Style the field through Date Field's parts and states, the button through `::par
 | Name               | Type                                         | Default    | Description                                                                                                                                                                                                                                                                                                                |
 | ------------------ | -------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `calendar`         | `string`                                     |            | The calendar system the Calendar's months and years are in, such as "hebrew" or "persian", as `Intl` names them. Its language's own when unset, as on Calendar. The value is a Gregorian date whatever it is.                                                                                                              |
-| `button-label`     | `string`                                     |            | The button's text and so its accessible name. "Choose date" in English when unset.                                                                                                                                                                                                                                         |
+| `button-label`     | `string`                                     |            | The button's text and so its accessible name, which it stays when an icon is slotted into `button-icon`. "Choose date" in English when unset.                                                                                                                                                                              |
 | `months`           | `number`                                     | `1`        | How many months the Calendar shows side by side.                                                                                                                                                                                                                                                                           |
 | `open`             | `boolean`                                    | `false`    | Whether the calendar is open, however it got there or went away. Setting it opens or closes the calendar.                                                                                                                                                                                                                  |
 | `placement`        | `Extract<PopupPlacement, 'bottom' \| 'top'>` | `'bottom'` | The side of the field the calendar opens on, when there's room. It flips when there isn't.                                                                                                                                                                                                                                 |
@@ -127,6 +139,9 @@ Style the field through Date Field's parts and states, the button through `::par
 
 | Name               | Type                | Description                                                                                                                                                                                                                                                 |
 | ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `button-icon`      | `Element`           | An icon to show in the button in place of its text, such as a calendar icon. The button is still named by its button-label.                                                                                                                                 |
+| `previous-icon`    | `Element`           | An icon to show in the Calendar's previous month button in place of its text, such as an SVG. The button keeps its name.                                                                                                                                    |
+| `next-icon`        | `Element`           | An icon to show in the Calendar's next month button in place of its text, such as an SVG. The button keeps its name.                                                                                                                                        |
 | `description`      | `Element \| string` | Text that describes it, such as a hint or what the validity message means. It's its accessible description.                                                                                                                                                 |
 | `validity-message` | `Element \| string` | Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s. |
 

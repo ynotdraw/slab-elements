@@ -132,3 +132,67 @@ test(
     await expect(page.locator('[data-test="button"]')).toBeDisabled();
   },
 );
+
+test(
+  'names its buttons by their labels when icons are slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-time-picker button-label="Pick" label="Label">
+          <svg slot="button-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="previous-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="next-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+        </slab-date-time-picker>`,
+    );
+
+    await expect(page.getByText('Pick')).toBeHidden();
+    await page.getByRole('button', { name: 'Pick' }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Previous month' }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('button', { name: 'Next month' }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByText('Previous month').filter({ visible: true }),
+    ).toHaveCount(0);
+
+    await expect(
+      page.getByText('Next month').filter({ visible: true }),
+    ).toHaveCount(0);
+
+    await expect(page).toBeAccessible('slab-date-time-picker');
+  },
+);
+
+test(
+  "shows its Calendar's month buttons' text without icons",
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    await page
+      .getByRole('button', { name: 'Choose date and time', exact: true })
+      .click();
+
+    await expect(
+      page.getByText('Previous month').filter({ visible: true }),
+    ).toHaveCount(1);
+
+    await expect(
+      page.getByText('Next month').filter({ visible: true }),
+    ).toHaveCount(1);
+  },
+);

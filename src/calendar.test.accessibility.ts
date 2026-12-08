@@ -134,3 +134,31 @@ test(
     `);
   },
 );
+
+test(
+  'names its month buttons by their labels when icons are slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-calendar
+          next-label="Later"
+          previous-label="Earlier"
+          value="2026-09-28"
+        >
+          <svg slot="previous-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="next-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+        </slab-calendar>`,
+    );
+
+    await expect(page.getByRole('button', { name: 'Earlier' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Later' })).toBeVisible();
+    await expect(page.getByText('Earlier')).toBeHidden();
+    await expect(page.getByText('Later')).toBeHidden();
+    await expect(page).toBeAccessible('slab-calendar');
+  },
+);

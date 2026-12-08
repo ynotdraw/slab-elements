@@ -90,3 +90,42 @@ test(
     await expect(page).toBeAccessible('slab-tour');
   },
 );
+
+test(
+  'names its Back, Next and Done buttons by their labels when icons are slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tour
+          label="Tour"
+          back-label="Earlier"
+          done-label="Finish"
+          next-label="Later"
+          open
+        >
+          <slab-tour-step>One</slab-tour-step>
+          <slab-tour-step>Two</slab-tour-step>
+          <svg slot="back-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="next-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="done-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+        </slab-tour>`,
+    );
+
+    await expect(page.getByRole('button', { name: 'Earlier' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Later' })).toBeVisible();
+    await expect(page.getByText('Earlier')).toBeHidden();
+    await expect(page.getByText('Later')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Later' }).click();
+    await expect(page.getByRole('button', { name: 'Finish' })).toBeVisible();
+    await expect(page.getByText('Finish')).toBeHidden();
+    await expect(page).toBeAccessible('slab-tour');
+  },
+);

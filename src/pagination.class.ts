@@ -33,10 +33,13 @@ type Item = number | 'end-ellipsis' | 'start-ellipsis';
  *
  * @attr {number} total - How many pages there are.
  * @attr {string} [label] - Names the navigation. "Pagination" in English when unset.
- * @attr {string} [next-label] - The next button's text and so its accessible name. "Next" in English when unset.
+ * @attr {string} [next-label] - The next button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next" in English when unset.
  * @attr {number} [page=1] - The current page, from 1 to `total`.
- * @attr {string} [previous-label] - The previous button's text and so its accessible name. "Previous" in English when unset.
+ * @attr {string} [previous-label] - The previous button's text and so its accessible name, which it stays when an icon is slotted into `previous-icon`. "Previous" in English when unset.
  * @attr {number} [siblings=1] - How many pages are shown either side of the current one.
+ *
+ * @slot {Element} [next-icon] - An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.
+ * @slot {Element} [previous-icon] - An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.
  *
  * @csspart current - The current page's button
  * @csspart ellipsis - In place of the pages that aren't shown
@@ -69,8 +72,8 @@ export default class Pagination extends LitElement {
   label?: string;
 
   /**
-   * The next button's text and so its accessible name. "Next" in English when
-   * unset.
+   * The next button's text and so its accessible name, which it stays when an
+   * icon is slotted into `next-icon`. "Next" in English when unset.
    */
   @property({ attribute: 'next-label', reflect: true })
   nextLabel?: string;
@@ -90,8 +93,9 @@ export default class Pagination extends LitElement {
     this.#strings.value.paginationPage(page);
 
   /**
-   * The previous button's text and so its accessible name. "Previous" in
-   * English when unset.
+   * The previous button's text and so its accessible name, which it stays
+   * when an icon is slotted into `previous-icon`. "Previous" in English when
+   * unset.
    */
   @property({ attribute: 'previous-label', reflect: true })
   previousLabel?: string;
@@ -107,6 +111,13 @@ export default class Pagination extends LitElement {
   readonly version: string = slab.version;
 
   override render() {
+    // On the buttons as well as in them, so they're still the buttons' names
+    // when icons are slotted in place of the text.
+    const nextLabel = this.nextLabel ?? this.#strings.value.paginationNext;
+
+    const previousLabel =
+      this.previousLabel ?? this.#strings.value.paginationPrevious;
+
     return html`<nav
       aria-label=${this.label ?? this.#strings.value.pagination}
       part="nav"
@@ -118,12 +129,19 @@ export default class Pagination extends LitElement {
           <!-- Each button's or ellipsis's list item -->
           <button
             aria-disabled=${this.#isFirst ? 'true' : 'false'}
+            aria-label=${previousLabel}
             part="previous"
             type="button"
             @click=${this.#onPreviousClick}
           >
             <!-- The button to the previous page -->
-            ${this.previousLabel ?? this.#strings.value.paginationPrevious}
+            <slot name="previous-icon">
+              <!--
+                An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.
+                @type {Element}
+              -->
+              ${previousLabel}
+            </slot>
           </button>
         </li>
 
@@ -136,12 +154,19 @@ export default class Pagination extends LitElement {
         <li part="item">
           <button
             aria-disabled=${this.#isLast ? 'true' : 'false'}
+            aria-label=${nextLabel}
             part="next"
             type="button"
             @click=${this.#onNextClick}
           >
             <!-- The button to the next page -->
-            ${this.nextLabel ?? this.#strings.value.paginationNext}
+            <slot name="next-icon">
+              <!--
+                An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.
+                @type {Element}
+              -->
+              ${nextLabel}
+            </slot>
           </button>
         </li>
       </ul>

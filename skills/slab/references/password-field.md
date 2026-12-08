@@ -30,6 +30,30 @@ The button is a toggle button, so its name stays "Show password" (or your `toggl
 `revealed` works like `value`: the attribute sets the starting state and the property tracks the current one. Pressing the button dispatches "reveal-change", so read `revealed` there for which way it went. Resetting the form hides the password again. Edge's own reveal button is hidden so there's only one. Set `autocomplete` to "current-password" on a sign-in form or "new-password" where a password is chosen, so password managers fill and save it.
 `selectionStart`, `selectionEnd`, `selectionDirection`, `select()`, `setSelectionRange()` and `setRangeText()` work as they do on a native password input. Like a native input's, `setRangeText()` dispatches no "input" or "change".
 
+## Icon in the button
+
+Slot an icon into `toggle-icon` to show it in the button instead of its text. The button is still named by `toggle-label`, so leave the icon without a name of its own. To show another icon while the password shows, slot both and switch them with `:state(revealed)`:
+
+```html
+<slab-password-field label="Password">
+  <span slot="toggle-icon">
+    <svg class="eye" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+    <svg class="eye-off" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  </span>
+</slab-password-field>
+```
+
+```css
+slab-password-field .eye-off,
+slab-password-field:state(revealed) .eye {
+  display: none;
+}
+
+slab-password-field:state(revealed) .eye-off {
+  display: revert;
+}
+```
+
 ## Keyboard
 
 | Key            | What it does                                              |
@@ -71,7 +95,7 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, `:st
 | `readonly`         | `boolean`                          | `false` | Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted.                                                                                                                                                                                                         |
 | `required`         | `boolean`                          | `false` | Makes it invalid while it has no value, as `required` does a native control.                                                                                                                                                                                                                                               |
 | `revealed`         | `boolean`                          | `false` | Whether the password shows. Like `value`, the attribute is the default and the property is the current one, so the attribute doesn't change as the button is pressed.                                                                                                                                                      |
-| `toggle-label`     | `string`                           |         | The button's text and so its accessible name. "Show password" in English when unset.                                                                                                                                                                                                                                       |
+| `toggle-label`     | `string`                           |         | The button's text and so its accessible name, which it stays when an icon is slotted into `toggle-icon`. "Show password" in English when unset.                                                                                                                                                                            |
 | `value`            | `string`                           | `''`    | Like a native input, the attribute is the default value and the property is the current one, so the attribute doesn't change as the field is typed into.                                                                                                                                                                   |
 | `custom-validity`  | `string`                           |         | Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid. |
 
@@ -117,6 +141,7 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, `:st
 
 | Name               | Type                | Description                                                                                                                                                                                                                                                 |
 | ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toggle-icon`      | `Element`           | An icon to show in the button in place of its text, such as an eye. The button is still named by its toggle-label. Style it with :state(revealed) to show another icon while the password shows.                                                            |
 | `description`      | `Element \| string` | Text that describes it, such as a hint or what the validity message means. It's its accessible description.                                                                                                                                                 |
 | `validity-message` | `Element \| string` | Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s. |
 

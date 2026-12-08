@@ -18,6 +18,18 @@ Opening it focuses the selected day, or else today, kept between `min` and `max`
 
 `months` and `isDateUnavailable` are passed to the Calendar, to show more than one month and to keep days such as weekends from being picked, as on [Calendar](../calendar/#unavailable-dates). A day typed into the input isn't checked against `isDateUnavailable`, since validity is the native input's. To make one invalid, call `setCustomValidity()` on "change".
 
+## Icons in the buttons
+
+The button reads "Choose date", or what `button-label` says. Slot an icon into `button-icon` to show it instead of the text, and icons into `previous-icon` and `next-icon` for the Calendar's month buttons. The buttons keep their names, so leave the icons without names of their own:
+
+```html
+<slab-date-picker label="…">
+  <svg slot="button-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-date-picker>
+```
+
 ## Keyboard
 
 | Key                  | What it does                                                                |

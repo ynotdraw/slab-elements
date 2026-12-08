@@ -148,6 +148,8 @@ registerStrings('de', {
 
 The `Strings` type lists every key. An attribute on the element, like Alert's `dismiss-label`, wins over registered strings.
 
+A button that shows Slab's own text, such as Alert's dismiss button or Carousel's previous and next, takes an icon in its place in a slot named like its label, such as `dismiss-icon` for `dismiss-label`. The button stays named by the label, so give the icon `aria-hidden="true"` and no name of its own.
+
 ## Accessibility
 
 Slab does the ARIA, focus and keyboard for you, following the ARIA Authoring Practices Guide. Don't add `role`, `tabindex` or `aria-*` to Slab elements to "fix" them, and don't reimplement keyboard handling. Your part is:

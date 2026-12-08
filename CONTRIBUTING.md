@@ -134,6 +134,25 @@ dismissLabel?: string;
 Text that's built from a value, such as Pagination's "Page 3", is a function
 property instead, so a consumer can word it, and order it, for their language.
 
+A button with generated text also takes an icon in its place, in a slot named
+after its label attribute with `-icon` for `-label`, as Alert's `dismiss-icon`
+is for `dismiss-label`. The text is the slot's fallback, and the button gets it
+as its `aria-label` too, so it keeps its name when an icon replaces the text:
+
+```ts
+const dismissLabel = this.dismissLabel ?? this.#strings.value.alertDismiss;
+
+html`<button aria-label=${dismissLabel} part="dismiss-button" type="button">
+  <slot name="dismiss-icon">
+    <!--
+      An icon to show in the dismiss button in place of its text, such as an SVG. The button is still named by its dismiss-label.
+      @type {Element}
+    -->
+    ${dismissLabel}
+  </slot>
+</button>`;
+```
+
 ## Component documentation
 
 Each component's JSDoc comment is generated from

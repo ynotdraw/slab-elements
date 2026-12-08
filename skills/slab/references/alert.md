@@ -25,6 +25,16 @@ import 'slab-elements/alert.js';
 </script>
 ```
 
+## Dismiss button
+
+The dismiss button reads "Dismiss", or what `dismiss-label` says. Slot an icon into `dismiss-icon` to show it instead of the text. The button is still named by `dismiss-label`, so leave the icon without a name of its own:
+
+```html
+<slab-alert dismissible dismiss-label="Dismiss message">
+  <svg slot="dismiss-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-alert>
+```
+
 ## Elements
 
 ### `<slab-alert>`
@@ -43,10 +53,10 @@ Dismissing with the button hides the button, which would drop focus to `<body>`.
 
 #### Attributes
 
-| Name            | Type      | Default | Description                                                                            |
-| --------------- | --------- | ------- | -------------------------------------------------------------------------------------- |
-| `dismissible`   | `boolean` | `false` | Adds a button that dismisses the alert                                                 |
-| `dismiss-label` | `string`  |         | The dismiss button's text and so its accessible name. "Dismiss" in English when unset. |
+| Name            | Type      | Default | Description                                                                                                                                        |
+| --------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dismissible`   | `boolean` | `false` | Adds a button that dismisses the alert                                                                                                             |
+| `dismiss-label` | `string`  |         | The dismiss button's text and so its accessible name, which it stays when an icon is slotted into `dismiss-icon`. "Dismiss" in English when unset. |
 
 #### Events
 
@@ -56,9 +66,10 @@ Dismissing with the button hides the button, which would drop focus to `<body>`.
 
 #### Slots
 
-| Name      | Type                | Description                                                                |
-| --------- | ------------------- | -------------------------------------------------------------------------- |
-| (default) | `Element \| string` | The message. Slot it in after the alert is on the page, so it's announced. |
+| Name           | Type                | Description                                                                                                                 |
+| -------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| (default)      | `Element \| string` | The message. Slot it in after the alert is on the page, so it's announced.                                                  |
+| `dismiss-icon` | `Element`           | An icon to show in the dismiss button in place of its text, such as an SVG. The button is still named by its dismiss-label. |
 
 #### CSS parts
 

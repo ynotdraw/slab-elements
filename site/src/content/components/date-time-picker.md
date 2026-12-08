@@ -149,6 +149,18 @@ The Calendar gets the days of `min` and `max`, so days outside them can't be pic
 
 The button is named "Choose date and time" and the time input "Time", which `button-label` and `time-label`, or `registerStrings()`'s `dateTimePickerButton` and `dateTimePickerTime`, change. The Calendar's parts are exported with the same names, so style its days with `::part(day)`, `::part(selected)` and the rest, and the time input with `::part(time)`.
 
+## Icons in the buttons
+
+The button reads "Choose date and time", or what `button-label` says. Slot an icon into `button-icon` to show it instead of the text, and icons into `previous-icon` and `next-icon` for the Calendar's month buttons. The buttons keep their names, so leave the icons without names of their own:
+
+```html
+<slab-date-time-picker label="…">
+  <svg slot="button-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-date-time-picker>
+```
+
 ## Keyboard
 
 | Key                  | What it does                                                    |

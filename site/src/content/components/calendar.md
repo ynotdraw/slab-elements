@@ -174,6 +174,17 @@ Its months and years are the language's calendar system's too. That's the Gregor
 
 Date Picker, Date Range Picker and Date Time Picker pass `calendar` and `week-start` to their Calendar, and their language with them.
 
+## Icons in the month buttons
+
+The month buttons read "Previous month" and "Next month", or what `previous-label` and `next-label` say. Slot icons into `previous-icon` and `next-icon` to show them instead of the text. The buttons are still named by their labels, so leave the icons without names of their own. Date Picker, Date Range Picker and Date Time Picker take the same two slots and pass them to their Calendar:
+
+```html
+<slab-calendar>
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-calendar>
+```
+
 ## Keyboard
 
 | Key                | What it does                                             |
