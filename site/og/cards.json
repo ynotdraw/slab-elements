@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 77 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 78 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "77 elements"
+    "heading": "78 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -218,6 +218,11 @@
     "description": "A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.",
     "eyebrow": "Data",
     "heading": "Grid List"
+  },
+  "components/highlight": {
+    "description": "Text with each match of a query marked, the way a browser's find bar marks it, such as what's typed into a search in each of its results.",
+    "eyebrow": "Data",
+    "heading": "Highlight"
   },
   "components/hover-card": {
     "description": "A preview of what a link leads to, shown beside it on hover and keyboard focus, with room for links and buttons of its own.",

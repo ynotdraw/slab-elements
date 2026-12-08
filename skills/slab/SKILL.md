@@ -269,6 +269,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Format Date](references/format-date.md): `slab-format-date`, built on `<time>`. A date or time, written the way the reader's language writes it, in a machine-readable <time>.
 - [Format Number](references/format-number.md): `slab-format-number`, built on `<data>`. A number, written the way the reader's language writes it, as currency, a percent, a unit or compact, in a machine-readable <data>.
 - [Grid List](references/grid-list.md): `slab-grid-list`, `slab-grid-list-item`, built on `[role=grid] + rows`. A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.
+- [Highlight](references/highlight.md): `slab-highlight`, built on `<mark>`. Text with each match of a query marked, the way a browser's find bar marks it, such as what's typed into a search in each of its results.
 - [Meter](references/meter.md): `slab-meter`, built on `<meter>`. A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.
 - [Progress](references/progress.md): `slab-progress`, built on `<progress>`. How far along a task is, or just that it's happening when you don't know yet. That's your spinner, too.
 - [Relative Time](references/relative-time.md): `slab-relative-time`, built on `<time>`. How long ago or from now a date is, like "3 minutes ago" or "in 2 days", kept current as time passes.

@@ -117,6 +117,27 @@ export function listen(): void {
     }
   });
 
+  // A field with `data-highlight` marks what's typed in it in each Highlight
+  // inside the element it names by `id`, as a page marks the query in its
+  // search results.
+  document.addEventListener('input', (event) => {
+    const field =
+      event.target instanceof HTMLElement &&
+      event.target.matches('[data-highlight]')
+        ? (event.target as HTMLElement & { value: string })
+        : null;
+
+    const results = field?.dataset.highlight
+      ? document.getElementById(field.dataset.highlight)
+      : null;
+
+    for (const highlight of results?.querySelectorAll<
+      HTMLElement & { query: string }
+    >('slab-styled-highlight, slab-highlight') ?? []) {
+      highlight.query = field?.value ?? '';
+    }
+  });
+
   // Tables sort their rows by the column the user sorts. Slab leaves sorting
   // the rows to the page, as a page that renders them from data would. Each
   // row's Cells are in the same order as the Column Headers.
