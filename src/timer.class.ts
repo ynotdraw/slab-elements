@@ -7,6 +7,40 @@ const hour = 60 * 60 * 1000;
 const minute = 60 * 1000;
 const second = 1000;
 
+type UnitStyle = '2-digit' | 'long' | 'narrow' | 'numeric' | 'short';
+
+/**
+ * `Intl.DurationFormat`'s options. They're declared here rather than taken
+ * from `Intl.DurationFormatOptions`, which is only in TypeScript's ES2025
+ * library, so a project on an older one can still check Slab's types.
+ */
+export interface TimerFormatOptions {
+  days?: UnitStyle;
+  daysDisplay?: 'always' | 'auto';
+  fractionalDigits?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  hours?: UnitStyle;
+  hoursDisplay?: 'always' | 'auto';
+  localeMatcher?: 'best fit' | 'lookup';
+  microseconds?: UnitStyle;
+  microsecondsDisplay?: 'always' | 'auto';
+  milliseconds?: UnitStyle;
+  millisecondsDisplay?: 'always' | 'auto';
+  minutes?: UnitStyle;
+  minutesDisplay?: 'always' | 'auto';
+  months?: UnitStyle;
+  monthsDisplay?: 'always' | 'auto';
+  nanoseconds?: UnitStyle;
+  nanosecondsDisplay?: 'always' | 'auto';
+  numberingSystem?: string;
+  seconds?: UnitStyle;
+  secondsDisplay?: 'always' | 'auto';
+  style?: 'digital' | 'long' | 'narrow' | 'short';
+  weeks?: UnitStyle;
+  weeksDisplay?: 'always' | 'auto';
+  years?: UnitStyle;
+  yearsDisplay?: 'always' | 'auto';
+}
+
 /**
  * A stopwatch or countdown with no visual styles, in a native `<time>` with
  * the `timer` role. Its `datetime` is the time it shows as a duration, such
@@ -42,7 +76,7 @@ const second = 1000;
  * @attr {boolean} [autoplay=false] - Starts it as soon as it's on the page, as a native `<video>`'s `autoplay` does.
  * @attr {boolean} [countdown=false] - Shows the time that's left of `duration`, rather than the time that's passed.
  * @attr {number} [duration] - How many seconds it runs for before it stops and dispatches "ended". It counts up for as long as it plays when unset.
- * @attr {Intl.DurationFormatOptions} [format-options] - Formats it with `Intl.DurationFormat`, in the language of the nearest `lang`, using these options, such as `{ style: 'long' }`. The attribute is the options as JSON. It's `{ style: 'digital', hoursDisplay: 'auto' }` when unset, such as "01:05". `fractionalDigits` shows fractions of a second, and has it render as often.
+ * @attr {TimerFormatOptions} [format-options] - Formats it with `Intl.DurationFormat`, in the language of the nearest `lang`, using these options, such as `{ style: 'long' }`. The attribute is the options as JSON. It's `{ style: 'digital', hoursDisplay: 'auto' }` when unset, such as "01:05". `fractionalDigits` shows fractions of a second, and has it render as often.
  *
  * @csspart time - The time, its text how long has passed or, with countdown, how long is left
  *
@@ -96,7 +130,7 @@ export default class Timer extends LitElement {
    * second, and has it render as often.
    */
   @property({ attribute: 'format-options', converter: formatOptionsConverter })
-  formatOptions?: Intl.DurationFormatOptions;
+  formatOptions?: TimerFormatOptions;
 
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
@@ -336,11 +370,14 @@ export default class Timer extends LitElement {
       return `${hours ? `${hours}:` : ''}${pad(minutes)}:${pad(seconds)}`;
     }
 
-    const options: Intl.DurationFormatOptions = {
+    // Slab's own type is looser about which unit takes which style, and
+    // `Intl.DurationFormat` throws on one a unit doesn't take, as it does
+    // for anything else invalid.
+    const options = {
       style: 'digital',
       hoursDisplay: 'auto',
       ...this.formatOptions,
-    };
+    } as Intl.DurationFormatOptions;
 
     const locale = localeOf(this);
     const key = JSON.stringify([locale, options]);

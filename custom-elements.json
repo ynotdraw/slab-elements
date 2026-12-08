@@ -32203,7 +32203,7 @@
               "kind": "field",
               "name": "formatOptions",
               "type": {
-                "text": "Intl.DurationFormatOptions | undefined"
+                "text": "TimerFormatOptions | undefined"
               },
               "description": "Formats it with `Intl.DurationFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'long' }`. The attribute\nis the options as JSON. It's `{ style: 'digital', hoursDisplay: 'auto' }`\nwhen unset, such as \"01:05\". `fractionalDigits` shows fractions of a\nsecond, and has it render as often.",
               "attribute": "format-options"
@@ -32316,7 +32316,7 @@
             {
               "name": "format-options",
               "type": {
-                "text": "Intl.DurationFormatOptions | undefined"
+                "text": "TimerFormatOptions | undefined"
               },
               "description": "Formats it with `Intl.DurationFormat`, in the language of the nearest\n`lang`, using these options, such as `{ style: 'long' }`. The attribute\nis the options as JSON. It's `{ style: 'digital', hoursDisplay: 'auto' }`\nwhen unset, such as \"01:05\". `fractionalDigits` shows fractions of a\nsecond, and has it render as often.",
               "fieldName": "formatOptions"
