@@ -76,7 +76,8 @@ test(
     await expect(arrow).toHaveAttribute('aria-expanded', 'true');
 
     await expect(
-      page.getByRole('menuitem', { name: 'Save and close' }),
+      // Not by role, since it's hidden once the menu closes.
+      page.locator('slab-menu-item', { hasText: 'Save and close' }),
     ).toDispatchEvents(async () => {
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');

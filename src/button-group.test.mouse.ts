@@ -27,7 +27,8 @@ test(
 
     await page.getByRole('button', { name: 'More ways to save' }).click();
 
-    const item = page.getByRole('menuitem', { name: 'Save as draft' });
+    // Not by role, since it's hidden once the menu closes.
+    const item = page.locator('slab-menu-item', { hasText: 'Save as draft' });
 
     await expect(item).toDispatchEvents(async () => {
       await item.click();

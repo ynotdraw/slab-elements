@@ -28,7 +28,13 @@ test(
 
     const group = page.locator('slab-button-group');
 
-    await expect(group).toHaveAttribute('orientation', 'horizontal');
+    const orientation = await group.evaluate(
+      (element: HTMLElementTagNameMap['slab-button-group']) => {
+        return element.orientation;
+      },
+    );
+
+    expect(orientation).toBe('horizontal');
 
     await group.evaluate(
       (element: HTMLElementTagNameMap['slab-button-group']) => {
