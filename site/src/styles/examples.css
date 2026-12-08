@@ -84,10 +84,12 @@
 }
 
 /*
-  A Menubar's anchors, for its example. Flat, so the bar is what's raised, with
-  the open one in ink, as a pressed Toolbar control is.
+  A Menubar's anchors, and a Button Group's buttons, for their examples. Flat,
+  so the bar is what's raised, with an open one in ink, as a pressed Toolbar
+  control is.
 */
-.styled-menubar-button {
+.styled-menubar-button,
+.styled-group-button {
   background-color: transparent;
   border: 2px solid transparent;
   color: var(--ink);
@@ -118,6 +120,15 @@
     cursor: not-allowed;
     text-decoration: line-through;
   }
+}
+
+/*
+  On a Button Group's ink, a face of paper, so the ink shows only in the rules
+  between them.
+*/
+.styled-group-button,
+.styled-group-button:disabled {
+  background-color: var(--paper);
 }
 
 /* Layout for the examples, so their markup needs no inline styles. */
