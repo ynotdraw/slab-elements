@@ -143,6 +143,8 @@
     "./dist/toggle-group.js",
     "./dist/toolbar.js",
     "./dist/tooltip.js",
+    "./dist/tour.js",
+    "./dist/tour.step.js",
     "./dist/tree.item.js",
     "./dist/tree.js"
   ],
