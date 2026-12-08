@@ -279,6 +279,11 @@
     "eyebrow": "Data",
     "heading": "Relative Time"
   },
+  "components/scroll-area": {
+    "description": "A scrolling region with scrollbars you style, over the native scrolling the wheel, touch, the keyboard and screenreaders already know.",
+    "eyebrow": "Disclosure",
+    "heading": "Scroll Area"
+  },
   "components/search-field": {
     "description": "A search input with a button that clears it, and Escape that does the same.",
     "eyebrow": "Form",

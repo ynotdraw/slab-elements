@@ -112,6 +112,7 @@
     "./dist/range-slider.js",
     "./dist/rating.js",
     "./dist/relative-time.js",
+    "./dist/scroll-area.js",
     "./dist/search-field.js",
     "./dist/select.js",
     "./dist/slider.js",
