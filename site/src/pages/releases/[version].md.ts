@@ -30,6 +30,7 @@ const tldrSections = async (
   {
     additions,
     checks,
+    checksLede,
     fixes,
     fixesTitle = 'Accessibility, everywhere',
     points,
@@ -106,6 +107,7 @@ const tldrSections = async (
     checks.length > 0 &&
       [
         '## Before you upgrade',
+        ...(checksLede ? [checksLede] : []),
         ...checks.map(({ after, before, lang = 'css', text, title }) =>
           [
             `### ${title}`,

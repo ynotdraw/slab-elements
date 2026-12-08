@@ -110,6 +110,11 @@ export interface Spotlight {
 export interface Tldr {
   additions: Addition[];
   checks: Check[];
+
+  // The line under "Before you upgrade", when the checks aren't why the
+  // release is the kind it is, such as a small change kept in a minor.
+  checksLede?: string;
+
   fixes: { fixes: Fix[]; title: string }[];
 
   // The fixes' heading and the line under it, when they're not all from an
@@ -267,6 +272,8 @@ export const announcements: Announcement[] = [
           ],
         },
       ],
+      checksLede:
+        "One default changed, and it can change what your Calendars show. It's small, so 1.4.0 stays a minor release, but check it before you upgrade.",
       checks: [
         {
           title: "Calendar's first day of the week",
