@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { type Locator, expect } from '@playwright/test';
 
 interface SerializableEvent {
@@ -91,39 +92,27 @@ export default expect.extend({
     const timeout = 1000;
     const settle = 200;
 
-    await locator.evaluate(
-      (_, { count, settle, timeout }) => {
-        const windowWithEvents = window as typeof window & {
-          events: SerializableEvent[];
-        };
+    // Timed here, in Node.js, rather than in the page, where a test may have
+    // paused the clock with `page.clock`.
+    const start = Date.now();
 
-        const start = performance.now();
-
-        return new Promise<void>((resolve) => {
-          const check = () => {
-            const elapsed = performance.now() - start;
-
-            if (elapsed >= timeout) {
-              resolve();
-            } else if (
-              count !== null &&
-              windowWithEvents.events.length >= count
-            ) {
-              setTimeout(resolve, Math.min(settle, timeout - elapsed));
-            } else {
-              setTimeout(check, 10);
-            }
-          };
-
-          check();
+    if (this.isNot) {
+      await sleep(timeout);
+    } else {
+      while (Date.now() - start < timeout) {
+        const count = await locator.evaluate(() => {
+          return (window as typeof window & { events: SerializableEvent[] })
+            .events.length;
         });
-      },
-      {
-        count: this.isNot ? null : expectedEvents.length,
-        settle,
-        timeout,
-      },
-    );
+
+        if (count >= expectedEvents.length) {
+          await sleep(Math.min(settle, timeout - (Date.now() - start)));
+          break;
+        }
+
+        await sleep(10);
+      }
+    }
 
     const receivedEvents = await locator
       .evaluate(() => {
