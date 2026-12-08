@@ -385,7 +385,9 @@ test(
     // WebKit leaves `forced-color-adjust` out of computed styles.
     const adjust = await page
       .locator('[data-test="track"]')
-      .evaluate((element) => getComputedStyle(element).forcedColorAdjust);
+      .evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('forced-color-adjust'),
+      );
 
     expect(['', 'none']).toContain(adjust);
   },
