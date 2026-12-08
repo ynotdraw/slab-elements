@@ -10,6 +10,18 @@
         }
       }
     </script>
+
+    <script>
+      // WebKit doesn't upgrade an element that `document.importNode()`
+      // created before the page defined any custom element, even once the
+      // element's own is defined. Lit's `render()` uses `importNode()`,
+      // and `render()` renders a test's template before loading its
+      // components. So something is defined first.
+      //
+      // Vite's client, which Vite adds to every page, used to do this by
+      // accident: it defines `<vite-error-overlay>`.
+      customElements.define('test-page', class extends HTMLElement {});
+    </script>
   </head>
 
   <body></body>
