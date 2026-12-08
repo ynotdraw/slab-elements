@@ -17,6 +17,7 @@ const { dedication, highlights, intro, summary, tldr, version } = Astro.props.an
 const {
   additions,
   checks,
+  checksLede,
   fixes,
   fixesLede = "From an accessibility audit of every component. A line each, and the components it's in.",
   fixesTitle = 'Accessibility, everywhere',
@@ -273,20 +274,21 @@ const stats = [
         <h2 id="check">Before you upgrade</h2>
         <p class="lede">
           {
-            checks.length === 1
+            checksLede ??
+            (checks.length === 1
               ? `One change can break what you have. It's why this is a ${kind} release.`
-              : `${checks.length} changes can break what you have. They're why this is a ${kind} release.`
+              : `${checks.length} changes can break what you have. They're why this is a ${kind} release.`)
           }
         </p>
         <ul class="checks">
           {
-            checks.map(({ after, before, text, title }) => (
+            checks.map(({ after, before, lang = 'css', text, title }) => (
               <li>
                 <h3>{title}</h3>
                 <p set:html={inline(text)} />
                 <div class="diff">
-                  <CodeBlock code={before} label="Before" lang="css" />
-                  <CodeBlock code={after} label="After" lang="css" />
+                  <CodeBlock code={before} label="Before" lang={lang} />
+                  <CodeBlock code={after} label="After" lang={lang} />
                 </div>
               </li>
             ))

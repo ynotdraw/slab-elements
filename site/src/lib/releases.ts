@@ -56,10 +56,14 @@ export interface Fix {
   text: string;
 }
 
-// A change that can break what you have, with the CSS before and after.
+// A change that can break what you have, with the code before and after.
 export interface Check {
   after: string;
   before: string;
+
+  // The code's language, CSS when it's left out.
+  lang?: 'css' | 'html';
+
   text: string;
   title: string;
 }
@@ -68,7 +72,7 @@ export interface Check {
 export interface Sample {
   code: string;
   label: string;
-  lang: 'css' | 'html' | 'js' | 'jsx';
+  lang: 'css' | 'html' | 'js' | 'jsx' | 'ts';
 }
 
 // A feature of a TL;DR told at length, after the short version: how it was
@@ -106,6 +110,11 @@ export interface Spotlight {
 export interface Tldr {
   additions: Addition[];
   checks: Check[];
+
+  // The line under "Before you upgrade", when the checks aren't why the
+  // release is the kind it is, such as a small change kept in a minor.
+  checksLede?: string;
+
   fixes: { fixes: Fix[]; title: string }[];
 
   // The fixes' heading and the line under it, when they're not all from an
@@ -157,6 +166,274 @@ export interface Announcement {
 }
 
 export const announcements: Announcement[] = [
+  {
+    version: '1.4.0',
+    summary:
+      'Fifteen new components, from Data Grid to Tour, virtual and lazy-loaded Tables and Trees, a bottom sheet Drawer, and Playwright testers.',
+    intro:
+      "1.4.0 brings fifteen new components. Data Grid is a Table moved through a cell at a time, with controls in its cells. Autocomplete, Button Group, Scroll Area, Timer, Tour and Highlight fill gaps that took script of your own, the color parts make a color picker of your own, and Format Date, Format Number, Format Bytes and Relative Time write values in the reader's language. Big lists got easier too: Table, Data Grid and Tree render thousands of rows with `virtual`, and load more as they're scrolled. Drawer works as a bottom sheet, popups line up with `align` and `offset`, and testers for Playwright pick an Option or a day in one line. It's a minor release, but check Calendars in languages whose weeks don't start on Sunday.",
+    tldr: {
+      points: [
+        'Fifteen new components, each headless, with its keyboard, ARIA and form support done.',
+        'Data Grid is a Table moved through a cell at a time with the arrow keys, whose cells can hold buttons, check boxes and text fields.',
+        "Table and Data Grid columns resize, by dragging or with the keyboard, and Tree Items reorder and load their children when they're expanded.",
+        'Table, Data Grid and Tree take `virtual` for thousands of rows, and Listbox, Combobox, Table and Data Grid dispatch "loadmore" as their end is scrolled to.',
+        'Drawer can be swiped closed and rest at snap points, as a bottom sheet.',
+        'Slab ships testers for Playwright that pick an Option, a Menu Item, a day or a Tree Item the way a user would, and never reach your app.',
+        "Calendar starts its weeks on its language's first day, and shows other calendar systems with `calendar`.",
+        'Every anchored popup takes `align` and `offset`.',
+        'Check your Calendars: in a language whose week starts on Monday or Saturday, so do they. Set `week-start="0"` to keep Sunday.',
+      ],
+      additions: [
+        {
+          title: 'Resizable columns',
+          href: 'components/table/',
+          text: 'A `resizable` Column Header ends with a resizer, dragged or moved with the arrow keys, between `min-width` and `max-width`. Screenreaders hear it as a slider, and "resizeend" says when to save the new `width`.',
+        },
+        {
+          title: 'Thousands of rows',
+          href: 'components/table/',
+          text: 'Table, Data Grid and Tree take `virtual`, as Listbox and Combobox do, and lay out only the rows near view while screenreaders still count every one. A Tree with thousands of items also mounts many times faster.',
+        },
+        {
+          title: 'Load more as you scroll',
+          href: 'components/listbox/',
+          text: 'Listbox, Combobox, Table and Data Grid dispatch "loadmore" as their end nears. Set `busy` while you fetch, and the new `loading` slot shows. Combobox also dispatches "search" with its new `query`, for Options from a server.',
+        },
+        {
+          title: 'Reorder a Tree',
+          href: 'components/tree/',
+          text: 'A `reorderable` Tree moves Tree Items before, after or inside another, by dragging or with Control or Command, Shift and an arrow key, and dispatches "move". An `expandable` Tree Item dispatches "toggle" as it opens, so its children can load then.',
+        },
+        {
+          title: 'Bottom sheets',
+          href: 'components/drawer/',
+          text: 'Set `swipe-direction` and a Drawer is swiped closed, with "cancel" still able to keep it open. Add `snap-points`, such as "10rem 0.5 1", for it to rest partway open.',
+        },
+        {
+          title: 'Weeks and calendars',
+          href: 'components/calendar/',
+          text: 'Calendar starts its weeks on its language\'s first day, from `Intl.Locale`, and `calendar` shows "hebrew", "islamic-umalqura", "persian" or "japanese" months while `value` stays a Gregorian date. The date pickers pass both on.',
+        },
+        {
+          title: 'Align popups',
+          href: 'components/popover/',
+          text: "Popover, Menu, Select, Combobox, Tooltip, Hover Card and the date pickers take `align`, to line up with their anchor's start, center or end, and `offset`, to sit farther from it. The date pickers also take `placement`.",
+        },
+        {
+          title: 'A starter kit',
+          href: 'starter-kit/',
+          text: 'The styled examples these docs use are a download now, as a zip or one CSS file, with a theme builder to make them yours first.',
+        },
+        {
+          title: 'Scripted examples in each framework',
+          href: 'components/combobox/',
+          text: 'Examples that need a script, such as a Combobox that searches or a board of Drop Zones, show it in React, Lit, Vue, Svelte and Ember, not only plain HTML.',
+        },
+      ],
+      fixesTitle: 'Fixes',
+      fixesLede: "A line each, and the components it's in.",
+      fixes: [
+        {
+          title: 'Dialogs',
+          fixes: [
+            {
+              text: '`close()` sets `open` to `false` right away, so `show()` or `showModal()` right after it opens it again, as a native `<dialog>` does, and "toggle" comes before "close".',
+              components: [
+                'dialog',
+                'alert-dialog',
+                'drawer',
+                'command-palette',
+              ],
+            },
+          ],
+        },
+        {
+          title: 'Popups',
+          fixes: [
+            {
+              text: "In a right-to-left page, Combobox's listbox and the date pickers' calendars line up with the field's right edge, where its text starts, and they flip to the other edge rather than run off the screen.",
+              components: [
+                'combobox',
+                'date-picker',
+                'date-range-picker',
+                'date-time-picker',
+              ],
+            },
+          ],
+        },
+        {
+          title: 'Tree',
+          fixes: [
+            {
+              text: "A Tree Item's name no longer includes what's in its other slots, or the comments a framework's template leaves.",
+              components: ['tree'],
+            },
+          ],
+        },
+      ],
+      checksLede:
+        "One default changed, and it can change what your Calendars show. It's small, so 1.4.0 stays a minor release, but check it before you upgrade.",
+      checks: [
+        {
+          title: "Calendar's first day of the week",
+          lang: 'html',
+          text: 'A Calendar with no `week-start` used to start its weeks on Sunday in every language. Now it starts them on its language\'s first day, such as Monday in "en-GB" and "de", and a "fa" Calendar shows Persian months. Set `week-start="0"` to keep Sunday, on Calendar or a date picker.',
+          before: '<slab-calendar></slab-calendar>',
+          after: '<slab-calendar week-start="0"></slab-calendar>',
+        },
+      ],
+      spotlights: [
+        {
+          id: 'testers',
+          title: 'Test it the way a user would',
+          lede: "Most of Slab is one step from Playwright, whose `getByRole()` reaches through shadow roots. A few elements take several: opening a Select and finding its Option, a Menu Item two submenus deep, or a day months away in a Calendar. Slab now ships a tester for each, at `slab-elements/testing/playwright.js`, that does those steps with clicks, or with only the keyboard. They change when Slab does, so your tests don't, and nothing in Slab imports them, so they never reach your app's bundle.",
+          before: {
+            label: '1.3: open it, page to the month, click the day',
+            lang: 'ts',
+            code: `const due = page.locator('slab-date-picker');
+const choose = { name: 'Choose date' };
+const next = { name: 'Next month' };
+const day = { name: 'Monday, October 12, 2026' };
+
+await due.getByRole('button', choose).click();
+
+const october = due.getByRole('grid', {
+  name: 'October 2026',
+});
+
+while (!(await october.isVisible())) {
+  await due.getByRole('button', next).click();
+}
+
+await october.getByRole('gridcell', day).click();`,
+          },
+          after: {
+            label: '1.4: pick the day',
+            lang: 'ts',
+            code: `import { DatePickerTester } from
+  'slab-elements/testing/playwright.js';
+
+const due = new DatePickerTester(
+  page.locator('slab-date-picker'),
+);
+
+await due.selectDate('2026-10-12');`,
+          },
+          examples: [
+            {
+              title: 'With the keyboard',
+              text: 'Testers click by default. With `interaction: "keyboard"` they use only the keys a user would: arrows to move, Enter to choose, Escape to close. Run a test both ways to know both work.',
+              code: {
+                label: 'order.test.ts',
+                lang: 'ts',
+                code: `const fruit = new SelectTester(page.locator('slab-select'), {
+  interaction: 'keyboard',
+});
+
+await fruit.selectOption('Banana');`,
+              },
+            },
+            {
+              title: 'Through submenus',
+              text: "A Menu Item is named by its path from the top, and the tester opens each submenu on the way. Tree Items are too, with what's on the way expanded.",
+              code: {
+                label: 'actions.test.ts',
+                lang: 'ts',
+                code: `const actions = new MenuTester(page.locator('slab-menu'));
+
+await actions.clickItem('Share', 'Email');
+
+const files = new TreeTester(page.locator('slab-tree'));
+
+await files.select('Documents', 'Taxes');`,
+              },
+            },
+          ],
+          href: 'testing/',
+          more: 'Read Test with Playwright',
+        },
+      ],
+    },
+    highlights: [
+      {
+        component: 'data-grid',
+        title: 'Data Grid',
+        wide: true,
+        text: "A Table that's an APG data grid. Tab reaches it once, the arrow keys move a cell at a time, and Enter moves into a cell's controls. It sorts, selects and resizes as Table does.",
+      },
+      {
+        component: 'autocomplete',
+        title: 'Autocomplete',
+        text: 'A search input over a Listbox that stays in view, filtering its Options as the user types, such as a labels picker in a Popover.',
+      },
+      {
+        component: 'button-group',
+        title: 'Button Group',
+        text: 'A group of buttons that belong together, each still a Tab stop. With a Menu, it makes a split button.',
+      },
+      {
+        component: 'scroll-area',
+        title: 'Scroll Area',
+        text: "A region that scrolls natively, with scrollbars that are parts you style rather than the browser's.",
+      },
+      {
+        component: 'timer',
+        title: 'Timer',
+        text: 'A stopwatch or a countdown, controlled like a `<video>` with `play()`, `pause()` and `currentTime`, that keeps time from the clock.',
+      },
+      {
+        component: 'tour',
+        title: 'Tour',
+        text: 'A guided walk through a page, a step at a time, each in a non-modal dialog beside the element it points to.',
+      },
+      {
+        component: 'highlight',
+        title: 'Highlight',
+        text: "Marks each match of `query` in a native `<mark>`, ignoring case and accents as a browser's find bar does.",
+      },
+      {
+        component: 'color-area',
+        title: 'Color Area',
+        text: "Color Picker's saturation and brightness square, on its own, for a picker of your own.",
+      },
+      {
+        component: 'color-slider',
+        title: 'Color Slider',
+        text: 'Changes one channel of a color: its hue, saturation, brightness or alpha.',
+      },
+      {
+        component: 'color-wheel',
+        title: 'Color Wheel',
+        text: 'Picks a hue around a ring, and hands it to the other parts on "input".',
+      },
+      {
+        component: 'color-swatch-picker',
+        title: 'Color Swatch Picker',
+        text: 'Picks a color from `swatches`, a form control like the other color parts.',
+      },
+      {
+        component: 'format-date',
+        title: 'Format Date',
+        text: "A date or time in the reader's language, with `Intl.DateTimeFormat`, in a `<time>`.",
+      },
+      {
+        component: 'relative-time',
+        title: 'Relative Time',
+        text: 'How long ago or from now a date is, such as "3 minutes ago", kept current while it\'s on the page.',
+      },
+      {
+        component: 'format-number',
+        title: 'Format Number',
+        text: 'A currency, a percent, a unit or a compact number, with `Intl.NumberFormat`, in a `<data>`.',
+      },
+      {
+        component: 'format-bytes',
+        title: 'Format Bytes',
+        text: 'A file size or a data rate in the unit that reads best, such as "1.5 MB".',
+      },
+    ],
+  },
   {
     version: '1.3.0',
     summary:

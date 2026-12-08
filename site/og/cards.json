@@ -474,6 +474,11 @@
     "eyebrow": "What's new",
     "heading": "1.3.0"
   },
+  "releases/1.4.0": {
+    "description": "Fifteen new components, from Data Grid to Tour, virtual and lazy-loaded Tables and Trees, a bottom sheet Drawer, and Playwright testers.",
+    "eyebrow": "What's new",
+    "heading": "1.4.0"
+  },
   "showcase": {
     "description": "The same headless Slab elements under completely different designs. Each theme is one stylesheet of ::part() and :state() selectors.",
     "eyebrow": "Showcase",
