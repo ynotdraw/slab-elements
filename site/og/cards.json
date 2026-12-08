@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 70 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 72 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "70 elements"
+    "heading": "72 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",

@@ -26,6 +26,14 @@ The text stays its own text content, so it's on the page before Slab loads, and 
 
 A `<mark>` is yellow until you style it. Style the matches with `::part(mark)`.
 
+## Shadow roots
+
+Highlight marks only its own text content, and text content stops at shadow roots. Text another element renders in its shadow root, such as a [Format Number](format-number.md)'s inside a Highlight, isn't read or marked. A Highlight outside a shadow root can't reach into it either, so it can't mark text a component renders for itself. Instead:
+
+- Put the Highlight in the shadow root. A Highlight works in any root, so a component of your own can render one around its text, with the query passed down as a property.
+- Give it the text itself. Format a number or a date with `Intl` and put the string in the Highlight, rather than an element that renders the string in its shadow root.
+- Use the [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API) for text you can't change, such as a page-wide search over other libraries' components. Its ranges can be in any shadow root, but a `::highlight()` rule only styles text in the root its stylesheet is in, and screenreaders don't hear its highlights, as they can hear a `<mark>`.
+
 ## Search results
 
 Set every result's `query` to what's typed, as the search above does:
