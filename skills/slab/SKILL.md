@@ -203,6 +203,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 ### Navigation
 
 - [Breadcrumb](references/breadcrumb.md): `slab-breadcrumb`, built on `<nav> + <ol>`. The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.
+- [Button Group](references/button-group.md): `slab-button-group`, built on `[role=group]`. Buttons that belong together, named as a group. Make a split button from one with a Menu.
 - [Context Menu](references/context-menu.md): `slab-context-menu`, `slab-menu-item`, built on `[role=menu] + [popover]`. Menu's Menu Items, opened where the user right-clicks or long-presses, or from the keyboard, in place of the browser's own menu.
 - [Menu](references/menu.md): `slab-menu`, `slab-menu-item`, `slab-menu-group`, built on `[role=menu] + [popover]`. A button that opens a list of actions. It's the APG's menu button, keyboard and all.
 - [Menubar](references/menubar.md): `slab-menubar`, built on `[role=menubar]`. A row of Menus, such as File, Edit and View, with the arrow keys to move between them. It's the APG's menubar.

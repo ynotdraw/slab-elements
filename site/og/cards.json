@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 69 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 70 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "69 elements"
+    "heading": "70 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -48,6 +48,11 @@
     "description": "The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.",
     "eyebrow": "Navigation",
     "heading": "Breadcrumb"
+  },
+  "components/button-group": {
+    "description": "Buttons that belong together, named as a group. Make a split button from one with a Menu.",
+    "eyebrow": "Navigation",
+    "heading": "Button Group"
   },
   "components/calendar": {
     "description": "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.",
