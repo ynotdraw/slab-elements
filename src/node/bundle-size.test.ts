@@ -19,8 +19,7 @@ const budget = {
   // Raised to 105 KB when the format helpers left about 100 KB and popup
   // `align` and `offset` added about half a kilobyte across nine elements.
   // Raised to 110 KB when Autocomplete took it to about 107 KB.
-  // Raised to 115 KB when Color Area, Color Slider, Color Wheel and Color
-  // Swatch Picker took it to about 112 KB.
+  // Raised to 115 KB when Scroll Area took it just past 110 KB.
   total: 115_000,
 };
 

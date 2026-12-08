@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 73 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 76 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "73 elements"
+    "heading": "76 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -48,6 +48,11 @@
     "description": "The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.",
     "eyebrow": "Navigation",
     "heading": "Breadcrumb"
+  },
+  "components/button-group": {
+    "description": "Buttons that belong together, named as a group. Make a split button from one with a Menu.",
+    "eyebrow": "Navigation",
+    "heading": "Button Group"
   },
   "components/calendar": {
     "description": "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.",
@@ -294,6 +299,11 @@
     "eyebrow": "Data",
     "heading": "Relative Time"
   },
+  "components/scroll-area": {
+    "description": "A scrolling region with scrollbars you style, over the native scrolling the wheel, touch, the keyboard and screenreaders already know.",
+    "eyebrow": "Disclosure",
+    "heading": "Scroll Area"
+  },
   "components/search-field": {
     "description": "A search input with a button that clears it, and Escape that does the same.",
     "eyebrow": "Form",
@@ -358,6 +368,11 @@
     "description": "A time field built on the native time input. The browser shows a 12- or 24-hour clock for the locale.",
     "eyebrow": "Form",
     "heading": "Time Field"
+  },
+  "components/timer": {
+    "description": "A stopwatch, or a countdown from a duration, that you play and pause the way you would a video.",
+    "eyebrow": "Data",
+    "heading": "Timer"
   },
   "components/toast": {
     "description": "A polite heads-up that something just happened. It lives on the page up front, so screen readers actually hear it.",
