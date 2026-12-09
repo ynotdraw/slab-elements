@@ -232,6 +232,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 
 ### Form
 
+- [Angle Slider](references/angle-slider.md): `slab-angle-slider`, built on `<input type=range>`. A dial to pick an angle from, such as a rotation or the direction of a gradient.
 - [Checkbox](references/checkbox.md): `slab-checkbox`, built on `<input type=checkbox>`. A checkbox built on the native one, with an indeterminate state and real form validation.
 - [Checkbox Group](references/checkbox-group.md): `slab-checkbox-group`, built on `[role=group]`. A set of Checkboxes with one label, one value, and one validity between them.
 - [Color Area](references/color-area.md): `slab-color-area`, built on `<input type=range>`. A two-dimensional area for a color's saturation and brightness, one of the parts of a color picker of your own.
