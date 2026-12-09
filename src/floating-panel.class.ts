@@ -492,7 +492,15 @@ export default class FloatingPanel extends Dialog {
   // on something in the label, such as a button, and the resize handle
   // resizes it.
   #kindOf(event: PointerEvent): Drag['kind'] | undefined {
-    for (const target of event.composedPath()) {
+    // Only what's in the `<dialog>`, whose listener this is, so a press on
+    // what's slotted, outside the label, moves nothing.
+    const { currentTarget } = event;
+    const path = event.composedPath();
+    const end = path.findIndex((target) => target === currentTarget);
+    const inside = path.slice(0, end);
+
+    for (const target of inside) {
+      // An icon slotted into a handle is an SVG element.
       if (!(target instanceof HTMLElement)) {
         continue;
       }
@@ -512,11 +520,9 @@ export default class FloatingPanel extends Dialog {
       if (target.part.contains('label')) {
         return 'move';
       }
-
-      if (target === this.#dialog) {
-        return;
-      }
     }
+
+    return;
   }
 
   // Its top left corner to here, but no further than keeps it inside the

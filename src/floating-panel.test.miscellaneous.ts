@@ -250,3 +250,57 @@ test(
     await page.mouse.up();
   },
 );
+
+test(
+  'finishes a move when it loses the pointer',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-floating-panel label="Label" open x="100" y="100">
+          Content
+        </slab-floating-panel>`,
+    );
+
+    const host = page.locator('slab-floating-panel');
+    const box = await page.locator('[part~="label"]').boundingBox();
+
+    if (!box) {
+      throw new Error('No label.');
+    }
+
+    await page.mouse.move(box.x + 10, box.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 30, box.y + 5);
+
+    await expect(host).toHaveJSProperty('x', 120);
+
+    // As when the browser takes the pointer away, such as for a touch that
+    // turns into a scroll.
+    // The capture is lost as the pointer next moves, as it is natively.
+    await expect(host).toDispatchEvents(async () => {
+      await page.getByTestId('dialog').evaluate((dialog) => {
+        for (const id of [0, 1]) {
+          if (dialog.hasPointerCapture(id)) {
+            dialog.releasePointerCapture(id);
+          }
+        }
+      });
+
+      await page.mouse.move(box.x + 40, box.y + 5);
+    }, [
+      {
+        type: 'positionchange',
+        bubbles: true,
+        cancelable: false,
+        composed: true,
+      },
+    ]);
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(moving)')),
+    ).toBe(false);
+
+    await page.mouse.up();
+  },
+);

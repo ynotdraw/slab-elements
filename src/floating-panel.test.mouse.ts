@@ -341,3 +341,33 @@ test(
     await expect(host).toHaveJSProperty('x', 0);
   },
 );
+
+test(
+  'moves when an icon in its move handle is dragged',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-floating-panel label="Label" open x="100" y="100">
+          <svg
+            aria-hidden="true"
+            data-test="icon"
+            height="16"
+            slot="move-icon"
+            viewBox="0 0 16 16"
+            width="16"
+          >
+            <rect height="16" width="16" />
+          </svg>
+          Content
+        </slab-floating-panel>`,
+    );
+
+    const host = page.locator('slab-floating-panel');
+
+    await drag(page, page.getByTestId('icon'), 20, 10);
+
+    await expect(host).toHaveJSProperty('x', 120);
+    await expect(host).toHaveJSProperty('y', 110);
+  },
+);
