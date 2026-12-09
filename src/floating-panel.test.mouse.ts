@@ -1,7 +1,9 @@
 import { html } from 'lit';
 import { type Page, expect, test } from './playwright/test.js';
 
-// Presses the middle of `locator` and drags it by `x` and `y`, in steps.
+// Presses the middle of `locator` and drags it by `x` and `y`, in steps, but
+// no further than the viewport's edges. Firefox doesn't dispatch a mouse's
+// moves outside the viewport.
 async function drag(
   page: Page,
   locator: ReturnType<Page['locator']>,
@@ -9,8 +11,9 @@ async function drag(
   y: number,
 ) {
   const box = await locator.boundingBox();
+  const viewport = page.viewportSize();
 
-  if (!box) {
+  if (!box || !viewport) {
     throw new Error('Nothing to drag.');
   }
 
@@ -18,7 +21,13 @@ async function drag(
 
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(start.x + x, start.y + y, { steps: 4 });
+
+  await page.mouse.move(
+    Math.min(Math.max(start.x + x, 1), viewport.width - 1),
+    Math.min(Math.max(start.y + y, 1), viewport.height - 1),
+    { steps: 4 },
+  );
+
   await page.mouse.up();
 }
 
@@ -236,6 +245,11 @@ test(
               border: 0;
               min-block-size: 80px;
               padding: 0;
+            }
+
+            slab-floating-panel::part(resize-handle) {
+              inset: auto 0 0 auto;
+              position: absolute;
             }
           </style>
 
