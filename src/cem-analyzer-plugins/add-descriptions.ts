@@ -371,6 +371,18 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       files: "The files chosen or dropped, as a native file input's `files`.",
     },
   },
+  'slab-floating-panel': {
+    cssStates: {
+      moving: "While a pointer moves it, until it's let go of.",
+      resizing: "While a pointer resizes it, until it's let go of.",
+    },
+    events: {
+      positionchange:
+        "When the user finishes moving it: when a pointer that moved it is let go of, and on each arrow key on the move handle. Setting `x` or `y` doesn't dispatch it.",
+      sizechange:
+        "When the user finishes resizing it: when a pointer that resized it is let go of, and on each arrow key on the resize handle. Setting `width` or `height` doesn't dispatch it.",
+    },
+  },
   'slab-form': {
     members: {
       action: "Where it submits to, as a native form's `action`.",
