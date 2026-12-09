@@ -1,5 +1,109 @@
 # slab-elements
 
+## 1.4.0
+
+### Minor Changes
+
+- [#272](https://github.com/ynotdraw/slab-elements/pull/272) [`1b43614`](https://github.com/ynotdraw/slab-elements/commit/1b4361450ff19c727aadff5926e4ef235346e0d7) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Autocomplete, `<slab-autocomplete>`: a search input over a Listbox that stays in view, filtering its Options as the user types, for a labels picker in a Popover or a list of filters in a panel. It's Listbox with an input, so it selects one Option or, with `multiple`, any number, submits with its form, and takes `required`, Option Groups, `virtual` and "loadmore" as Listbox does. What's typed only filters, and never becomes the value.
+
+  Focus stays in the input, a combobox whose listbox is always shown. The Up and Down arrows move the active Option and Enter selects it, while Space, Home, End and the rest stay the input's. Escape empties the input. Replace `filter` to match on more than an Option's text, or listen for "search" and read `query` to fetch Options as the user types. What's slotted into `empty` shows when nothing matches.
+
+- [#277](https://github.com/ynotdraw/slab-elements/pull/277) [`9271d99`](https://github.com/ynotdraw/slab-elements/commit/9271d997c302dce30a37233f624990f30f20a18a) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Button Group, `<slab-button-group>`: a `[role=group]` around buttons that belong together, named by `label`. Tab still reaches each button, unlike a Toolbar, and `orientation` is there for your styles. Put a `<button>` and a Menu in one to make a split button: the docs show how, with the arrow named by `aria-label` and the Menu lined up with `align="end"`.
+
+- [#266](https://github.com/ynotdraw/slab-elements/pull/266) [`fcb1846`](https://github.com/ynotdraw/slab-elements/commit/fcb184617834c267fdd01e6a6eba443f710429e8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Calendar's weeks now start on its language's first day of the week when `week-start` isn't set, such as Monday in "en-GB" and "de" and Saturday in "fa", as `Intl.Locale`'s week info says. They started on Sunday in every language before. Set `week-start="0"` to keep Sunday. Browsers that can't tell a language's first day still start on Sunday. `weekStart` is now `undefined` until it's set.
+
+  Calendar has a `calendar` attribute for other calendar systems, such as "hebrew", "islamic-umalqura", "persian", "ethiopic" or "japanese", by the names `Intl` gives them. Without it, a Calendar uses its language's calendar system, so a "fa" Calendar now shows Persian months rather than Gregorian months under a Persian heading. The grid shows that calendar's months, with as many days as each has, and Page Up and Page Down move a month or a year of it. `value`, `min`, `max` and the days given to `isDateUnavailable` stay Gregorian "yyyy-mm-dd" dates, as a native date input's do.
+
+  Date Picker, Date Range Picker and Date Time Picker pass `calendar` and `week-start` to their Calendar.
+
+- [#282](https://github.com/ynotdraw/slab-elements/pull/282) [`0bd1c40`](https://github.com/ynotdraw/slab-elements/commit/0bd1c4041619349e15528f37a32f3a5cd99f54ad) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Color Area, Color Slider, Color Wheel and Color Swatch Picker, the parts of a color picker of your own. Color Area is Color Picker's saturation and brightness square, Color Slider changes one channel, its `hue`, `saturation`, `brightness` or `alpha`, Color Wheel picks a hue around a ring, and Color Swatch Picker picks from `swatches`. Each is a form control whose `value` is the whole color as a hex code, so hand it from one part to the next on "input". Each part with a hue also has a `hue` property, which a gray keeps though its `value` can't say it, so set it along with `value`.
+
+- [#259](https://github.com/ynotdraw/slab-elements/pull/259) [`c28da94`](https://github.com/ynotdraw/slab-elements/commit/c28da94f3287fa4ba9f074d2bdc5fc09fbbcb5c7) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Data Grid, `<slab-data-grid>`: a Table that's an APG data grid, moved through a cell at a time with the arrow keys, whose cells can hold controls such as buttons, check boxes and text fields. It's built from Table's own Head, Body, Foot, Row, Column Header and Cell, and sorts and selects rows as Table does.
+
+  Tab reaches it once and leaves it again. The arrow keys, Home, End, Page Up and Page Down move between cells. A cell whose only control doesn't edit text focuses that control. Any other cell with controls takes focus itself, Enter or F2 moves into its controls, and Escape or F2 moves back out. Shift with Space selects a row, and Control or Command with A selects every row when it's `multiple`.
+
+- [#262](https://github.com/ynotdraw/slab-elements/pull/262) [`0f86131`](https://github.com/ynotdraw/slab-elements/commit/0f86131a75d8b1cc7ed282b1f69b6c394796b119) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Drawer can be swiped closed and rest at snap points, so it works as a bottom sheet. Set `swipe-direction` to the way it slides away, such as "down" for one on the bottom edge. A swipe let go of far enough, or flicked, asks it to close, as Escape does, so "cancel" can still keep it open, and `closedby="none"` stops it. Add `snap-points`, such as "10rem 0.5 1", for it to rest partway open, and `snap-point` for the one it opens at. `snapPoint` is the one it's at, and "snappointchange" says when a swipe moves it. It's `:state(swiping)` while it's swiped. Nothing changes for a Drawer without `swipe-direction`.
+
+- [#268](https://github.com/ynotdraw/slab-elements/pull/268) [`fd4fcaa`](https://github.com/ynotdraw/slab-elements/commit/fd4fcaac35b871f75071c06859e58ff177877b0f) Thanks [@ynotdraw](https://github.com/ynotdraw)! - New components for formatting values in the reader's language with `Intl`, each in the native element for machine-readable values:
+
+  - Format Date (`slab-format-date`) writes a date or time with `Intl.DateTimeFormat`, in a `<time>`. Set `datetime`, or the `dateTime` property to a `Date`, and `format-options`, such as `{"dateStyle":"long"}`. A date with no time, such as "2026-12-14", is that day where the reader is.
+  - Relative Time (`slab-relative-time`) says how long ago or from now a date is, such as "3 minutes ago" or "in 2 days", with `Intl.RelativeTimeFormat`, in a `<time>`. It keeps itself current while it's on the page, rendering again only when its text would change.
+  - Format Number (`slab-format-number`) writes a number with `Intl.NumberFormat`, such as currency, a percent, a unit or compact, in a `<data>`.
+  - Format Bytes (`slab-format-bytes`) writes a file size or data rate in the unit that reads best, such as "1.5 MB" or "320 kb", in a `<data>`. Set `unit` to "bit" for bits and `unit-display` to "long" for "megabytes".
+
+  Each formats in the language of the nearest `lang`, takes `Intl` options as JSON in `format-options` or as an object in `formatOptions`, and has a styled version.
+
+- [#278](https://github.com/ynotdraw/slab-elements/pull/278) [`1bd4eb3`](https://github.com/ynotdraw/slab-elements/commit/1bd4eb30781a4c780608cf878af3fd2c7cc4644e) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Highlight, `<slab-highlight>`: text with each match of `query` in a native `<mark>`, such as what's typed into a search in each of its results. It matches the way a browser's find bar does, ignoring case and accents in the language of the nearest `lang` and marking every match, and `match-case`, `match-diacritics` and `whole-words` make it stricter. `matchCount` says how many there are.
+
+  The text is the element's own text content, so it's there before Slab loads and still names the Option, link or cell it's in. Style the matches with `::part(mark)`.
+
+- [#288](https://github.com/ynotdraw/slab-elements/pull/288) [`4147506`](https://github.com/ynotdraw/slab-elements/commit/414750607e5fe13d330af0c640378d9a9f690314) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Buttons that show Slab's own text now take an icon in its place, as Tour's close button does with `close-icon`. Slot an SVG into the button's slot and it replaces the text, while the button stays named by its `*-label` through `aria-label`, so leave the icon without a name of its own. Without an icon, the buttons show their text as before.
+
+  - Alert: `dismiss-icon`
+  - Carousel: `previous-icon`, `next-icon`, and `start-icon` and `stop-icon` for the rotation button, which shows the one for its current state. Children with a `slot` are no longer counted as slides.
+  - Calendar: `previous-icon` and `next-icon`
+  - Date Picker, Date Range Picker and Date Time Picker: `button-icon`, plus `previous-icon` and `next-icon`, which they pass to their Calendar
+  - Pagination: `previous-icon` and `next-icon`
+  - Password Field: `toggle-icon`. Switch icons with `:state(revealed)`.
+  - Search Field: `clear-icon`
+  - Tour: `back-icon`, `next-icon` and `done-icon`, besides `close-icon`
+
+- [#263](https://github.com/ynotdraw/slab-elements/pull/263) [`72d0765`](https://github.com/ynotdraw/slab-elements/commit/72d07655659798ed76bc0e4d05b8f53e9f750bda) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Listbox, Combobox, Table and Data Grid can load their items as they're scrolled to. Each dispatches "loadmore" as the end of its items nears the user's view. Set `busy` while you fetch and add more, then unset it. While it's busy, it's `aria-busy`, matches `:state(busy)`, shows what's in its new `loading` slot after its items, and doesn't ask again. When there's nothing more, add nothing and leave `busy` unset.
+
+  A busy Combobox also stays open when no Option matches what's typed, so its `loading` slot shows, and waits until it isn't busy to tell screenreaders how many results there are.
+
+  Combobox can also search for Options as the user types, such as on a server. It dispatches "search" each time what's typed changes, and its new `query` property is what's typed. Set `filter` to `() => true` so it shows the Options you load rather than filtering them again.
+
+- [#270](https://github.com/ynotdraw/slab-elements/pull/270) [`0befc53`](https://github.com/ynotdraw/slab-elements/commit/0befc53b81e6f47a341bb3ecd121a8194d4f4177) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Slab ships testers for Playwright, at `slab-elements/testing/playwright.js`, that drive the elements that take several steps the way a user would: pick an Option from a Select, Combobox or Listbox, click a Menu Item through submenus, pick a day or a range from a Calendar or a date picker, and expand and select Tree Items. Each clicks by default, and uses only the keyboard with `{ interaction: 'keyboard' }`.
+
+  ```ts
+  import { SelectTester } from 'slab-elements/testing/playwright.js';
+
+  const fruit = new SelectTester(page.locator('slab-select'));
+
+  await fruit.selectOption('Banana');
+  ```
+
+  Nothing in Slab imports them, so they never reach an app's bundle, and `@playwright/test` is an optional peer dependency, so installing Slab doesn't install Playwright. See [Test with Playwright](https://slab-elements.dev/testing/).
+
+- [#271](https://github.com/ynotdraw/slab-elements/pull/271) [`9d1729b`](https://github.com/ynotdraw/slab-elements/commit/9d1729b93eaccd44fa5354751562be5a2636fa95) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Popover, Menu, Select, Combobox, Tooltip, Hover Card, Date Picker, Date Range Picker and Date Time Picker have `align` and `offset`. `align` lines the popup up with its anchor's start edge, center or end edge, and `offset` moves it that many pixels farther from its anchor, on top of any margin on its part. Both follow the popup when it flips. The date pickers also have `placement`, to open their calendar above the field.
+
+  Nothing changes unless you set them, with one fix: in a right-to-left page, Combobox's listbox and the date pickers' calendars now line up with the right edge of the field, where its text starts, rather than the left. Combobox and the date pickers now also flip to the other edge when they'd run off the side of the screen.
+
+  Placement is now set as inline styles on the popup's part, not by selectors in the component's styles. A `position-area` you set on the part through `::part()` still wins.
+
+- [#261](https://github.com/ynotdraw/slab-elements/pull/261) [`a526b6d`](https://github.com/ynotdraw/slab-elements/commit/a526b6dc8577e84d4a545736531947d9962c2e67) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds column resizing to Table and Data Grid. A `resizable` Column Header ends with a resizer that's dragged, or moved with the arrow keys, Home and End, to set its column's new `width` in pixels, between its new `min-width` (50 by default) and `max-width`. The resizer is a visually hidden range input, so screenreaders read it as a slider named "Resize" and the column's name, with the width as its value. In a Data Grid, Enter on the Column Header moves into the resizer and Escape moves back out. Column Headers dispatch "resize" as the width changes and "resizeend" when the user lets go, which is when to save it. `width` also works on Column Headers that aren't resizable, to set a column's width. Word the resizer with `resizeLabel` and `widthLabel`, or `tableResizeColumn` and `tableColumnWidth` in `registerStrings()`.
+
+- [#280](https://github.com/ynotdraw/slab-elements/pull/280) [`dcd3fcd`](https://github.com/ynotdraw/slab-elements/commit/dcd3fcdcf5bd40681232b947b9f43f131ebc4778) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Scroll Area, `<slab-scroll-area>`: a scrolling region whose scrollbars are parts you style, rather than the browser's. What's slotted scrolls natively, so the wheel, touch, the keyboard, find in page, `scrollIntoView()`, scroll snapping and screenreaders work as on any scrolling element. Only the browser's own scrollbars are hidden, and a scrollbar for each direction that overflows is laid over the edge instead, with a thumb that's dragged and a track that's pressed to jump.
+
+  The viewport is a region named by `label`, and it's in the tab sequence while it overflows. `scrollTop`, `scrollLeft`, `scrollWidth`, `scrollHeight`, `scrollTo()` and `scrollBy()` are the viewport's, and it dispatches "scroll" and "scrollend". Show the scrollbars only while they're wanted with `:hover` and `:state(scrolling)`, and style the edges with `:state(overflow-y-start)`, `:state(overflow-y-end)` and their `x` versions.
+
+- [#279](https://github.com/ynotdraw/slab-elements/pull/279) [`69332b7`](https://github.com/ynotdraw/slab-elements/commit/69332b714c000472b6bfa5e59582afdab1f3a115) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Timer, `<slab-timer>`: a stopwatch, or a countdown with `countdown` and a `duration` in seconds. It's controlled the way a native `<video>` is, there being no native timer: `play()`, `pause()`, `currentTime` (set it to 0 to start again), `paused`, `ended` and `autoplay`, and it dispatches "play", "pause", "timeupdate" and "ended". It matches `:state(playing)`, `:state(paused)` and `:state(ended)`.
+
+  It keeps time from the clock, so a background tab's slowed timers don't make it drift, and renders only when the time it shows changes. It renders a `<time role=timer>`, formatted with `Intl.DurationFormat` in the nearest `lang`, such as "01:05". Pass `format-options` for another style, such as `{"style":"long"}`, or `{"fractionalDigits":2}` for hundredths.
+
+- [#281](https://github.com/ynotdraw/slab-elements/pull/281) [`8b467c4`](https://github.com/ynotdraw/slab-elements/commit/8b467c4ad15caf1e0fc6ea2ff54d7b51e342e205) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Tour, `<slab-tour>` and `<slab-tour-step>`: a guided walk through a page, one step at a time. Each step is shown in a non-modal dialog beside the element its `anchor` names by `id`, placed with `placement`, `align` and `offset` as a Popover is, or in the middle of the viewport when it has none. The dialog has Back, Next and close buttons and shows how far through the tour it is. Slot an icon into `close-icon` to show it in the close button in place of its text.
+
+  Open it with `show()` or `open`, and listen for "toggle" and "change". Done on the last step sets `returnValue` to "done", so an app can remember that someone finished the tour. `::part(highlight)` is laid over the current step's anchor, for outlining it or dimming the rest of the page. Nothing on the page is blocked while it's open, and focus moves to each step and back when it closes.
+
+- [#269](https://github.com/ynotdraw/slab-elements/pull/269) [`d6c8b8c`](https://github.com/ynotdraw/slab-elements/commit/d6c8b8c5c5a357de5c17d5f50455c430df8e1651) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Tree can now be reordered, and load children when a Tree Item is expanded.
+
+  - Set `reorderable` on a Tree and the user can move Tree Items, by dragging one by its label before, after or inside another, or by holding Control or Command and Shift and pressing an arrow key. The Tree Item is moved in the DOM and dispatches "move". Screenreaders hear where it lands, from `movedLabel`, and the tree is described with the keys, from `instructions-label`. Style the drag with `:state(grabbed)`, `:state(drop-before)`, `:state(drop-after)` and `:state(drop-inside)`.
+  - Set `expandable` on a Tree Item to show it as having children before it has any. Each Tree Item now dispatches "toggle", a `ToggleEvent`, as it expands or collapses, so its children can be loaded then. Set `busy` while they load, and the `loading` slot shows where they go.
+  - A Tree Item's name no longer includes what's in its other slots.
+
+- [#264](https://github.com/ynotdraw/slab-elements/pull/264) [`6c9b5c5`](https://github.com/ynotdraw/slab-elements/commit/6c9b5c536c3c564bb4c86465bb7f982147dfb5c7) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds `virtual` to Table, Data Grid and Tree, as Listbox and Combobox have, for thousands of rows. Only the rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. Rows are taken to be the same height as each other.
+
+  A `virtual` Table or Data Grid scrolls, so give it a block size. What scrolls is the new `::part(scroller)`, which fills it, and its Head, Body and Foot are laid out as a table inside that, in the new `::part(table)`, which is where a width such as `inline-size: 100%` goes. It gets `aria-rowcount` and each row `aria-rowindex`, so screenreaders still count every row. A row with focus in it, or a Data Grid's row with the Tab stop, stays in the accessibility tree when it's scrolled away from, and Data Grid's keys move to rows that aren't rendered.
+
+  A `virtual` Tree scrolls in `::part(tree)`, so give that a block size. Each rendered Tree Item gets `aria-posinset` and `aria-setsize`, counted among its siblings.
+
+  Also, a Tree with thousands of Tree Items mounts many times faster, and a Tree Item's text, and so its name, no longer includes the text of comments in it, such as the markers a framework's template leaves.
+
+### Patch Changes
+
+- [#284](https://github.com/ynotdraw/slab-elements/pull/284) [`5573520`](https://github.com/ynotdraw/slab-elements/commit/557352046bfd5dedf25673aa7c10648c35dc546b) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Dialog, Alert Dialog, Drawer and Command Palette: `close()` now sets `open` to `false` right away, rather than when "close" fires a task later. So `show()` or `showModal()` called right after `close()` opens it again, as it does with a native `<dialog>`, instead of doing nothing. As natively, "toggle" now comes before "close" when `close()` closes it.
+
 ## 1.3.1
 
 ### Patch Changes
