@@ -21,6 +21,14 @@ export default class TableBody extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
 
+    // Its rows aren't laid out until a `virtual` Table says whether it's
+    // virtual, in case the Table's definition loads after theirs. See
+    // `Table.willUpdate()`. A Body is always its Table's child, so the
+    // attribute can be read before the Table's defined.
+    if (this.matches('[virtual] > *')) {
+      this.#internals.states.add('private-held');
+    }
+
     // ARIA goes on attributes rather than on ElementInternals. Screenreaders
     // read both. But Playwright's role queries and ARIA snapshots, and Axe,
     // only read attributes, which would leave the ARIA untested.
@@ -48,6 +56,10 @@ export default class TableBody extends LitElement {
   privateSetVirtual(isBefore: boolean, isAfter: boolean) {
     const [before, after] = this.#spacers;
 
+    // A state rather than an update, so the Table can measure the rows it's
+    // about to lay out right away.
+    this.#internals.states.delete('private-held');
+
     before.style.display = isBefore ? 'table-row' : 'none';
     after.style.display = isAfter ? 'table-row' : 'none';
   }
@@ -71,6 +83,8 @@ export default class TableBody extends LitElement {
   ): CSSResultOrNative[] {
     return super.finalizeStyles([styles, subclassStyles ?? []]);
   }
+
+  #internals = this.attachInternals();
 
   #spacers: [HTMLDivElement, HTMLDivElement] = [
     TableBody.#createSpacer('before'),

@@ -43,5 +43,14 @@ export default [
         display: table;
       }
     }
+
+    /*
+      Functional, not visual. A "virtual" Table lays out none of its Head,
+      Body and Foot until they and their rows are defined, since giving
+      thousands of laid-out rows their shadow roots takes seconds.
+    */
+    :host(:state(private-pending)) ::slotted(:not([slot])) {
+      display: none !important;
+    }
   `,
 ];
