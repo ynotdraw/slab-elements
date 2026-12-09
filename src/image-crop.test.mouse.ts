@@ -106,6 +106,14 @@ test(
     await render(
       ({ src }) =>
         html`<style>
+            /*
+              Room around it, so a drag past its edge stays in the viewport.
+              Firefox doesn't deliver a release outside the viewport here.
+            */
+            slab-image-crop {
+              margin: 60px;
+            }
+
             slab-image-crop::part(handle) {
               block-size: 10px;
               inline-size: 10px;
