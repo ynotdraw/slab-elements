@@ -20,7 +20,9 @@ const budget = {
   // `align` and `offset` added about half a kilobyte across nine elements.
   // Raised to 110 KB when Autocomplete took it to about 107 KB.
   // Raised to 115 KB when Scroll Area took it just past 110 KB.
-  total: 115_000,
+  // Raised to 120 KB when a virtual Table waiting for its rows' definitions
+  // took it just past 115 KB.
+  total: 120_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);
