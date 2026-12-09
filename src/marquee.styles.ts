@@ -22,9 +22,11 @@ export default css`
 
   /*
     As long as what's slotted and its copies, end to end, so it never wraps
-    or shrinks them to fit.
+    or shrinks them to fit. Its content box is what one copy is measured
+    from, so it stays one however a page's styles size boxes.
   */
   [part~='track'] {
+    box-sizing: content-box !important;
     display: flex;
     inline-size: max-content;
   }

@@ -181,6 +181,41 @@ test(
 );
 
 test(
+  'moves one copy and the gap after it, however the track is padded',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-marquee::part(track) {
+              box-sizing: border-box;
+              gap: 20px;
+              padding-inline: 7px;
+            }
+          </style>
+          <slab-marquee style="inline-size: 400px">
+            <span style="display: block; inline-size: 100px">One</span>
+          </slab-marquee>`,
+    );
+
+    const host = page.locator('slab-marquee');
+
+    // 120 pixels at 50 a second.
+    await expect
+      .poll(() =>
+        host.evaluate(
+          (element) =>
+            element.shadowRoot
+              ?.querySelector('[part~="track"]')
+              ?.getAnimations()[0]
+              ?.effect?.getTiming().duration,
+        ),
+      )
+      .toBe(2400);
+  },
+);
+
+test(
   'copies what is slotted as many times as fill it',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

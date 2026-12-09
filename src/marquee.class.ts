@@ -430,10 +430,8 @@ export default class Marquee extends LitElement {
       return;
     }
 
-    const [first] = this.#originals;
-
     // `#copy()` has made no copies of nothing.
-    if (!first) {
+    if (this.#originals.length === 0) {
       this.#animation?.cancel();
       this.#animation = undefined;
       this.#setStates();
@@ -448,32 +446,38 @@ export default class Marquee extends LitElement {
       return;
     }
 
-    const start = (node: Node) => {
-      const range = document.createRange();
-      range.selectNode(node);
-      const rect = range.getBoundingClientRect();
+    // The track is what's slotted and its copies, end to end and spaced
+    // alike, so one copy's length, with the gap after it, is the track's
+    // length, and one more gap, shared between them. From its layout rather
+    // than where it's drawn, which is moved, and in Safari off by a fraction
+    // of a pixel once it is.
+    const style = getComputedStyle(track);
 
-      return this.#isVertical ? rect.top : rect.left;
-    };
+    // To the 64th of a pixel that layout works in, so a duration isn't off by
+    // a rounding error.
+    const length =
+      Math.round(
+        ((Number.parseFloat(this.#isVertical ? style.height : style.width) +
+          (Number.parseFloat(
+            this.#isVertical ? style.rowGap : style.columnGap,
+          ) || 0)) /
+          (this.#copiesElement.childElementCount + 1)) *
+          64,
+      ) / 64;
 
-    // Each copy has a clone of each original, in order, so the first copy's
-    // first node is the first original's clone.
-    const copied = this.#copiesElement.firstElementChild?.firstChild as Node;
-
-    // Physical, and negative in a right-to-left marquee, whose copies are to
-    // the left of what's slotted. To the 64th of a pixel that layout works
-    // in, so the duration isn't off by a rounding error.
-    const distance = Math.round((start(copied) - start(first)) * 64) / 64;
-
-    const length = Math.abs(distance);
-
-    if (length === 0) {
+    // Not when what's slotted takes no room, or isn't laid out at all.
+    if (!(length > 0)) {
       this.#animation?.cancel();
       this.#animation = undefined;
       this.#setStates();
 
       return;
     }
+
+    // Toward the inline start, which is to the right in a right-to-left
+    // marquee.
+    const distance =
+      !this.#isVertical && style.direction === 'rtl' ? -length : length;
 
     const viewportLength = this.#isVertical
       ? viewport.clientHeight
