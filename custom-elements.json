@@ -18964,6 +18964,413 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/image-crop.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "ImageCrop",
+          "cssParts": [
+            {
+              "name": "container",
+              "description": "Around the image and the area on it"
+            },
+            {
+              "name": "image",
+              "description": "The image"
+            },
+            {
+              "name": "selection",
+              "description": "The area that's cropped to, which is dragged to move it"
+            },
+            {
+              "name": "focus-visible",
+              "description": "The selection or handle whose input has visible focus"
+            },
+            {
+              "name": "handle",
+              "description": "Each edge's and corner's handle, which is dragged to resize the area"
+            },
+            {
+              "name": "top",
+              "description": "The top edge's handle"
+            },
+            {
+              "name": "right",
+              "description": "The right edge's handle"
+            },
+            {
+              "name": "bottom",
+              "description": "The bottom edge's handle"
+            },
+            {
+              "name": "left",
+              "description": "The left edge's handle"
+            },
+            {
+              "name": "top-left",
+              "description": "The top left corner's handle"
+            },
+            {
+              "name": "top-right",
+              "description": "The top right corner's handle"
+            },
+            {
+              "name": "bottom-right",
+              "description": "The bottom right corner's handle"
+            },
+            {
+              "name": "bottom-left",
+              "description": "The bottom left corner's handle"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "alt",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "alt",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "aspectRatio",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Keeps the area to a width over a height, such as \"1\" or \"16 / 9\", as CSS's\n`aspect-ratio` does. The property is that ratio as a number, or\n`undefined` when the area takes any shape.",
+              "attribute": "aspect-ratio"
+            },
+            {
+              "kind": "field",
+              "name": "bottomLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the bottom edge's input. \"Bottom edge\" in English when unset.",
+              "attribute": "bottom-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "cropLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the area's input. \"Crop area\" in English when unset.",
+              "attribute": "crop-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "crossorigin",
+              "type": {
+                "text": "'anonymous' | 'use-credentials' | undefined"
+              },
+              "description": "Fetches the image with CORS, as a native `<img>`'s `crossorigin` does, so\n`toCanvas()` can draw one from another origin without tainting the canvas.",
+              "attribute": "crossorigin",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "leftLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the left edge's input. \"Left edge\" in English when unset.",
+              "attribute": "left-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "rightLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the right edge's input. \"Right edge\" in English when unset.",
+              "attribute": "right-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "src",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The image's URL, as a native `<img>`'s `src`.",
+              "attribute": "src",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "topLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the top edge's input. \"Top edge\" in English when unset.",
+              "attribute": "top-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "crop",
+              "type": {
+                "text": "DOMRectReadOnly"
+              },
+              "description": "The area, in the image's own pixels. Set it to a `DOMRectInit` to move it\nfrom code; it's kept inside the image and to `aspect-ratio`.",
+              "default": "new DOMRectReadOnly()"
+            },
+            {
+              "kind": "field",
+              "name": "naturalHeight",
+              "type": {
+                "text": "number"
+              },
+              "description": "The image's own height in pixels, as a native `<img>`'s, or 0 until it\nloads.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "naturalWidth",
+              "type": {
+                "text": "number"
+              },
+              "description": "The image's own width in pixels, as a native `<img>`'s, or 0 until it\nloads.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "toCanvas",
+              "return": {
+                "type": {
+                  "text": "HTMLCanvasElement"
+                }
+              },
+              "description": "Draws what's in the area onto a new `<canvas>` the area's size, in the\nimage's own pixels. Call the canvas's `toBlob()` or `toDataURL()` for a\nfile to upload or show. Throws an \"InvalidStateError\" `DOMException`\nuntil the image loads."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user moves or resizes the area. Setting `crop` doesn't dispatch it."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user has moved or resized the area: each step with the keyboard, and at the end of a drag. Setting `crop` doesn't dispatch it."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the image fails to load, as a native `<img>`'s \"error\". Like the native event, it doesn't bubble."
+            },
+            {
+              "name": "load",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the image has loaded and the area is on it, as a native `<img>`'s \"load\". Like the native event, it doesn't bubble."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "alt",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "alt"
+            },
+            {
+              "name": "aspect-ratio",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Keeps the area to a width over a height, such as \"1\" or \"16 / 9\", as CSS's\n`aspect-ratio` does. The property is that ratio as a number, or\n`undefined` when the area takes any shape.",
+              "fieldName": "aspectRatio"
+            },
+            {
+              "name": "bottom-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the bottom edge's input. \"Bottom edge\" in English when unset.",
+              "fieldName": "bottomLabel"
+            },
+            {
+              "name": "crop-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the area's input. \"Crop area\" in English when unset.",
+              "fieldName": "cropLabel"
+            },
+            {
+              "name": "crossorigin",
+              "type": {
+                "text": "'anonymous' | 'use-credentials' | undefined"
+              },
+              "description": "Fetches the image with CORS, as a native `<img>`'s `crossorigin` does, so\n`toCanvas()` can draw one from another origin without tainting the canvas.",
+              "fieldName": "crossorigin"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "left-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the left edge's input. \"Left edge\" in English when unset.",
+              "fieldName": "leftLabel"
+            },
+            {
+              "name": "right-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the right edge's input. \"Right edge\" in English when unset.",
+              "fieldName": "rightLabel"
+            },
+            {
+              "name": "src",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The image's URL, as a native `<img>`'s `src`.",
+              "fieldName": "src"
+            },
+            {
+              "name": "top-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the top edge's input. \"Top edge\" in English when unset.",
+              "fieldName": "topLabel"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While the user drags the area or one of its handles.",
+              "name": "dragging"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-image-crop",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ImageCrop",
+            "module": "src/image-crop.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/image-crop.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/image-crop.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/image-crop.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-image-crop",
+          "declaration": {
+            "module": "src/image-crop.class.ts",
+            "name": "ImageCrop"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/image-crop.class.ts",
+            "name": "ImageCrop"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/listbox.class.ts",
       "declarations": [
         {
