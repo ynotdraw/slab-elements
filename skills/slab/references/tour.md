@@ -244,12 +244,14 @@ slab-tour:state(anchored)::part(popover) {
 }
 ```
 
-## Close button
+## Icons in the buttons
 
-The close button reads "Close tour", or what `close-label` says. Slot an icon into `close-icon` to show it instead of the text. The button is still named by `close-label`, so leave the icon without a name of its own:
+The buttons read "Back", "Next", "Done" on the last step, and "Close tour", or what `back-label`, `next-label`, `done-label` and `close-label` say. Slot icons into `back-icon`, `next-icon`, `done-icon` and `close-icon` to show them instead of the text. Each button is still named by its label, so leave the icons without names of their own:
 
 ```html
 <slab-tour label="Product tour" close-label="Skip tour">
+  <svg slot="back-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
   <svg slot="close-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
   …
 </slab-tour>
@@ -293,15 +295,15 @@ Style it through its parts and `:state(open)`, `:state(first)`, `:state(last)` a
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                       |
-| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `back-label`       | `string`  |         | The Back button's text and so its accessible name. "Back" in English when unset.                                                                  |
-| `close-label`      | `string`  |         | The close button's text and so its accessible name, which it stays when an icon is slotted into `close-icon`. "Close tour" in English when unset. |
-| `done-label`       | `string`  |         | The Next button's text and so its accessible name on the last step. "Done" in English when unset.                                                 |
-| `index`            | `number`  | `0`     | The current step's, from 0.                                                                                                                       |
-| `label` (required) | `string`  |         | Names the tour's dialog while the current step has no `label` of its own.                                                                         |
-| `next-label`       | `string`  |         | The Next button's text and so its accessible name. "Next" in English when unset.                                                                  |
-| `open`             | `boolean` | `false` | Whether it's open. Set it to open or close it.                                                                                                    |
+| Name               | Type      | Default | Description                                                                                                                                                |
+| ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `back-label`       | `string`  |         | The Back button's text and so its accessible name, which it stays when an icon is slotted into `back-icon`. "Back" in English when unset.                  |
+| `close-label`      | `string`  |         | The close button's text and so its accessible name, which it stays when an icon is slotted into `close-icon`. "Close tour" in English when unset.          |
+| `done-label`       | `string`  |         | The Next button's text and so its accessible name on the last step, which it stays when an icon is slotted into `done-icon`. "Done" in English when unset. |
+| `index`            | `number`  | `0`     | The current step's, from 0.                                                                                                                                |
+| `label` (required) | `string`  |         | Names the tour's dialog while the current step has no `label` of its own.                                                                                  |
+| `next-label`       | `string`  |         | The Next button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next" in English when unset.                  |
+| `open`             | `boolean` | `false` | Whether it's open. Set it to open or close it.                                                                                                             |
 
 #### Properties
 
@@ -329,10 +331,13 @@ Style it through its parts and `:state(open)`, `:state(first)`, `:state(last)` a
 
 #### Slots
 
-| Name         | Type       | Description                                                                                                             |
-| ------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
-| (default)    | `TourStep` | The Tour Steps                                                                                                          |
-| `close-icon` | `Element`  | An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label. |
+| Name         | Type       | Description                                                                                                                                   |
+| ------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| (default)    | `TourStep` | The Tour Steps                                                                                                                                |
+| `back-icon`  | `Element`  | An icon to show in the Back button in place of its text, such as an SVG. The button is still named by its back-label.                         |
+| `done-icon`  | `Element`  | An icon to show in the Next button on the last step, in place of its text, such as a check mark. The button is still named by its done-label. |
+| `next-icon`  | `Element`  | An icon to show in the Next button in place of its text, such as an SVG. The button is still named by its next-label.                         |
+| `close-icon` | `Element`  | An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.                       |
 
 #### CSS parts
 

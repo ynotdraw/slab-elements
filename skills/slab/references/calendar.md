@@ -159,6 +159,17 @@ Its months and years are the language's calendar system's too. That's the Gregor
 
 Date Picker, Date Range Picker and Date Time Picker pass `calendar` and `week-start` to their Calendar, and their language with them.
 
+## Icons in the month buttons
+
+The month buttons read "Previous month" and "Next month", or what `previous-label` and `next-label` say. Slot icons into `previous-icon` and `next-icon` to show them instead of the text. The buttons are still named by their labels, so leave the icons without names of their own. Date Picker, Date Range Picker and Date Time Picker take the same two slots and pass them to their Calendar:
+
+```html
+<slab-calendar>
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-calendar>
+```
+
 ## Keyboard
 
 | Key                | What it does                                             |
@@ -202,8 +213,8 @@ Style it through its parts. A day is also `::part(selected)`, `::part(today)`, `
 | `max`            | `string`  |         | The latest date that can be selected, as "yyyy-mm-dd".                                                                                                                                                                                                                                                                                    |
 | `min`            | `string`  |         | The earliest date that can be selected, as "yyyy-mm-dd".                                                                                                                                                                                                                                                                                  |
 | `months`         | `number`  | `1`     | How many months to show side by side, from the one the tabbable day is in.                                                                                                                                                                                                                                                                |
-| `next-label`     | `string`  |         | The next month button's text and so its accessible name. "Next month" in English when unset.                                                                                                                                                                                                                                              |
-| `previous-label` | `string`  |         | The previous month button's text and so its accessible name. "Previous month" when unset.                                                                                                                                                                                                                                                 |
+| `next-label`     | `string`  |         | The next month button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next month" in English when unset.                                                                                                                                                                                     |
+| `previous-label` | `string`  |         | The previous month button's text and so its accessible name, which it stays when an icon is slotted into `previous-icon`. "Previous month" when unset.                                                                                                                                                                                    |
 | `range`          | `boolean` | `false` | Selects a range of days rather than one.                                                                                                                                                                                                                                                                                                  |
 | `value`          | `string`  | `''`    | The selected date, as "yyyy-mm-dd", or with `range` the selected range, as "yyyy-mm-dd/yyyy-mm-dd". Otherwise an empty string. Like a native input, the attribute is the default value and the property is the current one.                                                                                                               |
 | `week-start`     | `number`  |         | The day weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset, such as Monday in "de" and Saturday in "fa", or Sunday when the browser doesn't know it.                                                                                                                                                      |
@@ -228,6 +239,13 @@ Style it through its parts. A day is also `::part(selected)`, `::part(today)`, `
 | Name     | Type    | Description                                                                                |
 | -------- | ------- | ------------------------------------------------------------------------------------------ |
 | `change` | `Event` | When the user selects a day, or both ends of a range. Setting `value` doesn't dispatch it. |
+
+#### Slots
+
+| Name            | Type      | Description                                                                                                                         |
+| --------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `previous-icon` | `Element` | An icon to show in the previous month button in place of its text, such as an SVG. The button is still named by its previous-label. |
+| `next-icon`     | `Element` | An icon to show in the next month button in place of its text, such as an SVG. The button is still named by its next-label.         |
 
 #### CSS parts
 

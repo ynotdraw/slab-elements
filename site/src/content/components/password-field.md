@@ -17,6 +17,30 @@ The button is a toggle button, so its name stays "Show password" (or your `toggl
 `revealed` works like `value`: the attribute sets the starting state and the property tracks the current one. Pressing the button dispatches "reveal-change", so read `revealed` there for which way it went. Resetting the form hides the password again. Edge's own reveal button is hidden so there's only one. Set `autocomplete` to "current-password" on a sign-in form or "new-password" where a password is chosen, so password managers fill and save it.
 `selectionStart`, `selectionEnd`, `selectionDirection`, `select()`, `setSelectionRange()` and `setRangeText()` work as they do on a native password input. Like a native input's, `setRangeText()` dispatches no "input" or "change".
 
+## Icon in the button
+
+Slot an icon into `toggle-icon` to show it in the button instead of its text. The button is still named by `toggle-label`, so leave the icon without a name of its own. To show another icon while the password shows, slot both and switch them with `:state(revealed)`:
+
+```html
+<slab-password-field label="Password">
+  <span slot="toggle-icon">
+    <svg class="eye" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+    <svg class="eye-off" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  </span>
+</slab-password-field>
+```
+
+```css
+slab-password-field .eye-off,
+slab-password-field:state(revealed) .eye {
+  display: none;
+}
+
+slab-password-field:state(revealed) .eye-off {
+  display: revert;
+}
+```
+
 ## Keyboard
 
 | Key            | What it does                                              |

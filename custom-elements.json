@@ -596,6 +596,13 @@
               "type": {
                 "text": "Element | string"
               }
+            },
+            {
+              "name": "dismiss-icon",
+              "description": "An icon to show in the dismiss button in place of its text, such as an SVG. The button is still named by its dismiss-label.",
+              "type": {
+                "text": "Element"
+              }
             }
           ],
           "members": [
@@ -616,7 +623,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The dismiss button's text and so its accessible name. \"Dismiss\" in\nEnglish when unset.",
+              "description": "The dismiss button's text and so its accessible name, which it stays when\nan icon is slotted into `dismiss-icon`. \"Dismiss\" in English when unset.",
               "attribute": "dismiss-label",
               "reflects": true
             },
@@ -665,7 +672,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The dismiss button's text and so its accessible name. \"Dismiss\" in\nEnglish when unset.",
+              "description": "The dismiss button's text and so its accessible name, which it stays when\nan icon is slotted into `dismiss-icon`. \"Dismiss\" in English when unset.",
               "fieldName": "dismissLabel"
             }
           ],
@@ -2007,6 +2014,22 @@
               "description": "A cell before the first day of the month or after the last"
             }
           ],
+          "slots": [
+            {
+              "name": "previous-icon",
+              "description": "An icon to show in the previous month button in place of its text, such as an SVG. The button is still named by its previous-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the next month button in place of its text, such as an SVG. The button is still named by its next-label.",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -2063,7 +2086,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The next month button's text and so its accessible name. \"Next month\" in\nEnglish when unset.",
+              "description": "The next month button's text and so its accessible name, which it stays\nwhen an icon is slotted into `next-icon`. \"Next month\" in English when\nunset.",
               "attribute": "next-label",
               "reflects": true
             },
@@ -2073,7 +2096,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The previous month button's text and so its accessible name. \"Previous\nmonth\" when unset.",
+              "description": "The previous month button's text and so its accessible name, which it\nstays when an icon is slotted into `previous-icon`. \"Previous month\" when\nunset.",
               "attribute": "previous-label",
               "reflects": true
             },
@@ -2215,7 +2238,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The next month button's text and so its accessible name. \"Next month\" in\nEnglish when unset.",
+              "description": "The next month button's text and so its accessible name, which it stays\nwhen an icon is slotted into `next-icon`. \"Next month\" in English when\nunset.",
               "fieldName": "nextLabel"
             },
             {
@@ -2223,7 +2246,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The previous month button's text and so its accessible name. \"Previous\nmonth\" when unset.",
+              "description": "The previous month button's text and so its accessible name, which it\nstays when an icon is slotted into `previous-icon`. \"Previous month\" when\nunset.",
               "fieldName": "previousLabel"
             },
             {
@@ -2357,6 +2380,34 @@
           ],
           "slots": [
             {
+              "name": "stop-icon",
+              "description": "An icon to show in the rotation button while the slides rotate, in place of its text, such as an SVG. The button is still named by its stop-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "start-icon",
+              "description": "An icon to show in the rotation button while rotation is stopped, in place of its text, such as an SVG. The button is still named by its start-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "previous-icon",
+              "description": "An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
               "name": "",
               "description": "The slides",
               "type": {
@@ -2433,7 +2484,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The next button's text and so its accessible name. \"Next slide\" in\nEnglish when unset.",
+              "description": "The next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next slide\" in English when unset.",
               "attribute": "next-label",
               "reflects": true
             },
@@ -2443,7 +2494,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The previous button's text and so its accessible name. \"Previous slide\"\nin English when unset.",
+              "description": "The previous button's text and so its accessible name, which it stays\nwhen an icon is slotted into `previous-icon`. \"Previous slide\" in English\nwhen unset.",
               "attribute": "previous-label",
               "reflects": true
             },
@@ -2461,7 +2512,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The rotation button's text while rotation is stopped. \"Start slide\nrotation\" when unset.",
+              "description": "The rotation button's text while rotation is stopped, and its name when\nan icon is slotted into `start-icon`. \"Start slide rotation\" when unset.",
               "attribute": "start-label",
               "reflects": true
             },
@@ -2471,7 +2522,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The rotation button's text while the slides rotate. \"Stop slide rotation\"\nin English when unset.",
+              "description": "The rotation button's text while the slides rotate, and its name when an\nicon is slotted into `stop-icon`. \"Stop slide rotation\" in English when\nunset.",
               "attribute": "stop-label",
               "reflects": true
             },
@@ -2565,7 +2616,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The next button's text and so its accessible name. \"Next slide\" in\nEnglish when unset.",
+              "description": "The next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next slide\" in English when unset.",
               "fieldName": "nextLabel"
             },
             {
@@ -2573,7 +2624,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The previous button's text and so its accessible name. \"Previous slide\"\nin English when unset.",
+              "description": "The previous button's text and so its accessible name, which it stays\nwhen an icon is slotted into `previous-icon`. \"Previous slide\" in English\nwhen unset.",
               "fieldName": "previousLabel"
             },
             {
@@ -2581,7 +2632,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The rotation button's text while rotation is stopped. \"Start slide\nrotation\" when unset.",
+              "description": "The rotation button's text while rotation is stopped, and its name when\nan icon is slotted into `start-icon`. \"Start slide rotation\" when unset.",
               "fieldName": "startLabel"
             },
             {
@@ -2589,7 +2640,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The rotation button's text while the slides rotate. \"Stop slide rotation\"\nin English when unset.",
+              "description": "The rotation button's text while the slides rotate, and its name when an\nicon is slotted into `stop-icon`. \"Stop slide rotation\" in English when\nunset.",
               "fieldName": "stopLabel"
             }
           ],
@@ -9466,6 +9517,51 @@
               }
             }
           ],
+          "slots": [
+            {
+              "name": "button-icon",
+              "description": "An icon to show in the button in place of its text, such as a calendar icon. The button is still named by its button-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "previous-icon",
+              "description": "An icon to show in the Calendar's previous month button in place of its text, such as an SVG. The button keeps its name.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the Calendar's next month button in place of its text, such as an SVG. The button keeps its name.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "DateField",
+                "module": "src/date-field.class.ts"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "DateField",
+                "module": "src/date-field.class.ts"
+              }
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -9496,7 +9592,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Choose date\" in English\nwhen unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `button-icon`. \"Choose date\" in English when unset.",
               "attribute": "button-label",
               "reflects": true
             },
@@ -10140,7 +10236,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Choose date\" in English\nwhen unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `button-icon`. \"Choose date\" in English when unset.",
               "fieldName": "buttonLabel"
             },
             {
@@ -10391,31 +10487,7 @@
             "module": "/src/date-field.class.js"
           },
           "tagName": "slab-date-picker",
-          "customElement": true,
-          "slots": [
-            {
-              "name": "description",
-              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
-              "type": {
-                "text": "Element | string"
-              },
-              "inheritedFrom": {
-                "name": "DateField",
-                "module": "src/date-field.class.ts"
-              }
-            },
-            {
-              "name": "validity-message",
-              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
-              "type": {
-                "text": "Element | string"
-              },
-              "inheritedFrom": {
-                "name": "DateField",
-                "module": "src/date-field.class.ts"
-              }
-            }
-          ]
+          "customElement": true
         }
       ],
       "exports": [
@@ -11268,6 +11340,51 @@
               }
             }
           ],
+          "slots": [
+            {
+              "name": "button-icon",
+              "description": "An icon to show in the button in place of its text, such as a calendar icon. The button is still named by its button-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "previous-icon",
+              "description": "An icon to show in the Calendar's previous month button in place of its text, such as an SVG. The button keeps its name.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the Calendar's next month button in place of its text, such as an SVG. The button keeps its name.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "DateRangeField",
+                "module": "src/date-range-field.class.ts"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "DateRangeField",
+                "module": "src/date-range-field.class.ts"
+              }
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -11298,7 +11415,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Choose dates\" in English\nwhen unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `button-icon`. \"Choose dates\" in English when unset.",
               "attribute": "button-label",
               "reflects": true
             },
@@ -11943,7 +12060,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Choose dates\" in English\nwhen unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `button-icon`. \"Choose dates\" in English when unset.",
               "fieldName": "buttonLabel"
             },
             {
@@ -12207,31 +12324,7 @@
             "module": "/src/date-range-field.class.js"
           },
           "tagName": "slab-date-range-picker",
-          "customElement": true,
-          "slots": [
-            {
-              "name": "description",
-              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
-              "type": {
-                "text": "Element | string"
-              },
-              "inheritedFrom": {
-                "name": "DateRangeField",
-                "module": "src/date-range-field.class.ts"
-              }
-            },
-            {
-              "name": "validity-message",
-              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
-              "type": {
-                "text": "Element | string"
-              },
-              "inheritedFrom": {
-                "name": "DateRangeField",
-                "module": "src/date-range-field.class.ts"
-              }
-            }
-          ]
+          "customElement": true
         }
       ],
       "exports": [
@@ -13091,6 +13184,51 @@
               }
             }
           ],
+          "slots": [
+            {
+              "name": "button-icon",
+              "description": "An icon to show in the button in place of its text, such as a calendar icon. The button is still named by its button-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "previous-icon",
+              "description": "An icon to show in the Calendar's previous month button in place of its text, such as an SVG. The button keeps its name.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the Calendar's next month button in place of its text, such as an SVG. The button keeps its name.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "DateTimeField",
+                "module": "src/date-time-field.class.ts"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "DateTimeField",
+                "module": "src/date-time-field.class.ts"
+              }
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -13121,7 +13259,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Choose date and time\" in\nEnglish when unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `button-icon`. \"Choose date and time\" in English when unset.",
               "attribute": "button-label",
               "reflects": true
             },
@@ -13830,7 +13968,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Choose date and time\" in\nEnglish when unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `button-icon`. \"Choose date and time\" in English when unset.",
               "fieldName": "buttonLabel"
             },
             {
@@ -14137,31 +14275,7 @@
             "module": "/src/date-time-field.class.js"
           },
           "tagName": "slab-date-time-picker",
-          "customElement": true,
-          "slots": [
-            {
-              "name": "description",
-              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
-              "type": {
-                "text": "Element | string"
-              },
-              "inheritedFrom": {
-                "name": "DateTimeField",
-                "module": "src/date-time-field.class.ts"
-              }
-            },
-            {
-              "name": "validity-message",
-              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
-              "type": {
-                "text": "Element | string"
-              },
-              "inheritedFrom": {
-                "name": "DateTimeField",
-                "module": "src/date-time-field.class.ts"
-              }
-            }
-          ]
+          "customElement": true
         }
       ],
       "exports": [
@@ -22050,6 +22164,22 @@
               "description": "The current page's button"
             }
           ],
+          "slots": [
+            {
+              "name": "previous-icon",
+              "description": "An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -22077,7 +22207,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The next button's text and so its accessible name. \"Next\" in English when\nunset.",
+              "description": "The next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next\" in English when unset.",
               "attribute": "next-label",
               "reflects": true
             },
@@ -22106,7 +22236,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The previous button's text and so its accessible name. \"Previous\" in\nEnglish when unset.",
+              "description": "The previous button's text and so its accessible name, which it stays\nwhen an icon is slotted into `previous-icon`. \"Previous\" in English when\nunset.",
               "attribute": "previous-label",
               "reflects": true
             },
@@ -22174,7 +22304,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The next button's text and so its accessible name. \"Next\" in English when\nunset.",
+              "description": "The next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next\" in English when unset.",
               "fieldName": "nextLabel"
             },
             {
@@ -22191,7 +22321,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The previous button's text and so its accessible name. \"Previous\" in\nEnglish when unset.",
+              "description": "The previous button's text and so its accessible name, which it stays\nwhen an icon is slotted into `previous-icon`. \"Previous\" in English when\nunset.",
               "fieldName": "previousLabel"
             },
             {
@@ -22305,6 +22435,13 @@
             }
           ],
           "slots": [
+            {
+              "name": "toggle-icon",
+              "description": "An icon to show in the button in place of its text, such as an eye. The button is still named by its toggle-label. Style it with :state(revealed) to show another icon while the password shows.",
+              "type": {
+                "text": "Element"
+              }
+            },
             {
               "name": "description",
               "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
@@ -22470,7 +22607,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Show password\" in English\nwhen unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `toggle-icon`. \"Show password\" in English when unset.",
               "attribute": "toggle-label",
               "reflects": true
             },
@@ -22953,7 +23090,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The button's text and so its accessible name. \"Show password\" in English\nwhen unset.",
+              "description": "The button's text and so its accessible name, which it stays when an icon\nis slotted into `toggle-icon`. \"Show password\" in English when unset.",
               "fieldName": "toggleLabel"
             },
             {
@@ -26485,6 +26622,13 @@
           ],
           "slots": [
             {
+              "name": "clear-icon",
+              "description": "An icon to show in the clear button in place of its text, such as an SVG. The button is still named by its clear-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
               "name": "description",
               "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
               "type": {
@@ -26544,7 +26688,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The clear button's text and so its accessible name. \"Clear search\" in English when unset.",
+              "description": "The clear button's text and so its accessible name, which it stays when\nan icon is slotted into `clear-icon`. \"Clear search\" in English when\nunset.",
               "attribute": "clear-label",
               "reflects": true
             },
@@ -27029,7 +27173,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The clear button's text and so its accessible name. \"Clear search\" in English when unset.",
+              "description": "The clear button's text and so its accessible name, which it stays when\nan icon is slotted into `clear-icon`. \"Clear search\" in English when\nunset.",
               "fieldName": "clearLabel"
             },
             {
@@ -36412,6 +36556,27 @@
               }
             },
             {
+              "name": "back-icon",
+              "description": "An icon to show in the Back button in place of its text, such as an SVG. The button is still named by its back-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "done-icon",
+              "description": "An icon to show in the Next button on the last step, in place of its text, such as a check mark. The button is still named by its done-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the Next button in place of its text, such as an SVG. The button is still named by its next-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
               "name": "close-icon",
               "description": "An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.",
               "type": {
@@ -36426,7 +36591,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The Back button's text and so its accessible name. \"Back\" in English\nwhen unset.",
+              "description": "The Back button's text and so its accessible name, which it stays when an\nicon is slotted into `back-icon`. \"Back\" in English when unset.",
               "attribute": "back-label",
               "reflects": true
             },
@@ -36446,7 +36611,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The Next button's text and so its accessible name on the last step.\n\"Done\" in English when unset.",
+              "description": "The Next button's text and so its accessible name on the last step,\nwhich it stays when an icon is slotted into `done-icon`. \"Done\" in English\nwhen unset.",
               "attribute": "done-label",
               "reflects": true
             },
@@ -36477,7 +36642,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The Next button's text and so its accessible name. \"Next\" in English\nwhen unset.",
+              "description": "The Next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next\" in English when unset.",
               "attribute": "next-label",
               "reflects": true
             },
@@ -36607,7 +36772,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The Back button's text and so its accessible name. \"Back\" in English\nwhen unset.",
+              "description": "The Back button's text and so its accessible name, which it stays when an\nicon is slotted into `back-icon`. \"Back\" in English when unset.",
               "fieldName": "backLabel"
             },
             {
@@ -36623,7 +36788,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The Next button's text and so its accessible name on the last step.\n\"Done\" in English when unset.",
+              "description": "The Next button's text and so its accessible name on the last step,\nwhich it stays when an icon is slotted into `done-icon`. \"Done\" in English\nwhen unset.",
               "fieldName": "doneLabel"
             },
             {
@@ -36649,7 +36814,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The Next button's text and so its accessible name. \"Next\" in English\nwhen unset.",
+              "description": "The Next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next\" in English when unset.",
               "fieldName": "nextLabel"
             },
             {

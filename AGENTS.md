@@ -48,7 +48,10 @@ short version, plus the things that trip agents up.
 - Use `#private` members, refs instead of `@query`, `#onSomething` handler
   names, and optional types (`label?: string`) instead of `!`.
 - Text a component generates, such as an accessible name, gets an attribute
-  that overrides it, defaulting to English.
+  that overrides it, defaulting to English. A button showing that text also
+  takes an icon in its place, in a slot named like the attribute
+  (`dismiss-icon` for `dismiss-label`), and keeps the text as its
+  `aria-label`.
 - Use the platform where it's supported and let older browsers do without.
   Don't polyfill.
 

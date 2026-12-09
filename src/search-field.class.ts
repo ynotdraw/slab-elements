@@ -60,7 +60,7 @@ import isComposing from './library/is-composing.js';
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
  * @attr {HTMLInputElement['autocomplete']} [autocomplete] - What the browser may fill it with, as a native input's `autocomplete` says.
- * @attr {string} [clear-label] - The clear button's text and so its accessible name. "Clear search" in English when unset.
+ * @attr {string} [clear-label] - The clear button's text and so its accessible name, which it stays when an icon is slotted into `clear-icon`. "Clear search" in English when unset.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
@@ -73,6 +73,7 @@ import isComposing from './library/is-composing.js';
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {string} [value=''] - Like a native input, the attribute is the default value and the property is the current one, so the attribute doesn't change as the field is typed into.
  *
+ * @slot {Element} [clear-icon] - An icon to show in the clear button in place of its text, such as an SVG. The button is still named by its clear-label.
  * @slot {Element | string} [description] - Text that describes it, such as a hint or what the validity message means. It's its accessible description.
  * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
  *
@@ -167,7 +168,9 @@ export default class SearchField extends LitElement {
   autocomplete?: HTMLInputElement['autocomplete'];
 
   /**
-   * The clear button's text and so its accessible name. "Clear search" in English when unset.
+   * The clear button's text and so its accessible name, which it stays when
+   * an icon is slotted into `clear-icon`. "Clear search" in English when
+   * unset.
    */
   @property({ attribute: 'clear-label', reflect: true })
   clearLabel?: string;
@@ -333,6 +336,10 @@ export default class SearchField extends LitElement {
   }
 
   override render() {
+    // On the button as well as in it, so it's still the button's name when
+    // an icon is slotted in place of the text.
+    const clearLabel = this.clearLabel ?? this.#strings.value.searchFieldClear;
+
     // ARIA goes on attributes rather than on ElementInternals. Screenreaders
     // read both. But Playwright's role queries and ARIA snapshots, and Axe,
     // only read attributes, which would leave the ARIA untested.
@@ -369,6 +376,7 @@ export default class SearchField extends LitElement {
           () =>
             html`<button
               aria-controls="input"
+              aria-label=${clearLabel}
               data-test="clear-button"
               part="clear-button"
               tabindex="-1"
@@ -376,7 +384,13 @@ export default class SearchField extends LitElement {
               @click=${this.#onClearButtonClick}
             >
               <!-- The button that clears the input -->
-              ${this.clearLabel ?? this.#strings.value.searchFieldClear}
+              <slot name="clear-icon">
+                <!--
+                  An icon to show in the clear button in place of its text, such as an SVG. The button is still named by its clear-label.
+                  @type {Element}
+                -->
+                ${clearLabel}
+              </slot>
             </button>`,
         )}
       </div>

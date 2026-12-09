@@ -55,15 +55,18 @@ import styles from './tour.styles.js';
  * `:state(last)` and `:state(anchored)`.
  *
  * @attr {string} label - Names the tour's dialog while the current step has no `label` of its own.
- * @attr {string} [back-label] - The Back button's text and so its accessible name. "Back" in English when unset.
+ * @attr {string} [back-label] - The Back button's text and so its accessible name, which it stays when an icon is slotted into `back-icon`. "Back" in English when unset.
  * @attr {string} [close-label] - The close button's text and so its accessible name, which it stays when an icon is slotted into `close-icon`. "Close tour" in English when unset.
- * @attr {string} [done-label] - The Next button's text and so its accessible name on the last step. "Done" in English when unset.
+ * @attr {string} [done-label] - The Next button's text and so its accessible name on the last step, which it stays when an icon is slotted into `done-icon`. "Done" in English when unset.
  * @attr {number} [index=0] - The current step's, from 0.
- * @attr {string} [next-label] - The Next button's text and so its accessible name. "Next" in English when unset.
+ * @attr {string} [next-label] - The Next button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next" in English when unset.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  *
  * @slot {TourStep} - The Tour Steps
+ * @slot {Element} [back-icon] - An icon to show in the Back button in place of its text, such as an SVG. The button is still named by its back-label.
  * @slot {Element} [close-icon] - An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.
+ * @slot {Element} [done-icon] - An icon to show in the Next button on the last step, in place of its text, such as a check mark. The button is still named by its done-label.
+ * @slot {Element} [next-icon] - An icon to show in the Next button in place of its text, such as an SVG. The button is still named by its next-label.
  *
  * @csspart actions - The progress and the Back and Next buttons
  * @csspart back - The button to the previous step
@@ -98,8 +101,8 @@ import styles from './tour.styles.js';
  */
 export default class Tour extends LitElement {
   /**
-   * The Back button's text and so its accessible name. "Back" in English
-   * when unset.
+   * The Back button's text and so its accessible name, which it stays when an
+   * icon is slotted into `back-icon`. "Back" in English when unset.
    */
   @property({ attribute: 'back-label', reflect: true })
   backLabel?: string;
@@ -112,8 +115,9 @@ export default class Tour extends LitElement {
   closeLabel?: string;
 
   /**
-   * The Next button's text and so its accessible name on the last step.
-   * "Done" in English when unset.
+   * The Next button's text and so its accessible name on the last step,
+   * which it stays when an icon is slotted into `done-icon`. "Done" in English
+   * when unset.
    */
   @property({ attribute: 'done-label', reflect: true })
   doneLabel?: string;
@@ -133,8 +137,8 @@ export default class Tour extends LitElement {
   label?: string;
 
   /**
-   * The Next button's text and so its accessible name. "Next" in English
-   * when unset.
+   * The Next button's text and so its accessible name, which it stays when an
+   * icon is slotted into `next-icon`. "Next" in English when unset.
    */
   @property({ attribute: 'next-label', reflect: true })
   nextLabel?: string;
@@ -177,9 +181,12 @@ export default class Tour extends LitElement {
     const title = this.#step?.label;
     const isLast = this.#isLast;
 
-    // On the button as well as in it, so it's still the button's name when
-    // an icon is slotted in place of the text.
+    // On the buttons as well as in them, so they're still the buttons' names
+    // when icons are slotted in place of the text.
+    const backLabel = this.backLabel ?? this.#strings.value.tourBack;
     const closeLabel = this.closeLabel ?? this.#strings.value.tourClose;
+    const doneLabel = this.doneLabel ?? this.#strings.value.tourDone;
+    const nextLabel = this.nextLabel ?? this.#strings.value.tourNext;
 
     return html`<div
         data-test="highlight"
@@ -226,20 +233,44 @@ export default class Tour extends LitElement {
 
           <button
             aria-disabled=${this.index === 0 ? 'true' : 'false'}
+            aria-label=${backLabel}
             part="back"
             type="button"
             @click=${this.#onBackClick}
           >
             <!-- The button to the previous step -->
-            ${this.backLabel ?? this.#strings.value.tourBack}
+            <slot name="back-icon">
+              <!--
+                An icon to show in the Back button in place of its text, such as an SVG. The button is still named by its back-label.
+                @type {Element}
+              -->
+              ${backLabel}
+            </slot>
           </button>
 
-          <button part="next" type="button" @click=${this.#onNextClick}>
+          <button
+            aria-label=${isLast ? doneLabel : nextLabel}
+            part="next"
+            type="button"
+            @click=${this.#onNextClick}
+          >
             <!-- The button to the next step, which closes the tour on the last one -->
             ${
               isLast
-                ? (this.doneLabel ?? this.#strings.value.tourDone)
-                : (this.nextLabel ?? this.#strings.value.tourNext)
+                ? html`<slot name="done-icon">
+                    <!--
+                      An icon to show in the Next button on the last step, in place of its text, such as a check mark. The button is still named by its done-label.
+                      @type {Element}
+                    -->
+                    ${doneLabel}
+                  </slot>`
+                : html`<slot name="next-icon">
+                    <!--
+                      An icon to show in the Next button in place of its text, such as an SVG. The button is still named by its next-label.
+                      @type {Element}
+                    -->
+                    ${nextLabel}
+                  </slot>`
             }
           </button>
         </div>

@@ -36,10 +36,11 @@ import styles from './alert.styles.js';
  * with nothing focused before it. Focus isn't moved when the "dismiss" event is
  * canceled, or when a "dismiss" listener has already moved it off the button.
  *
- * @attr {string} [dismiss-label] - The dismiss button's text and so its accessible name. "Dismiss" in English when unset.
+ * @attr {string} [dismiss-label] - The dismiss button's text and so its accessible name, which it stays when an icon is slotted into `dismiss-icon`. "Dismiss" in English when unset.
  * @attr {boolean} [dismissible=false] - Adds a button that dismisses the alert
  *
  * @slot {Element | string} - The message. Slot it in after the alert is on the page, so it's announced.
+ * @slot {Element} [dismiss-icon] - An icon to show in the dismiss button in place of its text, such as an SVG. The button is still named by its dismiss-label.
  *
  * @csspart alert - The alert, around its text
  * @csspart dismiss-button - The button that dismisses it
@@ -54,8 +55,8 @@ export default class Alert extends LitElement {
   dismissible = false;
 
   /**
-   * The dismiss button's text and so its accessible name. "Dismiss" in
-   * English when unset.
+   * The dismiss button's text and so its accessible name, which it stays when
+   * an icon is slotted into `dismiss-icon`. "Dismiss" in English when unset.
    */
   @property({ attribute: 'dismiss-label', reflect: true })
   dismissLabel?: string;
@@ -65,6 +66,10 @@ export default class Alert extends LitElement {
   readonly version: string = slab.version;
 
   override render() {
+    // On the button as well as in it, so it's still the button's name when
+    // an icon is slotted in place of the text.
+    const dismissLabel = this.dismissLabel ?? this.#strings.value.alertDismiss;
+
     // The button sits beside the alert rather than in it. Inside, its text
     // would be read out as part of every message.
     return html`<div part="alert" role="alert">
@@ -79,12 +84,19 @@ export default class Alert extends LitElement {
       ${
         this.dismissible
           ? html`<button
+              aria-label=${dismissLabel}
               part="dismiss-button"
               type="button"
               @click=${this.#onDismissButtonClick}
               @focusin=${this.#onDismissButtonFocusin}
             >
-              ${this.dismissLabel ?? this.#strings.value.alertDismiss}
+              <slot name="dismiss-icon">
+                <!--
+                  An icon to show in the dismiss button in place of its text, such as an SVG. The button is still named by its dismiss-label.
+                  @type {Element}
+                -->
+                ${dismissLabel}
+              </slot>
             </button>`
           : nothing
       }`;

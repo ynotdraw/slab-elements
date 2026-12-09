@@ -68,3 +68,13 @@ usage: |
       'Error: the file is too large';
   </script>
 ---
+
+## Dismiss button
+
+The dismiss button reads "Dismiss", or what `dismiss-label` says. Slot an icon into `dismiss-icon` to show it instead of the text. The button is still named by `dismiss-label`, so leave the icon without a name of its own:
+
+```html
+<slab-alert dismissible dismiss-label="Dismiss message">
+  <svg slot="dismiss-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-alert>
+```

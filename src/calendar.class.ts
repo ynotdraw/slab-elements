@@ -98,11 +98,14 @@ interface DayContext {
  * @attr {string} [max] - The latest date that can be selected, as "yyyy-mm-dd".
  * @attr {string} [min] - The earliest date that can be selected, as "yyyy-mm-dd".
  * @attr {number} [months=1] - How many months to show side by side, from the one the tabbable day is in.
- * @attr {string} [next-label] - The next month button's text and so its accessible name. "Next month" in English when unset.
- * @attr {string} [previous-label] - The previous month button's text and so its accessible name. "Previous month" when unset.
+ * @attr {string} [next-label] - The next month button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next month" in English when unset.
+ * @attr {string} [previous-label] - The previous month button's text and so its accessible name, which it stays when an icon is slotted into `previous-icon`. "Previous month" when unset.
  * @attr {boolean} [range=false] - Selects a range of days rather than one.
  * @attr {string} [value=''] - The selected date, as "yyyy-mm-dd", or with `range` the selected range, as "yyyy-mm-dd/yyyy-mm-dd". Otherwise an empty string. Like a native input, the attribute is the default value and the property is the current one.
  * @attr {number} [week-start] - The day weeks start on, from 0 for Sunday to 6 for Saturday. Its language's own when unset, such as Monday in "de" and Saturday in "fa", or Sunday when the browser doesn't know it.
+ *
+ * @slot {Element} [next-icon] - An icon to show in the next month button in place of its text, such as an SVG. The button is still named by its next-label.
+ * @slot {Element} [previous-icon] - An icon to show in the previous month button in place of its text, such as an SVG. The button is still named by its previous-label.
  *
  * @csspart day - A day of the month
  * @csspart disabled - A day before the earliest date or after the latest, or with range one past an unavailable day from the first one picked
@@ -170,15 +173,17 @@ export default class Calendar extends LitElement {
   months = 1;
 
   /**
-   * The next month button's text and so its accessible name. "Next month" in
-   * English when unset.
+   * The next month button's text and so its accessible name, which it stays
+   * when an icon is slotted into `next-icon`. "Next month" in English when
+   * unset.
    */
   @property({ attribute: 'next-label', reflect: true })
   nextLabel?: string;
 
   /**
-   * The previous month button's text and so its accessible name. "Previous
-   * month" when unset.
+   * The previous month button's text and so its accessible name, which it
+   * stays when an icon is slotted into `previous-icon`. "Previous month" when
+   * unset.
    */
   @property({ attribute: 'previous-label', reflect: true })
   previousLabel?: string;
@@ -248,6 +253,13 @@ export default class Calendar extends LitElement {
 
     const formatMonth = this.#format({ month: 'long', year: 'numeric' });
 
+    // On the buttons as well as in them, so they're still the buttons' names
+    // when icons are slotted in place of the text.
+    const nextLabel = this.nextLabel ?? this.#strings.value.calendarNextMonth;
+
+    const previousLabel =
+      this.previousLabel ?? this.#strings.value.calendarPreviousMonth;
+
     const days: DayContext = {
       formatDay: this.#format({ dateStyle: 'full' }),
       // In the language's own digits, such as Arabic-Indic ones in Arabic.
@@ -272,12 +284,19 @@ export default class Calendar extends LitElement {
         <!-- The month and the buttons that change it -->
         <button
           aria-disabled=${this.#isMonthBeforeMin(first) ? 'true' : 'false'}
+          aria-label=${previousLabel}
           part="previous"
           type="button"
           @click=${this.#onPreviousClick}
         >
           <!-- The button to the previous month -->
-          ${this.previousLabel ?? this.#strings.value.calendarPreviousMonth}
+          <slot name="previous-icon">
+            <!--
+              An icon to show in the previous month button in place of its text, such as an SVG. The button is still named by its previous-label.
+              @type {Element}
+            -->
+            ${previousLabel}
+          </slot>
         </button>
 
         <span aria-live="polite" id="heading" part="heading">
@@ -291,12 +310,19 @@ export default class Calendar extends LitElement {
 
         <button
           aria-disabled=${this.#isMonthAfterMax(last) ? 'true' : 'false'}
+          aria-label=${nextLabel}
           part="next"
           type="button"
           @click=${this.#onNextClick}
         >
           <!-- The button to the next month -->
-          ${this.nextLabel ?? this.#strings.value.calendarNextMonth}
+          <slot name="next-icon">
+            <!--
+              An icon to show in the next month button in place of its text, such as an SVG. The button is still named by its next-label.
+              @type {Element}
+            -->
+            ${nextLabel}
+          </slot>
         </button>
       </div>
 

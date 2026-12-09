@@ -21,6 +21,16 @@ The input is a native search input, so screenreaders read it as a search box and
 Escape clears in every browser, not only in those that do it natively. When the field is already empty, Escape is left alone, so a dialog or popover around it still closes. Wrap the field, or the form it's in, in a `<search>` element to make a search landmark. Set `clear-label` to rename the button, or register `searchFieldClear` for another language.
 `selectionStart`, `selectionEnd`, `selectionDirection`, `select()`, `setSelectionRange()` and `setRangeText()` work as they do on a native search input. Like a native input's, `setRangeText()` dispatches no "input" or "change".
 
+## Icon in the clear button
+
+Slot an icon into `clear-icon` to show it in the clear button instead of its text. The button is still named by `clear-label`, so leave the icon without a name of its own:
+
+```html
+<slab-search-field label="Search">
+  <svg slot="clear-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-search-field>
+```
+
 ## Keyboard
 
 | Key           | What it does                                                                                    |

@@ -11,3 +11,14 @@ usage: |
 ---
 
 When it dispatches "change", read the new `page` and navigate.
+
+## Icons in the buttons
+
+The previous and next buttons read "Previous" and "Next", or what `previous-label` and `next-label` say. Slot icons into `previous-icon` and `next-icon` to show them instead of the text. The buttons are still named by their labels, so leave the icons without names of their own:
+
+```html
+<slab-pagination total="20">
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-pagination>
+```

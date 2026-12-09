@@ -64,10 +64,11 @@ import isComposing from './library/is-composing.js';
  * @attr {boolean} [readonly=false] - Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted.
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {boolean} [revealed=false] - Whether the password shows. Like `value`, the attribute is the default and the property is the current one, so the attribute doesn't change as the button is pressed.
- * @attr {string} [toggle-label] - The button's text and so its accessible name. "Show password" in English when unset.
+ * @attr {string} [toggle-label] - The button's text and so its accessible name, which it stays when an icon is slotted into `toggle-icon`. "Show password" in English when unset.
  * @attr {string} [value=''] - Like a native input, the attribute is the default value and the property is the current one, so the attribute doesn't change as the field is typed into.
  *
  * @slot {Element | string} [description] - Text that describes it, such as a hint or what the validity message means. It's its accessible description.
+ * @slot {Element} [toggle-icon] - An icon to show in the button in place of its text, such as an eye. The button is still named by its toggle-label. Style it with :state(revealed) to show another icon while the password shows.
  * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
  *
  * @csspart control - The input and the button, together
@@ -201,8 +202,8 @@ export default class PasswordField extends LitElement {
   revealed = false;
 
   /**
-   * The button's text and so its accessible name. "Show password" in English
-   * when unset.
+   * The button's text and so its accessible name, which it stays when an icon
+   * is slotted into `toggle-icon`. "Show password" in English when unset.
    */
   @property({ attribute: 'toggle-label', reflect: true })
   toggleLabel?: string;
@@ -342,6 +343,11 @@ export default class PasswordField extends LitElement {
   }
 
   override render() {
+    // On the button as well as in it, so it's still the button's name when
+    // an icon is slotted in place of the text.
+    const toggleLabel =
+      this.toggleLabel ?? this.#strings.value.passwordFieldShow;
+
     // ARIA goes on attributes rather than on ElementInternals. Screenreaders
     // read both. But Playwright's role queries and ARIA snapshots, and Axe,
     // only read attributes, which would leave the ARIA untested.
@@ -377,6 +383,7 @@ export default class PasswordField extends LitElement {
 
         <button
           aria-controls="input"
+          aria-label=${toggleLabel}
           aria-pressed=${this.revealed ? 'true' : 'false'}
           data-test="toggle-button"
           part="toggle-button"
@@ -385,7 +392,13 @@ export default class PasswordField extends LitElement {
           @click=${this.#onToggleButtonClick}
         >
           <!-- The button that shows and hides the password -->
-          ${this.toggleLabel ?? this.#strings.value.passwordFieldShow}
+          <slot name="toggle-icon">
+            <!--
+              An icon to show in the button in place of its text, such as an eye. The button is still named by its toggle-label. Style it with :state(revealed) to show another icon while the password shows.
+              @type {Element}
+            -->
+            ${toggleLabel}
+          </slot>
         </button>
       </div>
 

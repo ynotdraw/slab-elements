@@ -164,3 +164,54 @@ test('labels', { tag: '@accessibility' }, async ({ render, page }) => {
 
   await expect(page.getByText('Three')).toHaveAttribute('role', 'tabpanel');
 });
+
+test(
+  'names its buttons by their labels when icons are slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-carousel
+          label="Label"
+          autoplay
+          next-label="Forward"
+          previous-label="Backward"
+          start-label="Play"
+          stop-label="Pause"
+        >
+          <div>One</div>
+          <div>Two</div>
+          <svg slot="previous-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="next-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="start-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+          <svg slot="stop-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+        </slab-carousel>`,
+    );
+
+    const carousel = page.locator('slab-carousel');
+
+    // Icons aren't slides.
+    await expect(carousel).toHaveJSProperty('slides.length', 2);
+    await expect(page.getByRole('button', { name: 'Backward' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Forward' })).toBeVisible();
+    await expect(page.getByText('Backward')).toBeHidden();
+    await expect(page.getByText('Forward')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(page.getByText('Play')).toBeHidden();
+    await expect(page.getByText('Pause')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(page).toBeAccessible('slab-carousel');
+  },
+);

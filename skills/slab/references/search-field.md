@@ -27,6 +27,16 @@ The input is a native search input, so screenreaders read it as a search box and
 Escape clears in every browser, not only in those that do it natively. When the field is already empty, Escape is left alone, so a dialog or popover around it still closes. Wrap the field, or the form it's in, in a `<search>` element to make a search landmark. Set `clear-label` to rename the button, or register `searchFieldClear` for another language.
 `selectionStart`, `selectionEnd`, `selectionDirection`, `select()`, `setSelectionRange()` and `setRangeText()` work as they do on a native search input. Like a native input's, `setRangeText()` dispatches no "input" or "change".
 
+## Icon in the clear button
+
+Slot an icon into `clear-icon` to show it in the clear button instead of its text. The button is still named by `clear-label`, so leave the icon without a name of its own:
+
+```html
+<slab-search-field label="Search">
+  <svg slot="clear-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-search-field>
+```
+
 ## Keyboard
 
 | Key           | What it does                                                                                    |
@@ -61,7 +71,7 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, `:st
 | ------------------ | ---------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label` (required) | `string`                           |         | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
 | `autocomplete`     | `HTMLInputElement['autocomplete']` |         | What the browser may fill it with, as a native input's `autocomplete` says.                                                                                                                                                                                                                                                |
-| `clear-label`      | `string`                           |         | The clear button's text and so its accessible name. "Clear search" in English when unset.                                                                                                                                                                                                                                  |
+| `clear-label`      | `string`                           |         | The clear button's text and so its accessible name, which it stays when an icon is slotted into `clear-icon`. "Clear search" in English when unset.                                                                                                                                                                        |
 | `disabled`         | `boolean`                          | `false` | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
 | `hide-label`       | `boolean`                          | `false` | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
 | `maxlength`        | `number`                           |         | The most characters the user can type, as a native input's `maxlength`.                                                                                                                                                                                                                                                    |
@@ -115,6 +125,7 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, `:st
 
 | Name               | Type                | Description                                                                                                                                                                                                                                                 |
 | ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clear-icon`       | `Element`           | An icon to show in the clear button in place of its text, such as an SVG. The button is still named by its clear-label.                                                                                                                                     |
 | `description`      | `Element \| string` | Text that describes it, such as a hint or what the validity message means. It's its accessible description.                                                                                                                                                 |
 | `validity-message` | `Element \| string` | Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s. |
 

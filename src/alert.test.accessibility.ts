@@ -66,3 +66,26 @@ test('dismiss-label', { tag: '@accessibility' }, async ({ render, page }) => {
     - button "Close"
   `);
 });
+
+test(
+  'names its dismiss button by `dismiss-label` when an icon is slotted',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-alert dismissible dismiss-label="Close message">
+          Message
+          <svg slot="dismiss-icon" viewBox="0 0 16 16" width="16" height="16">
+            <path d="M3 8h10" stroke="currentColor" />
+          </svg>
+        </slab-alert>`,
+    );
+
+    await expect(
+      page.getByRole('button', { name: 'Close message' }),
+    ).toBeVisible();
+
+    await expect(page.getByText('Close message')).toBeHidden();
+    await expect(page).toBeAccessible('slab-alert');
+  },
+);

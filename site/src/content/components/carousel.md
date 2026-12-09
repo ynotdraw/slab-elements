@@ -33,6 +33,21 @@ usage: |
 
 Each child is a slide. The sliding and snapping are CSS scroll snap, which every browser has, so swiping and scrolling work without a script. The buttons are real `<button>`s rather than Chromium's `::scroll-button()` and `::scroll-marker`, so they're named and styled the same way in every browser. Set `autoplay` only when rotation is worth the interruption: it pauses while the carousel is hovered, stops once focus moves into it, doesn't start under reduced motion, and its first button stops and starts it.
 
+## Icons in the buttons
+
+The buttons read "Previous slide", "Next slide" and, with `autoplay`, "Stop slide rotation" or "Start slide rotation". Slot icons into `previous-icon`, `next-icon`, `stop-icon` and `start-icon` to show them instead of the text. Each button is still named by its `*-label`, so leave the icons without names of their own. Only the rotation button's current icon shows, so a pause icon shows while the slides rotate and a play icon while they're stopped. Elements with a `slot` aren't slides:
+
+```html
+<slab-carousel label="Pours" autoplay>
+  <img alt="…" src="…" />
+  <img alt="…" src="…" />
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="stop-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="start-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-carousel>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                                                   |

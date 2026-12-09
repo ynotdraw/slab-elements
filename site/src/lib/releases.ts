@@ -221,6 +221,11 @@ export const announcements: Announcement[] = [
           text: "Popover, Menu, Select, Combobox, Tooltip, Hover Card and the date pickers take `align`, to line up with their anchor's start, center or end, and `offset`, to sit farther from it. The date pickers also take `placement`.",
         },
         {
+          title: 'Icons in built-in buttons',
+          href: 'components/carousel/',
+          text: "Buttons that show Slab's own text take an icon in its place: Alert's dismiss, Carousel's, Calendar's and Pagination's previous and next, the date pickers' buttons, Password Field's and Search Field's, and Tour's. Slot an SVG into `next-icon` and the like, and the button is still named by its `*-label`.",
+        },
+        {
           title: 'A starter kit',
           href: 'starter-kit/',
           text: 'The styled examples these docs use are a download now, as a zip or one CSS file, with a theme builder to make them yours first.',

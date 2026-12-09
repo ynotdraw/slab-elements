@@ -26,6 +26,21 @@ import 'slab-elements/carousel.js';
 
 Each child is a slide. The sliding and snapping are CSS scroll snap, which every browser has, so swiping and scrolling work without a script. The buttons are real `<button>`s rather than Chromium's `::scroll-button()` and `::scroll-marker`, so they're named and styled the same way in every browser. Set `autoplay` only when rotation is worth the interruption: it pauses while the carousel is hovered, stops once focus moves into it, doesn't start under reduced motion, and its first button stops and starts it.
 
+## Icons in the buttons
+
+The buttons read "Previous slide", "Next slide" and, with `autoplay`, "Stop slide rotation" or "Start slide rotation". Slot icons into `previous-icon`, `next-icon`, `stop-icon` and `start-icon` to show them instead of the text. Each button is still named by its `*-label`, so leave the icons without names of their own. Only the rotation button's current icon shows, so a pause icon shows while the slides rotate and a play icon while they're stopped. Elements with a `slot` aren't slides:
+
+```html
+<slab-carousel label="Pours" autoplay>
+  <img alt="…" src="…" />
+  <img alt="…" src="…" />
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="stop-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="start-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-carousel>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                                                   |
@@ -54,17 +69,17 @@ Laying out the slides and snapping them is what a carousel does, so that's funct
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                      |
-| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------ |
-| `label` (required) | `string`  |         | Names the carousel.                                                                              |
-| `autoplay`         | `boolean` | `false` | Moves to the next slide every `interval` milliseconds until it's stopped.                        |
-| `index`            | `number`  | `0`     | The current slide's, from 0.                                                                     |
-| `interval`         | `number`  | `5000`  | How long each slide shows for when `autoplay` is set, in milliseconds.                           |
-| `loop`             | `boolean` | `false` | Previous and Next wrap from one end to the other.                                                |
-| `next-label`       | `string`  |         | The next button's text and so its accessible name. "Next slide" in English when unset.           |
-| `previous-label`   | `string`  |         | The previous button's text and so its accessible name. "Previous slide" in English when unset.   |
-| `start-label`      | `string`  |         | The rotation button's text while rotation is stopped. "Start slide rotation" when unset.         |
-| `stop-label`       | `string`  |         | The rotation button's text while the slides rotate. "Stop slide rotation" in English when unset. |
+| Name               | Type      | Default | Description                                                                                                                                                 |
+| ------------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` (required) | `string`  |         | Names the carousel.                                                                                                                                         |
+| `autoplay`         | `boolean` | `false` | Moves to the next slide every `interval` milliseconds until it's stopped.                                                                                   |
+| `index`            | `number`  | `0`     | The current slide's, from 0.                                                                                                                                |
+| `interval`         | `number`  | `5000`  | How long each slide shows for when `autoplay` is set, in milliseconds.                                                                                      |
+| `loop`             | `boolean` | `false` | Previous and Next wrap from one end to the other.                                                                                                           |
+| `next-label`       | `string`  |         | The next button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next slide" in English when unset.             |
+| `previous-label`   | `string`  |         | The previous button's text and so its accessible name, which it stays when an icon is slotted into `previous-icon`. "Previous slide" in English when unset. |
+| `start-label`      | `string`  |         | The rotation button's text while rotation is stopped, and its name when an icon is slotted into `start-icon`. "Start slide rotation" when unset.            |
+| `stop-label`       | `string`  |         | The rotation button's text while the slides rotate, and its name when an icon is slotted into `stop-icon`. "Stop slide rotation" in English when unset.     |
 
 #### Properties
 
@@ -82,9 +97,13 @@ Laying out the slides and snapping them is what a carousel does, so that's funct
 
 #### Slots
 
-| Name      | Type      | Description |
-| --------- | --------- | ----------- |
-| (default) | `Element` | The slides  |
+| Name            | Type      | Description                                                                                                                                           |
+| --------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stop-icon`     | `Element` | An icon to show in the rotation button while the slides rotate, in place of its text, such as an SVG. The button is still named by its stop-label.    |
+| `start-icon`    | `Element` | An icon to show in the rotation button while rotation is stopped, in place of its text, such as an SVG. The button is still named by its start-label. |
+| `previous-icon` | `Element` | An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.                         |
+| `next-icon`     | `Element` | An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.                                 |
+| (default)       | `Element` | The slides                                                                                                                                            |
 
 #### CSS parts
 

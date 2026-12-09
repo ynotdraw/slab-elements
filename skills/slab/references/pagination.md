@@ -22,6 +22,17 @@ import 'slab-elements/pagination.js';
 
 When it dispatches "change", read the new `page` and navigate.
 
+## Icons in the buttons
+
+The previous and next buttons read "Previous" and "Next", or what `previous-label` and `next-label` say. Slot icons into `previous-icon` and `next-icon` to show them instead of the text. The buttons are still named by their labels, so leave the icons without names of their own:
+
+```html
+<slab-pagination total="20">
+  <svg slot="previous-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+  <svg slot="next-icon" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+</slab-pagination>
+```
+
 ## Elements
 
 ### `<slab-pagination>`
@@ -38,14 +49,14 @@ Style it through its parts and `:state(first)` and `:state(last)`, which are set
 
 #### Attributes
 
-| Name               | Type     | Default | Description                                                                              |
-| ------------------ | -------- | ------- | ---------------------------------------------------------------------------------------- |
-| `total` (required) | `number` |         | How many pages there are.                                                                |
-| `label`            | `string` |         | Names the navigation. "Pagination" in English when unset.                                |
-| `next-label`       | `string` |         | The next button's text and so its accessible name. "Next" in English when unset.         |
-| `page`             | `number` | `1`     | The current page, from 1 to `total`.                                                     |
-| `previous-label`   | `string` |         | The previous button's text and so its accessible name. "Previous" in English when unset. |
-| `siblings`         | `number` | `1`     | How many pages are shown either side of the current one.                                 |
+| Name               | Type     | Default | Description                                                                                                                                           |
+| ------------------ | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `total` (required) | `number` |         | How many pages there are.                                                                                                                             |
+| `label`            | `string` |         | Names the navigation. "Pagination" in English when unset.                                                                                             |
+| `next-label`       | `string` |         | The next button's text and so its accessible name, which it stays when an icon is slotted into `next-icon`. "Next" in English when unset.             |
+| `page`             | `number` | `1`     | The current page, from 1 to `total`.                                                                                                                  |
+| `previous-label`   | `string` |         | The previous button's text and so its accessible name, which it stays when an icon is slotted into `previous-icon`. "Previous" in English when unset. |
+| `siblings`         | `number` | `1`     | How many pages are shown either side of the current one.                                                                                              |
 
 #### Properties
 
@@ -58,6 +69,13 @@ Style it through its parts and `:state(first)` and `:state(last)`, which are set
 | Name     | Type    | Description                                                             |
 | -------- | ------- | ----------------------------------------------------------------------- |
 | `change` | `Event` | When the user goes to another page. Setting `page` doesn't dispatch it. |
+
+#### Slots
+
+| Name            | Type      | Description                                                                                                                   |
+| --------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `previous-icon` | `Element` | An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label. |
+| `next-icon`     | `Element` | An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.         |
 
 #### CSS parts
 
