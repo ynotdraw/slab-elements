@@ -19040,6 +19040,7 @@
               "type": {
                 "text": "string | undefined"
               },
+              "description": "The image's alternative text, as a native `<img>`'s `alt`.",
               "attribute": "alt",
               "reflects": true
             },
@@ -19227,6 +19228,7 @@
               "type": {
                 "text": "string | undefined"
               },
+              "description": "The image's alternative text, as a native `<img>`'s `alt`.",
               "fieldName": "alt"
             },
             {

@@ -84,7 +84,7 @@ const corners: { handle: Handle; part: string }[] = [
  * handles, so while one has visible focus its handle, or the selection, has a
  * `focus-visible` part for a focus ring.
  *
- * @attr {string} [alt]
+ * @attr {string} [alt] - The image's alternative text, as a native `<img>`'s `alt`.
  * @attr {number} [aspect-ratio] - Keeps the area to a width over a height, such as "1" or "16 / 9", as CSS's `aspect-ratio` does. The property is that ratio as a number, or `undefined` when the area takes any shape.
  * @attr {string} [bottom-label] - Names the bottom edge's input. "Bottom edge" in English when unset.
  * @attr {string} [crop-label] - Names the area's input. "Crop area" in English when unset.
@@ -135,6 +135,9 @@ export default class ImageCrop extends LitElement {
     delegatesFocus: true,
   };
 
+  /**
+   * The image's alternative text, as a native `<img>`'s `alt`.
+   */
   @property({ reflect: true })
   alt?: string;
 
