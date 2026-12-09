@@ -22,7 +22,9 @@ const budget = {
   // Raised to 115 KB when Scroll Area took it just past 110 KB.
   // Raised to 120 KB when a virtual Table waiting for its rows' definitions
   // took it just past 115 KB.
-  total: 120_000,
+  // Raised to 125 KB when QR Code, about 3.5 KB with its encoder, took it to
+  // about 123 KB.
+  total: 125_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);

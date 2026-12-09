@@ -24293,6 +24293,147 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/qr-code.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "QrCode",
+          "cssParts": [
+            {
+              "name": "image",
+              "description": "The whole code, its quiet zone included"
+            },
+            {
+              "name": "modules",
+              "description": "The dark modules, as one path"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "errorCorrection",
+              "type": {
+                "text": "'high' | 'low' | 'medium' | 'quartile'"
+              },
+              "default": "'medium'",
+              "description": "How much of it can be damaged, or covered by a logo, and still scan:\nabout 7% at \"low\", 15% at \"medium\", 25% at \"quartile\" and 30% at \"high\".\nThe higher it is, the more modules the same value takes.",
+              "attribute": "error-correction",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Its accessible name, for anyone who can't scan it. \"QR code: \" and its\nvalue in English when unset, so a screenreader reads what it holds.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "quietZone",
+              "type": {
+                "text": "number"
+              },
+              "default": "4",
+              "description": "How many modules of light border it draws around itself, which scanners\nneed to find it. 4, as the standard says, when unset. Set it to 0 when\nyour design draws that border itself, such as with padding.",
+              "attribute": "quiet-zone",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The text it encodes, such as a URL. It's encoded as digits, as letters\nand symbols, or as UTF-8 bytes, whichever is smallest for the whole of\nit. It throws a `RangeError` when the value is too long for a QR code,\nwhich holds at most 2,953 bytes, at \"low\".",
+              "attribute": "value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "error-correction",
+              "type": {
+                "text": "'high' | 'low' | 'medium' | 'quartile'"
+              },
+              "default": "'medium'",
+              "description": "How much of it can be damaged, or covered by a logo, and still scan:\nabout 7% at \"low\", 15% at \"medium\", 25% at \"quartile\" and 30% at \"high\".\nThe higher it is, the more modules the same value takes.",
+              "fieldName": "errorCorrection"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Its accessible name, for anyone who can't scan it. \"QR code: \" and its\nvalue in English when unset, so a screenreader reads what it holds.",
+              "fieldName": "label"
+            },
+            {
+              "name": "quiet-zone",
+              "type": {
+                "text": "number"
+              },
+              "default": "4",
+              "description": "How many modules of light border it draws around itself, which scanners\nneed to find it. 4, as the standard says, when unset. Set it to 0 when\nyour design draws that border itself, such as with padding.",
+              "fieldName": "quietZone"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The text it encodes, such as a URL. It's encoded as digits, as letters\nand symbols, or as UTF-8 bytes, whichever is smallest for the whole of\nit. It throws a `RangeError` when the value is too long for a QR code,\nwhich holds at most 2,953 bytes, at \"low\".",
+              "fieldName": "value",
+              "required": true
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-qr-code",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "QrCode",
+            "module": "src/qr-code.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/qr-code.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-qr-code",
+          "declaration": {
+            "module": "src/qr-code.class.ts",
+            "name": "QrCode"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/qr-code.class.ts",
+            "name": "QrCode"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/radio-group.class.ts",
       "declarations": [
         {

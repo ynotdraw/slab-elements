@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 78 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 79 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "78 elements"
+    "heading": "79 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -283,6 +283,11 @@
     "description": "How far along a task is, or just that it's happening when you don't know yet. That's your spinner, too.",
     "eyebrow": "Data",
     "heading": "Progress"
+  },
+  "components/qr-code": {
+    "description": "A QR code for a phone to scan, such as a link to open, drawn as an SVG and named for what it holds.",
+    "eyebrow": "Data",
+    "heading": "QR Code"
   },
   "components/radio-group": {
     "description": "A set of Radios with one label, one value, and exactly one checked.",
