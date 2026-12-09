@@ -1,4 +1,5 @@
 import { html } from 'lit';
+import { viteUrl } from './playwright/constants.js';
 import { expect, test } from './playwright/test.js';
 import type TableRow from './table.row.js';
 import type TableBody from './table.body.js';
@@ -892,6 +893,126 @@ test(
     ]);
 
     expect(rowTop - tableTop).toBe(20 + 500 * 20 - 10_000);
+  },
+);
+
+test(
+  'lays out none of its rows when virtual until they are defined',
+  { tag: '@miscellaneous' },
+  async ({ page }) => {
+    await page.goto(viteUrl);
+
+    // In variables rather than written inline: TypeScript resolves a literal
+    // specifier as a module, and these are paths the dev server serves rather
+    // than ones TypeScript can resolve.
+    const paths = ['/src/table.ts', '/src/table.cell.ts'];
+
+    await page.evaluate(async (paths) => {
+      await Promise.all(paths.map((path) => import(path)));
+
+      document.body.innerHTML = `<style>
+          slab-table {
+            block-size: 200px;
+          }
+
+          acme-table-row {
+            block-size: 20px;
+          }
+        </style>
+
+        <slab-table aria-label="Pours" virtual>
+          <slab-table-body>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return `<acme-table-row><slab-table-cell>Pour ${index}</slab-table-cell></acme-table-row>`;
+            }).join('')}
+          </slab-table-body>
+        </slab-table>`;
+    }, paths);
+
+    // Every row, rather than the ones in view, would be laid out before the
+    // rows' definition loads, and giving thousands of laid-out rows their
+    // shadow roots takes seconds.
+    await expect(page.locator('acme-table-row').first()).toBeHidden();
+
+    const path = '/src/table.row.class.ts';
+
+    await page.evaluate(async (path) => {
+      interface Module {
+        default: CustomElementConstructor;
+      }
+
+      const { default: TableRow } = (await import(path)) as Module;
+
+      window.customElements.define('acme-table-row', class extends TableRow {});
+    }, path);
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 0', exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 999', exact: true }),
+    ).toBeHidden();
+
+    expect(await page.getByRole('row').count()).toBeLessThan(30);
+  },
+);
+
+test(
+  'lays out none of its rows when virtual until it is defined',
+  { tag: '@miscellaneous' },
+  async ({ page }) => {
+    await page.goto(viteUrl);
+
+    // In variables rather than written inline: TypeScript resolves a literal
+    // specifier as a module, and these are paths the dev server serves rather
+    // than ones TypeScript can resolve.
+    const paths = [
+      '/src/table.body.ts',
+      '/src/table.cell.ts',
+      '/src/table.row.ts',
+    ];
+
+    await page.evaluate(async (paths) => {
+      await Promise.all(paths.map((path) => import(path)));
+
+      document.body.innerHTML = `<style>
+          slab-table {
+            block-size: 200px;
+          }
+
+          slab-table-row {
+            block-size: 20px;
+          }
+        </style>
+
+        <slab-table aria-label="Pours" virtual>
+          <slab-table-body>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return `<slab-table-row><slab-table-cell>Pour ${index}</slab-table-cell></slab-table-row>`;
+            }).join('')}
+          </slab-table-body>
+        </slab-table>`;
+    }, paths);
+
+    // Its Body holds them, since it can't tell which are in view.
+    await expect(page.locator('slab-table-row').first()).toBeHidden();
+
+    const path = '/src/table.ts';
+
+    await page.evaluate(async (path) => {
+      await import(path);
+    }, path);
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 0', exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('cell', { name: 'Pour 999', exact: true }),
+    ).toBeHidden();
+
+    expect(await page.getByRole('row').count()).toBeLessThan(30);
   },
 );
 

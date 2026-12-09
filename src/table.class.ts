@@ -281,6 +281,8 @@ export default class Table extends LitElement {
   }
 
   override updated(changes: PropertyValues<this>) {
+    this.#waitForDefinitions();
+
     // Left alone until it's first busy, so an `aria-busy` of your own stays.
     if (this.busy) {
       this.setAttribute('aria-busy', 'true');
@@ -304,6 +306,22 @@ export default class Table extends LitElement {
 
     // Last, so it measures what's been rendered.
     this.#virtualizer.update();
+  }
+
+  // A `virtual` Table lays nothing out until its Head, Body, Foot and rows
+  // are defined. Each defined row and Cell gets a shadow root, and Chromium
+  // takes as long as all of them squared to give thousands of them one while
+  // they're laid out, which is how they are before `virtual` can leave them
+  // out. 10,000 rows took 10 to 25 seconds. Left out of layout, they take
+  // well under one.
+  override willUpdate() {
+    this.#isPending = this.virtual && this.#undefinedParts.length > 0;
+
+    if (this.#isPending) {
+      this.#internals.states.add('private-pending');
+    } else {
+      this.#internals.states.delete('private-pending');
+    }
   }
 
   // Functional styles go in here rather than in `styles`, so a subclass that
@@ -340,6 +358,10 @@ export default class Table extends LitElement {
   #focusedRow?: TableRow;
 
   #internals = this.attachInternals();
+
+  // Whether a `virtual` Table is waiting for the definitions of its Head,
+  // Body, Foot or rows, during which none of them is laid out.
+  #isPending = false;
 
   #loadMore = new LoadMoreController(this, {
     canLoad: () => !this.busy,
@@ -399,6 +421,16 @@ export default class Table extends LitElement {
     return [...this.querySelectorAll('*')].filter(
       (element): element is TableRow =>
         element instanceof TableRow && this.#isOwn(element),
+    );
+  }
+
+  // Its Head, Body and Foot and their rows that aren't defined yet, when they
+  // were in the page before their definitions loaded, as they are when a
+  // page's script is a module. Not what's in the `loading` slot, which is
+  // the page's.
+  get #undefinedParts() {
+    return this.querySelectorAll(
+      ':scope > :not(:defined, [slot]), :scope > :not([slot]) > :not(:defined)',
     );
   }
 
@@ -629,6 +661,38 @@ export default class Table extends LitElement {
       }
 
       row.privateSetSelection(selection);
+    }
+  }
+
+  // Updated as each definition it's waiting for loads. Each is waited on in
+  // its own registry, which is a scoped one when it's in a shadow root that
+  // has one.
+  #waitForDefinitions() {
+    if (!this.#isPending) {
+      return;
+    }
+
+    const waits = new Map<CustomElementRegistry, Set<string>>();
+
+    for (const element of this.#undefinedParts) {
+      // Browsers without scoped registries, which Chromium's coverage can't
+      // reach, only have the global one.
+      const registry =
+        /* v8 ignore next */
+        element.customElementRegistry ?? globalThis.customElements;
+
+      waits.set(
+        registry,
+        (waits.get(registry) ?? new Set()).add(element.localName),
+      );
+    }
+
+    for (const [registry, tags] of waits) {
+      for (const tag of tags) {
+        void registry.whenDefined(tag).then(() => {
+          this.requestUpdate();
+        });
+      }
     }
   }
 }
