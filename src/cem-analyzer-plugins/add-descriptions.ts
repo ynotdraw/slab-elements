@@ -513,6 +513,11 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'While the pointer rests on a rating other than its value, showing what it would change to.',
     },
   },
+  'slab-signature-pad': {
+    cssStates: {
+      drawing: 'While the user draws a stroke on it.',
+    },
+  },
   'slab-scroll-area': {
     cssParts: {
       horizontal: 'The horizontal scrollbar and its thumb',

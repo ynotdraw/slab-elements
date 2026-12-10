@@ -82,6 +82,9 @@ export interface Strings {
   rangeSliderMaximum: string;
   rangeSliderMinimum: string;
   searchFieldClear: string;
+  signaturePadClear: string;
+  signaturePadEmpty: string;
+  signaturePadSigned: string;
   sortableListCanceled: (
     label: string,
     position: number,
@@ -285,6 +288,12 @@ export const rangeSliderStrings = {
 
 export const searchFieldStrings = {
   searchFieldClear: 'Clear search',
+} satisfies Partial<Strings>;
+
+export const signaturePadStrings = {
+  signaturePadClear: 'Clear signature',
+  signaturePadEmpty: 'Empty',
+  signaturePadSigned: 'Signed',
 } satisfies Partial<Strings>;
 
 export const sortableListStrings = {
