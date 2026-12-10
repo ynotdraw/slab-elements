@@ -247,6 +247,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Field](references/field.md): `slab-field`, built on `<label>`. A label wired up to a control of your own. Bring any input, select, or element you like.
 - [File Drop](references/file-drop.md): `slab-file-drop`, built on `<input type=file>`. A file input you can also drop files onto. One list of files, either way.
 - [Form](references/form.md): `slab-form`, built on `<form>`. A `<form>` that Slab's controls submit, reset, and validate with — just like native ones.
+- [Image Crop](references/image-crop.md): `slab-image-crop`, built on `<img> + <input type=range>`. An image with an area on it to crop to, moved and resized by pointer or keyboard, and drawn onto a canvas when you want the result.
 - [Number](references/number.md): `slab-number`, built on `<input type=number>`. A number field built on the native one, with stepping and validation included.
 - [Password Field](references/password-field.md): `slab-password-field`, built on `<input type=password>`. A password input with a button that shows and hides what was typed.
 - [Pin Input](references/pin-input.md): `slab-pin-input`, built on `<input>`. A PIN or one-time code field: a row of native inputs, one per character, that submits as one value.

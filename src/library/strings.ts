@@ -71,6 +71,17 @@ export interface Strings {
   fileDropAdded: (count: number) => string;
   fileDropNotAccepted: (count: number) => string;
   fileDropTooMany: string;
+  imageCropArea: string;
+  imageCropBottom: string;
+  imageCropLeft: string;
+  imageCropPosition: (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ) => string;
+  imageCropRight: string;
+  imageCropTop: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -255,6 +266,16 @@ export const fileDropStrings = {
       ? "1 file isn't an accepted type"
       : `${count} files aren't an accepted type`,
   fileDropTooMany: 'Only one file can be added',
+} satisfies Partial<Strings>;
+
+export const imageCropStrings = {
+  imageCropArea: 'Crop area',
+  imageCropBottom: 'Bottom edge',
+  imageCropLeft: 'Left edge',
+  imageCropPosition: (x, y, width, height) =>
+    `${width} by ${height} pixels, at ${x}, ${y}`,
+  imageCropRight: 'Right edge',
+  imageCropTop: 'Top edge',
 } satisfies Partial<Strings>;
 
 export const numberStrings = {
