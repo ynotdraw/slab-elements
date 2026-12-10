@@ -11,8 +11,9 @@ import { expect, test } from '../playwright/test.js';
 // Raise a budget on purpose, in the same pull request as what needs it.
 const budget = {
   // Combobox, the largest, was about 15 KB when this was written, and about
-  // 17 KB once each element carried only its own English strings.
-  element: 18_000,
+  // 17 KB once each element carried only its own English strings. Raised to
+  // 18.5 KB when icon slots for its built-in buttons took it just past 18 KB.
+  element: 18_500,
 
   // Every element together, sharing what they share. About 89 KB for 79
   // elements when this was written, so a new element may need it raised.
@@ -22,7 +23,8 @@ const budget = {
   // Raised to 115 KB when Scroll Area took it just past 110 KB.
   // Raised to 120 KB when a virtual Table waiting for its rows' definitions
   // took it just past 115 KB.
-  total: 120_000,
+  // Raised to 125 KB when Signature Pad took it just past 120 KB.
+  total: 125_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);
