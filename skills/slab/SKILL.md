@@ -254,6 +254,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Range Slider](references/range-slider.md): `slab-range-slider`, built on `<input type=range>`. A two-thumb slider for picking a range, with a thumb at each end that can meet but not pass the other.
 - [Rating](references/rating.md): `slab-rating`, built on `[role=radiogroup] + <input type=radio>s`. A row of native radios from 1 to `max`, with one label and one value, that previews the value under the pointer.
 - [Search Field](references/search-field.md): `slab-search-field`, built on `<input type=search>`. A search input with a button that clears it, and Escape that does the same.
+- [Signature Pad](references/signature-pad.md): `slab-signature-pad`, built on `[role=application] + <canvas>`. A pad to sign with a mouse, a pen or a finger. Its form gets the signature as a PNG, and you get the strokes back to draw it again.
 - [Slider](references/slider.md): `slab-slider`, built on `<input type=range>`. A single-thumb slider built on the native range input.
 - [Switch](references/switch.md): `slab-switch`, built on `<input type=checkbox role=switch>`. An on and off toggle built on a native checkbox with the switch role.
 - [Tags Input](references/tags-input.md): `slab-tags-input`, built on `<input> + <button>s`. A text input that turns what you type into removable tags, for values with no list to pick from, submitted one entry per tag.
