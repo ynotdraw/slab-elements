@@ -324,6 +324,11 @@
     "eyebrow": "Selection",
     "heading": "Select"
   },
+  "components/signature-pad": {
+    "description": "A pad to sign with a mouse, a pen or a finger. Its form gets the signature as a PNG, and you get the strokes back to draw it again.",
+    "eyebrow": "Form",
+    "heading": "Signature Pad"
+  },
   "components/slider": {
     "description": "A single-thumb slider built on the native range input.",
     "eyebrow": "Form",
