@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 78 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 79 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "78 elements"
+    "heading": "79 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -318,6 +318,11 @@
     "description": "A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.",
     "eyebrow": "Selection",
     "heading": "Select"
+  },
+  "components/signature-pad": {
+    "description": "A pad to sign with a mouse, a pen or a finger. Its form gets the signature as a PNG, and you get the strokes back to draw it again.",
+    "eyebrow": "Form",
+    "heading": "Signature Pad"
   },
   "components/slider": {
     "description": "A single-thumb slider built on the native range input.",

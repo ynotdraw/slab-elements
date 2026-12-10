@@ -120,6 +120,7 @@
     "./dist/scroll-area.js",
     "./dist/search-field.js",
     "./dist/select.js",
+    "./dist/signature-pad.js",
     "./dist/slider.js",
     "./dist/sortable-list.item.js",
     "./dist/sortable-list.js",
