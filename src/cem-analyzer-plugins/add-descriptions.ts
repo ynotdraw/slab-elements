@@ -418,11 +418,26 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssParts: { card: 'The card' },
     slots: { anchor: 'What the card is about, such as a link' },
   },
+  'slab-image-compare': {
+    cssStates: { dragging: 'While the user drags its divider.' },
+    events: {
+      change:
+        "When the user finishes moving the divider. Setting `value` doesn't dispatch it.",
+    },
+  },
   'slab-listbox': {
     members: {
       defaultValue:
         "The value it selects when none of its Options has `selected`, and goes back to when its form resets. It's the `value` attribute, so setting it sets the attribute, and `value` with it.",
       options: 'Its Options, in order.',
+    },
+  },
+  'slab-marquee': {
+    cssStates: {
+      running:
+        'While it moves: not stopped, and not paused by the pointer or focus.',
+      stopped:
+        "While it's stopped, by its button or `stop()`, or because the user prefers reduced motion.",
     },
   },
   'slab-menu': {

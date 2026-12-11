@@ -202,6 +202,8 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Accordion](references/accordion.md): `slab-accordion`, built on `group of <details>`. A group of Disclosures where opening one can close the others. Great for FAQs.
 - [Carousel](references/carousel.md): `slab-carousel`, built on `CSS scroll snap + <button>s`. Slides one after another that swipe and snap with CSS, with Previous, Next and a marker per slide.
 - [Disclosure](references/disclosure.md): `slab-disclosure`, built on `<details>`. Show and hide content behind a summary. It's a native `<details>` with a few extras.
+- [Image Compare](references/image-compare.md): `slab-image-compare`, built on `<input type=range>`. Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after.
+- [Marquee](references/marquee.md): `slab-marquee`, built on `[role=marquee] + <button>`. A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.
 - [Scroll Area](references/scroll-area.md): `slab-scroll-area`, built on `native overflow scrolling + [role=region]`. A scrolling region with scrollbars you style, over the native scrolling the wheel, touch, the keyboard and screenreaders already know.
 - [Splitter](references/splitter.md): `slab-splitter`, built on `<input type=range>`. Two panes with a separator between them that resizes them, dragged or moved with the keyboard.
 

@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 80 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 81 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "80 elements"
+    "heading": "81 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -194,11 +194,6 @@
     "eyebrow": "Form",
     "heading": "File Drop"
   },
-  "components/floating-panel": {
-    "description": "A non-modal dialog that floats over the page like a window, moved by its title bar and resized from its corner, with a pointer or the arrow keys.",
-    "eyebrow": "Overlays",
-    "heading": "Floating Panel"
-  },
   "components/form": {
     "description": "A `<form>` that Slab's controls submit, reset, and validate with — just like native ones.",
     "eyebrow": "Form",
@@ -234,10 +229,20 @@
     "eyebrow": "Overlays",
     "heading": "Hover Card"
   },
+  "components/image-compare": {
+    "description": "Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after.",
+    "eyebrow": "Disclosure",
+    "heading": "Image Compare"
+  },
   "components/listbox": {
     "description": "A list of Options to pick one or more from, right on the page instead of in a popup.",
     "eyebrow": "Selection",
     "heading": "Listbox"
+  },
+  "components/marquee": {
+    "description": "A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.",
+    "eyebrow": "Disclosure",
+    "heading": "Marquee"
   },
   "components/menu": {
     "description": "A button that opens a list of actions. It's the APG's menu button, keyboard and all.",
