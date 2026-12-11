@@ -72,6 +72,8 @@ export interface Strings {
   fileDropNotAccepted: (count: number) => string;
   fileDropTooMany: string;
   imageCompareDivider: string;
+  marqueeStart: string;
+  marqueeStop: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -260,6 +262,11 @@ export const fileDropStrings = {
 
 export const imageCompareStrings = {
   imageCompareDivider: 'Divider',
+} satisfies Partial<Strings>;
+
+export const marqueeStrings = {
+  marqueeStart: 'Start scrolling',
+  marqueeStop: 'Stop scrolling',
 } satisfies Partial<Strings>;
 
 export const numberStrings = {

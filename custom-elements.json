@@ -19854,6 +19854,275 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/marquee.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Marquee",
+          "cssParts": [
+            {
+              "name": "button",
+              "description": "The button that stops and starts it"
+            },
+            {
+              "name": "viewport",
+              "description": "The marquee, which clips the track"
+            },
+            {
+              "name": "track",
+              "description": "What moves: what's slotted, then its copies. Give it a gap for the space between items."
+            }
+          ],
+          "slots": [
+            {
+              "name": "start-icon",
+              "description": "An icon to show in the button while it's stopped, in place of its text, such as an SVG. The button is still named by its start-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "stop-icon",
+              "description": "An icon to show in the button while it moves, in place of its text, such as an SVG. The button is still named by its stop-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "",
+              "description": "What moves across it",
+              "type": {
+                "text": "Node"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the marquee.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'",
+              "description": "Which way it moves: along the inline axis, or the block axis when\n\"vertical\". Give it a `block-size` when it's vertical.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reverse",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Moves it toward the inline end, or downward when it's vertical, rather\nthan toward the start.",
+              "attribute": "reverse",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "speed",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "How fast it moves, in pixels a second.",
+              "attribute": "speed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "startLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The button's text while it's stopped, and its name when an icon is\nslotted into `start-icon`. \"Start scrolling\" in English when unset.",
+              "attribute": "start-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "stopLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The button's text while it moves, and its name when an icon is slotted\ninto `stop-icon`. \"Stop scrolling\" in English when unset.",
+              "attribute": "stop-label",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "start",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Starts it moving again after `stop()`, as a native `<marquee>`'s\n`start()` does."
+            },
+            {
+              "kind": "method",
+              "name": "stop",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Stops it where it is, as a native `<marquee>`'s `stop()` does, until\n`start()` or its button starts it."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the marquee.",
+              "fieldName": "label"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'",
+              "description": "Which way it moves: along the inline axis, or the block axis when\n\"vertical\". Give it a `block-size` when it's vertical.",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "reverse",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Moves it toward the inline end, or downward when it's vertical, rather\nthan toward the start.",
+              "fieldName": "reverse"
+            },
+            {
+              "name": "speed",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "How fast it moves, in pixels a second.",
+              "fieldName": "speed"
+            },
+            {
+              "name": "start-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The button's text while it's stopped, and its name when an icon is\nslotted into `start-icon`. \"Start scrolling\" in English when unset.",
+              "fieldName": "startLabel"
+            },
+            {
+              "name": "stop-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The button's text while it moves, and its name when an icon is slotted\ninto `stop-icon`. \"Stop scrolling\" in English when unset.",
+              "fieldName": "stopLabel"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it moves: not stopped, and not paused by the pointer or focus.",
+              "name": "running"
+            },
+            {
+              "description": "While it's stopped, by its button or `stop()`, or because the user prefers reduced motion.",
+              "name": "stopped"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-marquee",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Marquee",
+            "module": "src/marquee.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/marquee.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/marquee.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/marquee.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-marquee",
+          "declaration": {
+            "module": "src/marquee.class.ts",
+            "name": "Marquee"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/marquee.class.ts",
+            "name": "Marquee"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/menu.class.ts",
       "declarations": [
         {

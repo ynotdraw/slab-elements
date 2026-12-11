@@ -420,6 +420,14 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       options: 'Its Options, in order.',
     },
   },
+  'slab-marquee': {
+    cssStates: {
+      running:
+        'While it moves: not stopped, and not paused by the pointer or focus.',
+      stopped:
+        "While it's stopped, by its button or `stop()`, or because the user prefers reduced motion.",
+    },
+  },
   'slab-menu': {
     cssStates: {
       submenu: "While it's a submenu, opened from an item of another Menu.",
