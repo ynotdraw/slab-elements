@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 80 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 81 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "80 elements"
+    "heading": "81 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -238,6 +238,11 @@
     "description": "A list of Options to pick one or more from, right on the page instead of in a popup.",
     "eyebrow": "Selection",
     "heading": "Listbox"
+  },
+  "components/marquee": {
+    "description": "A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.",
+    "eyebrow": "Disclosure",
+    "heading": "Marquee"
   },
   "components/menu": {
     "description": "A button that opens a list of actions. It's the APG's menu button, keyboard and all.",
