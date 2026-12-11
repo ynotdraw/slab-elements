@@ -406,6 +406,13 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssParts: { card: 'The card' },
     slots: { anchor: 'What the card is about, such as a link' },
   },
+  'slab-image-compare': {
+    cssStates: { dragging: 'While the user drags its divider.' },
+    events: {
+      change:
+        "When the user finishes moving the divider. Setting `value` doesn't dispatch it.",
+    },
+  },
   'slab-listbox': {
     members: {
       defaultValue:

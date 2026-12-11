@@ -71,6 +71,7 @@ export interface Strings {
   fileDropAdded: (count: number) => string;
   fileDropNotAccepted: (count: number) => string;
   fileDropTooMany: string;
+  imageCompareDivider: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -255,6 +256,10 @@ export const fileDropStrings = {
       ? "1 file isn't an accepted type"
       : `${count} files aren't an accepted type`,
   fileDropTooMany: 'Only one file can be added',
+} satisfies Partial<Strings>;
+
+export const imageCompareStrings = {
+  imageCompareDivider: 'Divider',
 } satisfies Partial<Strings>;
 
 export const numberStrings = {

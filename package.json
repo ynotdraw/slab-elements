@@ -96,6 +96,7 @@
     "./dist/grid-list.js",
     "./dist/highlight.js",
     "./dist/hover-card.js",
+    "./dist/image-compare.js",
     "./dist/listbox.js",
     "./dist/menu.group.js",
     "./dist/menu.item.js",

@@ -18964,6 +18964,281 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/image-compare.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "ImageCompare",
+          "cssParts": [
+            {
+              "name": "container",
+              "description": "The two slots and the divider. Pressing anywhere on it moves the divider there."
+            },
+            {
+              "name": "before",
+              "description": "Around the \"before\" slot, clipped at the divider"
+            },
+            {
+              "name": "after",
+              "description": "Around the \"after\" slot"
+            },
+            {
+              "name": "divider",
+              "description": "The line between the two, which is dragged"
+            },
+            {
+              "name": "handle",
+              "description": "Around the \"handle\" slot, in the middle of the divider"
+            },
+            {
+              "name": "focus-visible",
+              "description": "The handle while the divider's input has visible focus"
+            }
+          ],
+          "slots": [
+            {
+              "name": "before",
+              "description": "What it looks like before, on the divider's start side. Usually an image.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "after",
+              "description": "What it looks like after, on the divider's end side. Usually an image.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "handle",
+              "description": "An icon for the handle, such as an SVG of two arrows",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the divider's slider for screenreaders. Defaults to \"Divider\" in\nEnglish.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'vertical'",
+              "description": "The divider's. A vertical one moves side to side, between \"before\" on the\ninline start and \"after\" on the inline end. A horizontal one moves up and\ndown, between \"before\" above and \"after\" below.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "5",
+              "description": "How far each arrow key moves the divider, as a percentage.",
+              "attribute": "step",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "Where the divider is, as a percentage from the inline start, or from the\ntop when `orientation` is \"horizontal\". It's always between 0 and 100.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user finishes moving the divider. Setting `value` doesn't dispatch it."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the divider's slider for screenreaders. Defaults to \"Divider\" in\nEnglish.",
+              "fieldName": "label"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'vertical'",
+              "description": "The divider's. A vertical one moves side to side, between \"before\" on the\ninline start and \"after\" on the inline end. A horizontal one moves up and\ndown, between \"before\" above and \"after\" below.",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "5",
+              "description": "How far each arrow key moves the divider, as a percentage.",
+              "fieldName": "step"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "Where the divider is, as a percentage from the inline start, or from the\ntop when `orientation` is \"horizontal\". It's always between 0 and 100.",
+              "fieldName": "value"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While the user drags its divider.",
+              "name": "dragging"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-image-compare",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ImageCompare",
+            "module": "src/image-compare.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/image-compare.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/image-compare.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/image-compare.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-image-compare",
+          "declaration": {
+            "module": "src/image-compare.class.ts",
+            "name": "ImageCompare"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/image-compare.class.ts",
+            "name": "ImageCompare"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/listbox.class.ts",
       "declarations": [
         {
