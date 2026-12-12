@@ -71,6 +71,9 @@ export interface Strings {
   fileDropAdded: (count: number) => string;
   fileDropNotAccepted: (count: number) => string;
   fileDropTooMany: string;
+  floatingPanelInstructions: string;
+  floatingPanelMove: string;
+  floatingPanelResize: string;
   imageCompareDivider: string;
   marqueeStart: string;
   marqueeStop: string;
@@ -258,6 +261,13 @@ export const fileDropStrings = {
       ? "1 file isn't an accepted type"
       : `${count} files aren't an accepted type`,
   fileDropTooMany: 'Only one file can be added',
+} satisfies Partial<Strings>;
+
+export const floatingPanelStrings = {
+  floatingPanelInstructions:
+    'Press the arrow keys to move or resize it, and hold Shift to go further.',
+  floatingPanelMove: 'Move',
+  floatingPanelResize: 'Resize',
 } satisfies Partial<Strings>;
 
 export const imageCompareStrings = {

@@ -88,6 +88,7 @@
     "./dist/feed.js",
     "./dist/field.js",
     "./dist/file-drop.js",
+    "./dist/floating-panel.js",
     "./dist/form.js",
     "./dist/format-bytes.js",
     "./dist/format-date.js",

@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 81 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 82 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "81 elements"
+    "heading": "82 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -193,6 +193,11 @@
     "description": "A file input you can also drop files onto. One list of files, either way.",
     "eyebrow": "Form",
     "heading": "File Drop"
+  },
+  "components/floating-panel": {
+    "description": "A non-modal dialog that floats over the page like a window, moved by its title bar and resized from its corner, with a pointer or the arrow keys.",
+    "eyebrow": "Overlays",
+    "heading": "Floating Panel"
   },
   "components/form": {
     "description": "A `<form>` that Slab's controls submit, reset, and validate with — just like native ones.",

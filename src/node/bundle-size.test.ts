@@ -24,7 +24,8 @@ const budget = {
   // Raised to 120 KB when a virtual Table waiting for its rows' definitions
   // took it just past 115 KB.
   // Raised to 125 KB when Signature Pad took it just past 120 KB.
-  total: 125_000,
+  // Raised to 130 KB when Floating Panel took it to about 126.6 KB.
+  total: 130_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);
