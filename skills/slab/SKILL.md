@@ -190,6 +190,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Command Palette](references/command-palette.md): `slab-command-palette`, built on `<dialog> + <input role=combobox>`. A search for commands, opened as a modal with `showModal()`: type to filter a list of Options, then Enter runs the best match. It's a Combobox in a Dialog.
 - [Dialog](references/dialog.md): `slab-dialog`, built on `<dialog>`. A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert — the platform does the heavy lifting.
 - [Drawer](references/drawer.md): `slab-drawer`, built on `<dialog>`. A dialog for a side panel. Non-modal by default, so the page behind it stays usable, or modal through `showModal()`.
+- [Floating Panel](references/floating-panel.md): `slab-floating-panel`, built on `<dialog>`. A non-modal dialog that floats over the page like a window, moved by its title bar and resized from its corner, with a pointer or the arrow keys.
 - [Hover Card](references/hover-card.md): `slab-hover-card`, built on `[popover]`. A preview of what a link leads to, shown beside it on hover and keyboard focus, with room for links and buttons of its own.
 - [Popover](references/popover.md): `slab-popover`, built on `[popover]`. Content that pops up beside the element that opened it, in the top layer, and gets dismissed the way a native popover does.
 - [Toast](references/toast.md): `slab-toast`, built on `[role=status]`. A polite heads-up that something just happened. It lives on the page up front, so screen readers actually hear it.
@@ -201,6 +202,8 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Accordion](references/accordion.md): `slab-accordion`, built on `group of <details>`. A group of Disclosures where opening one can close the others. Great for FAQs.
 - [Carousel](references/carousel.md): `slab-carousel`, built on `CSS scroll snap + <button>s`. Slides one after another that swipe and snap with CSS, with Previous, Next and a marker per slide.
 - [Disclosure](references/disclosure.md): `slab-disclosure`, built on `<details>`. Show and hide content behind a summary. It's a native `<details>` with a few extras.
+- [Image Compare](references/image-compare.md): `slab-image-compare`, built on `<input type=range>`. Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after.
+- [Marquee](references/marquee.md): `slab-marquee`, built on `[role=marquee] + <button>`. A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.
 - [Scroll Area](references/scroll-area.md): `slab-scroll-area`, built on `native overflow scrolling + [role=region]`. A scrolling region with scrollbars you style, over the native scrolling the wheel, touch, the keyboard and screenreaders already know.
 - [Splitter](references/splitter.md): `slab-splitter`, built on `<input type=range>`. Two panes with a separator between them that resizes them, dragged or moved with the keyboard.
 
@@ -229,6 +232,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 
 ### Form
 
+- [Angle Slider](references/angle-slider.md): `slab-angle-slider`, built on `<input type=range>`. A dial to pick an angle from, such as a rotation or the direction of a gradient.
 - [Checkbox](references/checkbox.md): `slab-checkbox`, built on `<input type=checkbox>`. A checkbox built on the native one, with an indeterminate state and real form validation.
 - [Checkbox Group](references/checkbox-group.md): `slab-checkbox-group`, built on `[role=group]`. A set of Checkboxes with one label, one value, and one validity between them.
 - [Color Area](references/color-area.md): `slab-color-area`, built on `<input type=range>`. A two-dimensional area for a color's saturation and brightness, one of the parts of a color picker of your own.

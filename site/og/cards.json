@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 80 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 84 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "80 elements"
+    "heading": "84 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -38,6 +38,11 @@
     "description": "A modal dialog that asks before something can't be undone. Focus starts on Cancel, and a click outside doesn't close it.",
     "eyebrow": "Overlays",
     "heading": "Alert Dialog"
+  },
+  "components/angle-slider": {
+    "description": "A dial to pick an angle from, such as a rotation or the direction of a gradient.",
+    "eyebrow": "Form",
+    "heading": "Angle Slider"
   },
   "components/autocomplete": {
     "description": "A search input over a list of Options that stays in view, filtering it as you type. A Listbox with a search, for picking labels in a Popover or filters in a panel.",
@@ -194,6 +199,11 @@
     "eyebrow": "Form",
     "heading": "File Drop"
   },
+  "components/floating-panel": {
+    "description": "A non-modal dialog that floats over the page like a window, moved by its title bar and resized from its corner, with a pointer or the arrow keys.",
+    "eyebrow": "Overlays",
+    "heading": "Floating Panel"
+  },
   "components/form": {
     "description": "A `<form>` that Slab's controls submit, reset, and validate with — just like native ones.",
     "eyebrow": "Form",
@@ -229,10 +239,20 @@
     "eyebrow": "Overlays",
     "heading": "Hover Card"
   },
+  "components/image-compare": {
+    "description": "Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after.",
+    "eyebrow": "Disclosure",
+    "heading": "Image Compare"
+  },
   "components/listbox": {
     "description": "A list of Options to pick one or more from, right on the page instead of in a popup.",
     "eyebrow": "Selection",
     "heading": "Listbox"
+  },
+  "components/marquee": {
+    "description": "A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.",
+    "eyebrow": "Disclosure",
+    "heading": "Marquee"
   },
   "components/menu": {
     "description": "A button that opens a list of actions. It's the APG's menu button, keyboard and all.",

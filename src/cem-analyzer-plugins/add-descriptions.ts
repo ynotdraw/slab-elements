@@ -371,6 +371,18 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       files: "The files chosen or dropped, as a native file input's `files`.",
     },
   },
+  'slab-floating-panel': {
+    cssStates: {
+      moving: "While a pointer moves it, until it's let go of.",
+      resizing: "While a pointer resizes it, until it's let go of.",
+    },
+    events: {
+      positionchange:
+        "When the user finishes moving it: when a pointer that moved it is let go of, and on each arrow key on the move handle. Setting `x` or `y` doesn't dispatch it.",
+      sizechange:
+        "When the user finishes resizing it: when a pointer that resized it is let go of, and on each arrow key on the resize handle. Setting `width` or `height` doesn't dispatch it.",
+    },
+  },
   'slab-form': {
     members: {
       action: "Where it submits to, as a native form's `action`.",
@@ -406,11 +418,26 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssParts: { card: 'The card' },
     slots: { anchor: 'What the card is about, such as a link' },
   },
+  'slab-image-compare': {
+    cssStates: { dragging: 'While the user drags its divider.' },
+    events: {
+      change:
+        "When the user finishes moving the divider. Setting `value` doesn't dispatch it.",
+    },
+  },
   'slab-listbox': {
     members: {
       defaultValue:
         "The value it selects when none of its Options has `selected`, and goes back to when its form resets. It's the `value` attribute, so setting it sets the attribute, and `value` with it.",
       options: 'Its Options, in order.',
+    },
+  },
+  'slab-marquee': {
+    cssStates: {
+      running:
+        'While it moves: not stopped, and not paused by the pointer or focus.',
+      stopped:
+        "While it's stopped, by its button or `stop()`, or because the user prefers reduced motion.",
     },
   },
   'slab-menu': {
