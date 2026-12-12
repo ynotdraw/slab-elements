@@ -266,3 +266,103 @@ test(
     ).toBe(true);
   },
 );
+
+// Playwright has no touchscreen drag in every browser, so the pointer events
+// of one are dispatched instead. A dispatched pointer can't be captured, so
+// capturing it is left out.
+test(
+  'follows only the touch that started a drag, and does not focus on touch',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      ({ src }) =>
+        html`<slab-image-crop alt="Quadrants" src=${src}></slab-image-crop>`,
+      { src: quadrants },
+    );
+
+    const host = page.locator('slab-image-crop');
+    const area = page.getByRole('slider', { name: 'Crop area' });
+
+    await expect(area).toBeAttached();
+
+    const touch = (type: string, pointerId: number, x: number, y: number) =>
+      host.evaluate(
+        (element, { pointerId, type, x, y }) => {
+          const container = element.shadowRoot?.querySelector<HTMLElement>(
+            '[part~="container"]',
+          );
+
+          const selection = element.shadowRoot?.querySelector(
+            '[part~="selection"]',
+          );
+
+          const box = element.getBoundingClientRect();
+
+          // A dispatched pointer can't be captured.
+          if (container) {
+            container.setPointerCapture = Boolean;
+          }
+
+          selection?.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              button: 0,
+              cancelable: true,
+              clientX: box.x + x,
+              clientY: box.y + y,
+              composed: true,
+              isPrimary: pointerId === 11,
+              pointerId,
+              pointerType: 'touch',
+            }),
+          );
+        },
+        { pointerId, type, x, y },
+      );
+
+    await touch('pointerdown', 11, 200, 100);
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(dragging)')),
+    ).toBe(true);
+
+    await expect(area).not.toBeFocused();
+
+    // A second finger neither starts a drag of its own nor moves this one.
+    await touch('pointerdown', 12, 100, 50);
+    await touch('pointermove', 12, 150, 80);
+
+    await touch('pointermove', 11, 210, 105);
+
+    await expect(area).toHaveAttribute(
+      'aria-valuetext',
+      '320 by 160 pixels, at 50, 25',
+    );
+
+    // Nor does lifting it end this one.
+    await expect(host).not.toDispatchEvents(
+      () => touch('pointerup', 12, 150, 80),
+      [{ type: 'change' }],
+    );
+
+    // Lifting the first ends it, even without "lostpointercapture".
+    await expect(host).toDispatchEvents(
+      () => touch('pointerup', 11, 210, 105),
+      [{ type: 'change', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(dragging)')),
+    ).toBe(false);
+
+    // A canceled touch ends its drag too, and moves nothing after.
+    await touch('pointerdown', 13, 200, 100);
+    await touch('pointercancel', 13, 200, 100);
+    await touch('pointermove', 13, 100, 50);
+
+    await expect(area).toHaveAttribute(
+      'aria-valuetext',
+      '320 by 160 pixels, at 50, 25',
+    );
+  },
+);

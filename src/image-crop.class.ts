@@ -319,8 +319,10 @@ export default class ImageCrop extends LitElement {
       part="container"
       @keydown=${this.#onKeydown}
       @lostpointercapture=${this.#onLostPointerCapture}
+      @pointercancel=${this.#onPointerUp}
       @pointerdown=${this.#onPointerDown}
       @pointermove=${this.#onPointerMove}
+      @pointerup=${this.#onPointerUp}
       @touchstart=${this.#onTouchStart}
     >
       <!--
@@ -480,12 +482,13 @@ export default class ImageCrop extends LitElement {
   @state()
   private focusVisible?: string;
 
-  // What's being dragged, the area or a handle, and where it and the pointer
-  // were when the drag started.
+  // What's being dragged, the area or a handle, by which pointer, and where
+  // it and the pointer were when the drag started.
   #drag?: {
     handle: Handle | 'move';
     image: HTMLImageElement;
     pointer: { x: number; y: number };
+    pointerId: number;
     rect: Rect;
   };
 
@@ -628,18 +631,11 @@ export default class ImageCrop extends LitElement {
   };
 
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
-  // over, such as to scroll, still ends.
+  // over, such as to scroll, still ends. "pointerup" and "pointercancel" end
+  // it too, in case the capture is lost without a word, so a drag never
+  // outlives its pointer.
   #onLostPointerCapture = () => {
-    const drag = this.#drag;
-
-    this.#drag = undefined;
-    this.#setState('dragging', false);
-
-    if (drag && !isSame(drag.rect, this.#rect)) {
-      this.dispatchEvent(
-        new Event('change', { bubbles: true, composed: true }),
-      );
-    }
+    this.#endDrag();
   };
 
   #onPointerDown = (event: PointerEvent) => {
@@ -651,7 +647,14 @@ export default class ImageCrop extends LitElement {
 
     const image = this.#image;
 
-    if (this.disabled || event.button !== 0 || !target || !image) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      this.disabled ||
+      event.button !== 0 ||
+      this.#drag ||
+      !target ||
+      !image
+    ) {
       return;
     }
 
@@ -664,11 +667,20 @@ export default class ImageCrop extends LitElement {
       handle,
       image,
       pointer: this.#pointAt(event, image),
+      pointerId: event.pointerId,
       rect: this.#rect,
     };
 
     this.#setState('dragging', true);
     container.setPointerCapture(event.pointerId);
+
+    // A touch has no keyboard to pick up where it leaves off, and Safari on
+    // iOS scrolls a focused input into view a moment later, despite
+    // `preventScroll`, which would move the image out from under the finger
+    // mid-drag.
+    if (event.pointerType === 'touch') {
+      return;
+    }
 
     // Canceling "pointerdown" keeps focus where it was, so it's moved here
     // instead, so the keyboard picks up where the pointer leaves off. A corner
@@ -683,10 +695,11 @@ export default class ImageCrop extends LitElement {
     }
   };
 
+  // Only the pointer that started the drag moves it.
   #onPointerMove = (event: PointerEvent) => {
     const drag = this.#drag;
 
-    if (!drag) {
+    if (event.pointerId !== drag?.pointerId) {
       return;
     }
 
@@ -702,6 +715,12 @@ export default class ImageCrop extends LitElement {
         : this.#resized(drag.handle, point.x, point.y, drag.rect);
 
     this.#change(rect, false);
+  };
+
+  #onPointerUp = (event: PointerEvent) => {
+    if (event.pointerId === this.#drag?.pointerId) {
+      this.#endDrag();
+    }
   };
 
   // Only from a screenreader, such as one on a phone after a swipe up or
@@ -759,6 +778,20 @@ export default class ImageCrop extends LitElement {
   }
 
   // The rect, kept inside the image, at least as big as the minimum, and as
+  // Ends a drag, if there's one, and reports "change" if it changed the area.
+  #endDrag() {
+    const drag = this.#drag;
+
+    this.#drag = undefined;
+    this.#setState('dragging', false);
+
+    if (drag && !isSame(drag.rect, this.#rect)) {
+      this.dispatchEvent(
+        new Event('change', { bubbles: true, composed: true }),
+      );
+    }
+  }
+
   // big as it can be at the aspect ratio inside where it was put.
   #fitted(rect: Rect): Rect {
     const natural = this.#natural;

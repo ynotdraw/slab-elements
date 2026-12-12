@@ -28,6 +28,12 @@ export default [
       block-size: auto;
       display: block;
       max-inline-size: 100%;
+
+      /*
+        So a long press on the image doesn't open Safari's menu for saving it
+        on iOS while the area around it is dragged.
+      */
+      -webkit-touch-callout: none;
       user-select: none;
     }
   `,
