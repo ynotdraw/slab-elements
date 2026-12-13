@@ -127,7 +127,7 @@
 }
 
 .mu-grid {
-  align-items: start;
+  align-items: stretch;
   display: grid;
   gap: 1.5rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -473,6 +473,11 @@
   that plays it, and its length. The one that's playing is lit, and the one
   being moved lifts off the list.
 */
+/* As tall as the player beside it, with the hint at the bottom. */
+.mu-queue {
+  grid-template-rows: auto auto 1fr;
+}
+
 .mu-queue-head {
   align-items: baseline;
   display: flex;
@@ -643,6 +648,7 @@
 }
 
 .mu-hint {
+  align-self: end;
   color: var(--mu-muted);
   font-size: 0.8125rem;
 }
