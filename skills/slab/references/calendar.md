@@ -2,7 +2,7 @@
 
 # Calendar
 
-> A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.
+> A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, keyboard and all.
 
 `<slab-calendar>` · Data · built on `<table role=grid>`
 

@@ -2,7 +2,7 @@
 
 # Select
 
-> A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.
+> A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.
 
 `<slab-select>` · Selection · built on `[role=combobox] + [role=listbox]`
 

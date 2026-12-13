@@ -3,7 +3,7 @@ title: Select
 group: Selection
 element: '[role=combobox] + [role=listbox]'
 tags: [slab-select]
-summary: 'A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.'
+summary: 'A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.'
 example: |
   <slab-styled-select label="Finish" placeholder="Pick a finish">
     <slab-styled-option value="broom">Broom</slab-styled-option>

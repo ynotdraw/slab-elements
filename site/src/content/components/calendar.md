@@ -3,7 +3,7 @@ title: Calendar
 group: Data
 element: '<table role=grid>'
 tags: [slab-calendar]
-summary: "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect."
+summary: "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, keyboard and all."
 example: |
   <div class="stack">
     <slab-styled-calendar min="2026-10-12" max="2026-12-18" value="2026-10-16"></slab-styled-calendar>

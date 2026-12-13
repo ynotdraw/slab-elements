@@ -223,7 +223,7 @@ export const announcements: Announcement[] = [
         {
           title: 'Icons in built-in buttons',
           href: 'components/carousel/',
-          text: "Buttons that show Slab's own text take an icon in its place: Alert's dismiss, Carousel's, Calendar's and Pagination's previous and next, the date pickers' buttons, Password Field's and Search Field's, and Tour's. Slot an SVG into `next-icon` and the like, and the button is still named by its `*-label`.",
+          text: "Buttons that show Slab's own text can take an icon in its place. That's Alert's dismiss, Carousel's, Calendar's and Pagination's previous and next, the date pickers' buttons, Password Field's and Search Field's, and Tour's. Slot an SVG into `next-icon` and the like, and the button is still named by its `*-label`.",
         },
         {
           title: 'A starter kit',
@@ -292,7 +292,7 @@ export const announcements: Announcement[] = [
         {
           id: 'testers',
           title: 'Test it the way a user would',
-          lede: "Most of Slab is one step from Playwright, whose `getByRole()` reaches through shadow roots. A few elements take several: opening a Select and finding its Option, a Menu Item two submenus deep, or a day months away in a Calendar. Slab now ships a tester for each, at `slab-elements/testing/playwright.js`, that does those steps with clicks, or with only the keyboard. They change when Slab does, so your tests don't, and nothing in Slab imports them, so they never reach your app's bundle.",
+          lede: "Most of Slab is one step from Playwright, whose `getByRole()` reaches through shadow roots. A few take several, like opening a Select and finding its Option, a Menu Item two submenus deep, or a day months away in a Calendar. Slab now ships a tester for each, at `slab-elements/testing/playwright.js`, that does those steps with clicks, or with only the keyboard. They change when Slab does, so your tests don't, and nothing in Slab imports them, so they never reach your app's bundle.",
           before: {
             label: '1.3: open it, page to the month, click the day',
             lang: 'ts',
@@ -328,7 +328,7 @@ await due.selectDate('2026-10-12');`,
           examples: [
             {
               title: 'With the keyboard',
-              text: 'Testers click by default. With `interaction: "keyboard"` they use only the keys a user would: arrows to move, Enter to choose, Escape to close. Run a test both ways to know both work.',
+              text: 'Testers click by default. With `interaction: "keyboard"` they use only the keys a user would, like the arrows to move, Enter to choose and Escape to close. Run a test both ways to know both work.',
               code: {
                 label: 'order.test.ts',
                 lang: 'ts',
@@ -405,7 +405,7 @@ await files.select('Documents', 'Taxes');`,
       {
         component: 'color-slider',
         title: 'Color Slider',
-        text: 'Changes one channel of a color: its hue, saturation, brightness or alpha.',
+        text: 'Changes one channel of a color, like its hue, saturation, brightness or alpha.',
       },
       {
         component: 'color-wheel',
@@ -1011,7 +1011,7 @@ slab-calendar::part(unavailable) {
     summary:
       'Validation errors from markup, more of the native form, field and popup APIs, and Ember types.',
     intro:
-      "1.1.0 is the first release since 1.0, and its headline is validation errors: every form control can now show one from markup, in your own words, with no script. It fills in more of the platform too. Form controls have the defaults and labels a native input has, and popups and fields gain the methods their native elements have. It's a minor release, so nothing needs changing, unless you worked around one of its fixes.",
+      "1.1.0 is the first release since 1.0, and the big one is validation errors. Every form control can now show one from markup, in your own words, with no script. It fills in more of the platform too. Form controls have the defaults and labels a native input has, and popups and fields gain the methods their native elements have. It's a minor release, so nothing needs changing, unless you worked around one of its fixes.",
     tldr: {
       points: [
         '`custom-validity` and a `validity-message` slot show a validation error, in your own words, from markup.',
@@ -1034,7 +1034,7 @@ slab-calendar::part(unavailable) {
         {
           title: 'Default values',
           href: 'components/form/#resetting',
-          text: 'Form controls have `defaultValue`, Checkbox, Switch and Radio have `defaultChecked`, and Option has `defaultSelected`, as native inputs and options do: what a form resets to. Range Slider and Date Range Field have `defaultStartValue` and `defaultEndValue`.',
+          text: "Form controls have `defaultValue`, Checkbox, Switch and Radio have `defaultChecked`, and Option has `defaultSelected`, as native inputs and options do. That's what a form resets to. Range Slider and Date Range Field have `defaultStartValue` and `defaultEndValue`.",
         },
         {
           title: 'Labels',
@@ -1116,7 +1116,7 @@ slab-calendar::part(unavailable) {
         {
           id: 'validation-errors',
           title: 'Validation errors, your way',
-          lede: "1.0 gave every form control the native validation API, `setCustomValidity()`, `reportValidity()` and `validationMessage`, with `required` and `pattern` where a native control has them, and the browser's own wording. All of that still works. But rewording an error, or showing one from your server, took script. 1.1 makes it markup: a `validity-message` slot for your own words, and a `custom-validity` attribute for an error you already know about. They work on every form control, in every framework, and the message is still the control's accessible description.",
+          lede: "1.0 gave every form control the native validation API, `setCustomValidity()`, `reportValidity()` and `validationMessage`, with `required` and `pattern` where a native control has them, and the browser's own wording. All of that still works. But rewording an error, or showing one from your server, took script. Now it's markup. There's a `validity-message` slot for your own words, and a `custom-validity` attribute for an error you already know about. They work on every form control, in every framework, and the message is still the control's accessible description.",
           before: {
             label: '1.0: script to reword a required field',
             lang: 'js',
@@ -1224,9 +1224,9 @@ field.addEventListener('invalid', () => {
       text: 'This 1.0 release is dedicated to my childhood friend, Doug Miller. We were friends for 30 years. He got me into web development and open source software. He lost his battle with melanoma last year. Today is his birthday. So I dedicate this to him. Rest in peace, buddy. I love and miss you.',
     },
     summary:
-      'A stable API: typed events for every framework, custom states in the manifest, and validity, read-only fields and opening from code where they were missing.',
+      'A stable API, with typed events for every framework, custom states in the manifest, and validity, read-only fields and opening from code where they were missing.',
     intro:
-      "1.0.0 adds no components. It fills the gaps between the ones there are, so each attribute, method and event works the same way wherever it appears, and it settles the API: from here, nothing is removed without a deprecation first. It's a major release, with a few changes to check before you upgrade.",
+      "1.0.0 adds no components. It fills the gaps between the ones there are, so each attribute, method and event works the same way wherever it appears, and it settles the API. From here on, nothing's removed without a deprecation first. It's a major release, with a few changes to check before you upgrade.",
     tldr: {
       points: [
         'Every event is typed in React, Vue, Svelte and plain TypeScript, down to its `detail`.',
@@ -1264,7 +1264,7 @@ field.addEventListener('invalid', () => {
         {
           title: 'Read-only fields',
           href: 'components/combobox/',
-          text: "Combobox and Tags Input take `readonly`, as Rating does: the value stays focusable and is submitted, but can't be changed.",
+          text: "Combobox and Tags Input take `readonly`, as Rating does. The value stays focusable and still submits, but can't be changed.",
         },
         {
           title: 'Validity',
@@ -1289,7 +1289,7 @@ field.addEventListener('invalid', () => {
         {
           title: 'Closing like a dialog',
           href: 'components/dialog/',
-          text: 'Dialog, Drawer, Alert Dialog and Command Palette have `requestClose()`, as a native `<dialog>` does: it dispatches a cancelable "cancel" first.',
+          text: 'Dialog, Drawer, Alert Dialog and Command Palette have `requestClose()`, as a native `<dialog>` does. It dispatches a cancelable "cancel" first.',
         },
         {
           title: 'Native events',
@@ -1299,7 +1299,7 @@ field.addEventListener('invalid', () => {
         {
           title: 'Deprecations',
           href: 'get-started/#deprecations',
-          text: 'How an API goes away after 1.0: a `@deprecated` note in the types and the manifest, a badge in these docs, and a minor release or more before the next major removes it.',
+          text: "After 1.0, an API that's going away gets a `@deprecated` note in the types and the manifest and a badge in these docs, and it sticks around for at least a minor release before the next major removes it.",
         },
         {
           title: 'Agent skill',
@@ -1678,7 +1678,7 @@ field.addEventListener('invalid', () => {
         component: 'navigation-menu',
         wide: true,
         title: 'Navigation Menu',
-        text: "A site's navigation as the APG's disclosure navigation: buttons that show lists of links.",
+        text: "A site's navigation as the APG's disclosure navigation, with buttons that show lists of links.",
       },
       {
         component: 'tags-input',
@@ -1688,7 +1688,7 @@ field.addEventListener('invalid', () => {
       {
         component: 'editable',
         title: 'Editable',
-        text: 'Text edited in place: a button that becomes an input. Enter commits and Escape discards.',
+        text: 'Text edited in place, with a button that becomes an input. Enter commits and Escape discards.',
       },
       {
         component: 'date-range-field',
@@ -1725,7 +1725,7 @@ field.addEventListener('invalid', () => {
     summary:
       'Nine new components, from Menubar to Color Picker, and ranges of days in Calendar.',
     intro:
-      "0.1.3 is Slab's biggest release since the first. It fills in most of what was left of the APG's patterns, with nine new components and a `range` attribute for Calendar. Each is headless, as ever: the keyboard, focus, ARIA and forms are done, and the look is yours. Every example below is live, and styled the way this site styles them.",
+      "0.1.3 is Slab's biggest release since the first. It fills in most of what was left of the APG's patterns, with nine new components and a `range` attribute for Calendar. Each is headless, as always. Slab handles the keyboard, focus, ARIA and forms, and how it looks is up to you. Every example below is live, and styled the way this site styles them.",
     highlights: [
       {
         component: 'menubar',
@@ -1787,7 +1787,7 @@ field.addEventListener('invalid', () => {
         id: 'frameworks',
         title: 'Docs in your framework',
         component: 'range-slider',
-        text: "Every component's page now shows its usage in React, Lit, Vue and Svelte, as well as plain HTML. And its styled example, under \"Copy and own it\", comes in each too: the Lit subclass, or the same styles as plain CSS with a small component around the element for React and Vue. Here's [Range Slider](components/range-slider/)'s usage.",
+        text: "Every component's page now shows its usage in React, Lit, Vue and Svelte, as well as plain HTML. And its styled example, under \"Copy and own it\", comes in each too, as the Lit subclass, or the same styles as plain CSS with a small component around the element for React and Vue. Here's [Range Slider](components/range-slider/)'s usage.",
       },
     ],
   },

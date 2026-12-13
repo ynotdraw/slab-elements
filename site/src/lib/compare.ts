@@ -44,12 +44,12 @@ slab-checkbox:state(checked)::part(checkbox) {
           label: 'styles.css',
           lang: 'css',
         },
-        coda: 'Want to see how far that goes? The [showcase](showcase/) puts the same elements in four designs that look nothing alike, each one stylesheet.',
+        coda: 'The [showcase](showcase/) puts the same elements in four designs that look nothing alike, with one stylesheet each.',
       },
       {
         id: 'native',
         heading: 'Native first',
-        text: 'Where the platform has an element for the job, Slab builds on it and works the way it does, and it uses an ARIA role only where there is none. Fields take `value`, `checkValidity()` and `setCustomValidity()`. Dialogs take `show()`, `showModal()` and `close()`. Anything with `open` dispatches "toggle". If you know `<input>` and `<dialog>`, you already know most of Slab\'s API.',
+        text: 'Where the platform has an element for the job, Slab builds on it and works the way it does, and it uses an ARIA role only where there is none. Fields take `value`, `checkValidity()` and `setCustomValidity()`. Dialogs take `show()`, `showModal()` and `close()`. Anything with `open` dispatches "toggle". If you know `<input>` and `<dialog>`, there\'s not much new to learn.',
       },
       {
         id: 'choose',
@@ -62,7 +62,7 @@ slab-checkbox:state(checked)::part(checkbox) {
           },
           {
             title: 'Slab',
-            text: "You have a design system of your own, or a design a theme can't reach. You'd rather add styles than override them.",
+            text: "You have a design system of your own, or a design a theme can't reach. You'd like to add styles instead of overriding them.",
           },
         ],
         coda: '[Get started](get-started/) has the rest: installing, frameworks, forms and what each element weighs.',
@@ -78,7 +78,7 @@ slab-checkbox:state(checked)::part(checkbox) {
       {
         id: 'short',
         heading: 'The short version',
-        text: "React Aria, Radix and Base UI are great headless libraries, and they're built for React. Slab is a set of custom elements, so the same package works in React, Vue, Svelte, Ember, a server-rendered template or a plain HTML file. **If your company has more than one framework, one Slab covers all of them.** And when you change frameworks, your components come with you.",
+        text: "React Aria, Radix and Base UI are great headless libraries, and they're built for React. Slab is a set of custom elements, so the same package works in React, Vue, Svelte, Ember, a server-rendered template or a plain HTML file. If your company uses more than one framework, one Slab covers them all. And if you switch frameworks, your components don't have to change.",
       },
       {
         id: 'react',
@@ -105,7 +105,7 @@ export function Terms() {
         id: 'tradeoffs',
         heading: 'What you give up',
         text: "It's not all free. A React library renders its markup on the server. A Slab element is empty until its script runs. You style Slab's insides through `::part()` and `:state()`, so utility classes reach an element's host and what you slot into it, but not its parts. And React Aria has years of use at Adobe behind it, with a date library of its own for internationalized dates.",
-        coda: "Slab is tested in Chromium, Firefox and WebKit, with Axe and ARIA snapshots on every component, and keyboard tests for what each one does with the keyboard. [Accessibility](accessibility/) says what has been checked by hand and what hasn't.",
+        coda: "Slab is tested in Chromium, Firefox and WebKit, with Axe and ARIA snapshots on every component, and keyboard tests for what each one does with the keyboard. [Accessibility](accessibility/) says what I've checked by hand and what I haven't.",
       },
       {
         id: 'choose',
