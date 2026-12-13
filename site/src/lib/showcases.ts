@@ -9,7 +9,7 @@ export type Showcase = {
   // What the page's script does, when it does more than open the dialog and
   // show the toast.
   script?: string;
-  slug: 'cyberpunk' | 'finance' | 'rpg' | 'studio';
+  slug: 'cyberpunk' | 'finance' | 'music' | 'rpg' | 'studio';
   summary: string;
   title: string;
 };
@@ -99,5 +99,20 @@ export const showcases: Showcase[] = [
     summary:
       'A playable, turn-based battle from an original retro RPG: gradient-blue windows, a Menu of commands, HP bars and a boss at the end.',
     title: 'Retro RPG',
+  },
+  {
+    elements: [
+      'slab-marquee',
+      'slab-slider',
+      'slab-toggle-button',
+      'slab-sortable-list',
+      'slab-floating-panel',
+    ],
+    script:
+      'The page’s script is the player. It plays nothing you can hear, but it keeps time, moves the Sliders along, and goes on to the next song in whatever order the queue has been dragged into.',
+    slug: 'music',
+    summary:
+      'A late-night music player: a frosted queue you can drag into order, a record that turns, and a mini player that floats over the page.',
+    title: 'Music',
   },
 ];

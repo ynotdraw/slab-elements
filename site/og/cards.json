@@ -524,6 +524,11 @@
     "eyebrow": "Showcase",
     "heading": "Finance"
   },
+  "showcase/music": {
+    "description": "A late-night music player: a frosted queue you can drag into order, a record that turns, and a mini player that floats over the page.",
+    "eyebrow": "Showcase",
+    "heading": "Music"
+  },
   "showcase/rpg": {
     "description": "A playable, turn-based battle from an original retro RPG: gradient-blue windows, a Menu of commands, HP bars and a boss at the end.",
     "eyebrow": "Showcase",

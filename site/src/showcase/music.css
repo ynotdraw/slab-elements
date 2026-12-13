@@ -1,0 +1,786 @@
+/*
+  Music. A late-night player: deep plum, frosted panels, big round controls,
+  and a glow that takes on the colors of the song that's playing. Every rule
+  reaches Slab's headless elements from outside, through ::part() and
+  :state(), and everything sits under .music so it stays on this page.
+*/
+
+/* Registered, so the glow fades from one song's colors to the next. */
+@property --mu-a {
+  inherits: true;
+  initial-value: #ff7a59;
+  syntax: '<color>';
+}
+
+@property --mu-b {
+  inherits: true;
+  initial-value: #6b3fa0;
+  syntax: '<color>';
+}
+
+.music {
+  --mu-ink: #f6f1ff;
+  --mu-muted: #b2a8c9;
+  --mu-night: #15101f;
+  --mu-panel: rgb(255 255 255 / 6%);
+  --mu-line: rgb(255 255 255 / 12%);
+  --mu-trough: rgb(255 255 255 / 18%);
+  --mu-radius: 1.5rem;
+
+  accent-color: var(--mu-a);
+  background:
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in oklab, var(--mu-a) 45%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in oklab, var(--mu-b) 60%, transparent),
+      transparent 60%
+    ),
+    var(--mu-night);
+  color: var(--mu-ink);
+  color-scheme: dark;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  transition:
+    --mu-a 800ms ease,
+    --mu-b 800ms ease;
+
+  :focus-visible {
+    outline: 2px solid var(--mu-ink);
+    outline-offset: 3px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  svg {
+    block-size: 1.25rem;
+    fill: none;
+    inline-size: 1.25rem;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .mu-fill {
+    fill: currentcolor;
+    stroke: none;
+  }
+}
+
+/* The page's own chrome: plain HTML. */
+.mu-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-block-end: 1.75rem;
+}
+
+.mu-logo {
+  align-items: center;
+  display: flex;
+  font-size: 1.375rem;
+  font-weight: 700;
+  gap: 0.625rem;
+  letter-spacing: -0.02em;
+
+  span {
+    background: conic-gradient(
+      from 90deg,
+      var(--mu-a),
+      var(--mu-b),
+      var(--mu-a)
+    );
+    block-size: 1.75rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.55rem var(--mu-night);
+    inline-size: 1.75rem;
+  }
+}
+
+.mu-chip,
+.mu-close {
+  align-items: center;
+  background-color: var(--mu-panel);
+  border: 1px solid var(--mu-line);
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 600;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+
+  &:hover {
+    background-color: rgb(255 255 255 / 12%);
+  }
+}
+
+.mu-grid {
+  align-items: start;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.mu-now,
+.mu-queue {
+  backdrop-filter: blur(24px);
+  background-color: var(--mu-panel);
+  border: 1px solid var(--mu-line);
+  border-radius: var(--mu-radius);
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.mu-eyebrow {
+  color: var(--mu-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+/*
+  The sleeve: a cover drawn in the song's two colors, with its record
+  sliding out from behind and turning while it plays.
+*/
+.mu-sleeve {
+  aspect-ratio: 1;
+  inline-size: min(100% - 4rem, 17rem);
+  justify-self: center;
+  margin-inline-end: 4rem;
+  position: relative;
+}
+
+.mu-cover,
+.mu-record {
+  border-radius: 0.75rem;
+  inset: 0;
+  position: absolute;
+}
+
+.mu-cover {
+  background:
+    radial-gradient(
+      circle at 70% 30%,
+      rgb(255 255 255 / 45%) 0 12%,
+      transparent 12.5%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 14px,
+      rgb(255 255 255 / 10%) 14px 16px
+    ),
+    linear-gradient(160deg, var(--mu-a), var(--mu-b));
+  box-shadow:
+    0 24px 48px rgb(0 0 0 / 45%),
+    inset 0 0 0 1px rgb(255 255 255 / 15%);
+}
+
+.mu-record {
+  background:
+    radial-gradient(
+      circle,
+      var(--mu-a) 0 15%,
+      #0b0910 15.5% 17%,
+      transparent 17.5%
+    ),
+    repeating-radial-gradient(circle, #19151f 0 2px, #0d0b12 2px 4px);
+  border-radius: 50%;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+  translate: 10% 0;
+  transition: translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* The light on the grooves, which shows the turning. */
+  &::after {
+    background: conic-gradient(
+      from 30deg,
+      transparent,
+      rgb(255 255 255 / 12%) 8%,
+      transparent 16% 50%,
+      rgb(255 255 255 / 12%) 58%,
+      transparent 66%
+    );
+    border-radius: 50%;
+    content: '';
+    inset: 0;
+    position: absolute;
+  }
+}
+
+.music[data-playing] .mu-record {
+  animation: mu-spin 3s linear infinite;
+  translate: 30% 0;
+}
+
+@keyframes mu-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music[data-playing] .mu-record {
+    animation: none;
+  }
+}
+
+/*
+  Marquee: the song's title and artist, sliding by like a car stereo's,
+  faded at both ends. Its button is a small round one, with an icon in place
+  of its text.
+*/
+.music slab-marquee {
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.music slab-marquee::part(viewport) {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 1.5rem,
+    #000 calc(100% - 1.5rem),
+    transparent
+  );
+}
+
+.music slab-marquee::part(track) {
+  gap: 3rem;
+  padding-inline-end: 3rem;
+}
+
+.music slab-marquee::part(button) {
+  align-items: center;
+  background-color: transparent;
+  block-size: 2rem;
+  border: 1px solid var(--mu-line);
+  border-radius: 50%;
+  color: var(--mu-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  inline-size: 2rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.music slab-marquee::part(button):hover {
+  color: var(--mu-ink);
+}
+
+.music slab-marquee svg {
+  block-size: 0.875rem;
+  inline-size: 0.875rem;
+}
+
+.mu-now .mu-ticker {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/*
+  Slider: a thin rounded track, filled up to the thumb, with a thumb that
+  shows on hover and focus. The fill is `--fill`, which the page's script
+  keeps up to date.
+*/
+.music slab-slider {
+  display: grid;
+}
+
+.music slab-slider::part(input) {
+  appearance: none;
+  background: transparent;
+  block-size: 1.25rem;
+  cursor: pointer;
+  inline-size: 100%;
+  margin: 0;
+}
+
+.music slab-slider::part(input)::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    90deg,
+    var(--mu-ink) var(--fill, 0%),
+    var(--mu-trough) var(--fill, 0%)
+  );
+  block-size: 0.375rem;
+  border-radius: 999px;
+}
+
+.music slab-slider::part(input)::-moz-range-track {
+  background: var(--mu-trough);
+  block-size: 0.375rem;
+  border-radius: 999px;
+}
+
+.music slab-slider::part(input)::-moz-range-progress {
+  background: var(--mu-ink);
+  block-size: 0.375rem;
+  border-radius: 999px;
+}
+
+.music slab-slider::part(input)::-webkit-slider-thumb {
+  appearance: none;
+  background-color: #fff;
+  block-size: 1rem;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+  inline-size: 1rem;
+  margin-block-start: -0.3125rem;
+  scale: 0;
+  transition: scale 120ms ease-out;
+}
+
+.music slab-slider::part(input)::-moz-range-thumb {
+  background-color: #fff;
+  block-size: 1rem;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+  inline-size: 1rem;
+  scale: 0;
+  transition: scale 120ms ease-out;
+}
+
+.music
+  slab-slider:is(:hover, :focus-within)::part(input)::-webkit-slider-thumb {
+  scale: 1;
+}
+
+.music slab-slider:is(:hover, :focus-within)::part(input)::-moz-range-thumb {
+  scale: 1;
+}
+
+.music slab-slider::part(input):focus-visible {
+  outline: 2px solid var(--mu-ink);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.mu-seek {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.mu-times {
+  color: var(--mu-muted);
+  display: flex;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
+}
+
+/*
+  Toggle Button: round icon buttons that light up in the song's color while
+  they're pressed, with Play as the big one in the middle. An icon in each
+  shows while it's off, and another while it's on.
+*/
+.music slab-toggle-button::part(button),
+.mu-icon:is(button) {
+  align-items: center;
+  background-color: transparent;
+  block-size: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--mu-muted);
+  cursor: pointer;
+  display: inline-flex;
+  inline-size: 2.75rem;
+  justify-content: center;
+  padding: 0;
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+
+.music slab-toggle-button::part(button):hover,
+.mu-icon:is(button):hover {
+  background-color: var(--mu-panel);
+  color: var(--mu-ink);
+}
+
+.music slab-toggle-button:state(pressed)::part(button) {
+  color: var(--mu-a);
+}
+
+.music slab-toggle-button:state(pressed) .mu-off,
+.music slab-toggle-button:not(:state(pressed)) .mu-on {
+  display: none;
+}
+
+.music .mu-play::part(button) {
+  background-color: var(--mu-ink);
+  block-size: 4rem;
+  box-shadow: 0 10px 30px color-mix(in oklab, var(--mu-a) 45%, transparent);
+  color: var(--mu-night);
+  inline-size: 4rem;
+}
+
+.music .mu-play::part(button):hover {
+  background-color: #fff;
+  color: var(--mu-night);
+  scale: 1.05;
+}
+
+.music .mu-play:state(pressed)::part(button) {
+  color: var(--mu-night);
+}
+
+.music .mu-play svg {
+  block-size: 1.75rem;
+  inline-size: 1.75rem;
+}
+
+.music .mu-love:state(pressed) svg {
+  fill: currentcolor;
+}
+
+.mu-transport {
+  align-items: center;
+  display: flex;
+  gap: clamp(0.25rem, 2vw, 1rem);
+  justify-content: center;
+}
+
+.mu-volume {
+  align-items: center;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: auto 1fr auto;
+}
+
+/*
+  Sortable List: the queue. Each song is a row with its handle, a button
+  that plays it, and its length. The one that's playing is lit, and the one
+  being moved lifts off the list.
+*/
+.mu-queue-head {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+
+  p {
+    color: var(--mu-muted);
+    font-size: 0.8125rem;
+  }
+}
+
+.music slab-sortable-list::part(list) {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.music slab-sortable-list-item {
+  align-items: center;
+  border-radius: 0.875rem;
+  display: flex;
+  padding: 0.375rem 0.75rem 0.375rem 0.25rem;
+  transition: background-color 120ms;
+  view-transition-name: match-element;
+
+  &:hover {
+    background-color: var(--mu-panel);
+  }
+
+  &.mu-current {
+    background-color: rgb(255 255 255 / 10%);
+  }
+}
+
+.music slab-sortable-list-item:state(grabbed) {
+  background-color: #2a2238;
+  box-shadow: 0 16px 32px rgb(0 0 0 / 45%);
+  scale: 1.02;
+}
+
+.music slab-sortable-list-item::part(handle) {
+  align-items: center;
+  background: none;
+  block-size: 2.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--mu-muted);
+  cursor: grab;
+  display: inline-flex;
+  flex: none;
+  inline-size: 2rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.music slab-sortable-list-item:state(grabbed)::part(handle) {
+  color: var(--mu-a);
+  cursor: grabbing;
+}
+
+.music slab-sortable-list-item::part(content) {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.mu-song {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.mu-thumb {
+  background: linear-gradient(160deg, var(--a), var(--b));
+  block-size: 2.75rem;
+  border-radius: 0.5rem;
+  flex: none;
+  inline-size: 2.75rem;
+}
+
+/* Three bars that bounce over the thumb of the song that's playing. */
+.mu-current .mu-thumb {
+  align-items: end;
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  padding-block-end: 0.75rem;
+  box-sizing: border-box;
+
+  &::before,
+  &::after {
+    background-color: #fff;
+    block-size: 1rem;
+    border-radius: 2px;
+    box-shadow: 7px 0 0 #fff;
+    content: '';
+    inline-size: 4px;
+    transform-origin: bottom;
+  }
+
+  &::after {
+    margin-inline-end: 7px;
+    scale: 1 0.55;
+  }
+}
+
+.music[data-playing] .mu-current .mu-thumb {
+  &::before {
+    animation: mu-bounce 700ms ease-in-out infinite alternate;
+  }
+
+  &::after {
+    animation: mu-bounce 500ms ease-in-out infinite alternate-reverse;
+  }
+}
+
+@keyframes mu-bounce {
+  from {
+    scale: 1 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music[data-playing] .mu-current .mu-thumb {
+    &::before,
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+.mu-song-text {
+  display: grid;
+  min-inline-size: 0;
+
+  strong,
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    color: var(--mu-muted);
+    font-size: 0.8125rem;
+  }
+}
+
+.mu-current .mu-song-text strong {
+  color: var(--mu-a);
+}
+
+.mu-length {
+  color: var(--mu-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mu-hint {
+  color: var(--mu-muted);
+  font-size: 0.8125rem;
+}
+
+::view-transition-group(*) {
+  animation-duration: 200ms;
+}
+
+/*
+  Floating Panel: the mini player, a small frosted window in the bottom
+  corner until it's moved. Its title bar is the label, with a grip for the
+  move handle, and the resize handle is two lines in the corner.
+*/
+.music slab-floating-panel::part(dialog) {
+  backdrop-filter: blur(24px);
+  background-color: rgb(30 22 44 / 88%);
+  block-size: 11rem;
+  border: 1px solid var(--mu-line);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 55%),
+    0 0 0 1px rgb(0 0 0 / 40%);
+  color: var(--mu-ink);
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  inline-size: min(22rem, 100% - 2rem);
+  inset-block: auto 1.5rem;
+  inset-inline: auto 1.5rem;
+  margin: 0;
+  max-block-size: calc(100dvh - 2rem);
+  max-inline-size: calc(100vw - 2rem);
+  min-block-size: 10rem;
+  min-inline-size: 16rem;
+  overflow: hidden;
+  padding: 0;
+  z-index: 10;
+}
+
+.music slab-floating-panel:state(open)::part(dialog) {
+  display: grid;
+}
+
+.music slab-floating-panel:state(moving)::part(dialog) {
+  box-shadow: 0 32px 80px rgb(0 0 0 / 65%);
+}
+
+.music slab-floating-panel::part(label) {
+  color: var(--mu-muted);
+  cursor: grab;
+  font-size: 0.75rem;
+  font-weight: 700;
+  grid-column: 1;
+  grid-row: 1;
+  letter-spacing: 0.14em;
+  margin: 0;
+  padding: 0.75rem 1rem 0;
+  text-transform: uppercase;
+}
+
+.music slab-floating-panel:state(moving)::part(label) {
+  cursor: grabbing;
+}
+
+.music slab-floating-panel::part(move-handle) {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--mu-muted);
+  cursor: grab;
+  display: inline-flex;
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+  margin: 0.5rem 0.5rem 0 0;
+  padding: 0.25rem;
+}
+
+.music slab-floating-panel::part(resize-handle) {
+  background: none;
+  block-size: 1.25rem;
+  border: 0;
+  color: var(--mu-muted);
+  cursor: nwse-resize;
+  inline-size: 1.25rem;
+  inset-block-end: 0.25rem;
+  inset-inline-end: 0.25rem;
+  padding: 0;
+  position: absolute;
+}
+
+.music slab-floating-panel svg {
+  block-size: 1rem;
+  inline-size: 1rem;
+}
+
+.mu-mini-body {
+  align-items: center;
+  column-gap: 0.75rem;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr auto;
+  padding: 0.5rem 1rem;
+  row-gap: 0.5rem;
+
+  .mu-play::part(button) {
+    block-size: 2.75rem;
+    inline-size: 2.75rem;
+  }
+
+  .mu-play svg {
+    block-size: 1.25rem;
+    inline-size: 1.25rem;
+  }
+}
+
+.mu-mini-cover {
+  background: linear-gradient(160deg, var(--mu-a), var(--mu-b));
+  block-size: 3rem;
+  border-radius: 0.625rem;
+  inline-size: 3rem;
+}
+
+.mu-mini .mu-ticker {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mu-mini-seek {
+  grid-column: 1 / -1;
+}
+
+.mu-mini form {
+  grid-column: 1 / -1;
+  padding: 0 1rem 0.75rem;
+}
+
+.mu-close {
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.875rem;
+}

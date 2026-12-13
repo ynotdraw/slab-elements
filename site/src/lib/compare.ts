@@ -44,7 +44,7 @@ slab-checkbox:state(checked)::part(checkbox) {
           label: 'styles.css',
           lang: 'css',
         },
-        coda: 'The [showcase](showcase/) puts the same elements in four designs that look nothing alike, with one stylesheet each.',
+        coda: 'The [showcase](showcase/) puts the same elements in designs that look nothing alike, with one stylesheet each.',
       },
       {
         id: 'native',
