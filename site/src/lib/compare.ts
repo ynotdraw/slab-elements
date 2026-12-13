@@ -4,6 +4,7 @@
 // here. Keep what's said about other libraries to what's true of them as a
 // whole, and say where they're the better pick.
 import { type Section } from './get-started.ts';
+import { showcaseCount } from './showcases.ts';
 
 export interface Comparison {
   sections: Section[];
@@ -44,7 +45,7 @@ slab-checkbox:state(checked)::part(checkbox) {
           label: 'styles.css',
           lang: 'css',
         },
-        coda: 'The [showcase](showcase/) puts the same elements in four designs that look nothing alike, with one stylesheet each.',
+        coda: `The [showcase](showcase/) puts the same elements in ${showcaseCount} designs that look nothing alike, with one stylesheet each.`,
       },
       {
         id: 'native',

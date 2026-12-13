@@ -6,6 +6,7 @@ import ShowcaseCards from '../components/ShowcaseCards.astro';
 import Base from '../layouts/Base.astro';
 import { comparisons } from '../lib/compare.ts';
 import { componentsByGroup, description } from '../lib/index-markdown.ts';
+import { showcaseCount } from '../lib/showcases.ts';
 
 const base = import.meta.env.BASE_URL;
 const components = (await componentsByGroup()).flatMap(({ components }) => components);
@@ -456,9 +457,12 @@ const scoped = (id: string, css: string) =>
   <section aria-labelledby="showcase-heading" class="showcase" id="showcase">
     <div class="looks-intro">
       <p class="eyebrow">Showcase</p>
-      <h2 id="showcase-heading">Four apps, one set of elements</h2>
+      <h2 id="showcase-heading">
+        {showcaseCount[0]!.toUpperCase() + showcaseCount.slice(1)} apps, one set
+        of elements
+      </h2>
       <p>
-        Here are the same elements styled four very different ways, with one
+        Here are the same elements styled {showcaseCount} very different ways, with one
         stylesheet each.
       </p>
     </div>
