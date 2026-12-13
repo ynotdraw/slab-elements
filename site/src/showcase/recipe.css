@@ -1,0 +1,785 @@
+/*
+  Recipe. A cookbook page in a kitchen: tomato red and herb green on warm
+  paper, heavy type, dotted rules like a printed index, and a kitchen timer
+  on each step that turns butter yellow while it runs. Every rule reaches
+  Slab's headless elements from outside, through ::part() and :state(), and
+  everything sits under .recipe so it stays on this page.
+*/
+.recipe {
+  --rc-paper: #fffaf2;
+  --rc-card: #fff;
+  --rc-ink: #1d1b16;
+  --rc-muted: #6b6457;
+  --rc-line: #e6dac4;
+  --rc-tomato: #d9361e;
+  --rc-tomato-dark: #ad2914;
+  --rc-tomato-soft: #fde3dc;
+  --rc-herb: #2f5d3a;
+  --rc-herb-soft: #e2eedd;
+  --rc-butter: #ffd166;
+  --rc-mono: var(--font-mono), ui-monospace, monospace;
+
+  accent-color: var(--rc-tomato);
+  background-color: var(--rc-paper);
+  color: var(--rc-ink);
+  color-scheme: light;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+
+  :focus-visible {
+    outline: 3px solid var(--rc-herb);
+    outline-offset: 2px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+/* The page's own chrome: plain HTML. */
+.rc-bar {
+  align-items: baseline;
+  border-block-end: 2px solid var(--rc-ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+}
+
+.rc-logo {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
+
+  span {
+    color: var(--rc-tomato);
+  }
+}
+
+.rc-crumbs {
+  color: var(--rc-muted);
+  font-family: var(--rc-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  span {
+    color: var(--rc-line);
+    margin-inline: 0.375rem;
+  }
+}
+
+.rc-hero {
+  align-items: center;
+  border-block-end: 2px solid var(--rc-ink);
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2.5rem);
+}
+
+.rc-hero-text {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.rc-eyebrow {
+  background-color: var(--rc-herb);
+  color: #fff;
+  font-family: var(--rc-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.625rem;
+  text-transform: uppercase;
+}
+
+.rc-title {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.rc-blurb {
+  color: var(--rc-muted);
+  font-size: 1.0625rem;
+  max-inline-size: 34rem;
+}
+
+.rc-facts {
+  display: flex;
+  gap: 0;
+  margin: 0;
+
+  div {
+    border-inline-start: 1px dotted var(--rc-ink);
+    padding-inline: 1rem;
+
+    &:first-child {
+      border: 0;
+      padding-inline-start: 0;
+    }
+  }
+
+  dt {
+    color: var(--rc-muted);
+    font-family: var(--rc-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0;
+  }
+}
+
+.rc-score {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.rc-score-text {
+  font-weight: 600;
+}
+
+.rc-link {
+  background: none;
+  border: 0;
+  color: var(--rc-tomato-dark);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--rc-ink);
+  }
+}
+
+/* A bowl of braise, drawn in CSS: beans in tomato, basil on top. */
+.rc-bowl {
+  aspect-ratio: 1;
+  background:
+    radial-gradient(ellipse 9% 6% at 42% 38%, #3f7a45 60%, transparent 64%),
+    radial-gradient(ellipse 7% 5% at 58% 60%, #3f7a45 60%, transparent 64%),
+    radial-gradient(ellipse 6% 4% at 36% 64%, #4f8f52 60%, transparent 64%),
+    radial-gradient(circle at 50% 30%, #f6ead2 3.5%, transparent 4%),
+    radial-gradient(circle at 66% 44%, #f6ead2 3.5%, transparent 4%),
+    radial-gradient(circle at 30% 50%, #f6ead2 3.5%, transparent 4%),
+    radial-gradient(circle at 48% 72%, #f6ead2 3.5%, transparent 4%),
+    radial-gradient(circle at 62% 28%, #f6ead2 3%, transparent 3.5%),
+    radial-gradient(circle at 70% 62%, #f6ead2 3%, transparent 3.5%),
+    radial-gradient(
+      circle at 50% 50%,
+      #c22f17 0 34%,
+      #e04a2a 35% 38%,
+      #fff 38.5% 46%,
+      var(--rc-line) 46.5% 47.5%,
+      transparent 48%
+    ),
+    var(--rc-butter);
+  border: 2px solid var(--rc-ink);
+  border-radius: 50%;
+  box-shadow: 8px 8px 0 var(--rc-ink);
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: min(22rem, 70%);
+}
+
+.rc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+
+  @media (width < 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rc-ingredients,
+.rc-method {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  padding: 2rem clamp(1rem, 4vw, 2.5rem);
+}
+
+.rc-ingredients {
+  background-color: var(--rc-herb-soft);
+  border-inline-end: 2px solid var(--rc-ink);
+
+  @media (width < 48rem) {
+    border-block-end: 2px solid var(--rc-ink);
+    border-inline-end: 0;
+  }
+}
+
+.rc-heading {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.rc-controls {
+  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.rc-list {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    border-block-end: 1px dotted var(--rc-ink);
+    padding-block: 0.5rem;
+  }
+}
+
+.rc-steps {
+  counter-reset: step;
+  display: grid;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rc-step {
+  counter-increment: step;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 2.75rem 1fr;
+
+  &::before {
+    align-items: center;
+    background-color: var(--rc-tomato);
+    block-size: 2.75rem;
+    border-radius: 50%;
+    color: #fff;
+    content: counter(step);
+    display: grid;
+    font-size: 1.25rem;
+    font-weight: 800;
+    grid-row: span 2;
+    justify-content: center;
+  }
+
+  p {
+    font-size: 1.0625rem;
+    max-inline-size: 40rem;
+    padding-block-start: 0.5rem;
+  }
+}
+
+.rc-timer {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  grid-column: 2;
+}
+
+.rc-play,
+.rc-button {
+  background-color: var(--rc-ink);
+  border: 2px solid var(--rc-ink);
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.375rem 1rem;
+  transition:
+    background-color 120ms,
+    color 120ms;
+
+  &:hover {
+    background-color: var(--rc-tomato);
+    border-color: var(--rc-tomato);
+  }
+}
+
+.rc-button {
+  padding: 0.75rem 1.5rem;
+}
+
+.rc-button--quiet {
+  background-color: transparent;
+  color: var(--rc-ink);
+
+  &:hover {
+    background-color: var(--rc-ink);
+    border-color: var(--rc-ink);
+    color: #fff;
+  }
+}
+
+/* Number: servings as a chunky, boxed field. */
+.recipe slab-number {
+  display: grid;
+}
+
+.recipe :is(slab-number, slab-textarea, slab-rating)::part(label),
+.recipe slab-toggle-group::before {
+  font-family: var(--rc-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  margin-block-end: 0.375rem;
+  text-transform: uppercase;
+}
+
+.recipe slab-number::part(input) {
+  background-color: var(--rc-card);
+  block-size: 2.75rem;
+  border: 2px solid var(--rc-ink);
+  border-radius: 0;
+  box-sizing: border-box;
+  color: var(--rc-ink);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+  inline-size: 7rem;
+  padding: 0 0.75rem;
+}
+
+.recipe slab-number::part(input):focus-visible {
+  box-shadow: 4px 4px 0 var(--rc-herb);
+  outline: 0;
+}
+
+.recipe slab-number::part(description) {
+  color: var(--rc-muted);
+  font-size: 0.8125rem;
+  margin-block-start: 0.25rem;
+}
+
+/*
+  Toggle Group: diets as tags. Its label is only its accessible name, so the
+  same text is drawn over it to match the other fields.
+*/
+.recipe slab-toggle-group {
+  display: grid;
+
+  &::before {
+    content: 'Make it' / '';
+  }
+}
+
+.recipe slab-toggle-group::part(group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.recipe slab-toggle-group-button {
+  align-items: center;
+  background-color: var(--rc-card);
+  block-size: 2.75rem;
+  border: 2px solid var(--rc-ink);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 0.375rem;
+  padding: 0 0.875rem;
+
+  &::before {
+    content: '+' / '';
+    font-family: var(--rc-mono);
+  }
+
+  &:hover {
+    background-color: var(--rc-butter);
+  }
+}
+
+.recipe slab-toggle-group-button:state(pressed) {
+  background-color: var(--rc-herb);
+  color: #fff;
+
+  &::before {
+    content: '✓' / '';
+  }
+}
+
+/* Checkbox: a round tick, and the line struck through once it's in the pot. */
+.recipe slab-checkbox {
+  align-items: start;
+  column-gap: 0.75rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+
+.recipe slab-checkbox::part(checkbox) {
+  display: grid;
+  position: relative;
+}
+
+.recipe slab-checkbox::part(input) {
+  appearance: none;
+  background-color: var(--rc-card);
+  block-size: 1.375rem;
+  border: 2px solid var(--rc-ink);
+  border-radius: 50%;
+  cursor: pointer;
+  inline-size: 1.375rem;
+  margin: 0.0625rem 0 0;
+  transition: background-color 120ms;
+}
+
+.recipe slab-checkbox::part(checkbox)::after {
+  color: #fff;
+  content: '✓' / '';
+  display: grid;
+  font-size: 0.75rem;
+  font-weight: 800;
+  inset: 0;
+  opacity: 0;
+  place-items: center;
+  pointer-events: none;
+  position: absolute;
+}
+
+.recipe slab-checkbox:state(checked)::part(input) {
+  background-color: var(--rc-herb);
+  border-color: var(--rc-herb);
+}
+
+.recipe slab-checkbox:state(checked)::part(checkbox)::after {
+  opacity: 1;
+}
+
+.recipe slab-checkbox::part(label) {
+  cursor: pointer;
+  text-decoration: line-through 2px transparent;
+  transition:
+    color 150ms,
+    text-decoration-color 150ms;
+}
+
+.recipe slab-checkbox:state(checked)::part(label) {
+  color: var(--rc-muted);
+  text-decoration-color: var(--rc-tomato);
+}
+
+/* An ingredient the diet swapped, marked so the cook notices. */
+.recipe slab-checkbox[data-swapped]::part(label) {
+  background-color: var(--rc-butter);
+  box-decoration-break: clone;
+  padding-inline: 0.25rem;
+}
+
+/* Timer: a kitchen timer's readout, butter yellow while it runs. */
+.recipe slab-timer::part(time) {
+  background-color: var(--rc-card);
+  border: 2px solid var(--rc-ink);
+  border-radius: 999px;
+  display: inline-block;
+  font-family: var(--rc-mono);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  min-inline-size: 4.5ch;
+  padding: 0.3125rem 0.875rem;
+  text-align: center;
+  transition: background-color 150ms;
+}
+
+.recipe slab-timer:state(playing)::part(time) {
+  background-color: var(--rc-butter);
+}
+
+.recipe slab-timer:state(ended)::part(time) {
+  animation: rc-ring 600ms ease-in-out 3;
+  background-color: var(--rc-tomato);
+  border-color: var(--rc-tomato);
+  color: #fff;
+}
+
+@keyframes rc-ring {
+  25% {
+    rotate: -4deg;
+  }
+
+  75% {
+    rotate: 4deg;
+  }
+}
+
+/*
+  Rating: five tomatoes, each with a leaf, cut in half for half points. The
+  body is a mask and the leaf a background, so a filled one is red and
+  green, and an empty one pale.
+*/
+.recipe slab-rating {
+  display: grid;
+}
+
+.recipe slab-rating::part(stars) {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.recipe slab-rating::part(star) {
+  --rc-leaf: #cfc2a8;
+  --rc-fruit: var(--rc-line);
+
+  appearance: none;
+  background:
+    linear-gradient(var(--rc-leaf), var(--rc-leaf)) 50% 0 / 0.3rem 0.5rem
+      no-repeat,
+    var(--rc-fruit);
+  block-size: 1.5rem;
+  cursor: pointer;
+  inline-size: 1.5rem;
+  margin: 0;
+  mask:
+    radial-gradient(circle at 50% 60%, #000 0 0.6rem, transparent 0.62rem),
+    linear-gradient(#000, #000) 50% 0 / 0.3rem 0.5rem no-repeat;
+  transition: scale 120ms;
+
+  &:hover {
+    scale: 1.15;
+  }
+}
+
+.recipe slab-rating::part(filled) {
+  --rc-fruit: var(--rc-tomato);
+  --rc-leaf: var(--rc-herb);
+}
+
+.recipe slab-rating:state(previewing)::part(filled) {
+  --rc-fruit: #f08a73;
+}
+
+/* With half points, each radio is half a tomato, side by side. */
+.recipe slab-rating::part(start),
+.recipe slab-rating::part(end) {
+  inline-size: 0.75rem;
+}
+
+.recipe slab-rating::part(start) {
+  background-position:
+    100% 0,
+    0 0;
+  background-size:
+    0.15rem 0.5rem,
+    auto;
+  margin-inline-end: -0.25rem;
+  mask:
+    radial-gradient(circle at 100% 60%, #000 0 0.6rem, transparent 0.62rem),
+    linear-gradient(#000, #000) 100% 0 / 0.15rem 0.5rem no-repeat;
+}
+
+.recipe slab-rating::part(end) {
+  background-position:
+    0 0,
+    0 0;
+  background-size:
+    0.15rem 0.5rem,
+    auto;
+  mask:
+    radial-gradient(circle at 0% 60%, #000 0 0.6rem, transparent 0.62rem),
+    linear-gradient(#000, #000) 0 0 / 0.15rem 0.5rem no-repeat;
+}
+
+.recipe slab-rating:state(readonly)::part(star) {
+  cursor: default;
+
+  &:hover {
+    scale: none;
+  }
+}
+
+/* Textarea: a lined notepad. */
+.recipe slab-textarea {
+  display: grid;
+}
+
+.recipe slab-textarea::part(textarea) {
+  background:
+    repeating-linear-gradient(
+      transparent 0 1.5rem,
+      var(--rc-line) 1.5rem calc(1.5rem + 1px)
+    ),
+    var(--rc-card);
+  border: 2px solid var(--rc-ink);
+  box-sizing: border-box;
+  color: var(--rc-ink);
+  font: inherit;
+  line-height: calc(1.5rem + 1px);
+  padding: 0.25rem 0.75rem;
+  resize: vertical;
+}
+
+.recipe slab-textarea::part(textarea):focus-visible {
+  box-shadow: 4px 4px 0 var(--rc-herb);
+  outline: 0;
+}
+
+/*
+  Drawer: the reviews. A panel from the right on a wide screen, and a bottom
+  sheet that peeks up and swipes away on a narrow one, where the page's
+  script gives it a swipe direction and snap points.
+*/
+.recipe slab-drawer::part(dialog) {
+  background-color: var(--rc-paper);
+  block-size: 100dvb;
+  border: 0;
+  border-inline-start: 2px solid var(--rc-ink);
+  box-sizing: border-box;
+  color: var(--rc-ink);
+  display: none;
+  font-family: var(--font-body), system-ui, sans-serif;
+  inline-size: min(26rem, 100%);
+  inset: 0 0 0 auto;
+  margin: 0;
+  max-block-size: none;
+  max-inline-size: none;
+  padding: 0;
+  position: fixed;
+  transition: translate 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.recipe slab-drawer:state(open)::part(dialog) {
+  display: flex;
+  flex-direction: column;
+}
+
+.recipe slab-drawer:state(swiping)::part(dialog) {
+  transition: none;
+}
+
+.recipe slab-drawer::part(dialog)::backdrop {
+  background-color: rgb(29 27 22 / 45%);
+}
+
+.recipe slab-drawer::part(label) {
+  border-block-end: 2px solid var(--rc-ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0;
+  padding: 1.25rem 1.5rem 1rem;
+}
+
+@media (width < 40rem) {
+  .recipe slab-drawer::part(dialog) {
+    block-size: auto;
+    border: 2px solid var(--rc-ink);
+    border-block-end: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    inline-size: 100%;
+    inset: auto 0 0;
+    max-block-size: 92dvb;
+  }
+
+  /* A handle to grab, centered over the heading. */
+  .recipe slab-drawer::part(label) {
+    padding-block-start: 1.5rem;
+    position: relative;
+  }
+
+  .recipe slab-drawer::part(label)::before {
+    background-color: var(--rc-line);
+    block-size: 0.3125rem;
+    border-radius: 999px;
+    content: '';
+    inline-size: 2.75rem;
+    inset: 0.5rem 0 auto;
+    margin-inline: auto;
+    position: absolute;
+  }
+}
+
+.rc-sheet-body {
+  display: grid;
+  flex: 1;
+  min-block-size: 0;
+  gap: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.rc-review {
+  display: grid;
+  gap: 1rem;
+}
+
+.rc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rc-reviews {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    border-block-start: 1px dotted var(--rc-ink);
+    display: grid;
+    gap: 0.375rem;
+    padding-block: 1rem;
+  }
+}
+
+.rc-reviewer {
+  font-weight: 700;
+}
+
+/* Toast: a ticket from the pass, stamped in tomato. */
+.recipe slab-toast:state(open)::part(region) {
+  animation: rc-slide 220ms cubic-bezier(0.2, 0.8, 0.2, 1.2);
+  background-color: var(--rc-ink);
+  border: 0;
+  border-inline-start: 0.5rem solid var(--rc-tomato);
+  box-shadow: 6px 6px 0 var(--rc-tomato);
+  color: #fff;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  inset: auto 1.5rem 1.5rem auto;
+  margin: 0;
+  max-inline-size: min(22rem, 100% - 3rem);
+  padding: 0.875rem 1.25rem;
+  position: fixed;
+}
+
+@keyframes rc-slide {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe slab-timer:state(ended)::part(time),
+  .recipe slab-toast:state(open)::part(region) {
+    animation: none;
+  }
+
+  .recipe slab-drawer::part(dialog),
+  .recipe slab-checkbox::part(label),
+  .recipe slab-rating::part(star) {
+    transition: none;
+  }
+}
