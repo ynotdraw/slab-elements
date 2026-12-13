@@ -84,6 +84,7 @@ export interface Strings {
   paginationPrevious: string;
   passwordFieldShow: string;
   pinInputCharacter: (position: number, length: number) => string;
+  qrCode: (value: string) => string;
   rangeSliderMaximum: string;
   rangeSliderMinimum: string;
   searchFieldClear: string;
@@ -296,6 +297,10 @@ export const passwordFieldStrings = {
 
 export const pinInputStrings = {
   pinInputCharacter: (position, length) => `Character ${position} of ${length}`,
+} satisfies Partial<Strings>;
+
+export const qrCodeStrings = {
+  qrCode: (value) => `QR code: ${value}`,
 } satisfies Partial<Strings>;
 
 export const rangeSliderStrings = {

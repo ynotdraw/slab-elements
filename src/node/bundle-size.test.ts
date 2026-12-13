@@ -25,7 +25,9 @@ const budget = {
   // took it just past 115 KB.
   // Raised to 125 KB when Signature Pad took it just past 120 KB.
   // Raised to 130 KB when Floating Panel took it to about 126.6 KB.
-  total: 130_000,
+  // Raised to 135 KB when QR Code, about 3.5 KB with its encoder, took it to
+  // about 132 KB.
+  total: 135_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);

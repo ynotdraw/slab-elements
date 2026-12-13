@@ -116,6 +116,7 @@
     "./dist/pin-input.js",
     "./dist/popover.js",
     "./dist/progress.js",
+    "./dist/qr-code.js",
     "./dist/radio-group.js",
     "./dist/radio-group.radio.js",
     "./dist/range-slider.js",
