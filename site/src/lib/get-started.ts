@@ -34,7 +34,7 @@ export type Section = {
 export const title = 'Get started';
 
 export const summary =
-  'Install Slab, import the elements you use, and make them yours. Everything you need, in order.';
+  'Install Slab, import the elements you use, and make them yours.';
 
 export const sections: Section[] = [
   {
@@ -91,7 +91,7 @@ import 'slab-elements/tabs.panel.js';`,
   {
     id: 'use',
     heading: 'Use it like a native element',
-    text: 'Attributes in, events out, the same as every built-in element. The events are the ones its native element fires, like "change", "input" and "toggle", and they bubble, so you can listen higher up too.',
+    text: 'You set attributes and listen for events, like you would on any built-in element. The events are the ones its native element fires, like "change", "input" and "toggle", and they bubble, so you can listen higher up too.',
     code: {
       code: `<slab-switch label="Notifications" name="notifications"></slab-switch>
 
@@ -134,7 +134,7 @@ export default {
   {
     id: 'server',
     heading: 'On the server',
-    text: "Using Next.js, Nuxt, SvelteKit, Astro, Ember or Rails? You're good. Importing an element on the server is safe. Slab doesn't render there, though. The tag is sent as you wrote it, and the element takes over in the browser once its module loads. One thing to watch: that module has to reach the browser. With server components, import it from a client one.",
+    text: "Slab works with Next.js, Nuxt, SvelteKit, Astro, Ember and Rails. You can import an element on the server without breaking anything. Slab doesn't render there, though. The tag is sent as you wrote it, and the element takes over in the browser once its module loads. One thing to watch: that module has to reach the browser. With server components, import it from a client one.",
     code: {
       code: `'use client';
 
@@ -282,14 +282,14 @@ import type {} from 'slab-elements/react.js';`,
   {
     id: 'testing',
     heading: 'Test it in a browser',
-    text: "Test what you build with Slab in a real browser. Playwright, Cypress, WebdriverIO and Vitest's browser mode all work great. Why not jsdom or happy-dom? Slab leans on the platform: popovers, form association and custom states. They don't have enough of it for an element to render.",
-    coda: "The good news: you find a Slab element the same way you find a native one. Playwright's `getByRole()` and `getByLabel()` reach through shadow roots, so `getByRole('switch', { name: 'Notifications' })` finds a Switch. From there, assert on `checked`, `value` and its events. It's how Slab tests itself! For a Select, a Menu or a Calendar, which take a few steps to drive, Slab ships [testers for Playwright](testing/) that take them for you.",
+    text: "Test what you build with Slab in a real browser. Playwright, Cypress, WebdriverIO and Vitest's browser mode all work well. Why not jsdom or happy-dom? Slab leans on things like popovers, form association and custom states, and they don't have enough of those for an element to even render.",
+    coda: "The good news is that you find a Slab element the same way you find a native one. Playwright's `getByRole()` and `getByLabel()` reach through shadow roots, so `getByRole('switch', { name: 'Notifications' })` finds a Switch. From there, assert on `checked`, `value` and its events. That's how Slab tests itself. For a Select, a Menu or a Calendar, which take a few steps to drive, Slab ships [testers for Playwright](testing/) that take them for you.",
   },
   {
     id: 'browsers',
     heading: 'Browsers',
     text: 'Slab needs Chrome and Edge 125, Firefox 126, or Safari 17.4, on desktop or mobile, or anything newer. Those are the first versions with both popovers and custom states, which every element depends on, and from 1.0, raising them waits for a major version. Slab is tested in the latest Chromium, Firefox and WebKit.',
-    coda: "Where a browser hasn't caught up on a newer feature, Slab uses it where it's there and leaves the platform's behavior where it isn't. Without CSS anchor positioning, for example, a popover is centered rather than placed beside its anchor, and without ARIA element reflection, an `aria-labelledby` or `aria-describedby` on the host doesn't reach the element inside. Every element still opens, closes, submits and is announced, everywhere.",
+    coda: "Where a browser hasn't caught up on a newer feature, Slab uses it where it's there and leaves the platform's behavior where it isn't. Without CSS anchor positioning, for example, a popover is centered instead of placed beside its anchor, and without ARIA element reflection, an `aria-labelledby` or `aria-describedby` on the host doesn't reach the element inside. Every element still works in those browsers, just with fewer extras.",
   },
   {
     id: 'size',
@@ -320,31 +320,53 @@ import type {} from 'slab-elements/react.js';`,
   {
     id: 'conventions',
     heading: 'The same everywhere',
-    text: "Elements that do the same thing do it the same way. `multiple` lets more than one be chosen, and `value` is the first of `values`. A number is a number where the native element's is, as on Meter and Progress, and a string where it isn't, as on Slider and Number, which add `valueAsNumber`. Anything with `open` dispatches a `ToggleEvent` named \"toggle\" that doesn't bubble, as a popover does. Those that open a popup, such as Popover, Select, Combobox, Menu, Tooltip and the date pickers, dispatch \"beforetoggle\" first, and cancelling it keeps one from opening. `readonly` is on the fields that take typing, Combobox and Tags Input among them, and on Rating, and leaves the value focusable and submitted. Controls a native `readonly` does nothing to, like Checkbox, Select and Slider, don't have it. And the form controls for a set of choices are Checkbox Group and Radio Group, since toggle buttons aren't form controls.",
+    text: 'Elements that do the same thing do it the same way, so once you know one, the rest feel familiar.',
+    points: [
+      {
+        title: 'Picking more than one',
+        text: '`multiple` lets more than one be chosen, and `value` is the first of `values`.',
+      },
+      {
+        title: 'Numbers',
+        text: "A number is a number where the native element's is, as on Meter and Progress. On Slider and Number it's a string, like a native input's, and `valueAsNumber` gives you the number.",
+      },
+      {
+        title: 'Opening and closing',
+        text: 'Anything with `open` dispatches a "toggle" `ToggleEvent` that doesn\'t bubble, like a popover. Popups such as Select, Menu and Tooltip dispatch "beforetoggle" first, and you can cancel it to keep one closed.',
+      },
+      {
+        title: 'Read-only',
+        text: "`readonly` is on the fields you type into, like Combobox and Tags Input, and on Rating. The value stays focusable and still submits. Controls a native `readonly` does nothing to, like Checkbox, Select and Slider, don't have it.",
+      },
+      {
+        title: 'Sets of choices',
+        text: "In a form, use Checkbox Group or Radio Group. Toggle buttons aren't form controls.",
+      },
+    ],
   },
   {
     id: 'compare',
     heading: 'How it compares',
-    text: "There are a lot of great headless libraries out there. React Aria, Base UI and Radix are built for React. Headless UI is for React and Vue, and Ark UI reaches a few more frameworks with a package for each. Web Awesome and Shoelace are custom elements like Slab, and they come with a design of their own to theme. **Slab comes with none, so there's nothing to override.**",
+    text: "Slab isn't the only option. React Aria, Base UI and Radix are built for React. Headless UI is for React and Vue, and Ark UI reaches a few more frameworks with a package for each. Web Awesome and Shoelace are custom elements like Slab, and they come with a design of their own to theme. **Slab comes with none, so there's nothing to override.**",
     points: [
       {
         title: 'Any framework, or none',
-        text: 'One package works in React, Vue, Svelte, Ember, a server-rendered template or a plain HTML file. Change frameworks and Slab comes with you.',
+        text: "One package works in React, Vue, Svelte, Ember, a server-rendered template or a plain HTML file. If you switch frameworks, your components don't have to change.",
       },
       {
         title: 'Forms without glue',
-        text: "Slab's controls are form-associated. A `<form>` submits, validates and resets them. No extra wiring needed.",
+        text: "Slab's controls are form-associated. A `<form>` submits, validates and resets them, with nothing to wire up.",
       },
       {
         title: 'What you already know',
-        text: 'Events, methods and validation work the way native elements do. If you know `<input>` and `<dialog>`, you know Slab.',
+        text: "Events, methods and validation work the way `<input>` and `<dialog>` do, so there's not much new to learn.",
       },
       {
         title: 'Only what you import',
         text: 'Each element is its own module and only a few kilobytes. See [What it weighs](get-started/#size) for the numbers.',
       },
     ],
-    coda: "It's not all free, though. An element is empty markup until its script runs, where a React library can render on the server. Slab needs the [browsers](get-started/#browsers) above, with no fallbacks for older ones. And you style through `::part()` and `:state()` rather than class names, so utility classes reach an element's host and what you slot into it, but not its insides. For more, see [Slab vs Web Awesome and Shoelace](compare/web-awesome/) and [Slab vs React Aria, Radix and Base UI](compare/react-aria/).",
+    coda: "It's not all free, though. An element is empty markup until its script runs, where a React library can render on the server. Slab needs the [browsers](get-started/#browsers) above, with no fallbacks for older ones. And you style through `::part()` and `:state()` instead of class names, so utility classes reach an element's host and what you slot into it, but not its insides. For more, see [Slab vs Web Awesome and Shoelace](compare/web-awesome/) and [Slab vs React Aria, Radix and Base UI](compare/react-aria/).",
   },
 ];
 

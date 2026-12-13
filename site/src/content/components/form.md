@@ -3,7 +3,7 @@ title: Form
 group: Form
 element: '<form>'
 tags: [slab-form]
-summary: "A `<form>` that Slab's controls submit, reset, and validate with — just like native ones."
+summary: "A `<form>` that Slab's controls submit, reset and validate with, like native ones."
 example: |
   <slab-styled-form label="Schedule a pour">
     <slab-styled-text-field label="Job name" name="job" value="14 Alder Lane foundation" required></slab-styled-text-field>
@@ -22,7 +22,7 @@ usage: |
 
 A plain `<form>` works with Slab's controls too. Reach for Form when you
 want what it adds: a label that makes the form a landmark, and a
-`checkValidity()` that doesn't show errors, just like a native one.
+`checkValidity()` that doesn't show errors, like a native one.
 
 ## Keyboard
 
@@ -36,7 +36,7 @@ A reset, from a `<button type="reset">` or `reset()`, puts each control back
 to the value it started with, as it does a native one. That's its `value`
 attribute, or `checked` on a Checkbox, Switch or Radio, and `selected` on an
 Option. Read or change it from code with `defaultValue`, `defaultChecked` or
-`defaultSelected`, just like a native input's. Range Slider and Date Range
+`defaultSelected`, like a native input's. Range Slider and Date Range
 Field have `defaultStartValue` and `defaultEndValue`.
 
 ```js
@@ -195,9 +195,9 @@ message, or the one you set.
 
 ### A different message for each problem
 
-The slot shows the same thing whatever went wrong. Can a field fail more than
-one way? Pick the words on "invalid", which fires just before the message
-shows. `validity` says what's wrong.
+The slot shows the same thing whatever went wrong. If a field can fail more
+than one way, pick the words on "invalid", which fires just before the
+message shows. `validity` says what's wrong.
 
 <slab-tabs class="frameworks-tabs" label="Framework">
 <slab-tabs-tab panel="React">React</slab-tabs-tab>
@@ -379,7 +379,7 @@ taken. Put the message in `custom-validity`. It's `setCustomValidity()` from
 markup: the control is invalid with that message, and it shows right away,
 without waiting for a blur or a submit.
 
-The error stays until you take it away, just like `setCustomValidity()`, and
+The error stays until you take it away, like with `setCustomValidity()`, and
 it stops the form from submitting. Clear it once the user changes the value.
 An empty string, or no attribute at all, makes the control valid again.
 
@@ -722,8 +722,8 @@ confirm.addEventListener('input', onInput);
 
 ### Keeping errors hidden
 
-Would you rather show errors your own way, or only after a submit? Cancel
-"invalid", as you would on a native control. The message stays hidden, the
+To show errors your own way, or only after a submit, cancel "invalid", as
+you would on a native control. The message stays hidden, the
 control doesn't match `:state(error)`, and on a submit it isn't focused.
 That goes for a blur, a submit and `reportValidity()` alike. The control is
 still invalid, so `validity`, `:invalid` and a blocked submit work as usual.

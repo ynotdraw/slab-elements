@@ -2,7 +2,7 @@
 
 # Marquee
 
-> A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.
+> A row of logos or headlines that moves across in a loop, pauses for the pointer and focus, and has a button to stop it.
 
 `<slab-marquee>` · Disclosure · built on `[role=marquee] + <button>`
 

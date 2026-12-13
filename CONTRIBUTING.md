@@ -218,9 +218,12 @@ an accident.
 
 ## Headless components
 
-Slab ships behavior and nothing about how it looks. A component carries no
-visual styles: no colors, no type, no spacing, no size. What it carries is
-keyboard and focus handling, ARIA, form participation, and events.
+Slab handles the hard parts like keyboard and focus, ARIA, forms and events.
+How it looks is up to the consumer. A component carries no visual styles, like
+colors, type, spacing or size, only the CSS it needs to work. Some components
+draw things, like Calendar's grid or Signature Pad's canvas, but how those look
+is still up to the consumer. The styled subclasses in `src/styled/` are one way
+to style them, for the docs site's examples and the starter kit.
 
 Build each component on the native element it corresponds to, so it inherits
 that element's semantics, form participation, and platform behavior rather than

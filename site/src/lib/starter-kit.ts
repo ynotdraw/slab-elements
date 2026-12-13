@@ -344,6 +344,6 @@ import './slab-starter-kit/lit/index.js';`,
   {
     id: 'own',
     heading: 'Then change anything',
-    text: "The tokens are a start, not a limit. Borders, shadows, shapes and motion are in each element's styles, so change them there. The styles use only what each element documents, its parts, states and slots, never its private markup, so they keep working as Slab updates. Each element's parts and states are in its [API reference](components/).",
+    text: "The tokens are just a starting point. Borders, shadows, shapes and motion are in each element's styles, so change them there. The styles use only what each element documents, its parts, states and slots, never its private markup, so they keep working as Slab updates. Each element's parts and states are in its [API reference](components/).",
   },
 ];

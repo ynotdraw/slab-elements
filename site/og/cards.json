@@ -1,6 +1,6 @@
 {
   "accessibility": {
-    "description": "What Slab does for accessibility, how it's tested, and what hasn't been checked yet.",
+    "description": "What Slab does for accessibility, how it's tested, and what I haven't checked yet.",
     "eyebrow": "Guide",
     "heading": "Accessibility"
   },
@@ -60,7 +60,7 @@
     "heading": "Button Group"
   },
   "components/calendar": {
-    "description": "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.",
+    "description": "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, keyboard and all.",
     "eyebrow": "Data",
     "heading": "Calendar"
   },
@@ -70,7 +70,7 @@
     "heading": "Carousel"
   },
   "components/checkbox": {
-    "description": "A checkbox built on the native one, with an indeterminate state and real form validation.",
+    "description": "A checkbox built on the native one, with an indeterminate state and form validation.",
     "eyebrow": "Form",
     "heading": "Checkbox"
   },
@@ -160,7 +160,7 @@
     "heading": "Date Time Picker"
   },
   "components/dialog": {
-    "description": "A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert — the platform does the heavy lifting.",
+    "description": "A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert, just as a native one does.",
     "eyebrow": "Overlays",
     "heading": "Dialog"
   },
@@ -205,7 +205,7 @@
     "heading": "Floating Panel"
   },
   "components/form": {
-    "description": "A `<form>` that Slab's controls submit, reset, and validate with — just like native ones.",
+    "description": "A `<form>` that Slab's controls submit, reset and validate with, like native ones.",
     "eyebrow": "Form",
     "heading": "Form"
   },
@@ -250,7 +250,7 @@
     "heading": "Listbox"
   },
   "components/marquee": {
-    "description": "A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.",
+    "description": "A row of logos or headlines that moves across in a loop, pauses for the pointer and focus, and has a button to stop it.",
     "eyebrow": "Disclosure",
     "heading": "Marquee"
   },
@@ -340,7 +340,7 @@
     "heading": "Search Field"
   },
   "components/select": {
-    "description": "A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.",
+    "description": "A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.",
     "eyebrow": "Selection",
     "heading": "Select"
   },
@@ -445,12 +445,12 @@
     "heading": "Tree"
   },
   "get-started": {
-    "description": "Install Slab, import the elements you use, and make them yours. Everything you need, in order.",
+    "description": "Install Slab, import the elements you use, and make them yours.",
     "eyebrow": "Guide",
     "heading": "Get started"
   },
   "index": {
-    "description": "Slab handles keyboard, focus, ARIA, and forms on top of native elements. What it looks like is up to you.",
+    "description": "Slab handles the hard parts like keyboard and focus, ARIA, forms and events. How it looks is up to you.",
     "eyebrow": "Headless Web Components",
     "heading": "The foundation is not the finish."
   },
@@ -485,7 +485,7 @@
     "heading": "0.3.1"
   },
   "releases/1.0.0": {
-    "description": "A stable API: typed events for every framework, custom states in the manifest, and validity, read-only fields and opening from code where they were missing.",
+    "description": "A stable API, with typed events for every framework, custom states in the manifest, and validity, read-only fields and opening from code where they were missing.",
     "eyebrow": "What's new",
     "heading": "1.0.0"
   },

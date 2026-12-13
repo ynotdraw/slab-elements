@@ -3,7 +3,7 @@ title: Marquee
 group: Disclosure
 element: '[role=marquee] + <button>'
 tags: [slab-marquee]
-summary: 'A row of logos or headlines that moves across in a seamless loop, pauses for the pointer and focus, and has a button to stop it.'
+summary: 'A row of logos or headlines that moves across in a loop, pauses for the pointer and focus, and has a button to stop it.'
 example: |
   <slab-styled-marquee label="Site news">
     <span>Level 3 slab poured</span>
