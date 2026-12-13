@@ -1,0 +1,202 @@
+---
+import Showcase from '../../layouts/Showcase.astro';
+import '../../showcase/recipe.css';
+import css from '../../showcase/recipe.css?raw';
+
+// An original recipe, written for four. The page's script scales each
+// `amount` to the servings, and swaps in `vegan` or `gluten-free` when that
+// diet is picked.
+const ingredients = [
+  { amount: 2, name: 'olive oil', unit: 'tbsp' },
+  { amount: 2, name: 'butter', unit: 'tbsp', vegan: 'more olive oil' },
+  { amount: 1, name: 'yellow onion, finely chopped' },
+  { amount: 4, name: 'cloves garlic, thinly sliced' },
+  { amount: 0.5, name: 'chili flakes', unit: 'tsp' },
+  { amount: 800, name: 'canned whole tomatoes', unit: 'g' },
+  { amount: 480, name: 'cooked white beans, drained', unit: 'g' },
+  { amount: 250, name: 'vegetable stock', unit: 'ml' },
+  { amount: 40, name: 'parmesan, finely grated', unit: 'g', vegan: 'nutritional yeast' },
+  { amount: 4, name: 'thick slices of sourdough', 'gluten-free': 'thick slices of gluten-free bread' },
+  { amount: 1, name: 'small bunch of basil' },
+];
+
+// Each step, and how long its timer runs for, in seconds.
+const steps = [
+  {
+    text: 'Warm the oil and butter in a wide pot over medium heat. Add the onion with a pinch of salt and let it soften without coloring.',
+    timer: { done: 'The onion’s soft. On to the garlic.', duration: 480, label: 'Onion' },
+  },
+  {
+    text: 'Stir in the garlic and chili flakes and cook until the garlic smells sweet and just turns golden at the edges.',
+    timer: { done: 'Garlic’s ready. Tip in the tomatoes.', duration: 120, label: 'Garlic' },
+  },
+  {
+    text: 'Add the tomatoes, crushing each one against the side of the pot, then the beans and stock. Simmer, uncovered, until it’s thick enough to hold a trail from your spoon.',
+    timer: { done: 'The braise has thickened. Time for the bread.', duration: 1500, label: 'Simmer' },
+  },
+  {
+    text: 'Brush the bread with oil and char it under a hot grill, turning once, while the braise rests.',
+    timer: { done: 'Bread’s charred. Dinner’s ready.', duration: 180, label: 'Bread' },
+  },
+  {
+    text: 'Stir the parmesan through, tear over the basil, and serve straight from the pot with the bread for dipping.',
+  },
+];
+
+const reviews = [
+  {
+    name: 'Imogen R.',
+    rating: 5,
+    text: 'Made it twice this week. The second time I left it on the heat ten minutes longer and it went jammy. Do that.',
+  },
+  {
+    name: 'Dev P.',
+    rating: 4.5,
+    text: 'Vegan swap worked well, though I added a squeeze of lemon at the end to wake it up.',
+  },
+  {
+    name: 'Ana L.',
+    rating: 4,
+    text: 'Lovely and cheap. My kids picked the basil out, which I’ll count as a win.',
+  },
+];
+
+const minutes = (seconds: number) => `${Math.round(seconds / 60)} min`;
+---
+
+<Showcase css={css} slug="recipe">
+  <div class="recipe" data-recipe>
+    <header class="rc-bar">
+      <p class="rc-logo">larder<span>.</span></p>
+      <p class="rc-crumbs">Weeknights <span aria-hidden="true">/</span> One pot</p>
+    </header>
+
+    <section aria-labelledby="rc-title" class="rc-hero">
+      <div class="rc-hero-text">
+        <p class="rc-eyebrow">Recipe no. 112</p>
+        <h2 class="rc-title" id="rc-title">Tomato &amp; white bean braise with charred bread</h2>
+        <p class="rc-blurb">
+          A pantry dinner that tastes like it took all afternoon. Canned tomatoes
+          go jammy, the beans go creamy, and the bread does the rest.
+        </p>
+        <dl class="rc-facts">
+          <div><dt>Prep</dt><dd>15 min</dd></div>
+          <div><dt>Cook</dt><dd>40 min</dd></div>
+          <div><dt>Level</dt><dd>Easy</dd></div>
+        </dl>
+        <div class="rc-score">
+          <slab-rating class="rc-average" hide-label label="Average rating" readonly step="0.5" value="4.5"></slab-rating>
+          <span class="rc-score-text">4.5 from 128 cooks</span>
+          <button class="rc-link" data-show-modal="rc-reviews" type="button">Read the reviews</button>
+        </div>
+      </div>
+      <div aria-hidden="true" class="rc-bowl"></div>
+    </section>
+
+    <div class="rc-body">
+      <section aria-labelledby="rc-ingredients" class="rc-ingredients">
+        <h3 class="rc-heading" id="rc-ingredients">Ingredients</h3>
+
+        <div class="rc-controls">
+          <slab-number class="rc-servings" data-servings label="Servings" max="12" min="1" value="4">
+            <span slot="description">Scales everything below.</span>
+          </slab-number>
+
+          <slab-toggle-group class="rc-diets" data-diets label="Make it" multiple>
+            <slab-toggle-group-button value="vegan">Vegan</slab-toggle-group-button>
+            <slab-toggle-group-button value="gluten-free">Gluten-free</slab-toggle-group-button>
+          </slab-toggle-group>
+        </div>
+
+        <ul class="rc-list">
+          {
+            ingredients.map((ingredient) => (
+              <li>
+                <slab-checkbox
+                  data-amount={ingredient.amount}
+                  data-gluten-free={ingredient['gluten-free']}
+                  data-name={ingredient.name}
+                  data-unit={ingredient.unit}
+                  data-vegan={ingredient.vegan}
+                  label={`${ingredient.amount === 0.5 ? '½' : ingredient.amount}${ingredient.unit ? ` ${ingredient.unit}` : ''} ${ingredient.name}`}
+                />
+              </li>
+            ))
+          }
+          <li>
+            <slab-checkbox label="Salt and black pepper, to taste"></slab-checkbox>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="rc-method" class="rc-method">
+        <h3 class="rc-heading" id="rc-method">Method</h3>
+        <ol class="rc-steps">
+          {
+            steps.map((step, index) => (
+              <li class="rc-step">
+                <p>{step.text}</p>
+                {step.timer && (
+                  <div class="rc-timer">
+                    <slab-timer
+                      countdown
+                      data-done={step.timer.done}
+                      duration={step.timer.duration}
+                      id={`rc-timer-${index + 1}`}
+                    />
+                    <button
+                      aria-label={`Start the ${step.timer.label.toLowerCase()} timer, ${minutes(step.timer.duration)}`}
+                      class="rc-play"
+                      data-label={step.timer.label.toLowerCase()}
+                      data-timer={`rc-timer-${index + 1}`}
+                      type="button"
+                    >
+                      Start
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
+
+    <slab-drawer class="rc-sheet" closedby="any" id="rc-reviews" label="Reviews">
+      <div class="rc-sheet-body">
+        <form class="rc-review" data-review method="dialog">
+          <slab-rating label="Your rating" name="rating" required></slab-rating>
+          <slab-textarea label="Your notes" name="notes" placeholder="What did you change? How did it go?" rows="3"></slab-textarea>
+          <div class="rc-actions">
+            <button class="rc-button" type="submit">Post review</button>
+            <button class="rc-button rc-button--quiet" formnovalidate type="submit" value="cancel">Close</button>
+          </div>
+        </form>
+
+        <ul class="rc-reviews">
+          {
+            reviews.map((review) => (
+              <li>
+                <p class="rc-reviewer">{review.name}</p>
+                <slab-rating
+                  hide-label
+                  label={`${review.name}’s rating`}
+                  readonly
+                  step="0.5"
+                  value={String(review.rating)}
+                />
+                <p>{review.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </slab-drawer>
+
+    <slab-toast id="rc-toast"></slab-toast>
+  </div>
+</Showcase>
+
+<script>
+  import '../../scripts/recipe.ts';
+</script>

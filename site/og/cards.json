@@ -529,6 +529,11 @@
     "eyebrow": "Showcase",
     "heading": "Music"
   },
+  "showcase/recipe": {
+    "description": "A recipe app: tomato red on warm paper, ingredients that scale, a kitchen timer on every step and reviews in a bottom sheet.",
+    "eyebrow": "Showcase",
+    "heading": "Recipe"
+  },
   "showcase/rpg": {
     "description": "A playable, turn-based battle from an original retro RPG: gradient-blue windows, a Menu of commands, HP bars and a boss at the end.",
     "eyebrow": "Showcase",

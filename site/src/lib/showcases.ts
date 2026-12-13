@@ -9,7 +9,7 @@ export type Showcase = {
   // What the page's script does, when it does more than open the dialog and
   // show the toast.
   script?: string;
-  slug: 'cyberpunk' | 'finance' | 'music' | 'rpg' | 'studio';
+  slug: 'cyberpunk' | 'finance' | 'music' | 'recipe' | 'rpg' | 'studio';
   summary: string;
   title: string;
 };
@@ -102,6 +102,24 @@ export const showcases: Showcase[] = [
   },
   {
     elements: [
+      'slab-number',
+      'slab-toggle-group',
+      'slab-checkbox',
+      'slab-timer',
+      'slab-rating',
+      'slab-drawer',
+      'slab-textarea',
+      'slab-toast',
+    ],
+    script:
+      'The page’s script scales the ingredients to the servings, swaps them for the diets you pick, plays and pauses each step’s Timer, and turns the reviews Drawer into a bottom sheet on a phone.',
+    slug: 'recipe',
+    summary:
+      'A recipe app: tomato red on warm paper, ingredients that scale, a kitchen timer on every step and reviews in a bottom sheet.',
+    title: 'Recipe',
+  },
+  {
+    elements: [
       'slab-marquee',
       'slab-slider',
       'slab-toggle-button',
@@ -116,3 +134,9 @@ export const showcases: Showcase[] = [
     title: 'Music',
   },
 ];
+
+// How many themes there are, as a word, for copy that counts them.
+export const showcaseCount =
+  ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][
+    showcases.length - 1
+  ] ?? String(showcases.length);
