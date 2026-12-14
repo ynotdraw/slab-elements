@@ -2,7 +2,7 @@ import { addons, types, useStorybookApi } from 'storybook/manager-api';
 import { create } from 'storybook/theming/create';
 import { html } from 'lit';
 import { STORY_RENDERED } from 'storybook/internal/core-events';
-import { IconButton } from 'storybook/internal/components';
+import { Button } from 'storybook/internal/components';
 import { GithubIcon } from '@storybook/icons';
 import logo from './assets/logo.svg';
 import React from 'react';
@@ -21,16 +21,20 @@ addons.register('github', () => {
       const { importPath, title } = getCurrentStoryData();
 
       return (
-        <IconButton>
+        <Button
+          ariaLabel={`${title}'s source code`}
+          asChild
+          padding="small"
+          variant="ghost"
+        >
           <a
-            aria-label={`${title}'s source code`}
             href={`https://github.com/ynotdraw/slab-elements/blob/main/${importPath
               .replace(/^\.\//, '') // Remove the leading `./`
               .replace('.stories', '')}`}
           >
             <GithubIcon style={{ color: 'white' }} />
           </a>
-        </IconButton>
+        </Button>
       );
     },
   });
