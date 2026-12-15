@@ -27,7 +27,8 @@ const budget = {
   // Raised to 130 KB when Floating Panel took it to about 126.6 KB.
   // Raised to 135 KB when QR Code, about 3.5 KB with its encoder, took it to
   // about 132 KB.
-  total: 135_000,
+  // Raised to 140 KB when Image Crop took it to about 136 KB.
+  total: 140_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);

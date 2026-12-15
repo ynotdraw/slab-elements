@@ -181,6 +181,29 @@ export function listen(): void {
     body.append(...rows);
   });
 
+  // An Image Crop with `data-preview` shows what it crops in the `<img>` it
+  // names by `id`, as a page shows what it's about to upload. "load" doesn't
+  // bubble, so it's heard on the way down instead.
+  const preview = (event: Event) => {
+    const crop =
+      event.target instanceof HTMLElement && event.target.dataset.preview
+        ? (event.target as HTMLElement & {
+            toCanvas(): HTMLCanvasElement;
+          })
+        : null;
+
+    const image = crop?.dataset.preview
+      ? document.getElementById(crop.dataset.preview)
+      : null;
+
+    if (crop && image instanceof HTMLImageElement) {
+      image.src = crop.toCanvas().toDataURL();
+    }
+  };
+
+  document.addEventListener('change', preview);
+  document.addEventListener('load', preview, { capture: true });
+
   // Color parts that share a `data-color` hand their color along as it
   // changes, as a color picker of your own made of them would. `hue` goes
   // too, since a gray's `value` can't say it.

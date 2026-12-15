@@ -75,6 +75,17 @@ export interface Strings {
   floatingPanelMove: string;
   floatingPanelResize: string;
   imageCompareDivider: string;
+  imageCropArea: string;
+  imageCropBottom: string;
+  imageCropLeft: string;
+  imageCropPosition: (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ) => string;
+  imageCropRight: string;
+  imageCropTop: string;
   marqueeStart: string;
   marqueeStop: string;
   numberBadInput: string;
@@ -273,6 +284,16 @@ export const floatingPanelStrings = {
 
 export const imageCompareStrings = {
   imageCompareDivider: 'Divider',
+} satisfies Partial<Strings>;
+
+export const imageCropStrings = {
+  imageCropArea: 'Crop area',
+  imageCropBottom: 'Bottom edge',
+  imageCropLeft: 'Left edge',
+  imageCropPosition: (x, y, width, height) =>
+    `${width} by ${height} pixels, at ${x}, ${y}`,
+  imageCropRight: 'Right edge',
+  imageCropTop: 'Top edge',
 } satisfies Partial<Strings>;
 
 export const marqueeStrings = {
