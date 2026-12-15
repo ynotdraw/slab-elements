@@ -440,12 +440,17 @@ export default class ImageCrop extends LitElement {
     canvas.width = width;
     canvas.height = height;
 
+    // The whole image, at its own size, shifted so the area lands on the
+    // canvas, rather than only the area through `drawImage()`'s source
+    // rectangle. Safari on iOS misplaces that rectangle for an SVG image, and
+    // draws the wrong part of it, or nothing. The canvas clips the rest.
+    //
     // A 2D context is only ever missing for a canvas that already has another
     // kind, which a new one can't.
     /* v8 ignore next */
     canvas
       .getContext('2d')
-      ?.drawImage(image, x, y, width, height, 0, 0, width, height);
+      ?.drawImage(image, -x, -y, this.#natural.width, this.#natural.height);
 
     return canvas;
   }
