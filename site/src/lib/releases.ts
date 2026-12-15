@@ -168,16 +168,14 @@ export interface Announcement {
 export const announcements: Announcement[] = [
   {
     version: '1.5.0',
-    // TODO(image-crop): once Image Crop (#293) merges, say "Seven" here and in
-    // the intro and points, add its sentence to the intro, and uncomment its
-    // highlight below.
     summary:
-      'Six new components, from Signature Pad and QR Code to a Floating Panel you move like a window, and two new showcase themes.',
+      'Seven new components, from Signature Pad and QR Code to an Image Crop and a Floating Panel you move like a window, and two new showcase themes.',
     intro:
-      "1.5.0 brings six new components, for the jobs that used to mean pulling in a library of their own. Signature Pad takes a signature as part of a form. QR Code draws a code for a phone to scan. Image Compare slides between a before and an after, and Angle Slider picks a direction on a dial. Floating Panel is a dialog you move and resize like a window, and Marquee loops logos or headlines with a button to stop them. The showcase has two new themes too. It's a minor release, so nothing needs changing.",
+      "1.5.0 brings seven new components, for the jobs that used to mean pulling in a library of their own. Signature Pad takes a signature as part of a form. QR Code draws a code for a phone to scan. Image Crop picks the part of an image to keep, Image Compare slides between a before and an after, and Angle Slider picks a direction on a dial. Floating Panel is a dialog you move and resize like a window, and Marquee loops logos or headlines with a button to stop them. The showcase has two new themes too. It's a minor release, so nothing needs changing.",
     tldr: {
       points: [
-        'Six new components, each headless, with its keyboard, ARIA and form support done.',
+        'Seven new components, each headless, with its keyboard, ARIA and form support done.',
+        "Image Crop puts a crop area on an image that's moved and resized with a pointer or the arrow keys, and `toCanvas()` draws what's in it at the image's own resolution.",
         'Signature Pad is a form control. Its form gets the signature as a PNG, `required` works, and `strokes` hands you the drawing back to save and draw again.',
         'QR Code draws its `value` as an SVG at the smallest size that holds it, with no library to add, and screenreaders read what it holds.',
         'Image Compare and Angle Slider are each built around a hidden native range input, so the arrow keys move them and screenreaders hear a slider.',
@@ -326,13 +324,12 @@ pad.strokes = JSON.parse(localStorage.getItem('signature') ?? '[]');`,
         title: 'Marquee',
         text: 'Logos or headlines moving across in a seamless loop. It pauses for the pointer and focus, and a button stops it.',
       },
-      // TODO(image-crop): uncomment once #293 merges.
-      // {
-      //   component: 'image-crop',
-      //   title: 'Image Crop',
-      //   wide: true,
-      //   text: "An image with an area on it to crop to, moved and resized with a pointer or the arrow keys. `toCanvas()` draws what's in it at the image's own resolution.",
-      // },
+      {
+        component: 'image-crop',
+        title: 'Image Crop',
+        wide: true,
+        text: "An image with an area on it to crop to, moved and resized with a pointer or the arrow keys. `toCanvas()` draws what's in it at the image's own resolution.",
+      },
     ],
   },
   {
