@@ -6,6 +6,7 @@ import ShowcaseCards from '../components/ShowcaseCards.astro';
 import Base from '../layouts/Base.astro';
 import { comparisons } from '../lib/compare.ts';
 import { componentsByGroup, description } from '../lib/index-markdown.ts';
+import { showcaseCount } from '../lib/showcases.ts';
 
 const base = import.meta.env.BASE_URL;
 const components = (await componentsByGroup()).flatMap(({ components }) => components);
@@ -282,7 +283,7 @@ const scoped = (id: string, css: string) =>
 ---
 
 <Base
-  description="Headless Web Components. Slab handles keyboard, focus, ARIA, and forms on top of native elements. What it looks like is up to you."
+  description="Headless Web Components. Slab handles the hard parts like keyboard and focus, ARIA, forms and events. How it looks is up to you."
   markdown="index.md"
   title="Slab · Headless Web Components"
 >
@@ -291,10 +292,9 @@ const scoped = (id: string, css: string) =>
       <p class="eyebrow">Headless Web Components</p>
       <h1 id="hero">The foundation<br />is not the finish.</h1>
       <p class="lead">
-        Slab handles the hard parts of a component — keyboard and focus, ARIA,
-        forms, events — on top of the native elements browsers already ship.
-        What it looks like? That's all you, in React, Vue, Svelte, Ember,
-        Rails, or plain HTML.
+        Slab handles the hard parts like keyboard and focus, ARIA, forms and
+        events. How it looks is up to you. It works in React, Vue, Svelte,
+        Ember, Rails or plain HTML.
       </p>
 
       <slab-tabs class="install" label="Package manager">
@@ -374,15 +374,15 @@ const scoped = (id: string, css: string) =>
       <h3><span>02</span> The platform first</h3>
       <p>
         A Slab dialog is a <code>&lt;dialog&gt;</code>. A switch is a checkbox.
-        We only fill in what browsers don't already do.
+        Slab only adds what browsers don't already do.
       </p>
     </div>
     <div>
       <h3><span>03</span> Built to last</h3>
       <p>
         Custom elements are a web standard, and browsers cook low and slow,
-        like a good brisket. Whatever framework you're using in three years
-        will still render these tags.
+        like a good brisket. Whatever framework you're on in three years
+        should still render these tags.
       </p>
     </div>
   </section>
@@ -390,7 +390,7 @@ const scoped = (id: string, css: string) =>
   <section aria-labelledby="looks-heading" class="looks" id="looks">
     <div class="looks-intro">
       <p class="eyebrow">Make it yours</p>
-      <h2 id="looks-heading">One element. Any look.</h2>
+      <h2 id="looks-heading">Same element, different looks</h2>
       <p>
         Every switch below is the same <code>&lt;slab-switch&gt;</code>. Only
         the CSS differs, and none of it ships with Slab.
@@ -419,7 +419,7 @@ const scoped = (id: string, css: string) =>
   <section aria-labelledby="usage-heading" class="split usage" id="usage">
     <div class="usage-copy">
       <p class="eyebrow">Usage</p>
-      <h2 id="usage-heading">Behavior in. Design yours.</h2>
+      <h2 id="usage-heading">Use it anywhere</h2>
       <p>
         Import the elements you need, drop them in like any other tag, and
         style them however you want.
@@ -432,10 +432,10 @@ const scoped = (id: string, css: string) =>
   <section aria-labelledby="compare-heading" class="compare" id="compare">
     <div class="looks-intro">
       <p class="eyebrow">How it compares</p>
-      <h2 id="compare-heading">Weighing your options?</h2>
+      <h2 id="compare-heading">Slab and the others</h2>
       <p>
-        There are a lot of great headless libraries out there. Here's how Slab
-        stacks up against them, and when one of them is the better pick.
+        There are lots of great headless libraries. Here's how Slab compares,
+        and when you'd be better off with one of the others.
       </p>
     </div>
 
@@ -457,10 +457,13 @@ const scoped = (id: string, css: string) =>
   <section aria-labelledby="showcase-heading" class="showcase" id="showcase">
     <div class="looks-intro">
       <p class="eyebrow">Showcase</p>
-      <h2 id="showcase-heading">Not convinced?</h2>
+      <h2 id="showcase-heading">
+        {showcaseCount[0]!.toUpperCase() + showcaseCount.slice(1)} apps, one set
+        of elements
+      </h2>
       <p>
-        Here are the same elements dressed up four very different ways. No
-        forks, no tokens, just one stylesheet each.
+        Here are the same elements styled {showcaseCount} very different ways, with one
+        stylesheet each.
       </p>
     </div>
 
@@ -473,8 +476,8 @@ const scoped = (id: string, css: string) =>
     <Logo size={76} />
     <h2 id="cta">Pour the foundation once.</h2>
     <p>
-      Then build your Design System on top of it — in whatever framework you're
-      using this year, and the next one.
+      Then build your design system on top, in whatever framework you're using
+      this year or next.
     </p>
     <div class="ctas">
       <a class="button button--primary" href={`${base}get-started/`}>Get started</a>

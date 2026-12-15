@@ -188,8 +188,9 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Alert](references/alert.md): `slab-alert`, built on `[role=alert]`. An inline message that gets announced when it shows up. Put it on the page empty, then fill it in when there's something to say.
 - [Alert Dialog](references/alert-dialog.md): `slab-alert-dialog`, built on `<dialog role=alertdialog>`. A modal dialog that asks before something can't be undone. Focus starts on Cancel, and a click outside doesn't close it.
 - [Command Palette](references/command-palette.md): `slab-command-palette`, built on `<dialog> + <input role=combobox>`. A search for commands, opened as a modal with `showModal()`: type to filter a list of Options, then Enter runs the best match. It's a Combobox in a Dialog.
-- [Dialog](references/dialog.md): `slab-dialog`, built on `<dialog>`. A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert — the platform does the heavy lifting.
+- [Dialog](references/dialog.md): `slab-dialog`, built on `<dialog>`. A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert, just as a native one does.
 - [Drawer](references/drawer.md): `slab-drawer`, built on `<dialog>`. A dialog for a side panel. Non-modal by default, so the page behind it stays usable, or modal through `showModal()`.
+- [Floating Panel](references/floating-panel.md): `slab-floating-panel`, built on `<dialog>`. A non-modal dialog that floats over the page like a window, moved by its title bar and resized from its corner, with a pointer or the arrow keys.
 - [Hover Card](references/hover-card.md): `slab-hover-card`, built on `[popover]`. A preview of what a link leads to, shown beside it on hover and keyboard focus, with room for links and buttons of its own.
 - [Popover](references/popover.md): `slab-popover`, built on `[popover]`. Content that pops up beside the element that opened it, in the top layer, and gets dismissed the way a native popover does.
 - [Toast](references/toast.md): `slab-toast`, built on `[role=status]`. A polite heads-up that something just happened. It lives on the page up front, so screen readers actually hear it.
@@ -201,6 +202,8 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Accordion](references/accordion.md): `slab-accordion`, built on `group of <details>`. A group of Disclosures where opening one can close the others. Great for FAQs.
 - [Carousel](references/carousel.md): `slab-carousel`, built on `CSS scroll snap + <button>s`. Slides one after another that swipe and snap with CSS, with Previous, Next and a marker per slide.
 - [Disclosure](references/disclosure.md): `slab-disclosure`, built on `<details>`. Show and hide content behind a summary. It's a native `<details>` with a few extras.
+- [Image Compare](references/image-compare.md): `slab-image-compare`, built on `<input type=range>`. Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after.
+- [Marquee](references/marquee.md): `slab-marquee`, built on `[role=marquee] + <button>`. A row of logos or headlines that moves across in a loop, pauses for the pointer and focus, and has a button to stop it.
 - [Scroll Area](references/scroll-area.md): `slab-scroll-area`, built on `native overflow scrolling + [role=region]`. A scrolling region with scrollbars you style, over the native scrolling the wheel, touch, the keyboard and screenreaders already know.
 - [Splitter](references/splitter.md): `slab-splitter`, built on `<input type=range>`. Two panes with a separator between them that resizes them, dragged or moved with the keyboard.
 
@@ -223,13 +226,14 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Autocomplete](references/autocomplete.md): `slab-autocomplete`, built on `<input role=combobox> + [role=listbox]`. A search input over a list of Options that stays in view, filtering it as you type. A Listbox with a search, for picking labels in a Popover or filters in a panel.
 - [Combobox](references/combobox.md): `slab-combobox`, built on `<input role=combobox>`. A text input that filters a list of Options as you type, to pick one or, with `multiple`, several as removable tags.
 - [Listbox](references/listbox.md): `slab-listbox`, `slab-option`, `slab-option-group`, built on `[role=listbox]`. A list of Options to pick one or more from, right on the page instead of in a popup.
-- [Select](references/select.md): `slab-select`, built on `[role=combobox] + [role=listbox]`. A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.
+- [Select](references/select.md): `slab-select`, built on `[role=combobox] + [role=listbox]`. A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.
 - [Toggle Button](references/toggle-button.md): `slab-toggle-button`, built on `<button aria-pressed>`. One button that stays pressed until it's pressed again, for a setting that's on or off.
 - [Toggle Group](references/toggle-group.md): `slab-toggle-group`, `slab-toggle-group-button`, built on `[role=group]`. A row of toggle buttons that Tab reaches once, with one pressed at a time or several.
 
 ### Form
 
-- [Checkbox](references/checkbox.md): `slab-checkbox`, built on `<input type=checkbox>`. A checkbox built on the native one, with an indeterminate state and real form validation.
+- [Angle Slider](references/angle-slider.md): `slab-angle-slider`, built on `<input type=range>`. A dial to pick an angle from, such as a rotation or the direction of a gradient.
+- [Checkbox](references/checkbox.md): `slab-checkbox`, built on `<input type=checkbox>`. A checkbox built on the native one, with an indeterminate state and form validation.
 - [Checkbox Group](references/checkbox-group.md): `slab-checkbox-group`, built on `[role=group]`. A set of Checkboxes with one label, one value, and one validity between them.
 - [Color Area](references/color-area.md): `slab-color-area`, built on `<input type=range>`. A two-dimensional area for a color's saturation and brightness, one of the parts of a color picker of your own.
 - [Color Picker](references/color-picker.md): `slab-color-picker`, built on `<input type=range>`. A color picker with a saturation and brightness area, hue and alpha sliders, a hex field and swatches.
@@ -246,7 +250,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Editable](references/editable.md): `slab-editable`, built on `<button> + <input>`. Text that is edited in place, such as a title or a name: a button showing the value that becomes an input when pressed.
 - [Field](references/field.md): `slab-field`, built on `<label>`. A label wired up to a control of your own. Bring any input, select, or element you like.
 - [File Drop](references/file-drop.md): `slab-file-drop`, built on `<input type=file>`. A file input you can also drop files onto. One list of files, either way.
-- [Form](references/form.md): `slab-form`, built on `<form>`. A `<form>` that Slab's controls submit, reset, and validate with — just like native ones.
+- [Form](references/form.md): `slab-form`, built on `<form>`. A `<form>` that Slab's controls submit, reset and validate with, like native ones.
 - [Image Crop](references/image-crop.md): `slab-image-crop`, built on `<img> + <input type=range>`. An image with an area on it to crop to, moved and resized by pointer or keyboard, and drawn onto a canvas when you want the result.
 - [Number](references/number.md): `slab-number`, built on `<input type=number>`. A number field built on the native one, with stepping and validation included.
 - [Password Field](references/password-field.md): `slab-password-field`, built on `<input type=password>`. A password input with a button that shows and hides what was typed.
@@ -265,7 +269,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 
 ### Data
 
-- [Calendar](references/calendar.md): `slab-calendar`, built on `<table role=grid>`. A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.
+- [Calendar](references/calendar.md): `slab-calendar`, built on `<table role=grid>`. A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, keyboard and all.
 - [Data Grid](references/data-grid.md): `slab-data-grid`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=grid] + rowgroups, rows and grid cells`. A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.
 - [Draggable](references/draggable.md): `slab-draggable`, `slab-drop-zone`, built on `handle <button> + [role=group]`. Something the user drags onto a drop zone, by its handle or with the keyboard, with the same drag events native drag and drop has.
 - [Feed](references/feed.md): `slab-feed`, built on `[role=feed] + <article>s`. A list of articles that grows as the user scrolls, like a timeline. Page Down and Page Up move between articles, and a screenreader hears where each one is.
@@ -276,6 +280,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Highlight](references/highlight.md): `slab-highlight`, built on `<mark>`. Text with each match of a query marked, the way a browser's find bar marks it, such as what's typed into a search in each of its results.
 - [Meter](references/meter.md): `slab-meter`, built on `<meter>`. A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.
 - [Progress](references/progress.md): `slab-progress`, built on `<progress>`. How far along a task is, or just that it's happening when you don't know yet. That's your spinner, too.
+- [QR Code](references/qr-code.md): `slab-qr-code`, built on `<svg role=img>`. A QR code for a phone to scan, such as a link to open, drawn as an SVG and named for what it holds.
 - [Relative Time](references/relative-time.md): `slab-relative-time`, built on `<time>`. How long ago or from now a date is, like "3 minutes ago" or "in 2 days", kept current as time passes.
 - [Sortable List](references/sortable-list.md): `slab-sortable-list`, `slab-sortable-list-item`, built on `[role=list] + handle <button>s`. A list the user puts in order, by dragging each item by its handle or with the keyboard, while a screenreader hears where the item is as it moves.
 - [Table](references/table.md): `slab-table`, `slab-table-head`, `slab-table-body`, `slab-table-foot`, `slab-table-row`, `slab-table-column-header`, `slab-table-cell`, built on `[role=table] + rowgroups, rows and cells`. Rows and columns, laid out and announced like a native table, that components can render into. Column headers can be buttons that sort, and rows can be selected.

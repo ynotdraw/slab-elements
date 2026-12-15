@@ -1,0 +1,151 @@
+---
+import Showcase from '../../layouts/Showcase.astro';
+import '../../showcase/music.css';
+import css from '../../showcase/music.css?raw';
+
+// An original queue by original artists. Each song's sleeve is two colors,
+// which the page's background takes on while it plays.
+const songs = [
+  { title: 'Streetlights Over the Harbor (Night Drive Version)', artist: 'Juniper Vale', seconds: 214, a: '#ff7a59', b: '#6b3fa0' },
+  { title: 'Paper Moons', artist: 'The Slow Arcades', seconds: 252, a: '#ffd166', b: '#d63c6b' },
+  { title: 'Glasshouse', artist: 'Mira Castellane', seconds: 185, a: '#3ddbb0', b: '#1d6fa3' },
+  { title: 'Low Tide, High Noon', artist: 'Coastline Static', seconds: 301, a: '#8ecae6', b: '#163a6b' },
+  { title: 'Everything Hums', artist: 'Ada Ferro', seconds: 168, a: '#f4a261', b: '#2a8c80' },
+  { title: 'Last Train to Nowhere in Particular', artist: 'Juniper Vale', seconds: 237, a: '#d4b8e8', b: '#4527a0' },
+];
+
+const time = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+const first = songs[0]!;
+const ticker = `${first.title} · ${first.artist}`;
+const minutes = Math.round(songs.reduce((sum, song) => sum + song.seconds, 0) / 60);
+---
+
+<Showcase css={css} slug="music">
+  <div class="music" data-music style={`--mu-a: ${first.a}; --mu-b: ${first.b}`}>
+    <header class="mu-bar">
+      <p class="mu-logo"><span aria-hidden="true"></span>Tidepool</p>
+      <button class="mu-chip" data-show="mu-mini" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><rect class="mu-fill" height="6" rx="1" width="8" x="12" y="11"></rect></svg>
+        Mini player
+      </button>
+    </header>
+
+    <div class="mu-grid">
+      <section aria-labelledby="mu-now" class="mu-now">
+        <h2 class="mu-eyebrow" id="mu-now">Now playing</h2>
+
+        <div aria-hidden="true" class="mu-sleeve">
+          <span class="mu-record"></span>
+          <span class="mu-cover"></span>
+        </div>
+
+        <slab-marquee class="mu-ticker" label="Song" speed="32">
+          <svg aria-hidden="true" slot="stop-icon" viewBox="0 0 24 24"><rect class="mu-fill" height="14" rx="1" width="4" x="6" y="5"></rect><rect class="mu-fill" height="14" rx="1" width="4" x="14" y="5"></rect></svg>
+          <svg aria-hidden="true" slot="start-icon" viewBox="0 0 24 24"><path class="mu-fill" d="M7 4.5v15l12-7.5z"></path></svg>
+          <span data-mu-ticker>{ticker}</span>
+        </slab-marquee>
+
+        <div class="mu-seek">
+          <slab-slider data-mu-seek hide-label label="Seek" max={first.seconds} value="0"></slab-slider>
+          <p class="mu-times">
+            <span data-mu-elapsed>0:00</span>
+            <span data-mu-remaining>-{time(first.seconds)}</span>
+          </p>
+        </div>
+
+        <div class="mu-transport">
+          <slab-toggle-button class="mu-icon" data-mu-shuffle label="Shuffle">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.6 0 2.8-1.3 3.8-3M14 8.5c1-1 2.1-1.5 3.5-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"></path></svg>
+          </slab-toggle-button>
+          <button aria-label="Previous" class="mu-icon" data-mu-previous type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path class="mu-fill" d="M18 5v14L8 12zM6 5h2v14H6z"></path></svg>
+          </button>
+          <slab-toggle-button class="mu-play" data-mu-play label="Play">
+            <svg aria-hidden="true" class="mu-off" viewBox="0 0 24 24"><path class="mu-fill" d="M8 5v14l11-7z"></path></svg>
+            <svg aria-hidden="true" class="mu-on" viewBox="0 0 24 24"><rect class="mu-fill" height="14" rx="1" width="4" x="6" y="5"></rect><rect class="mu-fill" height="14" rx="1" width="4" x="14" y="5"></rect></svg>
+          </slab-toggle-button>
+          <button aria-label="Next" class="mu-icon" data-mu-next type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path class="mu-fill" d="M6 5v14l10-7zM16 5h2v14h-2z"></path></svg>
+          </button>
+          <slab-toggle-button class="mu-icon" data-mu-repeat label="Repeat this song">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"></path></svg>
+          </slab-toggle-button>
+        </div>
+
+        <div class="mu-volume">
+          <slab-toggle-button class="mu-icon" data-mu-mute label="Mute">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path class="mu-fill" d="M4 9h4l5-4v14l-5-4H4z"></path><path class="mu-off" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path><path class="mu-on" d="m16 9 6 6M22 9l-6 6"></path></svg>
+          </slab-toggle-button>
+          <slab-slider data-mu-volume hide-label label="Volume" value="70"></slab-slider>
+          <slab-toggle-button class="mu-icon mu-love" label="Love this song">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"></path></svg>
+          </slab-toggle-button>
+        </div>
+      </section>
+
+      <section aria-labelledby="mu-queue" class="mu-queue">
+        <div class="mu-queue-head">
+          <h2 class="mu-eyebrow" id="mu-queue">Up next</h2>
+          <p data-mu-summary>{songs.length} songs, {minutes} min</p>
+        </div>
+
+        <slab-sortable-list data-mu-queue label="Up next">
+          {
+            songs.map((song, index) => (
+              <slab-sortable-list-item
+                class={index === 0 ? 'mu-current' : undefined}
+                data-artist={song.artist}
+                data-seconds={song.seconds}
+                label={song.title}
+                style={`--a: ${song.a}; --b: ${song.b}`}
+              >
+                <svg aria-hidden="true" slot="handle" viewBox="0 0 24 24">
+                  <path d="M5 8h14M5 12h14M5 16h14" />
+                </svg>
+                <button class="mu-song" data-mu-pick type="button">
+                  <span aria-hidden="true" class="mu-thumb" />
+                  <span class="mu-song-text">
+                    <strong>{song.title}</strong>
+                    <span>{song.artist}</span>
+                  </span>
+                </button>
+                <span class="mu-length">{time(song.seconds)}</span>
+              </slab-sortable-list-item>
+            ))
+          }
+        </slab-sortable-list>
+
+        <p class="mu-hint">Drag a song by its handle, or press Space on it and use the arrow keys, to change what plays next.</p>
+      </section>
+    </div>
+
+    <slab-floating-panel class="mu-mini" id="mu-mini" label="Mini player">
+      <svg aria-hidden="true" slot="move-icon" viewBox="0 0 24 24"><path class="mu-fill" d="M9 6h2v2H9zM13 6h2v2h-2zM9 11h2v2H9zM13 11h2v2h-2zM9 16h2v2H9zM13 16h2v2h-2z"></path></svg>
+      <svg aria-hidden="true" slot="resize-icon" viewBox="0 0 24 24"><path d="M20 10 10 20M20 16l-4 4"></path></svg>
+
+      <div class="mu-mini-body">
+        <span aria-hidden="true" class="mu-mini-cover"></span>
+        <slab-marquee class="mu-ticker" label="Song" speed="24">
+          <svg aria-hidden="true" slot="stop-icon" viewBox="0 0 24 24"><rect class="mu-fill" height="14" rx="1" width="4" x="6" y="5"></rect><rect class="mu-fill" height="14" rx="1" width="4" x="14" y="5"></rect></svg>
+          <svg aria-hidden="true" slot="start-icon" viewBox="0 0 24 24"><path class="mu-fill" d="M7 4.5v15l12-7.5z"></path></svg>
+          <span data-mu-ticker>{ticker}</span>
+        </slab-marquee>
+        <slab-toggle-button class="mu-play" data-mu-play label="Play">
+          <svg aria-hidden="true" class="mu-off" viewBox="0 0 24 24"><path class="mu-fill" d="M8 5v14l11-7z"></path></svg>
+          <svg aria-hidden="true" class="mu-on" viewBox="0 0 24 24"><rect class="mu-fill" height="14" rx="1" width="4" x="6" y="5"></rect><rect class="mu-fill" height="14" rx="1" width="4" x="14" y="5"></rect></svg>
+        </slab-toggle-button>
+        <slab-slider class="mu-mini-seek" data-mu-seek hide-label label="Seek" max={first.seconds} value="0"></slab-slider>
+      </div>
+
+      <form method="dialog">
+        <button class="mu-close" type="submit">Close</button>
+      </form>
+    </slab-floating-panel>
+  </div>
+</Showcase>
+
+<script>
+  import '../../scripts/music-player.ts';
+</script>

@@ -1,6 +1,6 @@
 {
   "accessibility": {
-    "description": "What Slab does for accessibility, how it's tested, and what hasn't been checked yet.",
+    "description": "What Slab does for accessibility, how it's tested, and what I haven't checked yet.",
     "eyebrow": "Guide",
     "heading": "Accessibility"
   },
@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 80 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 85 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "80 elements"
+    "heading": "85 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -38,6 +38,11 @@
     "description": "A modal dialog that asks before something can't be undone. Focus starts on Cancel, and a click outside doesn't close it.",
     "eyebrow": "Overlays",
     "heading": "Alert Dialog"
+  },
+  "components/angle-slider": {
+    "description": "A dial to pick an angle from, such as a rotation or the direction of a gradient.",
+    "eyebrow": "Form",
+    "heading": "Angle Slider"
   },
   "components/autocomplete": {
     "description": "A search input over a list of Options that stays in view, filtering it as you type. A Listbox with a search, for picking labels in a Popover or filters in a panel.",
@@ -55,7 +60,7 @@
     "heading": "Button Group"
   },
   "components/calendar": {
-    "description": "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, with all the keyboard support you'd expect.",
+    "description": "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, keyboard and all.",
     "eyebrow": "Data",
     "heading": "Calendar"
   },
@@ -65,7 +70,7 @@
     "heading": "Carousel"
   },
   "components/checkbox": {
-    "description": "A checkbox built on the native one, with an indeterminate state and real form validation.",
+    "description": "A checkbox built on the native one, with an indeterminate state and form validation.",
     "eyebrow": "Form",
     "heading": "Checkbox"
   },
@@ -155,7 +160,7 @@
     "heading": "Date Time Picker"
   },
   "components/dialog": {
-    "description": "A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert — the platform does the heavy lifting.",
+    "description": "A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert, just as a native one does.",
     "eyebrow": "Overlays",
     "heading": "Dialog"
   },
@@ -194,8 +199,13 @@
     "eyebrow": "Form",
     "heading": "File Drop"
   },
+  "components/floating-panel": {
+    "description": "A non-modal dialog that floats over the page like a window, moved by its title bar and resized from its corner, with a pointer or the arrow keys.",
+    "eyebrow": "Overlays",
+    "heading": "Floating Panel"
+  },
   "components/form": {
-    "description": "A `<form>` that Slab's controls submit, reset, and validate with — just like native ones.",
+    "description": "A `<form>` that Slab's controls submit, reset and validate with, like native ones.",
     "eyebrow": "Form",
     "heading": "Form"
   },
@@ -229,6 +239,11 @@
     "eyebrow": "Overlays",
     "heading": "Hover Card"
   },
+  "components/image-compare": {
+    "description": "Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after.",
+    "eyebrow": "Disclosure",
+    "heading": "Image Compare"
+  },
   "components/image-crop": {
     "description": "An image with an area on it to crop to, moved and resized by pointer or keyboard, and drawn onto a canvas when you want the result.",
     "eyebrow": "Form",
@@ -238,6 +253,11 @@
     "description": "A list of Options to pick one or more from, right on the page instead of in a popup.",
     "eyebrow": "Selection",
     "heading": "Listbox"
+  },
+  "components/marquee": {
+    "description": "A row of logos or headlines that moves across in a loop, pauses for the pointer and focus, and has a button to stop it.",
+    "eyebrow": "Disclosure",
+    "heading": "Marquee"
   },
   "components/menu": {
     "description": "A button that opens a list of actions. It's the APG's menu button, keyboard and all.",
@@ -289,6 +309,11 @@
     "eyebrow": "Data",
     "heading": "Progress"
   },
+  "components/qr-code": {
+    "description": "A QR code for a phone to scan, such as a link to open, drawn as an SVG and named for what it holds.",
+    "eyebrow": "Data",
+    "heading": "QR Code"
+  },
   "components/radio-group": {
     "description": "A set of Radios with one label, one value, and exactly one checked.",
     "eyebrow": "Form",
@@ -320,7 +345,7 @@
     "heading": "Search Field"
   },
   "components/select": {
-    "description": "A button that opens a list of Options to pick one or more from. It submits just like a `<select>`.",
+    "description": "A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.",
     "eyebrow": "Selection",
     "heading": "Select"
   },
@@ -425,12 +450,12 @@
     "heading": "Tree"
   },
   "get-started": {
-    "description": "Install Slab, import the elements you use, and make them yours. Everything you need, in order.",
+    "description": "Install Slab, import the elements you use, and make them yours.",
     "eyebrow": "Guide",
     "heading": "Get started"
   },
   "index": {
-    "description": "Slab handles keyboard, focus, ARIA, and forms on top of native elements. What it looks like is up to you.",
+    "description": "Slab handles the hard parts like keyboard and focus, ARIA, forms and events. How it looks is up to you.",
     "eyebrow": "Headless Web Components",
     "heading": "The foundation is not the finish."
   },
@@ -465,7 +490,7 @@
     "heading": "0.3.1"
   },
   "releases/1.0.0": {
-    "description": "A stable API: typed events for every framework, custom states in the manifest, and validity, read-only fields and opening from code where they were missing.",
+    "description": "A stable API, with typed events for every framework, custom states in the manifest, and validity, read-only fields and opening from code where they were missing.",
     "eyebrow": "What's new",
     "heading": "1.0.0"
   },
@@ -503,6 +528,16 @@
     "description": "A brokerage dashboard: quiet navy, hairline rules and tabular numbers.",
     "eyebrow": "Showcase",
     "heading": "Finance"
+  },
+  "showcase/music": {
+    "description": "A late-night music player: a frosted queue you can drag into order, a record that turns, and a mini player that floats over the page.",
+    "eyebrow": "Showcase",
+    "heading": "Music"
+  },
+  "showcase/recipe": {
+    "description": "A recipe app: tomato red on warm paper, ingredients that scale, a kitchen timer on every step and reviews in a bottom sheet.",
+    "eyebrow": "Showcase",
+    "heading": "Recipe"
   },
   "showcase/rpg": {
     "description": "A playable, turn-based battle from an original retro RPG: gradient-blue windows, a Menu of commands, HP bars and a boss at the end.",

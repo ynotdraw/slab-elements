@@ -3,7 +3,7 @@ title: Dialog
 group: Overlays
 element: '<dialog>'
 tags: [slab-dialog]
-summary: 'A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert — the platform does the heavy lifting.'
+summary: 'A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert, just as a native one does.'
 example: |
   <button class="styled-button styled-button--danger" type="button" data-show-modal="dialog-example">
     Strip forms
@@ -32,7 +32,7 @@ usage: |
 ---
 
 Open it with `showModal()`. When it closes, `returnValue` tells you which
-button did it — same as a `<dialog>`.
+button did it, the same as a `<dialog>`.
 
 ## Modal or not
 

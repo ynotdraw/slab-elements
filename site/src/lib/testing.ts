@@ -11,8 +11,8 @@ export const summary =
 export const sections: Section[] = [
   {
     id: 'why',
-    heading: 'Why testers?',
-    text: "Most of Slab needs nothing special to test. Playwright's `getByRole()` reaches through shadow roots, so you click a Switch or check a Checkbox as you would a native one. But a few elements take several steps to drive. Picking from a Select means opening it, finding the Option and clicking it, or with the keyboard, moving to it while focus stays put. A day in a Calendar may be months away. Testers do those steps for you, the way a user would, and since they ship with Slab, they change when Slab does.",
+    heading: 'Why testers',
+    text: "Most of Slab needs nothing special to test. Playwright's `getByRole()` reaches through shadow roots, so you click a Switch or check a Checkbox as you would a native one. But a few elements take several steps to drive. Picking from a Select means opening it, finding the Option and clicking it, or with the keyboard, moving to it while focus stays put. A day in a Calendar may be months away. Testers do those steps for you, the way a user would. They ship with Slab, so they change when Slab does.",
   },
   {
     id: 'import',
@@ -38,7 +38,7 @@ test('picks a fruit', async ({ page }) => {
   {
     id: 'keyboard',
     heading: 'With the keyboard',
-    text: 'Testers click by default. Pass `interaction: "keyboard"` and they use only the keys a user would instead: arrows to move, Enter to choose, Escape to close. Run a test both ways to know both work.',
+    text: 'Testers click by default. Pass `interaction: "keyboard"` and they use only the keys a user would instead, like the arrows to move, Enter to choose and Escape to close. Run a test both ways to know both work.',
     code: {
       code: `for (const interaction of ['mouse', 'keyboard'] as const) {
   test(\`picks a fruit with the \${interaction}\`, async ({ page }) => {

@@ -2,7 +2,7 @@
 
 # Checkbox
 
-> A checkbox built on the native one, with an indeterminate state and real form validation.
+> A checkbox built on the native one, with an indeterminate state and form validation.
 
 `<slab-checkbox>` · Form · built on `<input type=checkbox>`
 

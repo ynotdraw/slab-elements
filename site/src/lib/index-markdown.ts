@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 import { groups } from './groups.ts';
 
 export const description =
-  'Slab is a headless Web Component library, published as `slab-elements`. Each element handles the hard parts — keyboard and focus, ARIA, form participation, events — on top of the native element it maps to. What it looks like is up to you: style it from the outside with `::part()` and `:state()`, or subclass it and make it your own.';
+  'Slab is a headless Web Component library, published as `slab-elements`. It handles the hard parts like keyboard and focus, ARIA, forms and events, on top of the native element each component maps to. How it looks is up to you. Style it from the outside with `::part()` and `:state()`, or subclass it and make it your own.';
 
 export async function componentsByGroup() {
   const components = (await getCollection('components')).toSorted((a, b) =>

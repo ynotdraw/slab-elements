@@ -99,6 +99,14 @@ await Promise.all([...tags].map((tag) => loaders.get(tag)?.()));
 setIndeterminate();
 listen();
 
+// A Toast dismisses itself 5 seconds after it's shown, and its script's F6
+// comes about 5 seconds after the Enter that shows it, because each step
+// listens for a while first. So F6 sometimes found the Toast already gone.
+// Longer here, so the script tests the Toast and not the race.
+for (const toast of container.querySelectorAll('slab-styled-toast')) {
+  toast.duration = 30_000;
+}
+
 // VoiceOver reads a page as it loads, and focus follows what it reads, so
 // the example would have focus before the first key. It's inert until the
 // first key on Start, so focus stays there, and that key's Tab goes into it.

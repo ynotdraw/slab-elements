@@ -11,8 +11,8 @@ export const summary =
 export const sections: Section[] = [
   {
     id: 'why',
-    heading: 'Why bother?',
-    text: "Ask an agent for a Select and it'll often reach for a React library's API: an `onChange` prop, an `isOpen`, a controlled `value`. Slab has none of that. It works like a native element, and the agent writes better code when it knows that. So Slab ships with what it needs to know.",
+    heading: 'Why it helps',
+    text: "Ask an agent for a Select and it'll often reach for a React library's API, with an `onChange` prop, an `isOpen` and a controlled `value`. Slab doesn't have any of that. It works like a native element, and the agent writes better code when it knows that. So Slab comes with what an agent needs to know.",
   },
   {
     id: 'skill',
@@ -38,7 +38,7 @@ export const sections: Section[] = [
   {
     id: 'whats-in-it',
     heading: "What's in it",
-    text: "The advice is written by hand. The reference is built from Slab's own source each release, so it can't drift from the code.",
+    text: "The advice is written by hand. The reference is built from Slab's own source each release, so it stays in step with the code.",
     points: [
       {
         title: 'Picking a component',
@@ -62,8 +62,8 @@ export const sections: Section[] = [
   {
     id: 'llms-txt',
     heading: 'llms.txt',
-    text: 'Using a chat rather than an agent? [llms.txt](https://slab-elements.dev/llms.txt) follows the [llms.txt proposal](https://llmstxt.org): a short summary of Slab, then a link to every page on this site with a line about each. Hand it to an LLM and it can find the page it needs.',
-    coda: "Is your tool one that doesn't follow links? [llms-full.txt](https://slab-elements.dev/llms-full.txt) is every page on this site in one file, so it has the whole thing at once. It leaves out the styled examples' source, but it's still big, so save it for tools that can't fetch pages.",
+    text: "If you're using a chat instead of an agent, [llms.txt](https://slab-elements.dev/llms.txt) follows the [llms.txt proposal](https://llmstxt.org). It's a short summary of Slab, then a link to every page on this site with a line about each. Hand it to an LLM and it can find the page it needs.",
+    coda: "If your tool can't follow links, [llms-full.txt](https://slab-elements.dev/llms-full.txt) is every page on this site in one file, so it has the whole thing at once. It leaves out the styled examples' source, but it's still big, so save it for tools that can't fetch pages.",
   },
   {
     id: 'markdown',

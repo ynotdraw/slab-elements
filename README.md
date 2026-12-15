@@ -14,19 +14,17 @@ Headless Web Components · [slab-elements.dev](https://slab-elements.dev)
 
 </div>
 
-Slab ships behavior and nothing about how it looks: keyboard and focus
-handling, ARIA, form participation, and events. Every component is built on the
-native element it corresponds to, so it inherits that element's semantics
-rather than reimplementing them. Only where the platform has no element for the
-job does it use an ARIA role instead. The design is yours, through `::part()` and
-`:state()`.
+Slab handles the hard parts like keyboard and focus, ARIA, forms and events.
+How it looks is up to you. Each component is built on the native element it
+matches, so a Slab dialog is a `<dialog>` and a switch is a checkbox. You style
+it with `::part()` and `:state()`.
 
 [![Four apps built from the same Slab elements: a neon cyberpunk console, a finance dashboard, a pottery class booking form and a pixel-art RPG battle](.github/readme/showcase.png)](https://slab-elements.dev/showcase/)
 
 The four apps above use the same elements, each styled by one stylesheet of
 `::part()` and `:state()` selectors. [Try them](https://slab-elements.dev/showcase/).
 
-- **78 components**, from Checkbox and Dialog to Combobox, Calendar, Tree and
+- **84 components**, from Checkbox and Dialog to Combobox, Calendar, Tree and
   Command Palette.
 - **Any framework, or none.** One package works in React, Vue, Svelte, Ember, a
   server-rendered template or a plain HTML file, with types for each.
@@ -61,9 +59,9 @@ import 'slab-elements/checkbox.js';
 
 ### 4. Style it
 
-Slab brings no stylesheet, so a component has no size and nothing to see until
-you give it one. Everything a design needs to reach is a `part` or a custom
-state:
+Slab doesn't come with a stylesheet, so a component has no size and nothing to
+see until you give it one. Everything you'd want to style is a `part` or a
+custom state.
 
 ```css
 slab-checkbox::part(checkbox) {
@@ -77,7 +75,7 @@ slab-checkbox:state(checked)::part(checkbox) {
 }
 ```
 
-To go further than that, subclass the component, set `styles`, and register
+To go further, subclass the component, set `styles`, and register
 your subclass under a tag of your own. Import the class from its class module,
 `<name>.class.js`, which registers nothing. The component's functional styles
 survive yours:
@@ -101,17 +99,16 @@ customElements.define(
 Every change is tested in the latest Chromium, Firefox and WebKit. Axe checks
 every component for known violations, ARIA snapshot tests pin down each one's
 roles, names and states, and keyboard tests cover what each component does with
-the keyboard, including in right-to-left layouts. In October 2026, the semantics, keyboard
-support and announcements of all 52 components Slab had then were audited, and
-everything found was fixed.
+the keyboard, including in right-to-left layouts. In October 2026 I audited the
+semantics, keyboard support and announcements of all 52 components Slab had
+then, and fixed everything I found.
 
-In November 2026, the 21 components most likely to go wrong were also walked
-through by hand with VoiceOver on macOS in Chrome, and the nine riskiest of
-them in Safari too. The gaps it found have been fixed. That was done to the
-best of our ability, not by accessibility specialists. The other 12 haven't
-been checked in Safari yet, and NVDA, JAWS, TalkBack, voice control and switch
-access haven't been tried. Automated tools catch only some problems.
-And since Slab is headless, contrast, focus rings and target sizes are up to
+In November 2026 I went through the 21 riskiest components by hand with
+VoiceOver in Chrome, and the nine riskiest of those in Safari too, and fixed
+what I found. I build components, though. I'm not an accessibility specialist.
+I haven't checked the other 12 in Safari yet, or tried NVDA, JAWS, TalkBack,
+voice control or switch access. Automated tools only catch some problems. And
+since Slab is headless, contrast, focus rings and target sizes come down to
 your styles.
 
 If a component doesn't work with your assistive technology, please
@@ -123,7 +120,7 @@ more.
 ## AI disclosure
 
 Slab is built with AI assistance. Much of the code, tests, and docs were
-written with Claude Code, under the maintainer's direction and review. Every
+written with Claude Code, with me directing and reviewing it. Every
 change goes through the same bar: typecheck, lint, and a Playwright suite held
 at 100% coverage, with accessibility checked by Axe and ARIA snapshots.
 

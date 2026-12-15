@@ -71,6 +71,10 @@ export interface Strings {
   fileDropAdded: (count: number) => string;
   fileDropNotAccepted: (count: number) => string;
   fileDropTooMany: string;
+  floatingPanelInstructions: string;
+  floatingPanelMove: string;
+  floatingPanelResize: string;
+  imageCompareDivider: string;
   imageCropArea: string;
   imageCropBottom: string;
   imageCropLeft: string;
@@ -82,6 +86,8 @@ export interface Strings {
   ) => string;
   imageCropRight: string;
   imageCropTop: string;
+  marqueeStart: string;
+  marqueeStop: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -89,6 +95,7 @@ export interface Strings {
   paginationPrevious: string;
   passwordFieldShow: string;
   pinInputCharacter: (position: number, length: number) => string;
+  qrCode: (value: string) => string;
   rangeSliderMaximum: string;
   rangeSliderMinimum: string;
   searchFieldClear: string;
@@ -268,6 +275,17 @@ export const fileDropStrings = {
   fileDropTooMany: 'Only one file can be added',
 } satisfies Partial<Strings>;
 
+export const floatingPanelStrings = {
+  floatingPanelInstructions:
+    'Press the arrow keys to move or resize it, and hold Shift to go further.',
+  floatingPanelMove: 'Move',
+  floatingPanelResize: 'Resize',
+} satisfies Partial<Strings>;
+
+export const imageCompareStrings = {
+  imageCompareDivider: 'Divider',
+} satisfies Partial<Strings>;
+
 export const imageCropStrings = {
   imageCropArea: 'Crop area',
   imageCropBottom: 'Bottom edge',
@@ -276,6 +294,11 @@ export const imageCropStrings = {
     `${width} by ${height} pixels, at ${x}, ${y}`,
   imageCropRight: 'Right edge',
   imageCropTop: 'Top edge',
+} satisfies Partial<Strings>;
+
+export const marqueeStrings = {
+  marqueeStart: 'Start scrolling',
+  marqueeStop: 'Stop scrolling',
 } satisfies Partial<Strings>;
 
 export const numberStrings = {
@@ -295,6 +318,10 @@ export const passwordFieldStrings = {
 
 export const pinInputStrings = {
   pinInputCharacter: (position, length) => `Character ${position} of ${length}`,
+} satisfies Partial<Strings>;
+
+export const qrCodeStrings = {
+  qrCode: (value) => `QR code: ${value}`,
 } satisfies Partial<Strings>;
 
 export const rangeSliderStrings = {
