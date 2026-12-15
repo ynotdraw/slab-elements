@@ -423,6 +423,20 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     events: {
       change:
         "When the user finishes moving the divider. Setting `value` doesn't dispatch it.",
+      },
+    },
+  'slab-image-crop': {
+    cssStates: {
+      dragging: 'While the user drags the area or one of its handles.',
+    },
+    events: {
+      change:
+        "When the user has moved or resized the area: each step with the keyboard, and at the end of a drag. Setting `crop` doesn't dispatch it.",
+      error:
+        'When the image fails to load, as a native `<img>`\'s "error". Like the native event, it doesn\'t bubble.',
+      input:
+        "As the user moves or resizes the area. Setting `crop` doesn't dispatch it.",
+      load: 'When the image has loaded and the area is on it, as a native `<img>`\'s "load". Like the native event, it doesn\'t bubble.',
     },
   },
   'slab-listbox': {
