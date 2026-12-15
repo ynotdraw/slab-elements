@@ -127,6 +127,17 @@ test(
 
     await host.evaluate((element: Marquee) => {
       element.stop();
+
+      // Back to where it started, so what's clicked is in view. Stopped
+      // wherever the loop had got to, it can be clipped by the Marquee's
+      // edge, and a click there lands on its button.
+      const animation = element.shadowRoot
+        ?.querySelector('[part~="track"]')
+        ?.getAnimations()[0];
+
+      if (animation) {
+        animation.currentTime = 0;
+      }
     });
 
     // Not a button, which Safari doesn't focus when it's clicked.
