@@ -167,6 +167,175 @@ export interface Announcement {
 
 export const announcements: Announcement[] = [
   {
+    version: '1.5.0',
+    // TODO(image-crop): once Image Crop (#293) merges, say "Seven" here and in
+    // the intro and points, add its sentence to the intro, and uncomment its
+    // highlight below.
+    summary:
+      'Six new components, from Signature Pad and QR Code to a Floating Panel you move like a window, and two new showcase themes.',
+    intro:
+      "1.5.0 brings six new components, for the jobs that used to mean pulling in a library of their own. Signature Pad takes a signature as part of a form. QR Code draws a code for a phone to scan. Image Compare slides between a before and an after, and Angle Slider picks a direction on a dial. Floating Panel is a dialog you move and resize like a window, and Marquee loops logos or headlines with a button to stop them. The showcase has two new themes too. It's a minor release, so nothing needs changing.",
+    tldr: {
+      points: [
+        'Six new components, each headless, with its keyboard, ARIA and form support done.',
+        'Signature Pad is a form control. Its form gets the signature as a PNG, `required` works, and `strokes` hands you the drawing back to save and draw again.',
+        'QR Code draws its `value` as an SVG at the smallest size that holds it, with no library to add, and screenreaders read what it holds.',
+        'Image Compare and Angle Slider are each built around a hidden native range input, so the arrow keys move them and screenreaders hear a slider.',
+        'Floating Panel is a Dialog moved by its title bar and resized from its corner, with a pointer or the arrow keys. "positionchange" and "sizechange" say when to save where it was left.',
+        'Marquee pauses for the pointer and focus, has a button to stop it, and starts out stopped when the user prefers reduced motion.',
+        'The showcase has a Recipe app and a Music player, built on Timer, Drawer, Marquee, Sortable List and Floating Panel.',
+        "Nothing to change. It's all additions.",
+      ],
+      additions: [
+        {
+          title: 'A Recipe theme',
+          href: 'showcase/recipe/',
+          text: "A recipe app in tomato red on warm paper. The ingredients scale with the servings, each step has a Timer, and the reviews open in a Drawer that's a bottom sheet on a phone.",
+        },
+        {
+          title: 'A Music theme',
+          href: 'showcase/music/',
+          text: "A late-night music player. Drag the queue into order with a Sortable List, read what's playing in a Marquee, and pop out a mini player that's a Floating Panel.",
+        },
+      ],
+      fixes: [],
+      checks: [],
+      spotlights: [
+        {
+          id: 'signatures',
+          title: 'Signatures, in a form',
+          lede: "There's no native element for a signature. It used to mean a canvas, pointer events for a mouse, a pen and a finger, and a hidden input you filled with the drawing before the form went. A hidden input can't be `required`, though, so checking for a signature, clearing it on reset and disabling it were yours too. Signature Pad is a form control, like the rest of Slab's. Its `value` is the drawing as a PNG data URL, submitted under `name`, and it's empty until something's drawn, so `required`, `disabled`, `readonly` and resetting the form work the way they do on a native input. It can't be signed with a keyboard, which WCAG allows for a signature, so put another way to sign beside it.",
+          before: {
+            label: '1.4: a canvas and a hidden input',
+            lang: 'html',
+            code: `<canvas id="pad" width="400" height="150"></canvas>
+<input name="signature" type="hidden" />
+
+<script type="module">
+  const pad = document.querySelector('#pad');
+  const input = document.querySelector('[name="signature"]');
+  const context = pad.getContext('2d');
+
+  pad.addEventListener('pointerdown', (event) => {
+    pad.setPointerCapture(event.pointerId);
+    context.beginPath();
+    context.moveTo(event.offsetX, event.offsetY);
+  });
+
+  pad.addEventListener('pointermove', (event) => {
+    if (!pad.hasPointerCapture(event.pointerId)) return;
+    context.lineTo(event.offsetX, event.offsetY);
+    context.stroke();
+  });
+
+  pad.addEventListener('pointerup', () => {
+    input.value = pad.toDataURL();
+  });
+
+  // …and a label, required, reset and sharp ink on
+  // high-density screens are yours to do.
+</script>`,
+          },
+          after: {
+            label: '1.5: a form control',
+            lang: 'html',
+            code: `<form>
+  <slab-signature-pad
+    label="Signature"
+    name="signature"
+    required
+  ></slab-signature-pad>
+
+  <button>Sign</button>
+</form>`,
+          },
+          examples: [
+            {
+              title: 'Save it, draw it again',
+              text: "`strokes` is the drawing as points, a list of strokes that are each a list of `{ x, y }`. Keep it as JSON, and set it later to draw the signature again, with `readonly` when it's been given and can't change.",
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `const pad = document.querySelector('slab-signature-pad');
+
+pad.addEventListener('change', () => {
+  localStorage.setItem('signature', JSON.stringify(pad.strokes));
+});
+
+pad.strokes = JSON.parse(localStorage.getItem('signature') ?? '[]');`,
+              },
+            },
+            {
+              title: 'Undo',
+              text: "Since `strokes` is a list, undoing the last stroke is dropping it. Setting `strokes` updates the form's value too.",
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `undo.addEventListener('click', () => {
+  pad.strokes = pad.strokes.slice(0, -1);
+});`,
+              },
+            },
+            {
+              title: 'Another format',
+              text: "`toDataURL()` and `toBlob()` work like a native canvas's, for a JPEG or a file to upload. The ink is the pad's `color`, so the image matches what was drawn.",
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `pad.toBlob((blob) => {
+  fetch('/signatures', { body: blob, method: 'POST' });
+}, 'image/jpeg', 0.9);`,
+              },
+            },
+          ],
+          href: 'components/signature-pad/',
+          more: 'Read about Signature Pad',
+        },
+      ],
+    },
+    highlights: [
+      {
+        component: 'signature-pad',
+        title: 'Signature Pad',
+        wide: true,
+        text: "A pad to sign with a mouse, a pen or a finger. It's a form control whose value is the drawing as a PNG, and `strokes` gives you the points to draw it again.",
+      },
+      {
+        component: 'qr-code',
+        title: 'QR Code',
+        text: 'A QR code for a phone to scan, drawn as an SVG at the smallest size that holds its `value`, and named for what it holds.',
+      },
+      {
+        component: 'angle-slider',
+        title: 'Angle Slider',
+        text: 'A dial to pick an angle from, with 0 at the top. It goes around past either end, so 360 is 0 again.',
+      },
+      {
+        component: 'image-compare',
+        title: 'Image Compare',
+        wide: true,
+        text: "Two images laid over each other, with a divider that's dragged, or moved with the arrow keys, to compare before and after.",
+      },
+      {
+        component: 'floating-panel',
+        title: 'Floating Panel',
+        text: 'A non-modal Dialog that floats over the page like a window, moved by its title bar and resized from its corner, and kept inside the viewport.',
+      },
+      {
+        component: 'marquee',
+        title: 'Marquee',
+        text: 'Logos or headlines moving across in a seamless loop. It pauses for the pointer and focus, and a button stops it.',
+      },
+      // TODO(image-crop): uncomment once #293 merges.
+      // {
+      //   component: 'image-crop',
+      //   title: 'Image Crop',
+      //   wide: true,
+      //   text: "An image with an area on it to crop to, moved and resized with a pointer or the arrow keys. `toCanvas()` draws what's in it at the image's own resolution.",
+      // },
+    ],
+  },
+  {
     version: '1.4.0',
     summary:
       'Fifteen new components, from Data Grid to Tour, virtual and lazy-loaded Tables and Trees, a bottom sheet Drawer, and Playwright testers.',
