@@ -41,7 +41,7 @@ export default css`
     &:focus-visible {
       border-color: var(--ink);
       border-style: solid;
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: 4px 4px 0 var(--steel);
       outline: 2px solid transparent;
       translate: -2px -2px;
     }

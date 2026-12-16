@@ -1,5 +1,6 @@
 /*
-  The site's palette is the logo's: ink, ember and paper. Every pair of colors
+  The site's palette is the logo's: ink, ember and paper, with cool slate
+  grays and a steel blue for focus beside them. Every pair of colors
   used for text meets WCAG AA (4.5:1), and every pair used for a border, a
   fill or a focus ring meets 3:1, in both themes.
 
@@ -8,26 +9,35 @@
   rules are drawn in, and paper the dark they sit on.
 */
 :root {
-  --ink: light-dark(#1c1c1c, #ecebe6);
-  --paper: light-dark(#f2f2ef, #232321);
-  --page: light-dark(#e4e4df, #161615);
+  --ink: light-dark(#151b23, #e6ebf1);
+  --paper: light-dark(#f1f3f6, #1b2028);
+  --page: light-dark(#e0e5eb, #11151b);
 
   /*
     For borders, fills and focus rings. Dark, it's brighter than the logo's to
     show on the dark page, but only so far, so it holds 3:1 beside the light
-    ink too: 3.2:1 beside ink, 4.2:1 on paper and 4.8:1 on the page.
+    ink too: 3.2:1 beside ink, 4.3:1 on paper and 4.8:1 on the page. Light,
+    3.8:1 on paper and 3.4:1 on the page.
   */
   --ember: light-dark(#d9492a, #e25432);
 
-  /* Text on paper and the page, where the logo's ember falls short. 5.4:1; 6.6:1 dark. */
+  /* Text on paper and the page, where the logo's ember falls short. 4.7:1; 6.9:1 dark. */
   --ember-deep: light-dark(#b3381a, #ff8566);
 
-  /* Secondary text. 5.3:1 on the page and 6:1 on paper; 7.6:1 and 6.6:1 dark. */
-  --muted: light-dark(#5c5c55, #a8a8a0);
+  /*
+    Blue, for focus rings and inline code, so focus never reads as the ember
+    of what's current. 4.7:1 on the page and 5.3:1 on paper; 6:1 and 5.3:1
+    dark. "--steel-deep" is for small text: 5.9:1 and 8:1 at worst.
+  */
+  --steel: light-dark(#2560c4, #5b93ee);
+  --steel-deep: light-dark(#1f52a8, #8db6ff);
 
-  /* Secondary text on ink. 6:1; 5.6:1 dark. */
-  --dim: light-dark(#9a9a93, #5c5c55);
-  --rule-on-ink: light-dark(#45453f, #c4c3bc);
+  /* Secondary text. 5.3:1 on the page and 6:1 on paper; 7.4:1 and 6.6:1 dark. */
+  --muted: light-dark(#525d6a, #9ba6b3);
+
+  /* Secondary text on ink. 6.6:1; 5:1 dark. */
+  --dim: light-dark(#96a1ae, #5a6572);
+  --rule-on-ink: light-dark(#3b4552, #c0c8d2);
   --gutter: clamp(1rem, 4vw, 1.75rem);
 
   /*
@@ -38,6 +48,8 @@
   */
   --slab-styled-paper: var(--paper);
   --slab-styled-chalk: var(--page);
+  --slab-styled-steel: var(--steel);
+  --slab-styled-steel-deep: var(--steel-deep);
   --slab-styled-font-body: var(--font-body);
   --slab-styled-font-display: var(--font-display);
   --slab-styled-font-mono: var(--font-mono);
@@ -103,7 +115,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ember);
+  outline: 3px solid var(--steel);
   outline-offset: 2px;
 }
 
@@ -115,6 +127,7 @@ a {
 code {
   background-color: var(--paper);
   border: 1px solid var(--ink);
+  color: var(--steel-deep);
   font-family: var(--font-mono);
   font-size: 0.875em;
   padding: 0 0.3em;

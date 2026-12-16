@@ -57,7 +57,7 @@
   color: var(--paper);
 
   &:hover {
-    background-color: light-dark(#3e3e3e, #c9c8c2);
+    background-color: light-dark(#36404c, #c0c8d2);
     color: var(--paper);
   }
 

@@ -23,6 +23,7 @@ export default css`
     align-items: center;
     background-color: var(--paper);
     border: var(--border);
+    box-shadow: 3px 3px 0 var(--ink);
     box-sizing: border-box;
     cursor: pointer;
     display: flex;
@@ -57,7 +58,7 @@ export default css`
       popover, and the popover would move with it.
     */
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: 4px 4px 0 var(--steel);
       outline: 2px solid transparent;
     }
   }
@@ -71,7 +72,7 @@ export default css`
     }
 
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: 4px 4px 0 var(--steel);
     }
   }
 

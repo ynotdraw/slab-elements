@@ -4,13 +4,13 @@ export default {
   name: 'slab',
   type: 'dark',
   colors: {
-    'editor.background': '#1c1c1c',
-    'editor.foreground': '#f2f2ef',
+    'editor.background': '#151b23',
+    'editor.foreground': '#f1f3f6',
   },
   tokenColors: [
     {
       scope: ['comment', 'punctuation.definition.comment'],
-      settings: { fontStyle: 'italic', foreground: '#9a9a93' },
+      settings: { fontStyle: 'italic', foreground: '#96a1ae' },
     },
     {
       scope: [
@@ -41,11 +41,11 @@ export default {
         'entity.other.attribute-name.pseudo-class.css',
         'entity.other.attribute-name.pseudo-element.css',
       ],
-      settings: { foreground: '#a8c7b8' },
+      settings: { foreground: '#8db6ff' },
     },
     {
       scope: ['punctuation', 'meta.brace', 'keyword.operator'],
-      settings: { foreground: '#c9c9c2' },
+      settings: { foreground: '#c0c8d2' },
     },
     {
       scope: ['constant.numeric', 'constant.language', 'support.constant'],

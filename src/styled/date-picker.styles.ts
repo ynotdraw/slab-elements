@@ -23,6 +23,7 @@ export default css`
     background-color: var(--paper);
     border: var(--border);
     border-radius: 0;
+    box-shadow: 3px 3px 0 var(--ink);
     color: inherit;
     cursor: pointer;
     display: flex;
@@ -54,7 +55,7 @@ export default css`
       colors, where box shadows don't.
     */
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: 4px 4px 0 var(--steel);
       outline: 2px solid transparent;
       translate: -2px -2px;
     }
@@ -62,6 +63,7 @@ export default css`
     &:disabled {
       background-color: var(--chalk);
       border-style: dashed;
+      box-shadow: none;
       color: var(--ash);
       cursor: not-allowed;
     }
@@ -148,7 +150,7 @@ export default css`
 
   [part~='calendar']::part(previous):focus-visible,
   [part~='calendar']::part(next):focus-visible {
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: 2px;
   }
 
@@ -207,7 +209,7 @@ export default css`
   }
 
   [part~='calendar']::part(day):focus-visible {
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: -3px;
   }
 

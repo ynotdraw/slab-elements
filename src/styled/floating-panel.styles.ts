@@ -33,7 +33,7 @@ export default css`
     z-index: 1;
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 3px;
     }
   }
@@ -97,7 +97,7 @@ export default css`
     padding: 0.875rem 0.875rem 0.875rem 0.75rem;
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: -5px;
     }
   }
@@ -133,7 +133,7 @@ export default css`
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 2px;
     }
   }

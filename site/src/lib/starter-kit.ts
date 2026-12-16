@@ -64,11 +64,13 @@ const descriptions: Record<string, string> = {
   chalk:
     'Behind disabled and read-only controls, hovered rows and other quiet surfaces.',
   ember:
-    "The accent. Fills, focus rings and what's selected. At least 3:1 on paper.",
+    "The accent. Fills and what's selected. At least 3:1 on paper.",
   'ember-deep':
     'The accent for small text, errors, and paper text on a fill. At least 4.5:1 on paper.',
   ink: 'Text, borders and the hard shadows raised surfaces cast.',
   paper: 'What everything sits on. Ink and paper trade places in the dark.',
+  steel: 'Focus rings and focus shadows. At least 3:1 on paper.',
+  'steel-deep': 'Steel for small text. At least 4.5:1 on paper.',
 };
 
 export const colors: ColorToken[] = [

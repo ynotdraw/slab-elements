@@ -65,7 +65,7 @@ export default css`
   [part~='handle'][part~='focus-visible'] {
     background-color: var(--ember);
     color: var(--paper);
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: 2px;
   }
 

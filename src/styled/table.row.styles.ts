@@ -31,7 +31,7 @@ export default css`
 
   /* In a Data Grid, where the check box's cell takes focus without one. */
   [part~='selection-cell']:focus-visible {
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: -3px;
   }
 
@@ -63,7 +63,7 @@ export default css`
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 2px;
     }
 

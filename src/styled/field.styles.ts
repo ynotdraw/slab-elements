@@ -43,7 +43,7 @@ export default css`
 
   /* The outline is transparent rather than gone, for forced colors. */
   ::slotted([slot='control']:focus-visible) {
-    box-shadow: 4px 4px 0 var(--ember);
+    box-shadow: 4px 4px 0 var(--steel);
     outline: 2px solid transparent;
   }
 

@@ -41,7 +41,7 @@ export default css`
 
     &[part~='focus-visible'] {
       background-color: var(--ember);
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 2px;
     }
   }

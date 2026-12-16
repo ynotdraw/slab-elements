@@ -44,7 +44,7 @@ export default css`
   }
 
   ::slotted(a:focus-visible) {
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: 2px;
   }
 

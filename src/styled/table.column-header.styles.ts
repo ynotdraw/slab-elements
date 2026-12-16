@@ -18,7 +18,7 @@ export default css`
 
   /* In a Data Grid, where a Column Header that can't sort takes focus. */
   :host(:focus-visible) {
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: -3px;
   }
 
@@ -45,7 +45,7 @@ export default css`
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 3px;
     }
   }
@@ -91,7 +91,7 @@ export default css`
   }
 
   [part~='focus-visible'] {
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: -3px;
   }
 

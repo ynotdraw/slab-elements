@@ -32,7 +32,7 @@ export default css`
     transition: box-shadow 100ms;
 
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: 4px 4px 0 var(--steel);
       outline: 2px solid transparent;
     }
   }

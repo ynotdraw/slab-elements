@@ -7,7 +7,7 @@ export default css`
   }
 
   :host(:focus-visible) {
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: 2px;
   }
 `;

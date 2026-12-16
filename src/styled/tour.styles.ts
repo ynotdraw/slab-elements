@@ -27,7 +27,7 @@ export default css`
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 3px;
     }
   }
@@ -38,7 +38,7 @@ export default css`
 
   [part~='highlight'] {
     border-radius: 2px;
-    outline: 3px solid var(--ember);
+    outline: 3px solid var(--steel);
     outline-offset: 4px;
   }
 
@@ -87,7 +87,7 @@ export default css`
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 2px;
     }
   }
@@ -117,7 +117,7 @@ export default css`
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
+      outline: 3px solid var(--steel);
       outline-offset: 3px;
     }
   }
