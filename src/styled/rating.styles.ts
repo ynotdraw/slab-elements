@@ -29,7 +29,7 @@ export default css`
     background-color: var(--paper);
     block-size: 1.5rem;
     border: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     box-sizing: border-box;
     cursor: pointer;
     inline-size: 2.75rem;

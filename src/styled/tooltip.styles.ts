@@ -6,7 +6,7 @@ export default css`
     animation: fade 120ms ease-out;
     background-color: var(--ink);
     border: 0;
-    box-shadow: 3px 3px 0 var(--ember);
+    box-shadow: var(--shadow-sm);
     color: var(--paper);
     font-family: var(--font-mono);
     font-size: 0.8125rem;

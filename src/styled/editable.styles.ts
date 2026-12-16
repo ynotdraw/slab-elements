@@ -11,7 +11,7 @@ export default css`
     background-color: transparent;
     block-size: 3rem;
     border: 2px dashed transparent;
-    border-radius: 0;
+    border-radius: var(--radius);
     box-sizing: border-box;
     color: inherit;
     cursor: text;
@@ -41,7 +41,7 @@ export default css`
     &:focus-visible {
       border-color: var(--ink);
       border-style: solid;
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
       outline: 2px solid transparent;
       translate: -2px -2px;
     }

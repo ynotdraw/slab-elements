@@ -23,6 +23,7 @@ export default css`
     background-color: var(--paper);
     block-size: 1.375rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     inline-size: 100%;
     padding: 2px;

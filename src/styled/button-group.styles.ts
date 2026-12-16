@@ -13,6 +13,7 @@ export default css`
   [part~='group'] {
     background-color: var(--ink);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     display: flex;
     gap: 2px;

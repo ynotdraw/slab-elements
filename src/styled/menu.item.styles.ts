@@ -2,7 +2,7 @@ import { css } from 'lit';
 
 export default css`
   :host {
-    border-inline-start: 4px solid transparent;
+    border-radius: 8px;
     cursor: pointer;
     padding: 0.5rem 0.875rem 0.5rem 0.75rem;
     transition:
@@ -12,8 +12,7 @@ export default css`
   }
 
   :host(:state(active)) {
-    background-color: var(--ink);
-    border-inline-start-color: var(--ember);
+    background-color: var(--ember-deep);
     color: var(--paper);
   }
 
@@ -59,7 +58,7 @@ export default css`
   }
 
   :host([aria-expanded='true']) {
-    border-inline-start-color: var(--ember);
+    background-color: color-mix(in srgb, var(--ember) 14%, transparent);
   }
 
   :host(:state(disabled)) {

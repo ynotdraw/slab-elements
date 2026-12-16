@@ -35,6 +35,7 @@ export default css`
   [part~='hue'],
   [part~='alpha'] {
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     cursor: pointer;
     margin-inline: 0.5rem;
@@ -97,7 +98,7 @@ export default css`
     background-color: var(--paper);
     block-size: 3rem;
     border: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     box-sizing: border-box;
     color: inherit;
     font-family: var(--font-mono);
@@ -105,7 +106,7 @@ export default css`
     padding: 0 0.75rem;
 
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
       outline: 2px solid transparent;
     }
 
@@ -129,6 +130,7 @@ export default css`
       var(--checkerboard);
     block-size: 2rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     cursor: pointer;
     inline-size: 2rem;

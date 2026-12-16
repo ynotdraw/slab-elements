@@ -37,7 +37,7 @@ export default css`
     border: 0;
     border-block-end: var(--border);
     border-inline-start: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     font-family: var(--font-body);
@@ -68,7 +68,7 @@ export default css`
     block-size: 3.5rem;
     border: 0;
     border-block-end: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     box-sizing: border-box;
     color: inherit;
     display: block;
@@ -95,7 +95,7 @@ export default css`
   [part~='listbox'] {
     max-block-size: min(20rem, 50vh);
     overflow-y: auto;
-    padding: 0.25rem 0;
+    padding: 0.3125rem;
   }
 
   :host(:state(empty)) [part~='empty'] {

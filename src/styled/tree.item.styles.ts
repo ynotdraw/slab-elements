@@ -3,7 +3,7 @@ import { css } from 'lit';
 export default css`
   [part~='label'] {
     align-items: center;
-    border-inline-start: 4px solid transparent;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     gap: 0.5rem;
@@ -40,13 +40,12 @@ export default css`
   }
 
   :host(:state(selected)) [part~='label'] {
-    border-inline-start-color: var(--ember);
     font-weight: 600;
   }
 
   /* After ":hover", which ":state(active)" wins over. */
   :host(:state(active)) [part~='label'] {
-    background-color: var(--ink);
+    background-color: var(--ember-deep);
     color: var(--paper);
   }
 

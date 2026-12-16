@@ -22,6 +22,7 @@ export default css`
   [part~='area'] {
     block-size: 10rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     margin: 0.625rem;
   }

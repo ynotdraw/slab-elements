@@ -19,6 +19,7 @@ export default css`
     background-color: var(--paper);
     border: var(--border);
     border-block-start: 0;
+    border-radius: var(--radius);
     color: var(--ash);
     padding: 0.75rem;
   }

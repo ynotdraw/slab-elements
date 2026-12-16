@@ -26,13 +26,14 @@ export default css`
   [part~='listbox'] {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     max-block-size: 16rem;
     overflow-y: auto;
-    padding: 0.25rem 0;
+    padding: 0.3125rem;
     transition: box-shadow 100ms;
 
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
       outline: 2px solid transparent;
     }
   }

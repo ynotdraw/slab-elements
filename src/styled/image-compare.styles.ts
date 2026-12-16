@@ -9,6 +9,7 @@ import { css } from 'lit';
 export default css`
   :host {
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     cursor: ew-resize;

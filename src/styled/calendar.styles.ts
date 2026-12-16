@@ -8,6 +8,7 @@ export default css`
   :host {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     display: inline-block;
@@ -35,6 +36,7 @@ export default css`
     background-color: var(--paper);
     block-size: 2.25rem;
     border: var(--border);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: flex;

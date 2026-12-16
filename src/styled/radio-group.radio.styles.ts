@@ -5,6 +5,7 @@ export default css`
     align-items: start;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     cursor: pointer;
     display: grid;
     gap: 0.75rem;

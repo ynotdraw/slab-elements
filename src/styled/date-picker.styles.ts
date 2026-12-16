@@ -22,7 +22,7 @@ export default css`
     align-self: stretch;
     background-color: var(--paper);
     border: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     color: inherit;
     cursor: pointer;
     display: flex;
@@ -54,7 +54,7 @@ export default css`
       colors, where box shadows don't.
     */
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
       outline: 2px solid transparent;
       translate: -2px -2px;
     }
@@ -81,6 +81,7 @@ export default css`
     animation: drop 150ms ease-out;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     font-family: var(--font-body);
@@ -115,6 +116,7 @@ export default css`
     background-color: var(--paper);
     block-size: 2.25rem;
     border: var(--border);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: flex;

@@ -4,7 +4,7 @@ export default css`
   :host {
     align-items: stretch;
     background-color: var(--ink);
-    border-inline-start: 8px solid var(--ember);
+    border-inline-start: 3px solid var(--ember);
     color: var(--paper);
     display: flex;
     font-family: var(--font-body);

@@ -194,7 +194,8 @@ const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
 
     fieldset {
       align-content: start;
-      border: 2px solid var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       display: grid;
       gap: 0.75rem;
       margin: 0;
@@ -229,7 +230,8 @@ const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
   .preset {
     align-items: center;
     background-color: var(--paper);
-    border: 2px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: flex;
@@ -238,7 +240,7 @@ const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
     padding: 0.5rem 0.75rem;
 
     &:hover {
-      box-shadow: 2px 2px 0 var(--ink);
+      box-shadow: var(--shadow-soft);
     }
 
     &:focus-visible {
@@ -281,7 +283,8 @@ const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
 
     input {
       block-size: 2rem;
-      border: 2px solid var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       cursor: pointer;
       inline-size: 3rem;
       padding: 0;
@@ -301,7 +304,8 @@ const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
 
   .fonts select {
     background-color: var(--paper);
-    border: 2px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--ink);
     font: inherit;
     padding: 0.375rem 0.5rem;
@@ -335,7 +339,8 @@ const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
   .preview {
     align-items: start;
     background-color: var(--slab-styled-paper);
-    border: 3px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--slab-styled-ink);
     color-scheme: light;
     display: grid;
@@ -385,7 +390,8 @@ const fontLabel = (name: string) => label(name.replace(/^font-/, ''));
 
     pre {
       background-color: var(--paper);
-      border: 2px solid var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       font-family: var(--font-mono);
       font-size: 0.8125rem;
       margin: 0;

@@ -7,6 +7,7 @@ export default css`
   [part~='group'] {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     display: flex;
     inline-size: fit-content;

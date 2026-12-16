@@ -28,7 +28,8 @@ export default css`
   [part~='cancel'] {
     background-color: var(--paper);
     border: var(--border);
-    box-shadow: 4px 4px 0 var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     color: var(--ink);
     cursor: pointer;
     font-family: var(--font-display);
@@ -45,7 +46,7 @@ export default css`
     }
 
     &:active {
-      box-shadow: 1px 1px 0 var(--ink);
+      box-shadow: var(--shadow-sm);
       transition-duration: 50ms;
     }
 

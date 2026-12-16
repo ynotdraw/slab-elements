@@ -24,6 +24,7 @@ export default css`
   [part~='track'] {
     block-size: 0.875rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     margin: 0.5rem;
   }

@@ -30,7 +30,7 @@ export default css`
     background-color: var(--paper);
     block-size: 3rem;
     border: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     box-sizing: border-box;
     color: inherit;
     font: inherit;
@@ -52,7 +52,7 @@ export default css`
       colors, where box shadows don't.
     */
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
       outline: 2px solid transparent;
       translate: -2px -2px;
     }

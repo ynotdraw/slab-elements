@@ -23,6 +23,7 @@ export default css`
     align-items: center;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     cursor: pointer;
     display: flex;
@@ -57,7 +58,7 @@ export default css`
       popover, and the popover would move with it.
     */
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
       outline: 2px solid transparent;
     }
   }
@@ -71,7 +72,7 @@ export default css`
     }
 
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
     }
   }
 
@@ -95,6 +96,7 @@ export default css`
     animation: drop 150ms ease-out;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     box-sizing: border-box;
     color: var(--ink);
@@ -102,7 +104,7 @@ export default css`
     max-block-size: 18rem;
     min-inline-size: anchor-size(inline);
     overflow-y: auto;
-    padding: 0.25rem 0;
+    padding: 0.3125rem;
   }
 
   /*

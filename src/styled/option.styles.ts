@@ -3,7 +3,7 @@ import { css } from 'lit';
 export default css`
   :host {
     align-items: center;
-    border-inline-start: 4px solid transparent;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     font-family: var(--font-body);
@@ -26,8 +26,7 @@ export default css`
   }
 
   :host(:state(active)) {
-    background-color: var(--ink);
-    border-inline-start-color: var(--ember);
+    background-color: var(--ember-deep);
     color: var(--paper);
   }
 

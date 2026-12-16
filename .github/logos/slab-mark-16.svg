@@ -6,9 +6,9 @@
     4px courses, 1px joints.
   -->
   <g fill="#1C1C1C">
-    <rect x="0" y="0" width="7.5" height="4" />
-    <rect x="8.5" y="0" width="7.5" height="4" />
-    <rect x="0" y="5" width="16" height="4" />
+    <rect rx="1.12" x="0" y="0" width="7.5" height="4" />
+    <rect rx="1.12" x="8.5" y="0" width="7.5" height="4" />
+    <rect rx="1.12" x="0" y="5" width="16" height="4" />
   </g>
-  <rect x="0" y="10" width="16" height="4" fill="#D9492A" />
+  <rect rx="1.12" x="0" y="10" width="16" height="4" fill="#D9492A" />
 </svg>

@@ -19,7 +19,7 @@ export default css`
     &::file-selector-button {
       background-color: var(--ink);
       border: 0;
-      box-shadow: 3px 3px 0 var(--ember);
+      box-shadow: var(--shadow-sm);
       color: var(--paper);
       cursor: pointer;
       font-family: var(--font-display);

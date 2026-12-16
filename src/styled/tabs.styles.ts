@@ -7,7 +7,7 @@ export default css`
   }
 
   [part~='tablist'] {
-    border-block-end: 4px solid var(--ink);
+    border-block-end: 1px solid var(--line);
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
@@ -21,7 +21,7 @@ export default css`
     & [part~='tablist'] {
       align-content: start;
       border-block-end: 0;
-      border-inline-end: 4px solid var(--ink);
+      border-inline-end: 1px solid var(--line);
       flex-direction: column;
     }
   }

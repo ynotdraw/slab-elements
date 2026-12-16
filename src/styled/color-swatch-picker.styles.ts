@@ -33,6 +33,7 @@ export default css`
         0.75rem 0.75rem;
     block-size: 2rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     inline-size: 2rem;
 

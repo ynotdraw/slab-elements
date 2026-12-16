@@ -46,7 +46,7 @@ export default css`
   }
 
   :host(:state(complete)) [part~='step']::after {
-    border-block-start: 2px solid var(--ink);
+    border-block-start: 1px solid var(--line);
   }
 
   :host(:state(navigable)) [part~='step'] {
@@ -68,7 +68,8 @@ export default css`
     background-color: var(--paper);
     block-size: 2.5rem;
     border: var(--border);
-    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
     box-sizing: border-box;
     display: grid;
     font-family: var(--font-display);
@@ -144,7 +145,7 @@ export default css`
     }
 
     :host(:state(complete):not(:last-child))::after {
-      border-inline-start: 2px solid var(--ink);
+      border-inline-start: 1px solid var(--line);
     }
   }
 `;

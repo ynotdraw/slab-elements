@@ -19,7 +19,7 @@ export default css`
     align-items: center;
     background-color: var(--paper);
     border: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: inline-flex;

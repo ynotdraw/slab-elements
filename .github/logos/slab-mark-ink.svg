@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6.6" width="240" height="132" role="img" aria-label="Slab">
   <title>Slab</title>
-  <rect x="0" y="4.8" width="12" height="1.8" fill="#D9492A"/>
-  <rect x="0" y="2.4" width="2.8" height="1.8" fill="#1C1C1C"/>
-  <rect x="3.4" y="2.4" width="8.6" height="1.8" fill="#1C1C1C"/>
-  <rect x="0" y="0.0" width="5.7" height="1.8" fill="#1C1C1C"/>
-  <rect x="6.3" y="0.0" width="5.7" height="1.8" fill="#1C1C1C"/>
+  <rect rx="0.504" x="0" y="4.8" width="12" height="1.8" fill="#D9492A"/>
+  <rect rx="0.504" x="0" y="2.4" width="2.8" height="1.8" fill="#1C1C1C"/>
+  <rect rx="0.504" x="3.4" y="2.4" width="8.6" height="1.8" fill="#1C1C1C"/>
+  <rect rx="0.504" x="0" y="0.0" width="5.7" height="1.8" fill="#1C1C1C"/>
+  <rect rx="0.504" x="6.3" y="0.0" width="5.7" height="1.8" fill="#1C1C1C"/>
 </svg>

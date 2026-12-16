@@ -37,13 +37,18 @@ export default css`
   [part~='input'] {
     appearance: none;
     background:
-      linear-gradient(var(--ink), var(--ink)) no-repeat 0.25rem 50% / 1.125rem
-        1.125rem,
-      var(--paper);
-    block-size: 1.75rem;
-    border: var(--border);
+      radial-gradient(
+        circle at 0.9688rem 50%,
+        #fff 0 0.75rem,
+        rgb(0 0 0 / 12%) 0.75rem 0.8125rem,
+        transparent 0.8125rem
+      ),
+      color-mix(in srgb, var(--ink) 16%, transparent);
+    block-size: 1.9375rem;
+    border: 0;
+    border-radius: 999px;
     cursor: pointer;
-    inline-size: 3.25rem;
+    inline-size: 3.1875rem;
     margin: 0;
     transition: background 150ms;
 
@@ -54,8 +59,12 @@ export default css`
 
     &:checked {
       background:
-        linear-gradient(var(--paper), var(--paper)) no-repeat
-          calc(100% - 0.25rem) 50% / 1.125rem 1.125rem,
+        radial-gradient(
+          circle at calc(100% - 0.9688rem) 50%,
+          #fff 0 0.75rem,
+          rgb(0 0 0 / 12%) 0.75rem 0.8125rem,
+          transparent 0.8125rem
+        ),
         var(--ember);
     }
 
@@ -68,7 +77,7 @@ export default css`
 
   :host(:state(error)) [part~='input'] {
     border-color: var(--ember-deep);
-    box-shadow: 2px 2px 0 var(--ember-deep);
+    box-shadow: var(--shadow-sm);
   }
 
   [part~='description'] {

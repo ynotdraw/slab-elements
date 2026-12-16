@@ -27,6 +27,7 @@ export default css`
     background-color: var(--paper);
     block-size: 0.875rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     cursor: pointer;
     margin-block: 0.5rem;

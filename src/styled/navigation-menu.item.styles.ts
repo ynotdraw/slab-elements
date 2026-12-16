@@ -58,13 +58,14 @@ export default css`
     animation: drop 150ms ease-out;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     font-family: var(--font-body);
     inset-block-start: calc(100% + 0.5rem);
     inset-inline-start: -0.25rem;
     min-inline-size: 12rem;
-    padding: 0.25rem 0;
+    padding: 0.3125rem;
     position: absolute;
     z-index: 1;
   }
@@ -76,7 +77,7 @@ export default css`
   }
 
   ::slotted(a) {
-    border-inline-start: 4px solid transparent;
+    border-radius: 8px;
     color: var(--ink);
     display: block;
     padding: 0.5rem 0.875rem 0.5rem 0.75rem;
@@ -90,7 +91,6 @@ export default css`
   ::slotted(a:hover),
   ::slotted(a:focus-visible) {
     background-color: var(--ink);
-    border-inline-start-color: var(--ember);
     color: var(--paper);
     outline: none;
   }

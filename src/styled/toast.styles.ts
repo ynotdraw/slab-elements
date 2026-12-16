@@ -9,8 +9,8 @@ export default css`
     animation: rise 200ms ease-out;
     background-color: var(--ink);
     border: 0;
-    border-inline-start: 8px solid var(--ember);
-    box-shadow: 4px 4px 0 var(--ember);
+    border-inline-start: 3px solid var(--ember);
+    box-shadow: var(--ring);
     color: var(--paper);
     font-family: var(--font-body);
     inset: auto 1.5rem 1.5rem auto;

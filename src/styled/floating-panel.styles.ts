@@ -14,8 +14,8 @@ export default css`
     animation: rise 150ms ease-out;
     background-color: var(--paper);
     block-size: 18rem;
-    border: 3px solid var(--ink);
-    box-shadow: 8px 8px 0 var(--ember);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
     color: var(--ink);
     font-family: var(--font-body);
     grid-template-columns: 1fr auto;
@@ -43,13 +43,13 @@ export default css`
   }
 
   :host(:state(moving)) [part~='dialog'] {
-    box-shadow: 12px 12px 0 var(--ember);
+    box-shadow: var(--shadow);
   }
 
   [part~='label'],
   [part~='move-handle'] {
     background-color: light-dark(var(--ink), var(--chalk));
-    border-block-end: 4px solid var(--ember);
+    border-block-end: 3px solid var(--ember);
     inset-block-start: 0;
     position: sticky;
     z-index: 1;

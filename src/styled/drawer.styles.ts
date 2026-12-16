@@ -34,7 +34,7 @@ export default css`
   :host([swipe-direction='down']) [part~='dialog'] {
     animation-name: rise-from-bottom;
     block-size: auto;
-    border-block-start: 3px solid var(--ink);
+    border-block-start: 1px solid var(--line);
     border-inline: 0;
     box-shadow: 0 -8px 0 var(--ember);
     inline-size: 100%;

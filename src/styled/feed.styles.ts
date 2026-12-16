@@ -24,6 +24,7 @@ export default css`
   ::slotted(*) {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     padding: 1rem 1.25rem;
   }
