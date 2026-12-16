@@ -16,6 +16,10 @@ The mark is five rectangles on a 12 × 6.6 grid. Courses are 1.8 tall with 0.6
 joints. Row one splits 5.7 + 0.6 + 5.7, row two 2.8 + 0.6 + 8.6, and the orange
 base runs the full 12. Below 24px, row two becomes one brick.
 
+Every brick's corners are rounded by a little over a quarter of its height
+(0.5 of the 1.8 course in the mark), and the favicon tile's by 22% of its
+width.
+
 In the lockup the mark's height equals the wordmark's cap height, so the mark
 sits between the baseline and the cap line. The gap between them is 1.5 course
 heights, measured to the ink of the "S".
