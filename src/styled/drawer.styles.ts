@@ -2,16 +2,19 @@ import { css } from 'lit';
 
 /*
   Dialog's styles, then these, which move it to the page's end edge at full
-  height. A non-modal one has no backdrop, so the shadow falls across the page
-  instead. A modal one, opened with showModal(), keeps Dialog's backdrop.
+  height, rounded on its open side. A non-modal one has no backdrop, so a soft
+  shadow falls across the page instead. A modal one, opened with showModal(),
+  keeps Dialog's backdrop.
 */
 export default css`
   [part~='dialog'] {
     animation: slide 200ms ease-out;
     block-size: 100dvh;
     border-block: 0;
+    border-end-end-radius: 0;
     border-inline-end: 0;
-    box-shadow: -8px 0 0 var(--ember);
+    border-start-end-radius: 0;
+    box-shadow: -12px 0 40px rgb(0 0 0 / 14%);
     inline-size: min(26rem, 100% - 2rem);
     inset-block: 0;
     inset-inline: auto 0;
@@ -34,9 +37,13 @@ export default css`
   :host([swipe-direction='down']) [part~='dialog'] {
     animation-name: rise-from-bottom;
     block-size: auto;
-    border-block-start: 3px solid var(--ink);
+    border-block-start: 1px solid var(--line);
+    border-end-end-radius: 0;
+    border-end-start-radius: 0;
     border-inline: 0;
-    box-shadow: 0 -8px 0 var(--ember);
+    border-start-end-radius: 20px;
+    border-start-start-radius: 20px;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 14%);
     inline-size: 100%;
     inset: auto 0 0;
     max-block-size: calc(100dvh - 2rem);

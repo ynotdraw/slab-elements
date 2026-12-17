@@ -338,9 +338,11 @@ export default class Drawer extends Dialog {
   };
 
   // After "pointerup" and "pointercancel" both, and when it's closed while
-  // it's swiped. A swipe still going is let go of where it started.
-  #onLostPointerCapture = () => {
-    if (this.#swipe) {
+  // it's swiped. A swipe still going is let go of where it started. Only the
+  // `<dialog>`'s own loss counts: a touch is captured by what it presses until
+  // the swipe takes it over, and that capture's loss bubbles up here too.
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (this.#swipe && event.target === event.currentTarget) {
       this.#cancelSwipe();
     }
   };

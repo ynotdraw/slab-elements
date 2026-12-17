@@ -34,11 +34,11 @@ const escape = (text) =>
 // one.
 const mark = (ink, ember) => `
   <svg viewBox="0 0 12 6.6" xmlns="http://www.w3.org/2000/svg">
-    <rect fill="${ink}" height="1.8" width="5.7" x="0" y="0" />
-    <rect fill="${ink}" height="1.8" width="5.7" x="6.3" y="0" />
-    <rect fill="${ink}" height="1.8" width="2.8" x="0" y="2.4" />
-    <rect fill="${ink}" height="1.8" width="8.6" x="3.4" y="2.4" />
-    <rect fill="${ember}" height="1.8" width="12" x="0" y="4.8" />
+    <rect rx="0.5" fill="${ink}" height="1.8" width="5.7" x="0" y="0" />
+    <rect rx="0.5" fill="${ink}" height="1.8" width="5.7" x="6.3" y="0" />
+    <rect rx="0.5" fill="${ink}" height="1.8" width="2.8" x="0" y="2.4" />
+    <rect rx="0.5" fill="${ink}" height="1.8" width="8.6" x="3.4" y="2.4" />
+    <rect rx="0.5" fill="${ember}" height="1.8" width="12" x="0" y="4.8" />
   </svg>`;
 
 const card = ({ description, eyebrow, heading }) => `<!doctype html>

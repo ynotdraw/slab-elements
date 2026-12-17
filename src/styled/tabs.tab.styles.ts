@@ -2,21 +2,24 @@ import { css } from 'lit';
 
 export default css`
   :host {
-    border-block-start: 4px solid transparent;
+    border: 1px solid transparent;
+    border-block-end: 0;
+    border-radius: 10px 10px 0 0;
+    color: var(--ash);
     cursor: pointer;
-    font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    margin-block-end: -1px;
     padding: 0.5rem 1.125rem;
-    text-transform: uppercase;
     transition:
       background-color 100ms,
       color 100ms;
   }
 
   :host(:hover) {
-    background-color: var(--chalk);
+    background-color: color-mix(in srgb, var(--ink) 5%, transparent);
+    color: var(--ink);
   }
 
   :host(:focus-visible) {
@@ -33,9 +36,11 @@ export default css`
   }
 
   :host(:state(selected)) {
-    background-color: var(--ink);
-    border-block-start-color: var(--ember);
-    color: var(--paper);
+    background-color: var(--paper);
+    border-color: var(--line);
+    box-shadow: inset 0 3px 0 var(--ember);
+    color: var(--ink);
+    font-weight: 600;
   }
 
   :host(:state(disabled)) {

@@ -526,8 +526,9 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
 
   .header {
     align-items: center;
-    background-color: var(--paper);
-    border-block-end: 3px solid var(--ink);
+    backdrop-filter: saturate(180%) blur(20px);
+    background-color: color-mix(in srgb, var(--paper) 72%, transparent);
+    border-block-end: 1px solid var(--hairline);
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 1.5rem;
@@ -598,6 +599,7 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   .header .github {
     background-color: var(--ink);
     border: 0;
+    border-radius: 999px;
     color: var(--paper);
     padding: 0.5rem 0.875rem;
 
@@ -613,7 +615,8 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   */
   .theme {
     background: none;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: inline-grid;
@@ -685,7 +688,8 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   /* The search's button, beside the theme toggle and drawn like it. */
   .search-button {
     background: none;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: inline-grid;
@@ -722,8 +726,9 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   */
   :global(.search)::part(dialog) {
     background-color: var(--paper);
-    border: 3px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ember);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lift);
     box-sizing: border-box;
     color: var(--ink);
     inline-size: min(36rem, 100% - 2rem);
@@ -747,7 +752,7 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
     background-color: var(--paper);
     block-size: 3.25rem;
     border: 0;
-    border-block-end: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     border-radius: 0;
     box-sizing: border-box;
     color: inherit;
@@ -774,8 +779,8 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   :global(.search)::part(close) {
     background-color: var(--paper);
     border: 0;
-    border-block-end: 3px solid var(--ink);
-    border-inline-start: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
+    border-inline-start: 1px solid var(--hairline);
     border-radius: 0;
     color: var(--ink);
     cursor: pointer;
@@ -860,7 +865,8 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   */
   .menu {
     background: none;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: none;
@@ -960,7 +966,7 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
     background-color: var(--paper);
     block-size: 100dvh;
     border: 0;
-    border-inline-start: 3px solid var(--ink);
+    border-inline-start: 1px solid var(--hairline);
     box-sizing: border-box;
     color: var(--ink);
     inline-size: min(20rem, 85vw);
@@ -1015,7 +1021,7 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
 
   .drawer-head {
     align-items: center;
-    border-block-end: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     display: flex;
     justify-content: space-between;
     margin-block-end: 1.5rem;
@@ -1026,7 +1032,8 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   .close {
     align-items: center;
     background: none;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: inline-flex;
@@ -1077,7 +1084,7 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
   }
 
   .drawer .secondary {
-    border-block-start: 2px solid var(--ink);
+    border-block-start: 1px solid var(--hairline);
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     padding-block-start: 1rem;

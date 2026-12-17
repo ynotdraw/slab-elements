@@ -86,7 +86,7 @@ const { label, sections } = Astro.props;
   }
 
   h2 {
-    border-block-end: 2px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
@@ -103,15 +103,15 @@ const { label, sections } = Astro.props;
   }
 
   a {
-    border-inline-start: 4px solid transparent;
+    border-radius: 8px;
     display: block;
-    padding: 0.25rem 0.5rem;
+    padding: 0.3125rem 0.625rem;
     text-decoration: none;
   }
 
   a[aria-current='page'] {
-    background-color: var(--ink);
-    border-inline-start-color: var(--ember);
-    color: var(--paper);
+    background-color: color-mix(in srgb, var(--ember) 14%, transparent);
+    color: var(--ink);
+    font-weight: 600;
   }
 </style>

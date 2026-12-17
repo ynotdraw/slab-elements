@@ -23,7 +23,8 @@ const lessMotion = sections.find(({ id }) => id === 'reduced-motion')?.code?.cod
     button,
     slab-disclosure::part(summary) {
       background-color: var(--paper);
-      border: 2px solid var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       color: var(--ink);
       cursor: pointer;
       font: 600 1rem var(--font-body);
@@ -33,8 +34,9 @@ const lessMotion = sections.find(({ id }) => id === 'reduced-motion')?.code?.cod
     slab-popover::part(popover),
     slab-dialog::part(dialog) {
       background-color: var(--paper);
-      border: 3px solid var(--ink);
-      box-shadow: 8px 8px 0 var(--ember);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lift);
       color: var(--ink);
       font-family: var(--font-body);
       line-height: 1.5;
@@ -63,7 +65,8 @@ const lessMotion = sections.find(({ id }) => id === 'reduced-motion')?.code?.cod
     }
 
     slab-disclosure {
-      border: 3px solid var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       inline-size: 100%;
     }
 

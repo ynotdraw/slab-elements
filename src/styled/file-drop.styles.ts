@@ -19,16 +19,14 @@ export default css`
     &::file-selector-button {
       background-color: var(--ink);
       border: 0;
-      box-shadow: 3px 3px 0 var(--ember);
+      box-shadow: var(--shadow-sm);
       color: var(--paper);
       cursor: pointer;
       font-family: var(--font-display);
       font-size: 0.9375rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
       margin-inline-end: 1rem;
       padding: 0.5rem 1rem;
-      text-transform: uppercase;
     }
   }
 

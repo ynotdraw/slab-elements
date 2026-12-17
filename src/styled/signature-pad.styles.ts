@@ -38,6 +38,7 @@ export default css`
       var(--paper);
     block-size: 10rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     cursor: crosshair;
     grid-column: 1 / -1;
@@ -46,7 +47,7 @@ export default css`
 
   /* The outline is transparent rather than gone, for forced colors. */
   [part~='pad']:focus-visible {
-    box-shadow: 4px 4px 0 var(--ember);
+    box-shadow: var(--ring);
     outline: 2px solid transparent;
   }
 
@@ -81,29 +82,25 @@ export default css`
     align-self: start;
     background-color: var(--paper);
     border: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     color: inherit;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     grid-column: 2;
     grid-row: 3;
-    letter-spacing: 0.06em;
     padding: 0.375rem 0.75rem;
-    text-transform: uppercase;
     transition:
       background-color 100ms,
-      box-shadow 100ms,
-      translate 100ms;
+      box-shadow 100ms;
 
     &:hover:enabled {
       background-color: var(--chalk);
     }
 
     &:focus-visible {
-      box-shadow: 4px 4px 0 var(--ember);
+      box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
 
     &:disabled {

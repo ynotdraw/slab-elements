@@ -9,6 +9,7 @@ export default css`
   [part~='menubar'] {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     display: flex;
     gap: 0.25rem;

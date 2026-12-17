@@ -397,7 +397,8 @@ const stats = [
 
   .note {
     background-color: var(--paper);
-    border: 2px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     border-inline-start: 8px solid var(--ember);
     max-inline-size: 62ch;
     padding: 0.75rem 1rem;
@@ -405,7 +406,7 @@ const stats = [
 
   /* Quiet beside the rest: no ember, no shadow. */
   .dedication {
-    border-block: 1px solid var(--ink);
+    border-block: 1px solid var(--hairline);
     display: grid;
     gap: 1rem;
     max-inline-size: 62ch;
@@ -508,8 +509,9 @@ const stats = [
 
   .short {
     background-color: var(--paper);
-    border: 3px solid var(--ink);
-    box-shadow: 8px 8px 0 var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lift);
     display: grid;
     gap: 1.25rem;
     padding: clamp(1.25rem, 4vw, 2.5rem);
@@ -575,7 +577,8 @@ const stats = [
 
   .tile {
     background-color: var(--paper);
-    border: 3px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     display: grid;
     grid-template-rows: 1fr auto;
     min-inline-size: 0;
@@ -588,7 +591,7 @@ const stats = [
   .stage {
     align-content: center;
     background-color: var(--page);
-    border-block-end: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     display: grid;
     min-block-size: 11rem;
     overflow-x: auto;
@@ -627,7 +630,8 @@ const stats = [
 
   .spotlight {
     background-color: var(--paper);
-    border: 3px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     border-block-start: 10px solid var(--ember);
     padding: clamp(1.25rem, 4vw, 2.5rem);
 
@@ -656,7 +660,7 @@ const stats = [
       grid-template-rows: auto 1fr;
 
       .stage {
-        border-inline-end: 3px solid var(--ink);
+        border-inline-end: 1px solid var(--hairline);
       }
 
       > :global(.code) {
@@ -667,7 +671,8 @@ const stats = [
   }
 
   .demo {
-    border: 3px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     display: grid;
     min-inline-size: 0;
 
@@ -691,7 +696,7 @@ const stats = [
     padding: 0;
 
     li {
-      border-block-start: 4px solid var(--ink);
+      border-block-start: 1px solid var(--hairline);
       display: grid;
       gap: 0.5rem;
       align-content: start;
@@ -712,7 +717,8 @@ const stats = [
   .group {
     align-content: start;
     background-color: var(--paper);
-    border: 3px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     border-block-start: 10px solid var(--ember);
     display: grid;
     gap: 1rem;
@@ -745,7 +751,8 @@ const stats = [
     padding: 0;
 
     a {
-      border: 1px solid var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       display: block;
       font-family: var(--font-mono);
       font-size: 0.6875rem;
@@ -793,7 +800,7 @@ const stats = [
   }
 
   .upgrade {
-    border-block-start: 4px solid var(--ink);
+    border-block-start: 1px solid var(--hairline);
     padding-block-start: 2rem;
 
     p {

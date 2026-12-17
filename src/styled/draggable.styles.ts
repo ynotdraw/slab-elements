@@ -11,6 +11,7 @@ export default css`
     align-items: center;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     display: flex;
@@ -21,7 +22,7 @@ export default css`
   }
 
   :host(:state(grabbed)) {
-    box-shadow: 6px 6px 0 var(--ember);
+    box-shadow: var(--shadow);
   }
 
   [part~='handle'] {

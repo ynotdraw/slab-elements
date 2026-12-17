@@ -11,14 +11,15 @@ export default css`
     animation: drop 150ms ease-out;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: 14px;
     box-shadow: var(--shadow);
     box-sizing: border-box;
     color: var(--ink);
-    margin-block: 0.5rem;
+    margin-block: 0.375rem;
     max-block-size: 18rem;
     min-inline-size: anchor-size(inline);
     overflow-y: auto;
-    padding: 0.25rem 0;
+    padding: 0.3125rem;
   }
 
   /*
@@ -35,7 +36,7 @@ export default css`
     align-items: center;
     background-color: var(--paper);
     border: var(--border);
-    border-radius: 0;
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: inline-flex;

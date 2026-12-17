@@ -15,6 +15,7 @@ export default css`
 
   [part~='container'] {
     border: var(--border);
+    border-radius: var(--radius);
     overflow: hidden;
   }
 

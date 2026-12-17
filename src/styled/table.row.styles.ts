@@ -40,6 +40,7 @@ export default css`
     background-color: var(--paper);
     block-size: 1rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     cursor: pointer;
     display: block;

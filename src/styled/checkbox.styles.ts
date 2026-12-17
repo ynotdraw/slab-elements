@@ -28,6 +28,7 @@ export default css`
     background-color: var(--paper);
     block-size: 1.5rem;
     border: var(--border);
+    border-radius: var(--radius);
     cursor: pointer;
     inline-size: 1.5rem;
     margin: 0;
@@ -36,7 +37,7 @@ export default css`
       box-shadow 100ms;
 
     &:hover {
-      box-shadow: 2px 2px 0 var(--ink);
+      box-shadow: var(--shadow-sm);
     }
 
     &:focus-visible {
@@ -59,7 +60,7 @@ export default css`
 
   :host(:state(error)) [part~='input'] {
     border-color: var(--ember-deep);
-    box-shadow: 2px 2px 0 var(--ember-deep);
+    box-shadow: var(--shadow-sm);
   }
 
   /*

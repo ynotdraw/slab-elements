@@ -8,8 +8,9 @@ export default css`
   [part~='dialog'] {
     animation: rise 200ms ease-out;
     background-color: var(--paper);
-    border: 3px solid var(--ink);
-    box-shadow: 10px 10px 0 var(--ember);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
     box-sizing: border-box;
     color: var(--ink);
     font-family: var(--font-body);
@@ -35,7 +36,8 @@ export default css`
         Not a token. A backdrop doesn't inherit custom properties from the
         dialog in every browser, but it does take its color scheme.
       */
-      background-color: light-dark(rgb(28 28 28 / 70%), rgb(0 0 0 / 75%));
+      backdrop-filter: blur(6px);
+      background-color: light-dark(rgb(28 28 28 / 30%), rgb(0 0 0 / 50%));
     }
   }
 
@@ -48,15 +50,12 @@ export default css`
       Ink in the light. In the dark, ink is the light color, so the header is
       the raised surface instead, rather than a bright bar.
     */
-    background-color: light-dark(var(--ink), var(--chalk));
-    border-block-end: 6px solid var(--ember);
-    color: light-dark(var(--paper), var(--ink));
+    color: var(--ink);
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     font-weight: 600;
-    margin-block-end: 1.25rem;
-    margin-inline: -1.5rem;
-    padding: 1rem 1.5rem;
+    margin-block-end: 0.5rem;
+    padding-block-start: 1.5rem;
   }
 
   @keyframes rise {

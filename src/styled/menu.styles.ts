@@ -6,12 +6,13 @@ export default css`
     animation: drop 150ms ease-out;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     font-family: var(--font-body);
     margin: 0.5rem 0;
     min-inline-size: 12rem;
-    padding: 0.25rem 0;
+    padding: 0.3125rem;
   }
 
   /*

@@ -1,18 +1,19 @@
 import { css } from 'lit';
 
 /*
-  The divider is a paper bar edged in ink, so it shows over light and dark
-  images alike. The grip at its middle is a paper circle, for an icon slotted
-  into "handle", that turns ember while the comparison is hovered, focused
-  or dragged.
+  The divider is a thin white line with a soft shadow either side, so it
+  shows over light and dark images alike. The grip at its middle is a white
+  circle with a soft shadow, for an icon slotted into "handle", that grows a
+  little while the comparison is hovered or dragged.
 */
 export default css`
   :host {
-    border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     cursor: ew-resize;
     font-family: var(--font-body);
+    overflow: clip;
     user-select: none;
   }
 
@@ -21,35 +22,32 @@ export default css`
   }
 
   [part~='divider'] {
-    background-color: var(--paper);
-    box-shadow:
-      1px 0 0 var(--ink),
-      -1px 0 0 var(--ink);
-    inline-size: 4px;
+    background-color: white;
+    box-shadow: 0 0 6px rgb(0 0 0 / 35%);
+    inline-size: 2px;
   }
 
   :host([orientation='horizontal']) [part~='divider'] {
-    block-size: 4px;
-    box-shadow:
-      0 1px 0 var(--ink),
-      0 -1px 0 var(--ink);
+    block-size: 2px;
     inline-size: auto;
   }
 
   [part~='handle'] {
     align-items: center;
-    background-color: var(--paper);
-    block-size: 2.5rem;
-    border: var(--border);
+    backdrop-filter: blur(8px);
+    background-color: rgb(255 255 255 / 88%);
+    block-size: 2.75rem;
     border-radius: 50%;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 8%),
+      0 4px 14px rgb(0 0 0 / 28%);
+    color: #1d1a17;
     display: flex;
     font-size: 1.25rem;
-    inline-size: 2.5rem;
+    inline-size: 2.75rem;
     justify-content: center;
     line-height: 1;
-    transition:
-      background-color 100ms,
-      color 100ms;
+    transition: scale 150ms ease-out;
   }
 
   :host([orientation='horizontal']) [part~='handle'] {
@@ -58,13 +56,10 @@ export default css`
 
   :host(:hover) [part~='handle'],
   :host(:state(dragging)) [part~='handle'] {
-    background-color: var(--ember);
-    color: var(--paper);
+    scale: 1.08;
   }
 
   [part~='handle'][part~='focus-visible'] {
-    background-color: var(--ember);
-    color: var(--paper);
     outline: 3px solid var(--ember);
     outline-offset: 2px;
   }
@@ -75,8 +70,8 @@ export default css`
 
   :host(:state(disabled)) [part~='handle'],
   :host(:state(disabled):hover) [part~='handle'] {
-    background-color: var(--chalk);
     color: var(--ash);
+    scale: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {

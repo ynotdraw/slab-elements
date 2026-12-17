@@ -37,10 +37,12 @@ const { frameworks } = Astro.props;
 <style is:global>
   .frameworks-tabs {
     background-color: var(--ink);
+    border-radius: var(--radius);
     /* Ink in either theme, like the code. */
     color-scheme: light;
     display: flex;
     flex-direction: column;
+    overflow: clip;
   }
 
   /*
@@ -53,9 +55,8 @@ const { frameworks } = Astro.props;
     flex-wrap: wrap;
 
     > slab-tabs-tab:first-of-type {
-      background-color: var(--paper);
-      box-shadow: inset 0 -4px 0 var(--ember);
-      color: var(--ink);
+      background-color: var(--frameworks-tab-selected);
+      color: var(--paper);
     }
 
     /* The tablist's rule. */
@@ -77,6 +78,8 @@ const { frameworks } = Astro.props;
   .frameworks-tabs::part(tablist) {
     border-block-end: 1px solid var(--rule-on-ink);
     display: flex;
+    gap: 0.25rem;
+    padding: 0.4375rem 0.5rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -128,30 +131,214 @@ const { frameworks } = Astro.props;
     text-align: end;
   }
 
+  .frameworks-tabs {
+    --frameworks-tab-selected: color-mix(in oklab, var(--paper) 14%, var(--ink));
+
+    /* Each set of tabs has tabs of its own for its pill to slide between. */
+    anchor-scope: all;
+  }
+
+  /*
+    Rounded tabs on the ink. The selected one sits on a pill a shade lighter,
+    with an ember dot before its name. The dot sits in the tab's padding and
+    only fades and scales in, so selecting a tab never changes the tabs'
+    sizes. Otherwise every frame of the pill's slide would lay them out again,
+    which is choppy on phones.
+  */
   .frameworks-tabs slab-tabs-tab {
-    flex-shrink: 0;
-    white-space: nowrap;
-    border-inline-end: 1px solid var(--rule-on-ink);
+    border-radius: 8px;
     color: var(--dim);
     cursor: pointer;
+    flex-shrink: 0;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    padding: 0.875rem 1.125rem;
+    padding-block: 0.4375rem;
+    padding-inline: 1.375rem 0.75rem;
+    position: relative;
+    transition: color 150ms;
+    white-space: nowrap;
 
     &:hover {
       color: var(--paper);
     }
 
-    /* Ink on the logo's ember, at the size of a label. */
     &:state(selected) {
-      background-color: var(--paper);
-      box-shadow: inset 0 -4px 0 var(--ember);
-      color: var(--ink);
+      background-color: var(--frameworks-tab-selected);
+      color: var(--paper);
+    }
+
+    &::before {
+      background-color: var(--ember);
+      block-size: 6px;
+      border-radius: 50%;
+      content: '';
+      inline-size: 6px;
+      inset-block-start: calc(50% - 3px);
+      inset-inline-start: 0.625rem;
+      opacity: 0;
+      position: absolute;
+      scale: 0;
+      transition:
+        opacity 200ms ease-out,
+        scale 200ms ease-out;
+    }
+
+    &:state(selected)::before {
+      opacity: 1;
+      scale: 1;
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
-      outline-offset: -3px;
+      outline: 2px solid var(--ember);
+      outline-offset: 0;
+    }
+  }
+
+  /*
+    Where anchor positioning is supported, along with the scope that keeps
+    each set of tabs' anchors to itself, the pill is drawn once, behind the
+    tabs, and anchored to the selected one. Elsewhere the selected tab has a
+    background of its own. Each tab, up to eight, is an
+    anchor of its own, and the pill changes which one it's anchored to, so it
+    slides over to a newly selected tab rather than jumping. It's the Tabs'
+    own "::before" rather than the tablist's, which doesn't transition when
+    its anchor changes. Anchored by default, it follows the tabs as they
+    scroll.
+  */
+  @supports (anchor-name: --a) and (anchor-scope: all) {
+    .frameworks-tabs {
+      position: relative;
+    }
+
+    .frameworks-tabs::before {
+      background-color: var(--frameworks-tab-selected);
+      border-radius: 8px;
+      bottom: anchor(bottom);
+      content: '';
+      left: anchor(left);
+      position: absolute;
+      right: anchor(right);
+      top: anchor(top);
+      transition:
+        left 250ms cubic-bezier(0.3, 0.9, 0.3, 1),
+        right 250ms cubic-bezier(0.3, 0.9, 0.3, 1);
+    }
+
+    .frameworks-tabs slab-tabs-tab {
+      z-index: 1;
+
+      &:state(selected) {
+        background-color: transparent;
+      }
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(1) {
+      anchor-name: --frameworks-tab-1;
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(2) {
+      anchor-name: --frameworks-tab-2;
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(3) {
+      anchor-name: --frameworks-tab-3;
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(4) {
+      anchor-name: --frameworks-tab-4;
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(5) {
+      anchor-name: --frameworks-tab-5;
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(6) {
+      anchor-name: --frameworks-tab-6;
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(7) {
+      anchor-name: --frameworks-tab-7;
+    }
+
+    .frameworks-tabs > slab-tabs-tab:nth-of-type(8) {
+      anchor-name: --frameworks-tab-8;
+    }
+
+    /*
+      On the focused tab only while none is selected, which a click passes
+      through on its way from one to the next. Without it, the pill has no
+      anchor for a moment and jumps rather than slides.
+    */
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(1):focus)::before {
+      position-anchor: --frameworks-tab-1;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(2):focus)::before {
+      position-anchor: --frameworks-tab-2;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(3):focus)::before {
+      position-anchor: --frameworks-tab-3;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(4):focus)::before {
+      position-anchor: --frameworks-tab-4;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(5):focus)::before {
+      position-anchor: --frameworks-tab-5;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(6):focus)::before {
+      position-anchor: --frameworks-tab-6;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(7):focus)::before {
+      position-anchor: --frameworks-tab-7;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(8):focus)::before {
+      position-anchor: --frameworks-tab-8;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(1)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-1;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(2)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-2;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(3)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-3;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(4)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-4;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(5)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-5;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(6)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-6;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(7)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-7;
+    }
+
+    .frameworks-tabs:has(> slab-tabs-tab:nth-of-type(8)[aria-selected='true'])::before {
+      position-anchor: --frameworks-tab-8;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frameworks-tabs slab-tabs-tab,
+    .frameworks-tabs slab-tabs-tab::before,
+    .frameworks-tabs::before {
+      transition: none;
     }
   }
 
@@ -188,7 +375,6 @@ const { frameworks } = Astro.props;
     color: var(--dim);
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.06em;
     margin: 0;
     padding: 0.9375rem 1.25rem;
 

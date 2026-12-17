@@ -12,30 +12,34 @@ export default css`
   [part~='trigger'] {
     align-items: center;
     background-color: transparent;
-    border: 2px solid transparent;
+    border: 0;
+    border-radius: 999px;
     color: var(--ink);
     cursor: pointer;
     display: flex;
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
     gap: 0.375rem;
-    letter-spacing: 0.04em;
-    padding: 0.375rem 0.75rem;
-    text-transform: uppercase;
+    padding: 0.4375rem 0.875rem;
 
     /*
       The marker. Its text is decorative, so it's given empty alternative
       text: the button's expanded state already says whether it's open.
     */
     &::after {
-      color: var(--ember);
-      content: '▾' / '';
+      block-size: 0.375rem;
+      border-block-end: 1.5px solid var(--ash);
+      border-inline-end: 1.5px solid var(--ash);
+      content: '';
+      inline-size: 0.375rem;
+      rotate: 45deg;
       transition: rotate 150ms;
+      translate: 0 -0.125rem;
     }
 
     &:hover {
-      background-color: var(--chalk);
+      background-color: color-mix(in srgb, var(--ink) 7%, transparent);
     }
 
     &:focus-visible {
@@ -45,11 +49,11 @@ export default css`
   }
 
   :host([open]) [part~='trigger'] {
-    background-color: var(--ink);
-    color: var(--paper);
+    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
 
     &::after {
-      rotate: 180deg;
+      rotate: 225deg;
+      translate: 0 0.125rem;
     }
   }
 
@@ -58,13 +62,14 @@ export default css`
     animation: drop 150ms ease-out;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: 14px;
     box-shadow: var(--shadow);
     color: var(--ink);
     font-family: var(--font-body);
     inset-block-start: calc(100% + 0.5rem);
     inset-inline-start: -0.25rem;
     min-inline-size: 12rem;
-    padding: 0.25rem 0;
+    padding: 0.3125rem;
     position: absolute;
     z-index: 1;
   }
@@ -76,23 +81,23 @@ export default css`
   }
 
   ::slotted(a) {
-    border-inline-start: 4px solid transparent;
+    border-radius: 8px;
     color: var(--ink);
     display: block;
     padding: 0.5rem 0.875rem 0.5rem 0.75rem;
     text-decoration: none;
     transition:
       background-color 100ms,
-      border-color 100ms,
       color 100ms;
   }
 
-  ::slotted(a:hover),
+  ::slotted(a:hover) {
+    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+
   ::slotted(a:focus-visible) {
-    background-color: var(--ink);
-    border-inline-start-color: var(--ember);
-    color: var(--paper);
-    outline: none;
+    outline: 3px solid var(--ember);
+    outline-offset: -3px;
   }
 
   ::slotted([aria-current='page']) {

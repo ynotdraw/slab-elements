@@ -48,6 +48,7 @@ export default css`
   :host(:state(selectable)) [part~='cell']::before {
     block-size: 1rem;
     border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
     content: '';
     flex: none;
@@ -73,15 +74,13 @@ export default css`
 
   ::slotted(button) {
     background-color: transparent;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     color: var(--ink);
     cursor: pointer;
     font-family: var(--font-display);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
     padding: 0.125rem 0.5rem;
-    text-transform: uppercase;
   }
 
   ::slotted(button:hover) {

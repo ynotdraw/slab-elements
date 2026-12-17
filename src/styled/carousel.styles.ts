@@ -25,6 +25,7 @@ export default css`
   [part~='slides'] {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     grid-area: slides;
     scrollbar-width: none;
@@ -51,7 +52,8 @@ export default css`
     background-color: var(--paper);
     block-size: 2.5rem;
     border: var(--border);
-    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
     color: var(--ink);
     cursor: pointer;
     font-family: var(--font-display);
@@ -67,7 +69,7 @@ export default css`
     }
 
     &:active {
-      box-shadow: 1px 1px 0 var(--ink);
+      box-shadow: var(--shadow-sm);
     }
 
     &:focus-visible {
@@ -96,6 +98,7 @@ export default css`
     background-color: var(--paper);
     block-size: 0.875rem;
     border: var(--border);
+    border-radius: var(--radius);
     cursor: pointer;
     inline-size: 0.875rem;
     padding: 0;

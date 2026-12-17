@@ -8,10 +8,18 @@ export default css`
   :host {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     display: inline-block;
     font-family: var(--font-body);
+
+    /*
+      As wide as its days, even where it's stretched, as in a grid or a
+      flex column, rather than a card with room to spare beside them.
+    */
+    inline-size: fit-content;
+    max-inline-size: 100%;
     padding: 1rem;
   }
 
@@ -35,6 +43,7 @@ export default css`
     background-color: var(--paper);
     block-size: 2.25rem;
     border: var(--border);
+    border-radius: var(--radius);
     color: var(--ink);
     cursor: pointer;
     display: flex;
@@ -42,6 +51,7 @@ export default css`
     inline-size: 2.25rem;
     justify-content: center;
     padding: 0;
+    position: relative;
     transition: background-color 100ms;
 
     &::before {
@@ -50,8 +60,11 @@ export default css`
       border-inline-start: 2px solid currentcolor;
       content: '';
       inline-size: 0.5rem;
+      inset: 0;
+      margin: auto;
+      position: absolute;
       rotate: 45deg;
-      translate: 0.125rem 0;
+      translate: 0.175rem 0;
     }
 
     &:hover {
@@ -66,17 +79,24 @@ export default css`
 
   [part~='next']::before {
     rotate: -135deg;
-    translate: -0.125rem 0;
+    translate: -0.175rem 0;
   }
 
   /*
     With months, the months sit side by side, and wrap where there isn't room
     for them all.
   */
+
+  /*
+    Centered, so when the months wrap one above the other in a card too narrow
+    for them side by side, the room left over is either side of them rather
+    than all on one.
+  */
   [part~='months'] {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem 1.5rem;
+    justify-content: center;
   }
 
   [part~='month-heading'] {
@@ -85,7 +105,6 @@ export default css`
     font-size: 0.75rem;
     margin-block-end: 0.5rem;
     text-align: center;
-    text-transform: uppercase;
   }
 
   /*
@@ -104,7 +123,6 @@ export default css`
     font-size: 0.75rem;
     font-weight: 400;
     padding-block-end: 0.375rem;
-    text-transform: uppercase;
   }
 
   [part~='day'] {

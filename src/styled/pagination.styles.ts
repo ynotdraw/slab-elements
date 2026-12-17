@@ -22,7 +22,8 @@ export default css`
     background-color: var(--paper);
     block-size: 2.5rem;
     border: var(--border);
-    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
     color: var(--ink);
     cursor: pointer;
     font-family: var(--font-display);
@@ -39,7 +40,7 @@ export default css`
     }
 
     &:active {
-      box-shadow: 1px 1px 0 var(--ink);
+      box-shadow: var(--shadow-sm);
     }
 
     &:focus-visible {
@@ -50,7 +51,7 @@ export default css`
 
   [part~='current'] {
     background-color: var(--ink);
-    box-shadow: 3px 3px 0 var(--ember);
+    box-shadow: var(--shadow-sm);
     color: var(--paper);
 
     &:hover {

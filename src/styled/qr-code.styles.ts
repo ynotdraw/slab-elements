@@ -14,6 +14,7 @@ export default css`
   [part~='image'] {
     background-color: #fff;
     border: var(--border);
+    border-radius: var(--radius);
     display: block;
     forced-color-adjust: none;
     inline-size: 100%;

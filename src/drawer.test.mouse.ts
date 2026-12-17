@@ -718,5 +718,21 @@ test(
     expect(await translateOf(page)).toBe('none');
 
     await page.mouse.up();
+
+    // But not when something in it loses a capture of its own, as what a touch
+    // presses does when the drawer takes the touch's pointer over.
+    await page.mouse.move(400, 300);
+    await page.mouse.down();
+    await page.mouse.move(400, 360);
+
+    await dialog.evaluate((dialog) => {
+      dialog.firstElementChild?.dispatchEvent(
+        new PointerEvent('lostpointercapture', { bubbles: true }),
+      );
+    });
+
+    expect(await translateOf(page)).toBe('0px 60px');
+
+    await page.mouse.up();
   },
 );

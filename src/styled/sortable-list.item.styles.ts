@@ -10,15 +10,14 @@ export default css`
     align-items: center;
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     display: flex;
     font-family: var(--font-body);
     gap: 0.75rem;
     padding: 0.5rem 0.75rem 0.5rem 0.25rem;
-    transition:
-      box-shadow 100ms,
-      translate 100ms;
+    transition: box-shadow 100ms;
 
     /*
       Each item is its own view transition group, so Sortable List glides it
@@ -28,8 +27,7 @@ export default css`
   }
 
   :host(:state(grabbed)) {
-    box-shadow: 6px 6px 0 var(--ember);
-    translate: -2px -2px;
+    box-shadow: var(--shadow);
   }
 
   [part~='handle'] {

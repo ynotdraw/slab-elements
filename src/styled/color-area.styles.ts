@@ -21,19 +21,21 @@ export default css`
 
   [part~='area'] {
     block-size: 10rem;
-    border: var(--border);
-    box-sizing: border-box;
-    margin: 0.625rem;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 10%);
+    margin: 0.75rem;
   }
 
   [part~='thumb'] {
     background-color: var(--color-area-opaque);
-    block-size: 1.25rem;
-    border: 2px solid var(--paper);
+    block-size: 1.5rem;
+    border: 3px solid #fff;
     border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--ink);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 12%),
+      0 3px 8px rgb(0 0 0 / 22%);
     box-sizing: border-box;
-    inline-size: 1.25rem;
+    inline-size: 1.5rem;
   }
 
   [part~='focus-visible'] {

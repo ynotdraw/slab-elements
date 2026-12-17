@@ -538,10 +538,10 @@ const scoped = (id: string, css: string) =>
     ink behind a 3px gap, so a stacked layout on a phone is divided the same.
   */
   .split {
-    background-color: var(--ink);
-    border-block-end: 3px solid var(--ink);
+    background-color: var(--hairline);
+    border-block-end: 1px solid var(--hairline);
     display: grid;
-    gap: 3px;
+    gap: 1px;
   }
 
   .split > * {
@@ -591,17 +591,17 @@ const scoped = (id: string, css: string) =>
 
     /* The tablist's border, which is open at the bottom. */
     > slab-tabs-tab {
-      border-block-start: 1px solid var(--ink);
+      border-block-start: 1px solid var(--hairline);
     }
 
     > slab-tabs-tab:first-of-type {
       background-color: var(--ink);
-      border-inline-start: 1px solid var(--ink);
+      border-inline-start: 1px solid var(--hairline);
       color: var(--paper);
     }
 
     > slab-tabs-tab:last-of-type {
-      border-inline-end: 1px solid var(--ink);
+      border-inline-end: 1px solid var(--hairline);
     }
 
     > slab-tabs-panel {
@@ -614,26 +614,35 @@ const scoped = (id: string, css: string) =>
   }
 
   .install::part(tablist) {
-    border: 1px solid var(--ink);
-    border-block-end: 0;
     display: flex;
+    gap: 0.25rem;
     inline-size: fit-content;
   }
 
   .install slab-tabs-tab {
-    background-color: var(--paper);
+    border: 1px solid transparent;
+    border-block-end: 0;
+    border-radius: 10px 10px 0 0;
+    color: var(--muted);
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    padding: 0.5rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    margin-block-end: -1px;
+    padding: 0.4375rem 1rem 0.5rem;
+    position: relative;
 
-    & + slab-tabs-tab {
-      border-inline-start: 1px solid var(--ink);
+    &:hover {
+      color: var(--ink);
     }
 
     &:state(selected) {
-      background-color: var(--ink);
-      color: var(--paper);
+      background-color: var(--paper);
+      box-shadow: inset 0 3px 0 var(--ember);
+      border-color: var(--hairline);
+      color: var(--ink);
+      font-weight: 600;
+      z-index: 1;
     }
 
     &:focus-visible {
@@ -650,7 +659,8 @@ const scoped = (id: string, css: string) =>
   .command {
     align-items: stretch;
     background-color: var(--paper);
-    border: 3px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 0 var(--radius) var(--radius);
     display: flex;
 
     code {
@@ -668,8 +678,9 @@ const scoped = (id: string, css: string) =>
   .copy {
     background-color: var(--ink);
     border: 0;
-    border-inline-start: 3px solid var(--ink);
+    border-radius: 999px;
     color: var(--paper);
+    margin: 0.375rem;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -726,13 +737,15 @@ const scoped = (id: string, css: string) =>
   }
 
   .frameworks {
-    border: 3px dashed #6b6b64;
+    border: 1.5px dashed #6b6b64;
+    border-radius: 18px;
     display: grid;
     gap: 0.5625rem;
     padding: 1rem;
 
     span {
       background-color: #33332f;
+      border-radius: 8px;
       color: #b5b5ad;
       display: grid;
       font-family: var(--font-mono);
@@ -762,6 +775,7 @@ const scoped = (id: string, css: string) =>
       display: flex;
       font-family: var(--font-mono);
       font-size: 0.6875rem;
+      border-radius: 8px;
       min-block-size: 2.125rem;
       padding: 0 0.75rem;
       white-space: nowrap;
@@ -844,7 +858,7 @@ const scoped = (id: string, css: string) =>
   }
 
   .looks {
-    border-block-end: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     display: grid;
     gap: 2rem;
     padding: 2.875rem var(--gutter);
@@ -884,7 +898,8 @@ const scoped = (id: string, css: string) =>
   */
   .look {
     background-color: var(--paper);
-    border: 3px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     display: grid;
     gap: 0.75rem;
     grid-row: span 3;
@@ -907,7 +922,8 @@ const scoped = (id: string, css: string) =>
   .look-stage {
     align-content: center;
     background-color: #fff;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
     color: var(--ink);
     color-scheme: light;
     display: grid;
@@ -967,7 +983,7 @@ const scoped = (id: string, css: string) =>
   }
 
   .showcase {
-    border-block-end: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     display: grid;
     gap: 2rem;
     justify-items: start;
@@ -979,7 +995,7 @@ const scoped = (id: string, css: string) =>
   }
 
   .compare {
-    border-block-end: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     display: grid;
     gap: 2rem;
     padding: 2.875rem var(--gutter);
@@ -996,8 +1012,9 @@ const scoped = (id: string, css: string) =>
     a {
       background-color: var(--paper);
       block-size: 100%;
-      border: 3px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lift);
       box-sizing: border-box;
       display: grid;
       gap: 0.75rem;
@@ -1008,7 +1025,7 @@ const scoped = (id: string, css: string) =>
 
       &:hover {
         background-color: var(--paper);
-        box-shadow: 6px 6px 0 var(--ember);
+        box-shadow: var(--shadow-lift);
         color: var(--ink);
       }
     }
@@ -1034,7 +1051,7 @@ const scoped = (id: string, css: string) =>
   .cta {
     align-items: center;
     background-color: var(--paper);
-    border-block-end: 3px solid var(--ink);
+    border-block-end: 1px solid var(--hairline);
     display: flex;
     flex-direction: column;
     gap: 1.5rem;

@@ -19,7 +19,22 @@ export default css`
   :host {
     /* Secondary text. 6.8:1 and 6.9:1 on paper. */
     --ash: var(--slab-styled-ash, light-dark(#5e5a55, #a8a19a));
-    --border: 2px solid var(--ink);
+
+    /* A hairline of ink, for borders and rules. */
+    --line: color-mix(in srgb, var(--ink) 16%, transparent);
+    --border: 1px solid var(--line);
+
+    /* The corners of fields, popups and other surfaces. */
+    --radius: var(--slab-styled-radius, 12px);
+
+    /*
+      The ring around a focused field: a gap of paper, then ember, which holds
+      3:1 on paper. Its outline goes transparent, for forced colors.
+    */
+    --ring: 0 0 0 2px var(--paper), 0 0 0 5px var(--ember);
+
+    /* The small shadow a control on a surface casts. */
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 6%);
 
     /* Behind disabled and read-only controls, and hovered rows. */
     --chalk: var(--slab-styled-chalk, light-dark(#f4f1ec, #2b2926));
@@ -58,8 +73,8 @@ export default css`
     --ink: var(--slab-styled-ink, light-dark(#1c1c1c, #f4f1ec));
     --paper: var(--slab-styled-paper, light-dark(#fff, #1a1918));
 
-    /* The hard, offset shadow a raised surface casts. */
-    --shadow: 4px 4px 0 var(--ink);
+    /* The soft shadow a raised surface casts. */
+    --shadow: 0 2px 6px rgb(0 0 0 / 8%), 0 16px 40px rgb(0 0 0 / 14%);
   }
 
   /*

@@ -29,6 +29,10 @@
   --dim: light-dark(#9a9a93, #5c5c55);
   --rule-on-ink: light-dark(#45453f, #c4c3bc);
   --gutter: clamp(1rem, 4vw, 1.75rem);
+  --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
+  --radius: 14px;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%), 0 6px 20px rgb(0 0 0 / 8%);
+  --shadow-lift: 0 2px 8px rgb(0 0 0 / 8%), 0 24px 60px rgb(0 0 0 / 16%);
 
   /*
     The styled components' paper and chalk, rethemed to the site's, through
@@ -113,8 +117,9 @@ a {
 }
 
 code {
-  background-color: var(--paper);
-  border: 1px solid var(--ink);
+  background-color: color-mix(in srgb, var(--ink) 7%, transparent);
+  border: 0;
+  border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 0.875em;
   padding: 0 0.3em;

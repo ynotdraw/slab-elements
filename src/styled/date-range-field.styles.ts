@@ -16,7 +16,5 @@ export default css`
     color: var(--ash);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 `;

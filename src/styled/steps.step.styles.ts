@@ -1,9 +1,9 @@
 import { css } from 'lit';
 
 /*
-  The square, the label and the rule to the next Step sit side by side in a
+  The circle, the label and the rule to the next Step sit side by side in a
   grid, and the description goes below the label. When its Steps stacks into
-  a column, the rule runs down from the square instead.
+  a column, the rule runs down from the circle instead.
 
   "::part(step)" is a button when its Steps is navigable, so it's reset to
   look like the "<div>" it is otherwise.
@@ -46,7 +46,7 @@ export default css`
   }
 
   :host(:state(complete)) [part~='step']::after {
-    border-block-start: 2px solid var(--ink);
+    border-block-start: 1px solid var(--line);
   }
 
   :host(:state(navigable)) [part~='step'] {
@@ -64,27 +64,37 @@ export default css`
     text-underline-offset: 0.3em;
   }
 
+  /*
+    A block rather than a grid, so the number is its own line, trimmed to the
+    digits' cap height and baseline. Then padding half the rest of the circle
+    above and below centers it, rather than leaving it a little low, as the
+    font's own space above and below would.
+  */
   [part~='indicator'] {
     background-color: var(--paper);
     block-size: 2.5rem;
     border: var(--border);
-    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
     box-sizing: border-box;
-    display: grid;
-    font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 700;
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
     inline-size: 2.5rem;
-    place-items: center;
+    line-height: 1;
+    padding-block: calc((2.5rem - 2px - 1cap) / 2);
+    position: relative;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
   }
 
   [part~='label'] {
     font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
     overflow-wrap: anywhere;
-    text-transform: uppercase;
   }
 
   [part~='description'] {
@@ -95,15 +105,23 @@ export default css`
     line-height: 1.4;
   }
 
-  /* The number gives way to a check. */
+  /* The number gives way to a check, drawn as a mask. */
   :host(:state(complete)) [part~='indicator'] {
     background-color: var(--ink);
     color: var(--paper);
     font-size: 0;
 
+    /* Centered on the circle by its inset and auto margins. */
     &::before {
-      content: '✓';
-      font-size: 1.25rem;
+      background-color: currentcolor;
+      block-size: 1rem;
+      content: '';
+      inline-size: 1rem;
+      inset: 0;
+      margin: auto;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      position: absolute;
     }
   }
 
@@ -132,7 +150,7 @@ export default css`
       display: none;
     }
 
-    /* Down from the square, past the description, to the next Step's. */
+    /* Down from the circle, past the description, to the next Step's. */
     :host(:not(:last-child))::after {
       border-inline-start: 2px dashed var(--ash);
       content: '';
@@ -144,7 +162,7 @@ export default css`
     }
 
     :host(:state(complete):not(:last-child))::after {
-      border-inline-start: 2px solid var(--ink);
+      border-inline-start: 1px solid var(--line);
     }
   }
 `;

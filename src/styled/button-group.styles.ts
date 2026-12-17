@@ -1,8 +1,9 @@
 import { css } from 'lit';
 
 /*
-  The bar, and the ink rules between its buttons, which are the bar's ink
-  showing through the gaps between them. A border on each button would lose
+  The bar, and the hairlines between its buttons, which are the bar's own
+  color showing through the gaps between them. It clips its buttons to its
+  rounded corners. A border on each button would lose
   to the page's own styles for it, which win over "::slotted()".
 
   A split button's second button is in its Menu rather than slotted into the
@@ -11,12 +12,14 @@ import { css } from 'lit';
 */
 export default css`
   [part~='group'] {
-    background-color: var(--ink);
+    background-color: var(--line);
     border: var(--border);
-    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
     display: flex;
-    gap: 2px;
+    gap: 1px;
     inline-size: fit-content;
+    overflow: clip;
   }
 
   :host([orientation='vertical']) [part~='group'] {

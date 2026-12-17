@@ -8,6 +8,7 @@ export default css`
   [part~='grid'] {
     background-color: var(--paper);
     border: var(--border);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     font-family: var(--font-body);

@@ -20,12 +20,12 @@ export default css`
 
   [part~='meter'] {
     appearance: none;
-    background: var(--paper);
-    block-size: 1.375rem;
-    border: var(--border);
-    box-sizing: border-box;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    block-size: 0.5rem;
+    border: 0;
+    border-radius: 999px;
     inline-size: 100%;
-    padding: 2px;
+    overflow: hidden;
 
     /*
       The bar keeps its own height otherwise, a line or so, rather than
@@ -39,7 +39,7 @@ export default css`
     &::-webkit-meter-bar {
       background: transparent;
       border: 0;
-      border-radius: 0;
+      border-radius: 999px;
       flex-grow: 1;
     }
 
@@ -47,6 +47,7 @@ export default css`
     &::-webkit-meter-suboptimum-value,
     &::-webkit-meter-even-less-good-value {
       block-size: 100%;
+      border-radius: 999px;
     }
 
     &::-webkit-meter-optimum-value {
