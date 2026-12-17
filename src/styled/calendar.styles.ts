@@ -13,6 +13,13 @@ export default css`
     color: var(--ink);
     display: inline-block;
     font-family: var(--font-body);
+
+    /*
+      As wide as its days, even where it's stretched, as in a grid or a
+      flex column, rather than a card with room to spare beside them.
+    */
+    inline-size: fit-content;
+    max-inline-size: 100%;
     padding: 1rem;
   }
 
@@ -79,10 +86,17 @@ export default css`
     With months, the months sit side by side, and wrap where there isn't room
     for them all.
   */
+
+  /*
+    Centered, so when the months wrap one above the other in a card too narrow
+    for them side by side, the room left over is either side of them rather
+    than all on one.
+  */
   [part~='months'] {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem 1.5rem;
+    justify-content: center;
   }
 
   [part~='month-heading'] {
