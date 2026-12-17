@@ -1,5 +1,41 @@
 # slab-elements
 
+## 1.5.0
+
+### Minor Changes
+
+- [#292](https://github.com/ynotdraw/slab-elements/pull/292) [`af896c2`](https://github.com/ynotdraw/slab-elements/commit/af896c2ac869fef2247810b87c7ac5683922a0a4) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Angle Slider, `<slab-angle-slider>`: a dial to pick an angle in degrees from, such as a rotation or a gradient's direction, with 0 at the top and the angles going clockwise. It's form-associated and built around a visually hidden native range input, so it has a range input's `value` (a string), `valueAsNumber`, `step`, `stepUp()` and `stepDown()`, and dispatches "input" and "change" as one does. It goes around past either end, so 360 is 0 again and -90 is 270, and the arrow keys, Page Up and Page Down wrap the same way.
+
+  Style it through its `dial`, `needle`, `thumb` and `value-text` parts, and `:state(disabled)`, `:state(dragging)` and `:state(error)`. The dial sets `--angle-slider-value` for anything else that should turn with it. Set `formatValue` to say what the angle means, such as "East" for 90, which screenreaders read and the dial shows.
+
+- [#291](https://github.com/ynotdraw/slab-elements/pull/291) [`ae222f8`](https://github.com/ynotdraw/slab-elements/commit/ae222f813d4ccc31c043d2cecacb86c8b1e51a79) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Floating Panel, `<slab-floating-panel>`: a non-modal dialog that floats over the page like a window. Drag its label to move it, or its resize handle to resize it from its bottom corner on the inline end. Both handles are buttons, so the arrow keys move and resize it too, 10 pixels at a time or 50 with Shift. Slot icons into `move-icon` and `resize-icon` to show them in place of the handles' text.
+
+  It's a Dialog, so `show()`, `open`, `close()`, `returnValue`, `<form method="dialog">`, "toggle" and "close" work as they do there, and Escape closes it. It's kept inside the viewport. `x`, `y`, `width` and `height` are where it is and how big, in pixels, once it's moved or resized, and setting them puts it there. Listen for "positionchange" and "sizechange" to save where someone left it.
+
+- [#295](https://github.com/ynotdraw/slab-elements/pull/295) [`4412bd2`](https://github.com/ynotdraw/slab-elements/commit/4412bd21a1c8dd9ea726ebf4b6d941302d0b07b3) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Image Compare, `<slab-image-compare>`: two images, or anything else, laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after. Slot them into "before" and "after". `value` is where the divider is, as a percentage, and pressing anywhere on the comparison moves it there. Set `orientation` to "horizontal" for a divider that moves up and down.
+
+  The divider holds a visually hidden range input, so it's focused and read as a slider named by `label`, "Divider" in English unless it's set, and screenreaders on phones can move it with a swipe. It dispatches "input" and "change" as a range input does. Style it through `::part(divider)` and `::part(handle)`, with a `handle` slot for an icon, and `:state(dragging)`.
+
+- [#293](https://github.com/ynotdraw/slab-elements/pull/293) [`d54d609`](https://github.com/ynotdraw/slab-elements/commit/d54d609d9b07a772d059303832b4b656744523e8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Image Crop, `<slab-image-crop>`: an image with an area on it to crop to. `src`, `alt` and `crossorigin` are the image's, as on a native `<img>`, and it dispatches "load" and "error" as one does. Drag the area to move it and its edges and corners to resize it, or use the keyboard: the area and each edge hold a visually hidden range input, named "Crop area", "Top edge" and so on, which the arrow keys, Page Up, Page Down, Home and End move. `aspect-ratio`, such as "1" or "16 / 9", keeps the area to that shape.
+
+  `crop` is the area as a `DOMRectReadOnly` in the image's own pixels, and setting it moves the area. It dispatches "input" as the user moves or resizes the area and "change" when they let go. `toCanvas()` draws what's in the area onto a new `<canvas>` at the image's own resolution, for `toBlob()` or `toDataURL()`.
+
+- [#296](https://github.com/ynotdraw/slab-elements/pull/296) [`5c55675`](https://github.com/ynotdraw/slab-elements/commit/5c55675d4fc75d106332bea60e2877bde6b2e405) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Marquee, `<slab-marquee>`: what's slotted, such as logos or headlines, moves across it in a seamless loop. It moves toward the inline start, or upward with `orientation="vertical"`, and the other way with `reverse`, at `speed` pixels a second. It copies what's slotted as many times as fill it, into its light DOM so your styles apply, hidden from screenreaders and out of the tab sequence.
+
+  It's built on the `marquee` role. It pauses while the pointer is over it or something in it is focused, and a button before it stops and starts it, as do `stop()` and `start()`, as on a native `<marquee>`. It starts out stopped when the user prefers reduced motion. Name the button with `stop-label` and `start-label`, or slot icons into `stop-icon` and `start-icon`. It matches `:state(running)` and `:state(stopped)`.
+
+- [#290](https://github.com/ynotdraw/slab-elements/pull/290) [`4608e36`](https://github.com/ynotdraw/slab-elements/commit/4608e3657b08bd951bc314175a362aa714690921) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds QR Code, `<slab-qr-code>`: set `value`, such as a URL, and it's drawn as an SVG image for a phone to scan, at the smallest size that holds it. `error-correction` takes "low", "medium" (the default), "quartile" or "high", and `quiet-zone` sets the light border scanners need, 4 modules by default. It's an image named "QR code: " and its value, so a screenreader reads what it holds, and `label` names it something else. Style it through `::part(image)` and `::part(modules)`.
+
+- [#294](https://github.com/ynotdraw/slab-elements/pull/294) [`7bc99cd`](https://github.com/ynotdraw/slab-elements/commit/7bc99cd1d2aa5704f6c89320f797452a412a67dd) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Signature Pad, `<slab-signature-pad>`: a pad to sign with a mouse, a pen or a finger. It's a form control, whose `value` is the drawing as a PNG data URL, submitted under `name`, and an empty string while nothing's drawn, so `required` works as it does on a native control. `strokes` is the drawing as points, for saving a signature and drawing it again, and `toDataURL()` and `toBlob()` draw it in another format, as a native canvas's do. `clear()` clears it, as its Clear button does.
+
+  The ink is the pad's `color`, `--signature-pad-ink-width` wide. Its `readonly`, `disabled` and validity work as they do on Slab's other form controls, and it matches `:state(empty)` and `:state(drawing)`. Signing can't be done with a keyboard, which WCAG allows for a signature, so offer another way to sign beside it, such as a field to type a name in.
+
+### Patch Changes
+
+- [#307](https://github.com/ynotdraw/slab-elements/pull/307) [`8439a54`](https://github.com/ynotdraw/slab-elements/commit/8439a54a77b194388da781074ad324dc2e78be39) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Drawer: a swipe with a touch now follows the finger. It used to stop as soon as it started, because the drawer took the touch's pointer from what was pressed and treated that handover as the swipe being cancelled.
+
+- [#308](https://github.com/ynotdraw/slab-elements/pull/308) [`25d4f88`](https://github.com/ynotdraw/slab-elements/commit/25d4f8892a53230719ee1d96a6a57c6edbf73446) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Sortable List: an item can be dragged by an icon in its `handle` slot. A press on the icon used to do nothing, so a drag only started from the handle around it.
+
 ## 1.4.0
 
 ### Minor Changes
