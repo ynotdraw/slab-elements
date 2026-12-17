@@ -64,6 +64,12 @@ export default css`
     text-underline-offset: 0.3em;
   }
 
+  /*
+    A block rather than a grid, so the number is its own line, trimmed to the
+    digits' cap height and baseline. Then padding half the rest of the circle
+    above and below centers it, rather than leaving it a little low, as the
+    font's own space above and below would.
+  */
   [part~='indicator'] {
     background-color: var(--paper);
     block-size: 2.5rem;
@@ -71,14 +77,17 @@ export default css`
     border-radius: 50%;
     box-shadow: var(--shadow-sm);
     box-sizing: border-box;
-    display: grid;
+    display: block;
     font-family: var(--font-body);
     font-size: 0.9375rem;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     inline-size: 2.5rem;
     line-height: 1;
-    place-items: center;
+    padding-block: calc((2.5rem - 2px - 1cap) / 2);
+    position: relative;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
   }
 
   [part~='label'] {
@@ -96,22 +105,23 @@ export default css`
     line-height: 1.4;
   }
 
-  /*
-    The number gives way to a check, drawn as a mask so it sits in the middle
-    of the circle whatever the font's metrics.
-  */
+  /* The number gives way to a check, drawn as a mask. */
   :host(:state(complete)) [part~='indicator'] {
     background-color: var(--ink);
     color: var(--paper);
     font-size: 0;
 
+    /* Centered on the circle by its inset and auto margins. */
     &::before {
       background-color: currentcolor;
       block-size: 1rem;
       content: '';
       inline-size: 1rem;
+      inset: 0;
+      margin: auto;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5'/%3E%3C/svg%3E")
         center / contain no-repeat;
+      position: absolute;
     }
   }
 

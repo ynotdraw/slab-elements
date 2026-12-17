@@ -1,19 +1,23 @@
 import { css } from 'lit';
 
 /*
-  On top of Date Picker's styles. Each input has a small label above it, so
-  the button isn't butted against an input the way Date Picker's is. It sits
-  apart, at the inputs' height, level with them.
+  On top of Date Picker's styles. The button sits inside the end input, at its
+  end, as Date Picker's sits inside its one input. It's laid over the fields'
+  bottom end corner, which is the end input's whether the inputs are side by
+  side or wrapped one above the other.
 */
 export default css`
   [part~='control'] {
-    align-items: end;
-    column-gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   [part~='input'] {
     grid-area: auto;
     padding-inline-end: 0.75rem;
+
+    &[part~='end'] {
+      padding-inline-end: 3.25rem;
+    }
   }
 
   [part~='fields'] {
@@ -22,13 +26,9 @@ export default css`
 
   [part~='button'] {
     align-self: end;
-    block-size: 3rem;
-    border: var(--border);
-    border-radius: var(--radius);
-    box-sizing: border-box;
-    grid-area: 1 / 2;
-    inline-size: 3rem;
-    margin-inline-end: 0;
+    grid-area: 1 / 1;
+    justify-self: end;
+    margin-block-end: 0.375rem;
   }
 
   /*
