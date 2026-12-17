@@ -140,22 +140,22 @@ const { frameworks } = Astro.props;
 
   /*
     Rounded tabs on the ink. The selected one sits on a pill a shade lighter,
-    with an ember dot that grows in before its name.
+    with an ember dot before its name. The dot sits in the tab's padding and
+    only fades and scales in, so selecting a tab never changes the tabs'
+    sizes. Otherwise every frame of the pill's slide would lay them out again,
+    which is choppy on phones.
   */
   .frameworks-tabs slab-tabs-tab {
-    align-items: center;
     border-radius: 8px;
     color: var(--dim);
     cursor: pointer;
-    display: flex;
     flex-shrink: 0;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    padding: 0.4375rem 0.75rem;
+    padding-block: 0.4375rem;
+    padding-inline: 1.375rem 0.75rem;
     position: relative;
-    transition:
-      background-color 150ms,
-      color 150ms;
+    transition: color 150ms;
     white-space: nowrap;
 
     &:hover {
@@ -172,21 +172,18 @@ const { frameworks } = Astro.props;
       block-size: 6px;
       border-radius: 50%;
       content: '';
-      flex-shrink: 0;
-      inline-size: 0;
-      margin-inline-end: 0;
+      inline-size: 6px;
+      inset-block-start: calc(50% - 3px);
+      inset-inline-start: 0.625rem;
       opacity: 0;
+      position: absolute;
       scale: 0;
       transition:
-        inline-size 200ms ease-out,
-        margin-inline-end 200ms ease-out,
         opacity 200ms ease-out,
         scale 200ms ease-out;
     }
 
     &:state(selected)::before {
-      inline-size: 6px;
-      margin-inline-end: 0.5rem;
       opacity: 1;
       scale: 1;
     }
