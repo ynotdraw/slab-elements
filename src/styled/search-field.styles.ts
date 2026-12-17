@@ -85,8 +85,11 @@ export default css`
       block-size: 0.75rem;
       content: '';
       inline-size: 0.75rem;
+      inset: 0;
+      margin: auto;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
         center / contain no-repeat;
+      position: absolute;
     }
 
     @media (prefers-reduced-motion: reduce) {

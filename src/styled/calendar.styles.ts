@@ -44,6 +44,7 @@ export default css`
     inline-size: 2.25rem;
     justify-content: center;
     padding: 0;
+    position: relative;
     transition: background-color 100ms;
 
     &::before {
@@ -52,8 +53,11 @@ export default css`
       border-inline-start: 2px solid currentcolor;
       content: '';
       inline-size: 0.5rem;
+      inset: 0;
+      margin: auto;
+      position: absolute;
       rotate: 45deg;
-      translate: 0.125rem 0;
+      translate: 0.175rem 0;
     }
 
     &:hover {
@@ -68,7 +72,7 @@ export default css`
 
   [part~='next']::before {
     rotate: -135deg;
-    translate: -0.125rem 0;
+    translate: -0.175rem 0;
   }
 
   /*

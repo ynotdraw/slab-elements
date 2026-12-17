@@ -68,6 +68,9 @@ export default css`
       border-radius: 3px;
       content: '';
       inline-size: 1rem;
+      inset: 0;
+      margin: auto;
+      position: absolute;
     }
   }
 

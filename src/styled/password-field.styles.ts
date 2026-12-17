@@ -60,8 +60,11 @@ export default css`
       block-size: 1.125rem;
       content: '';
       inline-size: 1.125rem;
+      inset: 0;
+      margin: auto;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1.5 10S4.5 4 10 4s8.5 6 8.5 6-3 6-8.5 6S1.5 10 1.5 10z' fill='none' stroke='black' stroke-width='1.75'/%3E%3Ccircle cx='10' cy='10' r='2.75' fill='black'/%3E%3C/svg%3E")
         center / contain no-repeat;
+      position: absolute;
     }
   }
 
