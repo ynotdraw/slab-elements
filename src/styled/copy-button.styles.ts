@@ -13,9 +13,7 @@ export default css`
     font-size: 0.9375rem;
     font-weight: 600;
     gap: 0.5rem;
-    letter-spacing: 0.04em;
     padding: 0.5rem 0.875rem;
-    text-transform: uppercase;
     transition:
       background-color 100ms,
       color 100ms;

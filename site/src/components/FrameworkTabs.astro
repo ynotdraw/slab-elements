@@ -37,10 +37,12 @@ const { frameworks } = Astro.props;
 <style is:global>
   .frameworks-tabs {
     background-color: var(--ink);
+    border-radius: var(--radius);
     /* Ink in either theme, like the code. */
     color-scheme: light;
     display: flex;
     flex-direction: column;
+    overflow: clip;
   }
 
   /*
@@ -53,9 +55,8 @@ const { frameworks } = Astro.props;
     flex-wrap: wrap;
 
     > slab-tabs-tab:first-of-type {
-      background-color: var(--paper);
-      box-shadow: inset 0 -4px 0 var(--ember);
-      color: var(--ink);
+      background-color: var(--frameworks-tab-selected);
+      color: var(--paper);
     }
 
     /* The tablist's rule. */
@@ -77,6 +78,8 @@ const { frameworks } = Astro.props;
   .frameworks-tabs::part(tablist) {
     border-block-end: 1px solid var(--rule-on-ink);
     display: flex;
+    gap: 0.25rem;
+    padding: 0.4375rem 0.5rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -128,30 +131,45 @@ const { frameworks } = Astro.props;
     text-align: end;
   }
 
+  .frameworks-tabs {
+    --frameworks-tab-selected: color-mix(in oklab, var(--paper) 14%, var(--ink));
+  }
+
+  /* Rounded tabs on the ink, the selected one lifted a shade with an ember dot. */
   .frameworks-tabs slab-tabs-tab {
-    flex-shrink: 0;
-    white-space: nowrap;
-    border-inline-end: 1px solid var(--rule-on-ink);
+    align-items: center;
+    border-radius: 8px;
     color: var(--dim);
     cursor: pointer;
+    display: flex;
+    flex-shrink: 0;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    padding: 0.875rem 1.125rem;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.75rem;
+    white-space: nowrap;
 
     &:hover {
+      background-color: color-mix(in oklab, var(--paper) 7%, var(--ink));
       color: var(--paper);
     }
 
-    /* Ink on the logo's ember, at the size of a label. */
     &:state(selected) {
-      background-color: var(--paper);
-      box-shadow: inset 0 -4px 0 var(--ember);
-      color: var(--ink);
+      background-color: var(--frameworks-tab-selected);
+      color: var(--paper);
+    }
+
+    &:state(selected)::before {
+      background-color: var(--ember);
+      block-size: 6px;
+      border-radius: 50%;
+      content: '';
+      inline-size: 6px;
     }
 
     &:focus-visible {
-      outline: 3px solid var(--ember);
-      outline-offset: -3px;
+      outline: 2px solid var(--ember);
+      outline-offset: 0;
     }
   }
 
@@ -188,7 +206,6 @@ const { frameworks } = Astro.props;
     color: var(--dim);
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.06em;
     margin: 0;
     padding: 0.9375rem 1.25rem;
 

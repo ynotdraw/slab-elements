@@ -7,46 +7,44 @@ import { css } from 'lit';
 */
 export default css`
   [part~='control'] {
+    align-items: center;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
+  [part~='input'] {
+    grid-area: 1 / 1 / 2 / 3;
+    padding-inline-end: 3.25rem;
+  }
+
   /*
-    Butted against the input, sharing its border. It has no height of its own
-    and is stretched to the input's, so the two match in every browser, even
-    one that sizes a date input its own way. Its text is its accessible name,
-    so it stays, at no size, and a calendar is drawn in its place.
+    Inside the input, at its end. Its text is its accessible name, so it
+    stays, at no size, and a calendar is drawn in its place.
   */
   [part~='button'] {
     align-items: center;
-    align-self: stretch;
-    background-color: var(--paper);
-    border: var(--border);
-    border-radius: var(--radius);
+    align-self: center;
+    background-color: transparent;
+    block-size: 2.25rem;
+    border: 0;
+    border-radius: 8px;
     color: inherit;
     cursor: pointer;
     display: flex;
     font-size: 0;
-    inline-size: 3rem;
+    grid-area: 1 / 2;
+    inline-size: 2.25rem;
     justify-content: center;
-    margin-inline-start: -2px;
+    margin-inline-end: 0.375rem;
     padding: 0;
+    position: relative;
     transition:
       background-color 100ms,
       box-shadow 100ms,
-      color 100ms,
-      translate 100ms;
-
-    &::before {
-      block-size: 0.875rem;
-      border: 2px solid currentcolor;
-      border-block-start-width: 5px;
-      content: '';
-      inline-size: 1rem;
-    }
+      color 100ms;
 
     &:hover {
-      background-color: var(--chalk);
+      background-color: color-mix(in srgb, var(--ink) 7%, transparent);
     }
 
     /*
@@ -56,24 +54,26 @@ export default css`
     &:focus-visible {
       box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
 
     &:disabled {
-      background-color: var(--chalk);
-      border-style: dashed;
       color: var(--ash);
       cursor: not-allowed;
+    }
+
+    &::before {
+      block-size: 0.875rem;
+      border: 1.5px solid currentcolor;
+      border-block-start-width: 4px;
+      border-radius: 3px;
+      content: '';
+      inline-size: 1rem;
     }
   }
 
   :host([open]) [part~='button'] {
-    background-color: var(--ink);
-    color: var(--paper);
-  }
-
-  :host(:state(error)) [part~='button'] {
-    border-color: var(--ember-deep);
+    background-color: color-mix(in srgb, var(--ember) 16%, transparent);
+    color: var(--ember-deep);
   }
 
   /* A closed popover isn't displayed, so the entrance runs each time it opens. */
@@ -170,7 +170,6 @@ export default css`
     font-size: 0.75rem;
     margin-block-end: 0.5rem;
     text-align: center;
-    text-transform: uppercase;
   }
 
   /*
@@ -189,7 +188,6 @@ export default css`
     font-size: 0.75rem;
     font-weight: 400;
     padding-block-end: 0.375rem;
-    text-transform: uppercase;
   }
 
   [part~='calendar']::part(day) {

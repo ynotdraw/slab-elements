@@ -2,39 +2,68 @@ import { css } from 'lit';
 
 export default css`
   [part~='control'] {
+    align-items: center;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
   /* Safari rounds a search input's corners unless it's told not to. */
+
+  /*
+    A magnifying glass at its start, drawn with a mask so it takes the
+    secondary text color.
+  */
   [part~='input'] {
     appearance: none;
+    grid-area: 1 / 1 / 2 / 3;
+    padding-inline: 2.5rem 3rem;
+
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+  }
+
+  [part~='control']::before {
+    background-color: var(--ash);
+    block-size: 1rem;
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: 1rem;
+    margin-inline-start: 0.875rem;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M11 11l3.5 3.5' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+    position: relative;
+    z-index: 1;
   }
 
   /*
-    Butted against the input, sharing its border, at the same fixed height.
+    An x inside the input, at its end. Its text is its accessible name, so it
+    stays, at no size.
   */
   [part~='clear-button'] {
-    background-color: var(--paper);
-    block-size: 3rem;
-    border: var(--border);
-    border-radius: var(--radius);
+    align-self: center;
+    background-color: transparent;
+    block-size: 2.25rem;
+    border: 0;
+    border-radius: 8px;
     color: inherit;
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.06em;
-    margin-inline-start: -2px;
-    padding: 0 0.875rem;
-    text-transform: uppercase;
+    display: grid;
+    font-size: 0;
+    grid-area: 1 / 2;
+    inline-size: 2.25rem;
+    margin-inline-end: 0.375rem;
+    padding: 0;
+    place-items: center;
+    position: relative;
     transition:
       background-color 100ms,
       box-shadow 100ms,
-      color 100ms,
-      translate 100ms;
+      color 100ms;
 
     &:hover {
-      background-color: var(--chalk);
+      background-color: color-mix(in srgb, var(--ink) 7%, transparent);
     }
 
     /*
@@ -44,16 +73,23 @@ export default css`
     &:focus-visible {
       box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
-  }
 
-  :host(:state(error)) [part~='clear-button'] {
-    border-color: var(--ember-deep);
-  }
+    &:disabled {
+      color: var(--ash);
+      cursor: not-allowed;
+    }
 
-  @media (prefers-reduced-motion: reduce) {
-    [part~='clear-button'] {
+    &::before {
+      background-color: currentcolor;
+      block-size: 0.75rem;
+      content: '';
+      inline-size: 0.75rem;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
   }

@@ -6,14 +6,15 @@ export default css`
     animation: fade 120ms ease-out;
     background-color: var(--ink);
     border: 0;
+    border-radius: 10px;
     box-shadow: var(--shadow-sm);
     color: var(--paper);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 0.8125rem;
     line-height: 1.4;
-    margin: 0.625rem;
+    margin: 0.5rem;
     max-inline-size: 18rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.4375rem 0.75rem;
   }
 
   @keyframes fade {

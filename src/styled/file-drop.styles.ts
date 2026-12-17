@@ -25,10 +25,8 @@ export default css`
       font-family: var(--font-display);
       font-size: 0.9375rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
       margin-inline-end: 1rem;
       padding: 0.5rem 1rem;
-      text-transform: uppercase;
     }
   }
 

@@ -31,26 +31,32 @@ export default css`
   }
 
   /*
-    The input is the track, and the thumb is a square of background drawn on
-    it, so there's nothing to position and nothing else to focus.
+    The input is the track, and the thumb is a circle of background drawn on
+    it, so there's nothing to position and nothing else to focus. It slides
+    across by its background position, which animates where a gradient's
+    own position wouldn't.
   */
   [part~='input'] {
     appearance: none;
-    background:
-      radial-gradient(
-        circle at 0.9688rem 50%,
-        #fff 0 0.75rem,
-        rgb(0 0 0 / 12%) 0.75rem 0.8125rem,
-        transparent 0.8125rem
-      ),
-      color-mix(in srgb, var(--ink) 16%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 16%, transparent);
+    background-image: radial-gradient(
+      circle,
+      #fff 0 0.75rem,
+      rgb(0 0 0 / 12%) 0.75rem 0.8125rem,
+      transparent 0.8125rem
+    );
+    background-position: 0 50%;
+    background-repeat: no-repeat;
+    background-size: 1.9375rem 1.9375rem;
     block-size: 1.9375rem;
     border: 0;
     border-radius: 999px;
     cursor: pointer;
     inline-size: 3.1875rem;
     margin: 0;
-    transition: background 150ms;
+    transition:
+      background-color 200ms ease,
+      background-position 200ms cubic-bezier(0.3, 1.4, 0.6, 1);
 
     &:focus-visible {
       outline: 3px solid var(--ember);
@@ -58,26 +64,18 @@ export default css`
     }
 
     &:checked {
-      background:
-        radial-gradient(
-          circle at calc(100% - 0.9688rem) 50%,
-          #fff 0 0.75rem,
-          rgb(0 0 0 / 12%) 0.75rem 0.8125rem,
-          transparent 0.8125rem
-        ),
-        var(--ember);
+      background-color: var(--ember);
+      background-position: 100% 50%;
     }
 
     &:disabled {
-      border-style: dashed;
       cursor: not-allowed;
       opacity: 0.5;
     }
   }
 
   :host(:state(error)) [part~='input'] {
-    border-color: var(--ember-deep);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 0 0 2px var(--ember-deep);
   }
 
   [part~='description'] {

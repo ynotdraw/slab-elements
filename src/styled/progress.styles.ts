@@ -1,8 +1,8 @@
 import { css } from 'lit';
 
 /*
-  The bricks are a repeating gradient: 1.5rem of ember and a 0.25rem joint of
-  paper, the logo's proportions near enough.
+  A thin rounded track with a solid ember fill. While it's indeterminate, a
+  rounded segment slides across it and back in from the start.
 */
 export default css`
   :host {
@@ -20,67 +20,55 @@ export default css`
 
   [part~='progress'] {
     appearance: none;
-    background-color: var(--paper);
-    block-size: 1.375rem;
-    border: var(--border);
-    border-radius: var(--radius);
-    box-sizing: border-box;
+    background-color: color-mix(in srgb, var(--ink) 12%, transparent);
+    block-size: 0.5rem;
+    border: 0;
+    border-radius: 999px;
     inline-size: 100%;
-    padding: 2px;
+    overflow: hidden;
 
     &::-webkit-progress-bar {
       background-color: transparent;
     }
 
     &::-webkit-progress-value {
-      background: repeating-linear-gradient(
-        to right,
-        var(--ember) 0 1.5rem,
-        transparent 1.5rem 1.75rem
-      );
+      background-color: var(--ember);
+      border-radius: 999px;
       transition: inline-size 200ms;
     }
 
     &::-moz-progress-bar {
-      background: repeating-linear-gradient(
-        to right,
-        var(--ember) 0 1.5rem,
-        transparent 1.5rem 1.75rem
-      );
+      background-color: var(--ember);
+      border-radius: 999px;
     }
   }
 
   /*
-    The bricks are one tile, a brick and its gap, repeated across. The march
-    moves them by exactly that tile, so each loop picks up where the last one
-    left off. A gradient as wide as the bar would wrap at the bar's width,
-    which isn't a multiple of the tile, and a brick would jump at the start.
+    The segment is 40% of the track. A background's percentage position is a
+    share of the track less the segment, so -66.67% starts it just off the
+    start and 166.67% ends it just off the end.
   */
   :host(:state(indeterminate)) [part~='progress'] {
-    animation: march 600ms linear infinite;
+    animation: slide 1.4s ease-in-out infinite;
     background:
-      linear-gradient(
-          to right,
-          var(--ember) 0 1.5rem,
-          transparent 1.5rem 3.5rem
-        )
-        0 0 / 3.5rem 100% repeat-x content-box,
-      var(--paper);
+      linear-gradient(var(--ember), var(--ember)) -66.67% 0 / 40% 100% no-repeat
+        border-box,
+      color-mix(in srgb, var(--ink) 12%, transparent);
 
     &::-moz-progress-bar {
       background: transparent;
     }
   }
 
-  @keyframes march {
+  @keyframes slide {
     to {
-      background-position-x: 3.5rem, 0;
+      background-position-x: 166.67%, 0;
     }
   }
 
   /*
-    Forced colors drop gradients, and the bricks are one. Their colors are
-    system colors there, so they can keep them.
+    Forced colors drop gradients, and the indeterminate segment is one. Its
+    colors are system colors there, so it can keep them.
   */
   @media (forced-colors: active) {
     [part~='progress'] {

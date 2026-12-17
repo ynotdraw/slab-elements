@@ -22,12 +22,15 @@ export default css`
     place stays visible beside the pointer's.
   */
   :host(:hover) {
-    background-color: var(--chalk);
+    background-color: color-mix(in srgb, var(--ink) 5%, transparent);
   }
 
+  /*
+    A soft tint rather than a fill, so the list stays calm while the keyboard
+    moves through it. The selected Option's check is ember.
+  */
   :host(:state(active)) {
-    background-color: var(--ember-deep);
-    color: var(--paper);
+    background-color: color-mix(in srgb, var(--ink) 9%, transparent);
   }
 
   :host(:state(selected)) {
@@ -37,8 +40,8 @@ export default css`
   /* The check: a corner of border, turned. */
   :host(:state(selected))::after {
     block-size: 0.625rem;
-    border-block-end: 2px solid currentcolor;
-    border-inline-end: 2px solid currentcolor;
+    border-block-end: 2px solid var(--ember-deep);
+    border-inline-end: 2px solid var(--ember-deep);
     content: '';
     flex-shrink: 0;
     inline-size: 0.3125rem;
@@ -53,7 +56,6 @@ export default css`
   }
 
   :host(:state(disabled):state(active)) {
-    background-color: var(--chalk);
     color: var(--ash);
   }
 

@@ -40,8 +40,7 @@ export default css`
     transition:
       background-color 100ms,
       border-color 100ms,
-      box-shadow 100ms,
-      translate 100ms;
+      box-shadow 100ms;
 
     &::placeholder {
       color: var(--ash);
@@ -54,7 +53,6 @@ export default css`
     &:focus-visible {
       box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
 
     &:disabled {

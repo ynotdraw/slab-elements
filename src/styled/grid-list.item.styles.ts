@@ -80,9 +80,7 @@ export default css`
     font-family: var(--font-display);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
     padding: 0.125rem 0.5rem;
-    text-transform: uppercase;
   }
 
   ::slotted(button:hover) {

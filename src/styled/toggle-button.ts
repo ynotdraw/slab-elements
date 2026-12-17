@@ -10,7 +10,7 @@ declare global {
 }
 
 /**
- * Toggle Button, styled: uppercase slab type in an ink border, filled in
+ * Toggle Button, styled: slab type in a hairline border, filled in
  * ember when it's pressed.
  */
 @customElement('slab-styled-toggle-button')

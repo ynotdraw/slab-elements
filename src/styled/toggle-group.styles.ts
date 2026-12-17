@@ -1,29 +1,20 @@
 import { css } from 'lit';
 
 /*
-  The row and the rules between its buttons. The buttons style themselves.
+  A segmented control: a tinted track, and the buttons on it. A pressed one
+  is raised onto paper. The buttons style themselves.
 */
 export default css`
   [part~='group'] {
-    background-color: var(--paper);
-    border: var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
+    border-radius: 10px;
     display: flex;
+    gap: 2px;
     inline-size: fit-content;
+    padding: 2px;
   }
 
   :host([orientation='vertical']) [part~='group'] {
     flex-direction: column;
-  }
-
-  /* An ink rule between each pair, across the row or down the column. */
-  ::slotted(:not(:first-child)) {
-    border-inline-start: var(--border);
-  }
-
-  :host([orientation='vertical']) ::slotted(:not(:first-child)) {
-    border-block-start: var(--border);
-    border-inline-start: 0;
   }
 `;

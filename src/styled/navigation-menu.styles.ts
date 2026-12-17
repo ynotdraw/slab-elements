@@ -8,8 +8,8 @@ export default css`
   [part~='list'] {
     background-color: var(--paper);
     border: var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
@@ -20,20 +20,18 @@ export default css`
   }
 
   ::slotted(a) {
-    border: 2px solid transparent;
+    border-radius: 999px;
     color: var(--ink);
     display: block;
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    padding: 0.375rem 0.75rem;
+    font-weight: 500;
+    padding: 0.4375rem 0.875rem;
     text-decoration: none;
-    text-transform: uppercase;
   }
 
   ::slotted(a:hover) {
-    background-color: var(--chalk);
+    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
   }
 
   ::slotted(a:focus-visible) {
@@ -42,9 +40,8 @@ export default css`
   }
 
   ::slotted([aria-current='page']) {
-    text-decoration-color: var(--ember);
-    text-decoration-line: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.3em;
+    background-color: color-mix(in srgb, var(--ember) 14%, transparent);
+    color: var(--ember-deep);
+    font-weight: 600;
   }
 `;

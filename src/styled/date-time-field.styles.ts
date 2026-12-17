@@ -21,8 +21,6 @@ export default css`
     color: var(--ash);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   /*
@@ -65,13 +63,11 @@ export default css`
     padding-inline: 0.75rem 2.5rem;
     transition:
       border-color 100ms,
-      box-shadow 100ms,
-      translate 100ms;
+      box-shadow 100ms;
 
     &:focus-visible {
       box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
 
     &:disabled {

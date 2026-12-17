@@ -18,8 +18,6 @@ export default css`
     color: var(--ash);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   [part~='time'] {
@@ -31,9 +29,7 @@ export default css`
     color: inherit;
     font: inherit;
     padding: 0 0.75rem;
-    transition:
-      box-shadow 100ms,
-      translate 100ms;
+    transition: box-shadow 100ms;
 
     /*
       The outline is transparent rather than gone, so it still shows in forced
@@ -42,7 +38,6 @@ export default css`
     &:focus-visible {
       box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
 
     @media (prefers-reduced-motion: reduce) {

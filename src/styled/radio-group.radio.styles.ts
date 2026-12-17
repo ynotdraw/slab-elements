@@ -13,8 +13,7 @@ export default css`
     padding: 0.875rem 1rem;
     transition:
       border-color 100ms,
-      box-shadow 100ms,
-      translate 100ms;
+      box-shadow 100ms;
   }
 
   :host(:hover) {
@@ -30,7 +29,6 @@ export default css`
     background-color: var(--paper);
     border-color: var(--ember);
     box-shadow: var(--shadow);
-    translate: -2px -2px;
   }
 
   :host(:state(disabled)) {

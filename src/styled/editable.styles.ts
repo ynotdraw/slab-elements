@@ -23,8 +23,7 @@ export default css`
     transition:
       background-color 100ms,
       border-color 100ms,
-      box-shadow 100ms,
-      translate 100ms;
+      box-shadow 100ms;
 
     /* The pencil: what a click does. */
     &::after {
@@ -43,7 +42,6 @@ export default css`
       border-style: solid;
       box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
 
     &:disabled {

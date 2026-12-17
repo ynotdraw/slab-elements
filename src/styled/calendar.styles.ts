@@ -87,7 +87,6 @@ export default css`
     font-size: 0.75rem;
     margin-block-end: 0.5rem;
     text-align: center;
-    text-transform: uppercase;
   }
 
   /*
@@ -106,7 +105,6 @@ export default css`
     font-size: 0.75rem;
     font-weight: 400;
     padding-block-end: 0.375rem;
-    text-transform: uppercase;
   }
 
   [part~='day'] {

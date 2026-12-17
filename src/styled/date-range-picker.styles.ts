@@ -11,11 +11,24 @@ export default css`
     column-gap: 0.75rem;
   }
 
+  [part~='input'] {
+    grid-area: auto;
+    padding-inline-end: 0.75rem;
+  }
+
+  [part~='fields'] {
+    grid-area: 1 / 1;
+  }
+
   [part~='button'] {
     align-self: end;
     block-size: 3rem;
+    border: var(--border);
+    border-radius: var(--radius);
     box-sizing: border-box;
-    margin-inline-start: 0;
+    grid-area: 1 / 2;
+    inline-size: 3rem;
+    margin-inline-end: 0;
   }
 
   /*

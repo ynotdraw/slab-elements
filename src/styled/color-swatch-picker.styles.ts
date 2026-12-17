@@ -1,7 +1,8 @@
 import { css } from 'lit';
 
 /*
-  A checkerboard sits under each swatch, so a clear color reads as clear.
+  Each swatch is a circle. A checkerboard sits under each one, so a clear
+  color reads as clear.
 */
 export default css`
   :host {
@@ -32,8 +33,9 @@ export default css`
       repeating-conic-gradient(var(--chalk) 0 25%, var(--paper) 0 50%) 0 0 /
         0.75rem 0.75rem;
     block-size: 2rem;
-    border: var(--border);
-    border-radius: var(--radius);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 10%);
     box-sizing: border-box;
     inline-size: 2rem;
 
@@ -43,10 +45,12 @@ export default css`
     }
   }
 
+  /* A ring around the swatch, a little apart from it. */
   [part~='selected'] {
     box-shadow:
-      inset 0 0 0 2px var(--paper),
-      0 0 0 2px var(--ink);
+      inset 0 0 0 1px rgb(0 0 0 / 10%),
+      0 0 0 2px var(--paper),
+      0 0 0 4px var(--ink);
   }
 
   [part~='description'] {

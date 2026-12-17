@@ -10,7 +10,7 @@ declare global {
 }
 
 /**
- * Toggle Group Button, styled: uppercase slab type, filled in ember when it's
+ * Toggle Group Button, styled: body type, raised on a paper face when it's
  * pressed.
  */
 @customElement('slab-styled-toggle-group-button')

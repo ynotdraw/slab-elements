@@ -89,13 +89,10 @@ export default css`
     font-size: 0.8125rem;
     grid-column: 2;
     grid-row: 3;
-    letter-spacing: 0.06em;
     padding: 0.375rem 0.75rem;
-    text-transform: uppercase;
     transition:
       background-color 100ms,
-      box-shadow 100ms,
-      translate 100ms;
+      box-shadow 100ms;
 
     &:hover:enabled {
       background-color: var(--chalk);
@@ -104,7 +101,6 @@ export default css`
     &:focus-visible {
       box-shadow: var(--ring);
       outline: 2px solid transparent;
-      translate: -2px -2px;
     }
 
     &:disabled {

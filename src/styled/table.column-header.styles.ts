@@ -8,10 +8,8 @@ export default css`
   :host {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: 0.04em;
     padding: 0.625rem 0.75rem;
     text-align: start;
-    text-transform: uppercase;
     vertical-align: middle;
     white-space: nowrap;
   }

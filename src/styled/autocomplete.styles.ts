@@ -1,9 +1,10 @@
 import { css } from 'lit';
 
 /*
-  Listbox's styles and Text Field's input, then these. The input sits on top
-  of the list, sharing its border, so the two read as one box. The input is
-  raised above the list so its focus shadow isn't hidden by it.
+  Listbox's styles and Text Field's input, then these. The list is a card of
+  its own under the input, a little apart, so the two don't read as one box
+  with mismatched corners. The input is raised so its focus ring isn't
+  hidden by the list.
 */
 export default css`
   [part~='input'] {
@@ -12,15 +13,16 @@ export default css`
   }
 
   [part~='listbox'] {
-    border-block-start: 0;
+    box-shadow: var(--shadow-sm);
+    margin-block-start: 0.5rem;
   }
 
   :host(:state(empty)) [part~='empty'] {
     background-color: var(--paper);
     border: var(--border);
-    border-block-start: 0;
     border-radius: var(--radius);
     color: var(--ash);
+    margin-block-start: 0.5rem;
     padding: 0.75rem;
   }
 `;

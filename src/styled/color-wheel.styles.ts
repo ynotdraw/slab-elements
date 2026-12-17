@@ -21,17 +21,19 @@ export default css`
   }
 
   [part~='track'] {
-    box-shadow: inset 0 0 0 2px var(--ink);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 10%);
   }
 
   [part~='thumb'] {
     background-color: var(--color-wheel-opaque);
-    block-size: 1.25rem;
-    border: 2px solid var(--paper);
+    block-size: 1.5rem;
+    border: 3px solid #fff;
     border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--ink);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 12%),
+      0 3px 8px rgb(0 0 0 / 22%);
     box-sizing: border-box;
-    inline-size: 1.25rem;
+    inline-size: 1.5rem;
   }
 
   [part~='focus-visible'] {

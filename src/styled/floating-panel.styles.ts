@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /*
-  A paper window with an ink border and an ember shadow, as Dialog's is, but
+  A rounded paper window with a soft shadow, as Dialog's is, but
   smaller and off to the side, in the end corner of the viewport, until it's
   moved. Its title bar is the label, with the move handle beside it, and both
   stay at the top as what's in it scrolls. The resize handle is in the
@@ -15,6 +15,7 @@ export default css`
     background-color: var(--paper);
     block-size: 18rem;
     border: 1px solid var(--line);
+    border-radius: 16px;
     box-shadow: var(--shadow);
     color: var(--ink);
     font-family: var(--font-body);
@@ -42,21 +43,25 @@ export default css`
     display: grid;
   }
 
+  /* Lifted a little further while it's moved. */
   :host(:state(moving)) [part~='dialog'] {
-    box-shadow: var(--shadow);
+    box-shadow:
+      0 4px 12px rgb(0 0 0 / 10%),
+      0 28px 60px rgb(0 0 0 / 20%);
   }
 
   [part~='label'],
   [part~='move-handle'] {
-    background-color: light-dark(var(--ink), var(--chalk));
-    border-block-end: 3px solid var(--ember);
+    backdrop-filter: blur(12px);
+    background-color: color-mix(in srgb, var(--paper) 85%, transparent);
+    border-block-end: var(--border);
     inset-block-start: 0;
     position: sticky;
     z-index: 1;
   }
 
   [part~='label'] {
-    color: light-dark(var(--paper), var(--ink));
+    color: var(--ink);
     cursor: grab;
     font-family: var(--font-display);
     font-size: 1.125rem;
@@ -78,13 +83,9 @@ export default css`
       the way to its edges.
     */
     background:
-      radial-gradient(
-          circle,
-          light-dark(var(--paper), var(--ink)) 1.5px,
-          transparent 2px
-        )
-        center / 6px 6px content-box,
-      light-dark(var(--ink), var(--chalk));
+      radial-gradient(circle, var(--ash) 1.5px, transparent 2px) center / 6px
+        6px content-box,
+      color-mix(in srgb, var(--paper) 85%, transparent);
     border-block-start: 0;
     border-inline: 0;
     color: transparent;

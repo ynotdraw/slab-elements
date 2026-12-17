@@ -32,30 +32,30 @@ export default css`
     margin: 0;
   }
 
+  /* A small pill inside the input's row, at its end. */
   [part~='close'] {
-    background-color: var(--paper);
+    align-self: center;
+    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
     border: 0;
-    border-block-end: var(--border);
-    border-inline-start: var(--border);
-    border-radius: var(--radius);
+    border-radius: 999px;
     color: var(--ink);
     cursor: pointer;
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    padding: 0 1rem;
+    margin-inline-end: 0.875rem;
+    padding: 0.375rem 0.75rem;
     transition:
       background-color 100ms,
       color 100ms;
 
     &:hover {
-      background-color: var(--chalk);
+      background-color: color-mix(in srgb, var(--ink) 13%, transparent);
     }
 
     &:focus-visible {
-      background-color: var(--ember-deep);
-      color: var(--paper);
-      outline: 2px solid transparent;
+      outline: 3px solid var(--ember);
+      outline-offset: 2px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -67,8 +67,7 @@ export default css`
     background-color: var(--paper);
     block-size: 3.5rem;
     border: 0;
-    border-block-end: var(--border);
-    border-radius: var(--radius);
+    border-radius: 0;
     box-sizing: border-box;
     color: inherit;
     display: block;
@@ -82,14 +81,19 @@ export default css`
     }
 
     /*
-      The ember bar under it is the focus ring, since the input is always
-      focused while the palette is open. The outline is transparent rather
-      than gone, so it still shows in forced colors.
+      It's always focused while the palette is open, so it shows no ring. The
+      outline is transparent rather than gone, so it still shows in forced
+      colors.
     */
     &:focus-visible {
-      border-block-end-color: var(--ember);
       outline: 2px solid transparent;
     }
+  }
+
+  /* The rule under the input's row, across the whole palette. */
+  [part~='listbox'],
+  [part~='empty'] {
+    border-block-start: var(--border);
   }
 
   [part~='listbox'] {

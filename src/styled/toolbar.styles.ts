@@ -8,12 +8,12 @@ export default css`
   [part~='toolbar'] {
     background-color: var(--paper);
     border: var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
     display: flex;
-    gap: 0.25rem;
+    gap: 0.125rem;
     inline-size: fit-content;
-    padding: 0.375rem;
+    padding: 0.3125rem;
   }
 
   :host([orientation='vertical']) [part~='toolbar'] {
@@ -22,22 +22,22 @@ export default css`
 
   ::slotted(button) {
     background-color: transparent;
-    border: 2px solid transparent;
+    border: 0;
+    border-radius: 9px;
     color: var(--ink);
     cursor: pointer;
-    font-family: var(--font-display);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    min-block-size: 2rem;
     padding: 0.375rem 0.75rem;
-    text-transform: uppercase;
     transition:
       background-color 100ms,
       color 100ms;
   }
 
   ::slotted(button:hover) {
-    background-color: var(--chalk);
+    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
   }
 
   ::slotted(button:focus-visible) {
@@ -47,12 +47,11 @@ export default css`
 
   /*
     As specific as the hover above, and after it, so a pressed control keeps
-    its ink while it's hovered. Were the hover to win, its chalk would sit
-    under the pressed control's paper text.
+    its tint while it's hovered.
   */
   ::slotted(button[aria-pressed='true']) {
-    background-color: var(--ink);
-    color: var(--paper);
+    background-color: color-mix(in srgb, var(--ember) 14%, transparent);
+    color: var(--ember-deep);
   }
 
   ::slotted(button:disabled) {
