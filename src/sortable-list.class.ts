@@ -386,7 +386,9 @@ export default class SortableList extends LitElement {
   };
 
   #onPointerDown = (event: PointerEvent) => {
-    const item = event.target;
+    // From the path rather than the target, since a press on an icon slotted
+    // into the handle targets the icon.
+    const item = event.composedPath().find((target) => this.#isOwn(target));
 
     if (
       !this.#isOwn(item) ||
@@ -564,7 +566,7 @@ export default class SortableList extends LitElement {
     return Boolean(handle && event.composedPath().includes(handle));
   }
 
-  #isOwn(target: EventTarget | null): target is SortableListItem {
+  #isOwn(target: unknown): target is SortableListItem {
     return target instanceof SortableListItem && target.parentElement === this;
   }
 

@@ -91,6 +91,41 @@ test(
 );
 
 test(
+  'moves an item when an icon in its handle is dragged',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="Label">
+          <slab-sortable-list-item label="One">
+            <span slot="handle">⠿</span>
+            One
+          </slab-sortable-list-item>
+          <slab-sortable-list-item label="Two">
+            <span slot="handle">⠿</span>
+            Two
+          </slab-sortable-list-item>
+          <slab-sortable-list-item label="Three">
+            <span slot="handle">⠿</span>
+            Three
+          </slab-sortable-list-item>
+        </slab-sortable-list>`,
+    );
+
+    const start = await getCenter(page.locator('[slot="handle"]').first());
+
+    const end = await getCenter(page.locator('slab-sortable-list-item').last());
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x, end.y + 1, { steps: 5 });
+    await page.mouse.up();
+
+    expect(await getOrder(page)).toStrictEqual(['Two', 'Three', 'One']);
+  },
+);
+
+test(
   'moves an item up when its handle is dragged up',
   { tag: '@mouse' },
   async ({ render, page }) => {
