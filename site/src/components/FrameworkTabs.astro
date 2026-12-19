@@ -33,9 +33,14 @@ const { frameworks } = Astro.props;
   }
 </script>
 
-<!-- Global, since a page's prose renders the same markup. -->
+<!--
+  Global, since a page's prose renders the same markup. A component page's
+  Copy and own it tabs use these styles too, with "frameworks-tabs--bar":
+  their panels hold the page's own prose and files, so only the tablist is on
+  ink, as a bar above them.
+-->
 <style is:global>
-  .frameworks-tabs {
+  .frameworks-tabs:not(.frameworks-tabs--bar) {
     background-color: var(--ink);
     border-radius: var(--radius);
     /* Ink in either theme, like the code. */
@@ -50,7 +55,7 @@ const { frameworks } = Astro.props;
     tablist, the first selected, and only the first panel shows. So nothing
     moves or changes when it is.
   */
-  .frameworks-tabs:not(:defined) {
+  .frameworks-tabs:not(.frameworks-tabs--bar):not(:defined) {
     flex-direction: row;
     flex-wrap: wrap;
 
@@ -83,6 +88,63 @@ const { frameworks } = Astro.props;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
+  }
+
+  .frameworks-tabs--bar {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Ink in either theme, like the home page's. */
+  .frameworks-tabs--bar::part(tablist),
+  .frameworks-tabs--bar::before,
+  .frameworks-scroll:has(> .frameworks-tabs--bar) > .frameworks-scroll-button {
+    color-scheme: light;
+  }
+
+  /* Rounded with the bar, so their fades don't square its ends. */
+  .frameworks-scroll:has(> .frameworks-tabs--bar) {
+    > .frameworks-scroll-start {
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    > .frameworks-scroll-end {
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+  }
+
+  .frameworks-tabs--bar::part(tablist) {
+    background-color: var(--ink);
+    border-block-end: 0;
+    border-radius: var(--radius);
+  }
+
+  /* Before Tabs is registered, the same bar, from the tabs themselves. */
+  .frameworks-tabs--bar:not(:defined) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+
+    > slab-tabs-tab {
+      background-color: var(--ink);
+      color-scheme: light;
+      padding-block: 0.875rem;
+    }
+
+    > slab-tabs-tab:first-of-type {
+      border-radius: var(--radius) 0 0 var(--radius);
+      color: var(--paper);
+    }
+
+    > slab-tabs-tab:last-of-type {
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    > slab-tabs-panel {
+      flex-basis: 100%;
+      padding-block-start: 1rem;
+    }
   }
 
   .frameworks-tabs::part(tablist)::-webkit-scrollbar {
@@ -342,7 +404,7 @@ const { frameworks } = Astro.props;
     }
   }
 
-  .frameworks-tabs slab-tabs-panel {
+  .frameworks-tabs:not(.frameworks-tabs--bar) slab-tabs-panel {
     display: flex;
     flex: 1;
     flex-direction: column;

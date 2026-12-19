@@ -171,7 +171,7 @@ const tsconfig = `{
           <code>:state()</code>, same as yours would.
         </p>
 
-        <slab-tabs class="example-tabs" label="Framework">
+        <slab-tabs class="frameworks-tabs frameworks-tabs--bar example-panels" label="Framework">
           {frameworkNames.map((name) => <slab-tabs-tab panel={name}>{name}</slab-tabs-tab>)}
           {
             frameworkNames.map((name) =>
@@ -481,7 +481,8 @@ const tsconfig = `{
     }
   }
 
-  .example-tabs > slab-tabs-panel {
+  .example-tabs > slab-tabs-panel,
+  .example-panels > slab-tabs-panel {
     display: grid;
     gap: 1rem;
     grid-template-columns: minmax(0, 1fr);
