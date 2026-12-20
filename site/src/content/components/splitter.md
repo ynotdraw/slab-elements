@@ -2,6 +2,9 @@
 title: Splitter
 group: Disclosure
 element: '<input type=range>'
+apg:
+  name: 'Window Splitter'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/'
 tags: [slab-splitter]
 summary: 'Two panes with a separator between them that resizes them, dragged or moved with the keyboard.'
 example: |

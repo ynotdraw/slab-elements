@@ -2,6 +2,9 @@
 title: Autocomplete
 group: Selection
 element: '<input role=combobox> + [role=listbox]'
+apg:
+  name: 'Combobox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/'
 tags: [slab-autocomplete]
 summary: 'A search input over a list of Options that stays in view, filtering it as you type. A Listbox with a search, for picking labels in a Popover or filters in a panel.'
 example: |

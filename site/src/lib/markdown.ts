@@ -170,13 +170,14 @@ function outsideMarkdown(tags: string[]) {
 export function componentMarkdown(
   entry: CollectionEntry<'components'>,
 ): string {
-  const { element, example, group, summary, tags, title, usage } = entry.data;
+  const { apg, element, example, group, summary, tags, title, usage } =
+    entry.data;
   const [tag] = tags;
 
   return [
     `# ${title}`,
     `> ${summary}`,
-    `\`<${tag}>\` · ${group} · built on \`${element}\``,
+    `\`<${tag}>\` · ${group} · built on \`${element}\`${apg ? ` · APG pattern: [${apg.name}](${apg.url})` : ''}`,
     '## Install',
     fence('sh', 'pnpm add slab-elements lit'),
     '## Usage',

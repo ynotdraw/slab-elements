@@ -4,7 +4,7 @@
 
 > A checkbox built on the native one, with an indeterminate state and form validation.
 
-`<slab-checkbox>` · Form · built on `<input type=checkbox>`
+`<slab-checkbox>` · Form · built on `<input type=checkbox>` · APG pattern: [Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/)
 
 Docs: https://slab-elements.dev/components/checkbox/
 

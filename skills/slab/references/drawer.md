@@ -4,7 +4,7 @@
 
 > A dialog for a side panel. Non-modal by default, so the page behind it stays usable, or modal through `showModal()`.
 
-`<slab-drawer>` · Overlays · built on `<dialog>`
+`<slab-drawer>` · Overlays · built on `<dialog>` · APG pattern: [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 
 Docs: https://slab-elements.dev/components/drawer/
 

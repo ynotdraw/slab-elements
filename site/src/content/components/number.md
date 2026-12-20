@@ -2,6 +2,9 @@
 title: Number
 group: Form
 element: '<input type=number>'
+apg:
+  name: 'Spinbutton'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/'
 tags: [slab-number]
 summary: 'A number field built on the native one, with stepping and validation included.'
 example: |

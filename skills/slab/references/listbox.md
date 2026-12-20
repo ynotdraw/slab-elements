@@ -4,7 +4,7 @@
 
 > A list of Options to pick one or more from, right on the page instead of in a popup.
 
-`<slab-listbox>` · Selection · built on `[role=listbox]`
+`<slab-listbox>` · Selection · built on `[role=listbox]` · APG pattern: [Listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
 
 Docs: https://slab-elements.dev/components/listbox/
 

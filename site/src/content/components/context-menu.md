@@ -2,6 +2,9 @@
 title: Context Menu
 group: Navigation
 element: '[role=menu] + [popover]'
+apg:
+  name: 'Menu and Menubar'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/menubar/'
 tags: [slab-context-menu, slab-menu-item]
 summary: "Menu's Menu Items, opened where the user right-clicks or long-presses, or from the keyboard, in place of the browser's own menu."
 example: |

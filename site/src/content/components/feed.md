@@ -2,6 +2,9 @@
 title: Feed
 group: Data
 element: '[role=feed] + <article>s'
+apg:
+  name: 'Feed'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/feed/'
 tags: [slab-feed]
 summary: 'A list of articles that grows as the user scrolls, like a timeline. Page Down and Page Up move between articles, and a screenreader hears where each one is.'
 example: |

@@ -2,6 +2,9 @@
 title: Tooltip
 group: Overlays
 element: '[role=tooltip]'
+apg:
+  name: 'Tooltip'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/'
 tags: [slab-tooltip]
 summary: 'A short description that shows up beside an element on hover and focus.'
 example: |

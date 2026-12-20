@@ -2,6 +2,9 @@
 title: Toggle Button
 group: Selection
 element: '<button aria-pressed>'
+apg:
+  name: 'Button'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/'
 tags: [slab-toggle-button]
 summary: "One button that stays pressed until it's pressed again, for a setting that's on or off."
 example: |

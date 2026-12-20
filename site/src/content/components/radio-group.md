@@ -2,6 +2,9 @@
 title: Radio Group
 group: Form
 element: '[role=radiogroup]'
+apg:
+  name: 'Radio Group'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/radio/'
 tags: [slab-radio-group, slab-radio-group-radio]
 summary: 'A set of Radios with one label, one value, and exactly one checked.'
 example: |

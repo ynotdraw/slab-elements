@@ -2,6 +2,9 @@
 title: Drawer
 group: Overlays
 element: '<dialog>'
+apg:
+  name: 'Dialog (Modal)'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/'
 tags: [slab-drawer]
 summary: 'A dialog for a side panel. Non-modal by default, so the page behind it stays usable, or modal through `showModal()`.'
 example: |

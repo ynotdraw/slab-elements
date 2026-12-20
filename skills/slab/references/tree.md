@@ -4,7 +4,7 @@
 
 > A nested list of items that expand and collapse, to pick one or more from.
 
-`<slab-tree>` · Navigation · built on `[role=tree]`
+`<slab-tree>` · Navigation · built on `[role=tree]` · APG pattern: [Tree View](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)
 
 Docs: https://slab-elements.dev/components/tree/
 
