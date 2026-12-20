@@ -167,19 +167,13 @@ test(
         </slab-token-field>`,
     );
 
-    // Recorded where `ariaNotify()` is, and from live regions where it isn't.
+    // Recorded from the host's `ariaNotify()`. The document's is left alone,
+    // since in WebKit it also announces the active Option.
     await page.evaluate(() => {
       const messages: string[] = [];
       Object.assign(globalThis, { messages });
 
       Object.defineProperty(Element.prototype, 'ariaNotify', {
-        configurable: true,
-        value(message: string) {
-          messages.push(message);
-        },
-      });
-
-      Object.defineProperty(Document.prototype, 'ariaNotify', {
         configurable: true,
         value(message: string) {
           messages.push(message);
