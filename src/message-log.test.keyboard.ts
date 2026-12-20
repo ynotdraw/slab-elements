@@ -19,12 +19,12 @@ test(
     await page.keyboard.press('Tab');
     await expect(log).toBeFocused();
 
-    await page.keyboard.press('Home');
-
-    // Chromium scrolls there smoothly, so it's waited for.
-    await expect
-      .poll(() => log.evaluate((element) => element.scrollTop))
-      .toBe(0);
+    // Scrolled back as the user would with the arrow keys or Home. Not with
+    // the keys themselves, which scroll it in some browsers' tests and not
+    // others'.
+    await log.evaluate((element) => {
+      element.scrollTo(0, 0);
+    });
 
     await expect(page.getByRole('button')).toBeVisible();
 

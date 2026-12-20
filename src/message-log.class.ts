@@ -95,6 +95,10 @@ export default class MessageLog extends LitElement {
     // observing. The first time, `firstUpdated()` does it, once there's a
     // log.
     if (this.hasUpdated) {
+      // Moving it can put its log back at the top, and say so with a
+      // "scroll" event. That's not the user scrolling back, so it stays at
+      // the end if it was there, which observing it again puts it back to.
+      this.#endScrollTop = 0;
       this.#observe();
     }
   }
@@ -201,6 +205,11 @@ export default class MessageLog extends LitElement {
   // Messages added since the last were announced, to announce in WebKit.
   #arrivals = new Set<Element>();
 
+  // Where it last scrolled itself to the end. A "scroll" event can arrive
+  // after messages were added below that, when it's no longer at the end,
+  // and that's not the user scrolling back.
+  #endScrollTop = 0;
+
   #internals = this.attachInternals();
 
   // Whether its slot has had its first "slotchange", which is for the
@@ -239,6 +248,13 @@ export default class MessageLog extends LitElement {
 
   #onScroll = () => {
     const log = this.#log;
+
+    // Its own scroll to the end, or further down, so still at the end. Only
+    // scrolling back up, above where it scrolled itself, leaves the end.
+    if (this.isAtEnd && log.scrollTop >= this.#endScrollTop - endTolerance) {
+      this.#endScrollTop = log.scrollTop;
+      return;
+    }
 
     this.isAtEnd =
       log.scrollHeight - log.scrollTop - log.clientHeight <= endTolerance;
@@ -291,5 +307,6 @@ export default class MessageLog extends LitElement {
     // Instantly, even when a page's styles make it scroll smoothly, so it
     // isn't seen partway there, and taken to have been scrolled back.
     log.scrollTo({ behavior: 'instant', top: log.scrollHeight });
+    this.#endScrollTop = log.scrollTop;
   }
 }
