@@ -423,8 +423,8 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     events: {
       change:
         "When the user finishes moving the divider. Setting `value` doesn't dispatch it.",
-      },
     },
+  },
   'slab-image-crop': {
     cssStates: {
       dragging: 'While the user drags the area or one of its handles.',
@@ -671,6 +671,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       resizeend:
         'When the user lets go of the resizer, or of a key that resized the column, having changed its `width`. Save the width here.',
       sort: 'When the user presses the button to sort by its column. Set `sort` in your handler.',
+    },
+  },
+  'slab-table-of-contents': {
+    events: {
+      currentchange:
+        'When the link to the section being read changes, as the page scrolls, so `current` is another link or `null`.',
+    },
+    members: {
+      current:
+        'The link to the section being read, which has `aria-current="true"`, or `null`, as when the page is scrolled above its first section.',
+      items: 'The slotted links, in order.',
     },
   },
   'slab-tabs': {

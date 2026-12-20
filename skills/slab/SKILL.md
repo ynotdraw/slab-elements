@@ -217,6 +217,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Navigation Menu](references/navigation-menu.md): `slab-navigation-menu`, `slab-navigation-menu-item`, built on `<nav> + <button aria-expanded>`. A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu.
 - [Pagination](references/pagination.md): `slab-pagination`, built on `<nav> + <button>s`. Buttons for moving between pages, with an ellipsis for the ones it doesn't show.
 - [Steps](references/steps.md): `slab-steps`, `slab-steps-step`, built on `<ol> + aria-current="step"`. Where the user is in a task of several steps, such as a checkout or a setup wizard, as a numbered list. Steps can be buttons that go back.
+- [Table of Contents](references/table-of-contents.md): `slab-table-of-contents`, built on `<nav> + <ol>`. An "On this page" list of links to the sections of a page, nested by their headings, that marks the one being read as the page scrolls.
 - [Tabs](references/tabs.md): `slab-tabs`, `slab-tabs-tab`, `slab-tabs-panel`, built on `[role=tablist]`. Tabs and their Panels, with one Panel showing at a time.
 - [Toolbar](references/toolbar.md): `slab-toolbar`, built on `[role=toolbar]`. A group of controls that Tab reaches once, with the arrow keys to move between them.
 - [Tree](references/tree.md): `slab-tree`, `slab-tree-item`, built on `[role=tree]`. A nested list of items that expand and collapse, to pick one or more from.

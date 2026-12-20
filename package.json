@@ -134,6 +134,7 @@
     "./dist/steps.js",
     "./dist/steps.step.js",
     "./dist/switch.js",
+    "./dist/table-of-contents.js",
     "./dist/table.body.js",
     "./dist/table.cell.js",
     "./dist/table.column-header.js",

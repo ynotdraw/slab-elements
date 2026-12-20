@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 85 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 86 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "85 elements"
+    "heading": "86 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -383,6 +383,11 @@
     "description": "Rows and columns, laid out and announced like a native table, that components can render into. Column headers can be buttons that sort, and rows can be selected.",
     "eyebrow": "Data",
     "heading": "Table"
+  },
+  "components/table-of-contents": {
+    "description": "An \"On this page\" list of links to the sections of a page, nested by their headings, that marks the one being read as the page scrolls.",
+    "eyebrow": "Navigation",
+    "heading": "Table of Contents"
   },
   "components/tabs": {
     "description": "Tabs and their Panels, with one Panel showing at a time.",
