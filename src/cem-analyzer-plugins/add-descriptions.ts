@@ -423,8 +423,8 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     events: {
       change:
         "When the user finishes moving the divider. Setting `value` doesn't dispatch it.",
-      },
     },
+  },
   'slab-image-crop': {
     cssStates: {
       dragging: 'While the user drags the area or one of its handles.',
@@ -467,6 +467,12 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   },
   'slab-menubar': {
     members: { menus: 'Its Menus, in order.' },
+  },
+  'slab-message-log': {
+    cssStates: {
+      'at-end':
+        "While it's scrolled to the newest message, and stays there as messages are added.",
+    },
   },
   'slab-meter': {
     cssParts: { meter: 'The meter' },

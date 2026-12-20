@@ -204,6 +204,74 @@ export function listen(): void {
   document.addEventListener('change', preview);
   document.addEventListener('load', preview, { capture: true });
 
+  // A form with `data-send` adds what's typed in it to the Message Log it
+  // names by `id`, as the user's own message, then streams in a reply a word
+  // at a time, as a chat with an assistant would. The log is `busy` while
+  // the reply arrives, so a screenreader reads it once it's whole. Heard on
+  // the way down, before the docs site's router takes the submission for a
+  // navigation.
+  const replies = [
+    'Noted. I will let the pump operator know.',
+    'Thanks. Send a photo of the forms when you can.',
+    'Sounds good. Call me if the truck is late.',
+  ];
+
+  let replyIndex = 0;
+
+  document.addEventListener(
+    'submit',
+    (event) => {
+      const form =
+        event.target instanceof HTMLFormElement && event.target.dataset.send
+          ? event.target
+          : null;
+
+      const log = form?.dataset.send
+        ? (document.getElementById(form.dataset.send) as
+            (HTMLElement & { busy: boolean; scrollToEnd(): void }) | null)
+        : null;
+
+      if (!form || !log) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const text = String(new FormData(form).get('message') ?? '').trim();
+
+      if (text === '') {
+        return;
+      }
+
+      const message = document.createElement('p');
+      message.dataset.from = 'me';
+      message.textContent = text;
+      log.append(message);
+      log.scrollToEnd();
+      form.reset();
+
+      const words = (replies[replyIndex++ % replies.length] ?? '').split(' ');
+
+      setTimeout(() => {
+        const reply = document.createElement('p');
+
+        log.busy = true;
+        log.append(reply);
+
+        const timer = setInterval(() => {
+          reply.textContent =
+            `${reply.textContent ?? ''} ${words.shift() ?? ''}`.trim();
+
+          if (words.length === 0) {
+            clearInterval(timer);
+            log.busy = false;
+          }
+        }, 120);
+      }, 600);
+    },
+    { capture: true },
+  );
+
   // Color parts that share a `data-color` hand their color along as it
   // changes, as a color picker of your own made of them would. `hue` goes
   // too, since a gray's `value` can't say it.

@@ -22488,6 +22488,197 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/message-log.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "MessageLog",
+          "cssParts": [
+            {
+              "name": "log",
+              "description": "The log, which scrolls"
+            },
+            {
+              "name": "messages",
+              "description": "The messages, inside the log"
+            },
+            {
+              "name": "button",
+              "description": "The button that scrolls to the newest message. It's there only while the log isn't at the end."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The messages, oldest first",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "latest-icon",
+              "description": "An icon to show in the button that scrolls to the newest message, in place of its text, such as an SVG. The button is still named by its latest-label.",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "A message is still arriving. A screenreader waits until it's unset to\nread it.",
+              "attribute": "busy",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the log.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "latestLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The text of the button that scrolls to the newest message, and its name\nwhen an icon is slotted into `latest-icon`. \"Jump to latest\" in English\nwhen unset.",
+              "attribute": "latest-label",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "scrollToEnd",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Scrolls to the newest message, where it stays as messages are added,\nuntil the user scrolls back."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "A message is still arriving. A screenreader waits until it's unset to\nread it.",
+              "fieldName": "busy"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the log.",
+              "fieldName": "label",
+              "required": true
+            },
+            {
+              "name": "latest-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The text of the button that scrolls to the newest message, and its name\nwhen an icon is slotted into `latest-icon`. \"Jump to latest\" in English\nwhen unset.",
+              "fieldName": "latestLabel"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's scrolled to the newest message, and stays there as messages are added.",
+              "name": "at-end"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-message-log",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "MessageLog",
+            "module": "src/message-log.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/message-log.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/message-log.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/message-log.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-message-log",
+          "declaration": {
+            "module": "src/message-log.class.ts",
+            "name": "MessageLog"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/message-log.class.ts",
+            "name": "MessageLog"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/meter.class.ts",
       "declarations": [
         {

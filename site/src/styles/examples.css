@@ -137,6 +137,27 @@
   max-inline-size: 30rem;
 }
 
+/* Message Log's chat: the log, then a row to write a message in. */
+.chat {
+  display: grid;
+  gap: 1rem;
+  inline-size: min(100%, 30rem);
+
+  & > :first-child {
+    block-size: 16rem;
+  }
+}
+
+.chat-compose {
+  align-items: end;
+  display: flex;
+  gap: 0.75rem;
+
+  & > :first-child {
+    flex: 1 1 auto;
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

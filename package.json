@@ -106,6 +106,7 @@
     "./dist/menu.item.js",
     "./dist/menu.js",
     "./dist/menubar.js",
+    "./dist/message-log.js",
     "./dist/meter.js",
     "./dist/navigation-menu.item.js",
     "./dist/navigation-menu.js",

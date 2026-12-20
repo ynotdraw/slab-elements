@@ -88,6 +88,7 @@ export interface Strings {
   imageCropTop: string;
   marqueeStart: string;
   marqueeStop: string;
+  messageLogLatest: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -299,6 +300,10 @@ export const imageCropStrings = {
 export const marqueeStrings = {
   marqueeStart: 'Start scrolling',
   marqueeStop: 'Stop scrolling',
+} satisfies Partial<Strings>;
+
+export const messageLogStrings = {
+  messageLogLatest: 'Jump to latest',
 } satisfies Partial<Strings>;
 
 export const numberStrings = {
