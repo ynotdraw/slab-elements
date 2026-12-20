@@ -2,6 +2,9 @@
 title: Checkbox
 group: Form
 element: '<input type=checkbox>'
+apg:
+  name: 'Checkbox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/'
 tags: [slab-checkbox]
 summary: 'A checkbox built on the native one, with an indeterminate state and form validation.'
 example: |

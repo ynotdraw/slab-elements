@@ -2,6 +2,9 @@
 title: Date Time Picker
 group: Form
 element: '<input type=datetime-local>'
+apg:
+  name: 'Date Picker Dialog'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/'
 tags: [slab-date-time-picker]
 summary: 'A Date Time Field with a button that opens a Calendar and a time input in a popover, so the picker is the same in every browser and yours to style.'
 example: |

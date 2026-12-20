@@ -2,6 +2,9 @@
 title: Accordion
 group: Disclosure
 element: 'group of <details>'
+apg:
+  name: 'Accordion'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/accordion/'
 tags: [slab-accordion]
 summary: 'A group of Disclosures where opening one can close the others. Great for FAQs.'
 example: |

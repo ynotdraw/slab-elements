@@ -4,7 +4,7 @@
 
 > Swatches to pick a color from, on their own or as one of the parts of a color picker of your own.
 
-`<slab-color-swatch-picker>` · Form · built on `[role=listbox]`
+`<slab-color-swatch-picker>` · Form · built on `[role=listbox]` · APG pattern: [Listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
 
 Docs: https://slab-elements.dev/components/color-swatch-picker/
 

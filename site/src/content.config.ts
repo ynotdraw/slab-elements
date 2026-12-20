@@ -10,6 +10,16 @@ import { groups } from './lib/groups.ts';
 const components = defineCollection({
   loader: glob({ base: './src/content/components', pattern: '*.md' }),
   schema: z.object({
+    // The WAI-ARIA Authoring Practices Guide pattern it follows, where there's
+    // one: the pattern's name and its page, or an example's page where that's
+    // the closer match, like the date picker dialog's grid for Calendar.
+    apg: z
+      .object({
+        name: z.string(),
+        url: z.string().startsWith('https://www.w3.org/WAI/ARIA/apg/patterns/'),
+      })
+      .optional(),
+
     // The native element it's built on, or the ARIA role where there's none.
     element: z.string(),
 

@@ -4,7 +4,7 @@
 
 > A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert, just as a native one does.
 
-`<slab-dialog>` · Overlays · built on `<dialog>`
+`<slab-dialog>` · Overlays · built on `<dialog>` · APG pattern: [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 
 Docs: https://slab-elements.dev/components/dialog/
 

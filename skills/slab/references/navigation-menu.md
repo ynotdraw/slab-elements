@@ -4,7 +4,7 @@
 
 > A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu.
 
-`<slab-navigation-menu>` · Navigation · built on `<nav> + <button aria-expanded>`
+`<slab-navigation-menu>` · Navigation · built on `<nav> + <button aria-expanded>` · APG pattern: [Disclosure Navigation Menu](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)
 
 Docs: https://slab-elements.dev/components/navigation-menu/
 

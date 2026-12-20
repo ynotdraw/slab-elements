@@ -2,6 +2,9 @@
 title: Rating
 group: Form
 element: '[role=radiogroup] + <input type=radio>s'
+apg:
+  name: 'Rating Radio Group'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio-rating/'
 tags: [slab-rating]
 summary: 'A row of native radios from 1 to `max`, with one label and one value, that previews the value under the pointer.'
 example: |

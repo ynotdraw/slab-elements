@@ -4,7 +4,7 @@
 
 > A dial to pick an angle from, such as a rotation or the direction of a gradient.
 
-`<slab-angle-slider>` · Form · built on `<input type=range>`
+`<slab-angle-slider>` · Form · built on `<input type=range>` · APG pattern: [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/)
 
 Docs: https://slab-elements.dev/components/angle-slider/
 

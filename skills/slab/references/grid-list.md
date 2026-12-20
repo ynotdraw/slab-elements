@@ -4,7 +4,7 @@
 
 > A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.
 
-`<slab-grid-list>` · Data · built on `[role=grid] + rows`
+`<slab-grid-list>` · Data · built on `[role=grid] + rows` · APG pattern: [Grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/)
 
 Docs: https://slab-elements.dev/components/grid-list/
 

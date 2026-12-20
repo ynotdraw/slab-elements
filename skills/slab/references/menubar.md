@@ -4,7 +4,7 @@
 
 > A row of Menus, such as File, Edit and View, with the arrow keys to move between them. It's the APG's menubar.
 
-`<slab-menubar>` · Navigation · built on `[role=menubar]`
+`<slab-menubar>` · Navigation · built on `[role=menubar]` · APG pattern: [Menu and Menubar](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/)
 
 Docs: https://slab-elements.dev/components/menubar/
 

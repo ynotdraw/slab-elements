@@ -2,6 +2,9 @@
 title: Copy Button
 group: Form
 element: '<button>'
+apg:
+  name: 'Button'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/'
 tags: [slab-copy-button]
 summary: 'Copy text to the clipboard with a button, and say so once it has.'
 example: |

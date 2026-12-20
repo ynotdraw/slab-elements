@@ -57,6 +57,7 @@ export interface Declaration {
 }
 
 export interface Page {
+  apg?: { name: string; url: string };
   body: string;
   element: string;
   group: (typeof groups)[number];
@@ -166,6 +167,7 @@ export async function pages(): Promise<Page[]> {
             /\]\((?:\.\.|\/components)\/([\w-]+)\/(#[\w-]+)?\)/g,
             ']($1.md$2)',
           ),
+        apg: data.apg as Page['apg'],
         element: String(data.element),
         group: groupOf(data.group, id),
         id,

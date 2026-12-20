@@ -4,7 +4,7 @@
 
 > A Date Time Field with a button that opens a Calendar and a time input in a popover, so the picker is the same in every browser and yours to style.
 
-`<slab-date-time-picker>` · Form · built on `<input type=datetime-local>`
+`<slab-date-time-picker>` · Form · built on `<input type=datetime-local>` · APG pattern: [Date Picker Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)
 
 Docs: https://slab-elements.dev/components/date-time-picker/
 

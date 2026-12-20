@@ -2,6 +2,9 @@
 title: Alert Dialog
 group: Overlays
 element: '<dialog role=alertdialog>'
+apg:
+  name: 'Alert and Message Dialogs'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/'
 tags: [slab-alert-dialog]
 summary: "A modal dialog that asks before something can't be undone. Focus starts on Cancel, and a click outside doesn't close it."
 example: |

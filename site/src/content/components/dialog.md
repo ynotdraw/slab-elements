@@ -2,6 +2,9 @@
 title: Dialog
 group: Overlays
 element: '<dialog>'
+apg:
+  name: 'Dialog (Modal)'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/'
 tags: [slab-dialog]
 summary: 'A dialog built on the native `<dialog>`, modal or not. A modal one keeps focus inside, closes on Escape, and makes the rest of the page inert, just as a native one does.'
 example: |

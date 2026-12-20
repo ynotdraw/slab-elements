@@ -2,6 +2,9 @@
 title: Tree
 group: Navigation
 element: '[role=tree]'
+apg:
+  name: 'Tree View'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/treeview/'
 tags: [slab-tree, slab-tree-item]
 summary: 'A nested list of items that expand and collapse, to pick one or more from.'
 example: |

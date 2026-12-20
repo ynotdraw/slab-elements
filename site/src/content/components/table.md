@@ -2,6 +2,9 @@
 title: Table
 group: Data
 element: '[role=table] + rowgroups, rows and cells'
+apg:
+  name: 'Table'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/table/'
 tags:
   [
     slab-table,

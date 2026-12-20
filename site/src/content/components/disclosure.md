@@ -2,6 +2,9 @@
 title: Disclosure
 group: Disclosure
 element: '<details>'
+apg:
+  name: 'Disclosure'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/'
 tags: [slab-disclosure]
 summary: "Show and hide content behind a summary. It's a native `<details>` with a few extras."
 example: |

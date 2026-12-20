@@ -4,7 +4,7 @@
 
 > One button that stays pressed until it's pressed again, for a setting that's on or off.
 
-`<slab-toggle-button>` · Selection · built on `<button aria-pressed>`
+`<slab-toggle-button>` · Selection · built on `<button aria-pressed>` · APG pattern: [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 
 Docs: https://slab-elements.dev/components/toggle-button/
 

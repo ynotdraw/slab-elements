@@ -2,6 +2,9 @@
 title: Color Slider
 group: Form
 element: '<input type=range>'
+apg:
+  name: 'Slider'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/'
 tags: [slab-color-slider]
 summary: 'A slider for one channel of a color, its hue, saturation, brightness or alpha, one of the parts of a color picker of your own.'
 example: |

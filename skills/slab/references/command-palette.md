@@ -4,7 +4,7 @@
 
 > A search for commands, opened as a modal with `showModal()`: type to filter a list of Options, then Enter runs the best match. It's a Combobox in a Dialog.
 
-`<slab-command-palette>` · Overlays · built on `<dialog> + <input role=combobox>`
+`<slab-command-palette>` · Overlays · built on `<dialog> + <input role=combobox>` · APG pattern: [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 
 Docs: https://slab-elements.dev/components/command-palette/
 
