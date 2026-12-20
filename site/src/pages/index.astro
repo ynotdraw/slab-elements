@@ -651,6 +651,77 @@ const scoped = (id: string, css: string) =>
     }
   }
 
+  /*
+    Where anchor positioning is supported, one folder is drawn behind the
+    tabs and slides to the selected tab, as on the component pages' Example
+    tabs. Elsewhere the selected tab is the folder.
+  */
+  @supports (anchor-name: --a) and (anchor-scope: all) {
+    .install {
+      anchor-scope: all;
+      position: relative;
+    }
+
+    .install::before {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-block-end: 0;
+      border-radius: 10px 10px 0 0;
+      bottom: anchor(bottom);
+      box-shadow: inset 0 3px 0 var(--ember);
+      content: '';
+      left: anchor(left);
+      position: absolute;
+      right: anchor(right);
+      top: anchor(top);
+      transition:
+        left 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
+        right 300ms cubic-bezier(0.3, 0.9, 0.3, 1);
+      z-index: 1;
+    }
+
+    .install slab-tabs-tab {
+      z-index: 2;
+
+      &:state(selected) {
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        z-index: 2;
+      }
+    }
+
+    .install > slab-tabs-tab:nth-of-type(1) {
+      anchor-name: --install-tab-1;
+    }
+
+    .install > slab-tabs-tab:nth-of-type(2) {
+      anchor-name: --install-tab-2;
+    }
+
+    .install:has(> slab-tabs-tab:nth-of-type(1):focus)::before {
+      position-anchor: --install-tab-1;
+    }
+
+    .install:has(> slab-tabs-tab:nth-of-type(2):focus)::before {
+      position-anchor: --install-tab-2;
+    }
+
+    .install:has(> slab-tabs-tab:nth-of-type(1)[aria-selected='true'])::before {
+      position-anchor: --install-tab-1;
+    }
+
+    .install:has(> slab-tabs-tab:nth-of-type(2)[aria-selected='true'])::before {
+      position-anchor: --install-tab-2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .install::before {
+      transition: none;
+    }
+  }
+
   .install slab-tabs-panel:focus-visible {
     outline: 3px solid var(--ember);
     outline-offset: 2px;
