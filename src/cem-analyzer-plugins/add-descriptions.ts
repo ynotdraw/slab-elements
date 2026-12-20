@@ -423,8 +423,8 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     events: {
       change:
         "When the user finishes moving the divider. Setting `value` doesn't dispatch it.",
-      },
     },
+  },
   'slab-image-crop': {
     cssStates: {
       dragging: 'While the user drags the area or one of its handles.',
@@ -739,6 +739,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     members: {
       value:
         "What its Toggle Group's `value` and `values` hold while it's pressed.",
+    },
+  },
+  'slab-token-field': {
+    cssParts: { textarea: 'The textarea, in front of its copy of the text' },
+    events: {
+      search:
+        "As the user types after a trigger, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it.",
+    },
+    members: {
+      options: 'Its Options, in order.',
+      rows: "How many lines tall it is at least, as a native textarea's `rows`.",
     },
   },
   'slab-toolbar': {

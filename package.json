@@ -153,6 +153,7 @@
     "./dist/toggle-button.js",
     "./dist/toggle-group.button.js",
     "./dist/toggle-group.js",
+    "./dist/token-field.js",
     "./dist/toolbar.js",
     "./dist/tooltip.js",
     "./dist/tour.js",
