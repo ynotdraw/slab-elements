@@ -11,6 +11,10 @@ import { type ReactiveController, type ReactiveControllerHost } from 'lit';
  * added without a slot. A removed or reordered child changes no slot's
  * assignment that the default slot would hear, so the children are watched
  * directly as well.
+ *
+ * Pass `isItem` to give a slot only to some children, such as Navigation Tree
+ * Items in a Navigation Tree Item, whose other children are its label. Those
+ * are left where they are.
  */
 export default class ListItemSlots implements ReactiveController {
   /**
@@ -22,7 +26,9 @@ export default class ListItemSlots implements ReactiveController {
    * Puts each child in a slot of its own, in order.
    */
   assign = () => {
-    const children = [...this.#host.children];
+    const children = [...this.#host.children].filter((child) =>
+      this.#isItem(child),
+    );
 
     for (const [index, child] of children.entries()) {
       const name = `item-${index}`;
@@ -49,13 +55,19 @@ export default class ListItemSlots implements ReactiveController {
     this.#observer.disconnect();
   }
 
-  constructor(host: ReactiveControllerHost & HTMLElement) {
+  constructor(
+    host: ReactiveControllerHost & HTMLElement,
+    { isItem = () => true }: { isItem?: (child: Element) => boolean } = {},
+  ) {
     this.#host = host;
+    this.#isItem = isItem;
     this.#observer = new MutationObserver(this.assign);
     host.addController(this);
   }
 
   #host: ReactiveControllerHost & HTMLElement;
+
+  #isItem: (child: Element) => boolean;
 
   #observer: MutationObserver;
 }

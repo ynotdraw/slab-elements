@@ -109,6 +109,8 @@
     "./dist/meter.js",
     "./dist/navigation-menu.item.js",
     "./dist/navigation-menu.js",
+    "./dist/navigation-tree.item.js",
+    "./dist/navigation-tree.js",
     "./dist/number.js",
     "./dist/option-group.js",
     "./dist/option.js",

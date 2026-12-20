@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 85 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 86 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "85 elements"
+    "heading": "86 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -278,6 +278,11 @@
     "description": "A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu.",
     "eyebrow": "Navigation",
     "heading": "Navigation Menu"
+  },
+  "components/navigation-tree": {
+    "description": "A sidebar's navigation: nested links that expand and collapse, with the current page marked. It's the APG's disclosure navigation, not a tree.",
+    "eyebrow": "Navigation",
+    "heading": "Navigation Tree"
   },
   "components/number": {
     "description": "A number field built on the native one, with stepping and validation included.",
