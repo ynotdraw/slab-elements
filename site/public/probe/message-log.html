@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Message Log iOS scroll test</title>
+    <style>
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        max-inline-size: 30rem;
+        padding: 1rem;
+        color: #1f1d1a;
+        background: #f6f3ee;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      h2 {
+        font-size: 1rem;
+        margin: 2rem 0 0.25rem;
+      }
+      .note {
+        color: #5e5a55;
+        font-size: 0.875rem;
+        margin: 0 0 0.5rem;
+      }
+      .wrap {
+        position: relative;
+      }
+      .plain,
+      .log {
+        block-size: 14rem;
+      }
+      .plain {
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-radius: 12px;
+        background: #fff;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .plain p {
+        align-self: flex-start;
+        background: #eee;
+        border-radius: 1rem;
+        margin: 0;
+        max-inline-size: 80%;
+        padding: 0.5rem 0.875rem;
+      }
+      .plain p[data-from='me'] {
+        align-self: flex-end;
+        background: #b3381a;
+        color: #fff;
+      }
+      .jump {
+        position: absolute;
+        inset-block-end: 0.75rem;
+        inset-inline: 0;
+        margin-inline: auto;
+        inline-size: fit-content;
+        border-radius: 999px;
+        border: 1px solid #ccc;
+        background: #fff;
+        padding: 0.375rem 0.875rem;
+      }
+      slab-message-log {
+        border: 1px dashed #999;
+      }
+    </style>
+    <script type="module" src="/probe/message-log.js"></script>
+  </head>
+  <body>
+    <h1>Message Log iOS scroll test</h1>
+    <p class="note">
+      Temporary page for PR #313. Reload, then try the first scroll up in each
+      box. Note which ones hitch.
+    </p>
+    <section>
+      <h2>A. Plain scrolling box, no script</h2>
+      <p class="note">Starts at the top. Scroll it down, then back up.</p>
+      <div class="wrap">
+        <div class="plain">
+          <p>Morning. Is the north wall ready for the pour?</p>
+          <p data-from="me">
+            Forms are braced, and the rebar passed inspection yesterday.
+          </p>
+          <p>Good. The first truck is booked for 7:00.</p>
+          <p data-from="me">I'll have the pump there by 6:30.</p>
+          <p>Cover it tonight if it drops below 40 °F.</p>
+          <p data-from="me">Blankets are on site.</p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>B. Plain box, scrolled to the end by script</h2>
+      <p class="note">As Message Log does on load. Try scrolling up first.</p>
+      <div class="wrap">
+        <div class="plain" data-scroll-end>
+          <p>Morning. Is the north wall ready for the pour?</p>
+          <p data-from="me">
+            Forms are braced, and the rebar passed inspection yesterday.
+          </p>
+          <p>Good. The first truck is booked for 7:00.</p>
+          <p data-from="me">I'll have the pump there by 6:30.</p>
+          <p>Cover it tonight if it drops below 40 °F.</p>
+          <p data-from="me">Blankets are on site.</p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>C. Plain box, scrolled to the end, adds a button on scroll</h2>
+      <p class="note">
+        Also adds a “Jump to latest” button the moment it leaves the end.
+      </p>
+      <div class="wrap">
+        <div class="plain" data-scroll-end data-button>
+          <p>Morning. Is the north wall ready for the pour?</p>
+          <p data-from="me">
+            Forms are braced, and the rebar passed inspection yesterday.
+          </p>
+          <p>Good. The first truck is booked for 7:00.</p>
+          <p data-from="me">I'll have the pump there by 6:30.</p>
+          <p>Cover it tonight if it drops below 40 °F.</p>
+          <p data-from="me">Blankets are on site.</p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>D. Message Log, styled</h2>
+      <p class="note">The docs example, without the rest of the docs page.</p>
+      <slab-styled-message-log label="Chat D" class="log">
+        <p>Morning. Is the north wall ready for the pour?</p>
+        <p data-from="me">
+          Forms are braced, and the rebar passed inspection yesterday.
+        </p>
+        <p>Good. The first truck is booked for 7:00.</p>
+        <p data-from="me">I'll have the pump there by 6:30.</p>
+        <p>Cover it tonight if it drops below 40 °F.</p>
+        <p data-from="me">Blankets are on site.</p>
+      </slab-styled-message-log>
+    </section>
+    <section>
+      <h2>E. Message Log, as it ships</h2>
+      <p class="note">No styles, with a size so it scrolls.</p>
+      <slab-message-log label="Chat E" class="log">
+        <p>Morning. Is the north wall ready for the pour?</p>
+        <p data-from="me">
+          Forms are braced, and the rebar passed inspection yesterday.
+        </p>
+        <p>Good. The first truck is booked for 7:00.</p>
+        <p data-from="me">I'll have the pump there by 6:30.</p>
+        <p>Cover it tonight if it drops below 40 °F.</p>
+        <p data-from="me">Blankets are on site.</p>
+      </slab-message-log>
+    </section>
+  </body>
+</html>
