@@ -22579,7 +22579,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
