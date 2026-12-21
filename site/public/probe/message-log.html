@@ -58,16 +58,6 @@
         background: #b3381a;
         color: #fff;
       }
-      .log {
-        position: relative;
-      }
-      .log::part(button) {
-        position: absolute;
-        inset-block-end: 0.75rem;
-        inset-inline: 0;
-        margin-inline: auto;
-        inline-size: fit-content;
-      }
       .jump {
         position: absolute;
         inset-block-end: 0.75rem;
@@ -79,12 +69,7 @@
         background: #fff;
         padding: 0.375rem 0.875rem;
       }
-      slab-message-log,
-      probe-f,
-      probe-h,
-      probe-i,
-      probe-j,
-      probe-k {
+      slab-message-log {
         border: 1px dashed #999;
       }
     </style>
@@ -173,91 +158,6 @@
         <p>Cover it tonight if it drops below 40 °F.</p>
         <p data-from="me">Blankets are on site.</p>
       </slab-message-log>
-    </section>
-
-    <section>
-      <h2>F. Plain shadow root that scrolls what's slotted</h2>
-      <p class="note">No Lit, no Slab. Scrolled to the end by script.</p>
-      <div class="wrap">
-        <probe-f label="Chat F" class="log">
-          <p>Morning. Is the north wall ready for the pour?</p>
-          <p data-from="me">
-            Forms are braced, and the rebar passed inspection yesterday.
-          </p>
-          <p>Good. The first truck is booked for 7:00.</p>
-          <p data-from="me">I'll have the pump there by 6:30.</p>
-          <p>Cover it tonight if it drops below 40 °F.</p>
-          <p data-from="me">Blankets are on site.</p>
-        </probe-f>
-      </div>
-    </section>
-
-    <section>
-      <h2>H. Message Log, button always there, hidden at the end</h2>
-      <p class="note">Rather than added when it leaves the end.</p>
-      <div class="wrap">
-        <probe-h label="Chat H" class="log">
-          <p>Morning. Is the north wall ready for the pour?</p>
-          <p data-from="me">
-            Forms are braced, and the rebar passed inspection yesterday.
-          </p>
-          <p>Good. The first truck is booked for 7:00.</p>
-          <p data-from="me">I'll have the pump there by 6:30.</p>
-          <p>Cover it tonight if it drops below 40 °F.</p>
-          <p data-from="me">Blankets are on site.</p>
-        </probe-h>
-      </div>
-    </section>
-
-    <section>
-      <h2>I. Message Log without its touch listeners</h2>
-      <p class="note"></p>
-      <div class="wrap">
-        <probe-i label="Chat I" class="log">
-          <p>Morning. Is the north wall ready for the pour?</p>
-          <p data-from="me">
-            Forms are braced, and the rebar passed inspection yesterday.
-          </p>
-          <p>Good. The first truck is booked for 7:00.</p>
-          <p data-from="me">I'll have the pump there by 6:30.</p>
-          <p>Cover it tonight if it drops below 40 °F.</p>
-          <p data-from="me">Blankets are on site.</p>
-        </probe-i>
-      </div>
-    </section>
-
-    <section>
-      <h2>J. Message Log without role, label or tabindex</h2>
-      <p class="note"></p>
-      <div class="wrap">
-        <probe-j label="Chat J" class="log">
-          <p>Morning. Is the north wall ready for the pour?</p>
-          <p data-from="me">
-            Forms are braced, and the rebar passed inspection yesterday.
-          </p>
-          <p>Good. The first truck is booked for 7:00.</p>
-          <p data-from="me">I'll have the pump there by 6:30.</p>
-          <p>Cover it tonight if it drops below 40 °F.</p>
-          <p data-from="me">Blankets are on site.</p>
-        </probe-j>
-      </div>
-    </section>
-
-    <section>
-      <h2>K. Message Log that never re-renders on scroll</h2>
-      <p class="note">No button and no state change when it leaves the end.</p>
-      <div class="wrap">
-        <probe-k label="Chat K" class="log">
-          <p>Morning. Is the north wall ready for the pour?</p>
-          <p data-from="me">
-            Forms are braced, and the rebar passed inspection yesterday.
-          </p>
-          <p>Good. The first truck is booked for 7:00.</p>
-          <p data-from="me">I'll have the pump there by 6:30.</p>
-          <p>Cover it tonight if it drops below 40 °F.</p>
-          <p data-from="me">Blankets are on site.</p>
-        </probe-k>
-      </div>
     </section>
   </body>
 </html>
