@@ -61,7 +61,7 @@ The button reads "Jump to latest", or what `latest-label` says. Slot an icon int
 </slab-message-log>
 ```
 
-It's there only while the log isn't at the end. Pressing it moves focus to the log, since the button goes.
+It's hidden while the log is at the end, even when your styles set its `display`. Pressing it moves focus to the log, since the button hides.
 
 ## Keyboard
 

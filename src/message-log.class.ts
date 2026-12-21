@@ -1,7 +1,6 @@
 import {
   html,
   LitElement,
-  nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -53,7 +52,7 @@ const endTolerance = 2;
  * @slot {Element} - The messages, oldest first
  * @slot {Element} [latest-icon] - An icon to show in the button that scrolls to the newest message, in place of its text, such as an SVG. The button is still named by its latest-label.
  *
- * @csspart button - The button that scrolls to the newest message. It's there only while the log isn't at the end.
+ * @csspart button - The button that scrolls to the newest message. It's hidden while the log is at the end.
  * @csspart log - The log, which scrolls
  * @csspart messages - The messages, inside the log
  *
@@ -142,25 +141,22 @@ export default class MessageLog extends LitElement {
         </div>
       </div>
 
-      ${
-        this.isAtEnd
-          ? nothing
-          : html`<button
-              aria-label=${latestLabel}
-              part="button"
-              type="button"
-              @click=${this.#onButtonClick}
-            >
-              <!-- The button that scrolls to the newest message. It's there only while the log isn't at the end. -->
-              <slot name="latest-icon">
-                <!--
-                  An icon to show in the button that scrolls to the newest message, in place of its text, such as an SVG. The button is still named by its latest-label.
-                  @type {Element}
-                -->
-                ${latestLabel}
-              </slot>
-            </button>`
-      }`;
+      <button
+        aria-label=${latestLabel}
+        part="button"
+        type="button"
+        ?hidden=${this.isAtEnd}
+        @click=${this.#onButtonClick}
+      >
+        <!-- The button that scrolls to the newest message. It's hidden while the log is at the end. -->
+        <slot name="latest-icon">
+          <!--
+            An icon to show in the button that scrolls to the newest message, in place of its text, such as an SVG. The button is still named by its latest-label.
+            @type {Element}
+          -->
+          ${latestLabel}
+        </slot>
+      </button>`;
   }
 
   /**
@@ -257,8 +253,8 @@ export default class MessageLog extends LitElement {
   #onButtonClick = () => {
     this.scrollToEnd();
 
-    // The button goes once it's at the end, so focus goes to the log rather
-    // than to the page.
+    // The button is hidden once it's at the end, so focus goes to the log
+    // rather than to the page.
     this.#log.focus({ preventScroll: true });
   };
 
@@ -284,7 +280,6 @@ export default class MessageLog extends LitElement {
     }
   };
 
-  // What was added while a finger was on it is scrolled to once it's lifted,
   #onSlotChange = () => {
     const isFirst = !this.#isSlotted;
     this.#isSlotted = true;
@@ -304,6 +299,7 @@ export default class MessageLog extends LitElement {
     }
   };
 
+  // What was added while a finger was on it is scrolled to once it's lifted,
   // if the user didn't scroll back meanwhile.
   #onTouchEnd = () => {
     this.#isTouched = false;

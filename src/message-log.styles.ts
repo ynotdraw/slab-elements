@@ -15,4 +15,14 @@ export default css`
     min-block-size: 0;
     overflow-y: auto;
   }
+
+  /*
+    The button is always there, and hidden at the end, rather than added when
+    the user scrolls back: adding it during their first scroll makes iOS hold
+    that scroll for a moment. A consumer's "display" on it would otherwise win
+    over "[hidden]" and leave it showing.
+  */
+  :host(:state(at-end)) [part~='button'] {
+    display: none !important;
+  }
 `;

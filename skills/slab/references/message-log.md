@@ -57,7 +57,7 @@ The button reads "Jump to latest", or what `latest-label` says. Slot an icon int
 </slab-message-log>
 ```
 
-It's there only while the log isn't at the end. Pressing it moves focus to the log, since the button goes.
+It's hidden while the log is at the end, even when your styles set its `display`. Pressing it moves focus to the log, since the button hides.
 
 ## Keyboard
 
@@ -106,11 +106,11 @@ Safari's VoiceOver doesn't announce content slotted into a live region, so in Sa
 
 #### CSS parts
 
-| Name       | Description                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------------------- |
-| `button`   | The button that scrolls to the newest message. It's there only while the log isn't at the end. |
-| `log`      | The log, which scrolls                                                                         |
-| `messages` | The messages, inside the log                                                                   |
+| Name       | Description                                                                             |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `button`   | The button that scrolls to the newest message. It's hidden while the log is at the end. |
+| `log`      | The log, which scrolls                                                                  |
+| `messages` | The messages, inside the log                                                            |
 
 #### CSS states
 

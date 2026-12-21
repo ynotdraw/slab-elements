@@ -22505,7 +22505,7 @@
             },
             {
               "name": "button",
-              "description": "The button that scrolls to the newest message. It's there only while the log isn't at the end."
+              "description": "The button that scrolls to the newest message. It's hidden while the log is at the end."
             }
           ],
           "slots": [

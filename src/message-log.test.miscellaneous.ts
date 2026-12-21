@@ -510,3 +510,48 @@ test(
     await expect.poll(() => host.evaluate(distanceFromEnd)).toBeLessThan(1);
   },
 );
+
+test(
+  'keeps its button hidden at the end, even when styled to show',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-message-log::part(button) {
+              display: block;
+            }
+          </style>
+          <slab-message-log label="Label" style="block-size: 100px">
+            <p style="block-size: 300px">One</p>
+          </slab-message-log>`,
+    );
+
+    const host = page.locator('slab-message-log');
+
+    await expect.poll(() => host.evaluate(distanceFromEnd)).toBeLessThan(1);
+    await expect(page.getByRole('button')).toBeHidden();
+
+    // The same button throughout, shown and hidden rather than added and
+    // removed, since adding it during the user's first scroll makes iOS hold
+    // that scroll.
+    const button = await host.evaluateHandle(
+      (element) =>
+        element.shadowRoot?.querySelector('[part~="button"]') as Element,
+    );
+
+    await host.evaluate((element) => {
+      element.shadowRoot?.querySelector('[part~="log"]')?.scrollTo(0, 50);
+    });
+
+    await expect(page.getByRole('button')).toBeVisible();
+
+    expect(
+      await host.evaluate(
+        (element, original) =>
+          element.shadowRoot?.querySelector('[part~="button"]') === original,
+        button,
+      ),
+    ).toBe(true);
+  },
+);
