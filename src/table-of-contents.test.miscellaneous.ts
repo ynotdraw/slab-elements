@@ -707,6 +707,45 @@ test(
 );
 
 test(
+  'lets the browser match the current link with `:target-current` where it can',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table-of-contents>
+            <a href="#one">One</a>
+            <a href="#two">Two</a>
+          </slab-table-of-contents>
+
+          <h2 id="one">One</h2>
+          <p style="block-size: 2000px">…</p>
+          <h2 id="two">Two</h2>
+          <p style="block-size: 2000px">…</p>`,
+    );
+
+    const two = page.getByRole('link', { name: 'Two' });
+
+    await page.locator('#two').evaluate((element) => {
+      element.scrollIntoView();
+    });
+
+    await expect(two).toHaveAttribute('aria-current', 'true');
+
+    // Only where `scroll-target-group` is supported, which is Chromium today.
+    // Elsewhere, `aria-current` is all there is.
+    await expect
+      .poll(() =>
+        two.evaluate(
+          (element) =>
+            !CSS.supports('scroll-target-group: auto') ||
+            element.matches(':target-current'),
+        ),
+      )
+      .toBe(true);
+  },
+);
+
+test(
   'can be extended and registered under another tag name',
   { tag: '@miscellaneous' },
   async ({ page }) => {

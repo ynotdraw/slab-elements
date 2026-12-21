@@ -81,6 +81,11 @@ function scrollerOf(target: Element): Element | undefined {
  * it's the section the URL points to if that's in view, or else the last one
  * in view, so a short last section still gets its turn.
  *
+ * Its list also sets `scroll-target-group: auto`, so where CSS scroll spying is
+ * supported, the browser matches its own pick of the current link with
+ * `:target-current` as well. That's a progressive enhancement:
+ * `aria-current` is set in every browser.
+ *
  * @attr {string} [label] - Names the navigation. "On this page" in English when unset.
  *
  * @slot {Element} - The links, each to a section of the page, in order

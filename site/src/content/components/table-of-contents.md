@@ -51,6 +51,28 @@ The last sections of a page are often too short to reach the top. Once the page 
 
 The sections can also sit in a scroller of their own, as the example's do, and it follows that scroller.
 
+## CSS scroll spying
+
+Chromium can follow sections on its own now, with CSS's `scroll-target-group`. A link in a group whose section is current matches `:target-current`. Table of Contents sets `scroll-target-group: auto` on its list, so where that's supported you can style the current link either way:
+
+```css
+slab-table-of-contents a:target-current {
+  font-weight: 600;
+}
+```
+
+It's a progressive enhancement, not what the component is built on. CSS can style the current link but can't tell a screenreader which one it is, and Firefox and Safari don't support it yet. So the component still sets `aria-current="true"` in every browser, and that's the one to style if you want it to look the same everywhere. The two don't always agree, either. Chromium moves on to a section a little before its top reaches the top of the page, and at the end of the page it doesn't look at the URL.
+
+Where it does help is before the component's JavaScript loads, or if it never does. The list is only built once it runs, so for that you set the group on the element yourself:
+
+```css
+slab-table-of-contents {
+  scroll-target-group: auto;
+}
+```
+
+Then Chromium marks the current link from the first paint, and the component takes over with `aria-current` once it's defined.
+
 ## Accessibility
 
 It's a navigation landmark with a list of links, as a table of contents written by hand would be, so screenreaders list it with the page's landmarks and say how many links it has and how they're nested. The current link's `aria-current="true"` has screenreaders read it as "current". Name it with `label` if "On this page" doesn't say what it is, or if the page has more than one.
