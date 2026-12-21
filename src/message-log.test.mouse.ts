@@ -15,6 +15,17 @@ test(
 
     const log = page.getByRole('log');
 
+    await expect
+      .poll(() =>
+        page
+          .getByRole('log')
+          .evaluate(
+            (element) =>
+              element.scrollHeight - element.scrollTop - element.clientHeight,
+          ),
+      )
+      .toBeLessThan(1);
+
     await log.hover();
     await page.mouse.wheel(0, -1000);
 

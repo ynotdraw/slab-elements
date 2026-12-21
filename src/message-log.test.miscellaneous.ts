@@ -111,6 +111,17 @@ test(
 
     const host = page.locator('slab-message-log');
 
+    await expect
+      .poll(() =>
+        page
+          .getByRole('log')
+          .evaluate(
+            (element) =>
+              element.scrollHeight - element.scrollTop - element.clientHeight,
+          ),
+      )
+      .toBeLessThan(1);
+
     await host.evaluate((element) => {
       element.shadowRoot?.querySelector('[part~="log"]')?.scrollTo(0, 50);
     });
@@ -410,6 +421,17 @@ test(
 
     const host = page.locator('slab-message-log');
     const log = page.getByRole('log');
+
+    await expect
+      .poll(() =>
+        page
+          .getByRole('log')
+          .evaluate(
+            (element) =>
+              element.scrollHeight - element.scrollTop - element.clientHeight,
+          ),
+      )
+      .toBeLessThan(1);
 
     await log.evaluate((element) => {
       element.scrollTo(0, 0);

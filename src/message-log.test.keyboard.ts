@@ -16,6 +16,17 @@ test(
     const host = page.locator('slab-message-log');
     const log = page.getByRole('log');
 
+    // At the end first, which it scrolls to once it's laid out, a moment
+    // after it renders. Scrolling back before then wouldn't scroll at all.
+    await expect
+      .poll(() =>
+        log.evaluate(
+          (element) =>
+            element.scrollHeight - element.scrollTop - element.clientHeight,
+        ),
+      )
+      .toBeLessThan(1);
+
     await page.keyboard.press('Tab');
     await expect(log).toBeFocused();
 

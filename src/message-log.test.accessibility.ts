@@ -25,6 +25,17 @@ test(
         </slab-message-log>`,
     );
 
+    await expect
+      .poll(() =>
+        page
+          .getByRole('log')
+          .evaluate(
+            (element) =>
+              element.scrollHeight - element.scrollTop - element.clientHeight,
+          ),
+      )
+      .toBeLessThan(1);
+
     await page.locator('slab-message-log').evaluate((element) => {
       element.shadowRoot?.querySelector('[part~="log"]')?.scrollTo(0, 0);
     });
@@ -51,6 +62,17 @@ test(
         - paragraph: One
         - paragraph: Two
     `);
+
+    await expect
+      .poll(() =>
+        page
+          .getByRole('log')
+          .evaluate(
+            (element) =>
+              element.scrollHeight - element.scrollTop - element.clientHeight,
+          ),
+      )
+      .toBeLessThan(1);
 
     await page.locator('slab-message-log').evaluate((element) => {
       element.shadowRoot?.querySelector('[part~="log"]')?.scrollTo(0, 0);
@@ -80,6 +102,17 @@ test(
           <svg aria-hidden="true" slot="latest-icon"></svg>
         </slab-message-log>`,
     );
+
+    await expect
+      .poll(() =>
+        page
+          .getByRole('log')
+          .evaluate(
+            (element) =>
+              element.scrollHeight - element.scrollTop - element.clientHeight,
+          ),
+      )
+      .toBeLessThan(1);
 
     await page.locator('slab-message-log').evaluate((element) => {
       element.shadowRoot?.querySelector('[part~="log"]')?.scrollTo(0, 0);
