@@ -690,6 +690,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       sort: 'When the user presses the button to sort by its column. Set `sort` in your handler.',
     },
   },
+  'slab-table-of-contents': {
+    events: {
+      currentchange:
+        'When the link to the section being read changes, as the page scrolls, so `current` is another link or `null`.',
+    },
+    members: {
+      current:
+        'The link to the section being read, which has `aria-current="true"`, or `null`, as when the page is scrolled above its first section.',
+      items: 'The slotted links, in order.',
+    },
+  },
   'slab-tabs': {
     events: {
       change:

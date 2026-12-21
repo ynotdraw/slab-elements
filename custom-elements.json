@@ -33668,6 +33668,170 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/table-of-contents.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "TableOfContents",
+          "cssParts": [
+            {
+              "name": "nav",
+              "description": "The navigation"
+            },
+            {
+              "name": "list",
+              "description": "The links"
+            },
+            {
+              "name": "sublist",
+              "description": "The links nested in an item, to the sections within its section"
+            },
+            {
+              "name": "item",
+              "description": "Each link's list item"
+            },
+            {
+              "name": "current",
+              "description": "The current link's list item, as well as item"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The links, each to a section of the page, in order",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the navigation. \"On this page\" in English when unset.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "Element | null"
+              },
+              "readonly": true,
+              "description": "The link to the section being read, which has `aria-current=\"true\"`, or `null`, as when the page is scrolled above its first section."
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true,
+              "description": "The slotted links, in order."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "currentchange",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the link to the section being read changes, as the page scrolls, so `current` is another link or `null`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the navigation. \"On this page\" in English when unset.",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-table-of-contents",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "TableOfContents",
+            "module": "src/table-of-contents.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/table-of-contents.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/table-of-contents.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/table-of-contents.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-table-of-contents",
+          "declaration": {
+            "module": "src/table-of-contents.class.ts",
+            "name": "TableOfContents"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/table-of-contents.class.ts",
+            "name": "TableOfContents"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/table.body.class.ts",
       "declarations": [
         {
