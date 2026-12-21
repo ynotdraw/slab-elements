@@ -128,7 +128,7 @@ export default class MessageLog extends LitElement {
         @scroll=${this.#onScroll}
         @touchcancel=${this.#onTouchEnd}
         @touchend=${this.#onTouchEnd}
-        @touchstart=${this.#onTouchStart}
+        @touchstart=${this.#touchStartListener}
       >
         <!-- The log, which scrolls -->
         <div part="messages" ${ref(this.#messagesElementRef)}>
@@ -241,6 +241,15 @@ export default class MessageLog extends LitElement {
 
   #strings = new StringsController(this, messageLogStrings);
 
+  // Passive, so iOS doesn't hold a scroll until the listener has run to see
+  // whether it cancels the touch. It never does.
+  #touchStartListener = {
+    handleEvent: () => {
+      this.#isTouched = true;
+    },
+    passive: true,
+  };
+
   get #log() {
     return this.#logElementRef.value as HTMLElement;
   }
@@ -302,10 +311,6 @@ export default class MessageLog extends LitElement {
     if (this.isAtEnd) {
       this.#stickToEnd();
     }
-  };
-
-  #onTouchStart = () => {
-    this.#isTouched = true;
   };
 
   // Safari's VoiceOver doesn't announce content slotted into the log, so in
