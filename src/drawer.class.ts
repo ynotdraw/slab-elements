@@ -240,9 +240,9 @@ export default class Drawer extends Dialog {
   }
 
   protected static override finalizeStyles(
-    subclassStyles?: CSSResultGroup,
+    subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
-    return super.finalizeStyles([styles, subclassStyles ?? []]);
+    return super.finalizeStyles([styles, subclassStyles]);
   }
 
   constructor() {

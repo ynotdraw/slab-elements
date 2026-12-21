@@ -56,6 +56,9 @@ export interface TokenFieldToken {
   value: string;
 }
 
+// Holds open the empty last line the mirror would otherwise collapse.
+const zeroWidthSpace = '\u{200B}';
+
 // What comes before a trigger for it to start a search: the start of the text,
 // a space or a line break, or an opening bracket or quote. So the "@" in an
 // email address doesn't.
@@ -797,9 +800,9 @@ export default class TokenField extends LitElement {
   // Functional styles go in here rather than in `styles`, so a subclass that
   // sets its own `styles` keeps them.
   protected static override finalizeStyles(
-    subclassStyles?: CSSResultGroup,
+    subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
-    return super.finalizeStyles([styles, subclassStyles ?? []]);
+    return super.finalizeStyles([styles, subclassStyles]);
   }
 
   constructor() {
@@ -1320,7 +1323,10 @@ export default class TokenField extends LitElement {
 
     // A line break at the end takes up a line in the textarea, but not in an
     // element, without something after it.
-    pieces.push(text.slice(index), text.endsWith('\n') ? '\u{200B}' : nothing);
+    pieces.push(
+      text.slice(index),
+      text.endsWith('\n') ? zeroWidthSpace : nothing,
+    );
 
     return pieces;
   }

@@ -157,9 +157,9 @@ export default class AlertDialog extends Dialog {
   }
 
   protected static override finalizeStyles(
-    subclassStyles?: CSSResultGroup,
+    subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
-    return super.finalizeStyles([styles, subclassStyles ?? []]);
+    return super.finalizeStyles([styles, subclassStyles]);
   }
 
   #cancelElementRef = createRef<HTMLButtonElement>();
