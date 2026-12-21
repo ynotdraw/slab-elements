@@ -72,11 +72,7 @@ export default () => {
         try {
           root = postcss.parse(styles);
         } catch (error) {
-          if (error instanceof Error) {
-            error.message = node.getSourceFile().fileName;
-          }
-
-          throw error;
+          throw new Error(node.getSourceFile().fileName, { cause: error });
         }
 
         for (const ruleNode of root.nodes) {

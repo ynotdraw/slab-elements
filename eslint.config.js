@@ -228,6 +228,10 @@ export default defineConfig([
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       'unicorn/single-line-block-comment-style': 'off',
 
+      // A loop over two event types or two keys, like `['input', 'change']`,
+      // keeps the two the same. Writing each out would repeat the loop's body.
+      'unicorn/no-two-element-array-literal-loop': 'off',
+
       // `eslint-plugin-sort-class-members` already orders class members.
       'unicorn/consistent-class-member-order': 'off',
 

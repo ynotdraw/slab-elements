@@ -509,7 +509,7 @@ export default class RangeSlider extends LitElement {
    * neither does. Like a native input's, it dispatches no events.
    */
   stepDown(count?: number, thumb?: 'start' | 'end'): void {
-    this.#stepBy(-toLong(count ?? 1), thumb);
+    this.#stepBy(-1, count, thumb);
   }
 
   /**
@@ -519,7 +519,7 @@ export default class RangeSlider extends LitElement {
    * neither does. Like a native input's, it dispatches no events.
    */
   stepUp(count?: number, thumb?: 'start' | 'end'): void {
-    this.#stepBy(toLong(count ?? 1), thumb);
+    this.#stepBy(1, count, thumb);
   }
 
   // only knows public keys.
@@ -550,9 +550,9 @@ export default class RangeSlider extends LitElement {
   // Functional styles go in here rather than in `styles`, so a subclass that
   // sets its own `styles` keeps them.
   protected static override finalizeStyles(
-    subclassStyles?: CSSResultGroup,
+    subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
-    return super.finalizeStyles([styles, subclassStyles ?? []]);
+    return super.finalizeStyles([styles, subclassStyles]);
   }
 
   constructor() {
@@ -923,10 +923,11 @@ export default class RangeSlider extends LitElement {
   }
 
   // A thumb is moved the way a native range input's `stepUp()` moves its
-  // value, which is always in range and on a step: by `count` steps, then
-  // kept between its bounds and snapped. Its bounds are `min` or `max` and the
-  // other thumb, as with the keyboard.
-  #stepBy(count: number, thumb?: Thumb) {
+  // value, which is always in range and on a step: by `count` steps in
+  // `direction`, then kept between its bounds and snapped. Its bounds are
+  // `min` or `max` and the other thumb, as with the keyboard.
+  #stepBy(direction: -1 | 1, count = 1, thumb?: Thumb) {
+    const steps = direction * toLong(count);
     const focused = this.shadowRoot?.activeElement;
 
     const which =
@@ -935,13 +936,13 @@ export default class RangeSlider extends LitElement {
 
     if (which === 'start') {
       this.startValue = this.#sanitize(
-        this.startValue + count * this.#step,
+        this.startValue + steps * this.#step,
         this.min,
         this.endValue,
       );
     } else {
       this.endValue = this.#sanitize(
-        this.endValue + count * this.#step,
+        this.endValue + steps * this.#step,
         this.startValue,
         this.#max,
       );

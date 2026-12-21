@@ -258,9 +258,9 @@ export default class Toast extends LitElement {
 
   // sets its own `styles` keeps them.
   protected static override finalizeStyles(
-    subclassStyles?: CSSResultGroup,
+    subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
-    return super.finalizeStyles([styles, subclassStyles ?? []]);
+    return super.finalizeStyles([styles, subclassStyles]);
   }
 
   // Moved to the end when it's already there, so F6 finds the most recent.

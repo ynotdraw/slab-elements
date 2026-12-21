@@ -329,7 +329,11 @@ test(
         </div>`,
     );
 
-    await expect(page.getByRole('spinbutton')).toHaveValue('1.234,50\u{A0}€');
+    const noBreakSpace = '\u{A0}';
+
+    await expect(page.getByRole('spinbutton')).toHaveValue(
+      `1.234,50${noBreakSpace}€`,
+    );
   },
 );
 

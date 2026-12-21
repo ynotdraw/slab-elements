@@ -18,12 +18,14 @@ const samples = [-11_111.11, 11_111.11, -1, 0, 1, 2, 0.5, 5, 12];
 // What people type for a minus sign, beside the locale's own.
 const minusSigns = ['-', '−', '‒', '–', '—', '﹣', '－'];
 
+const noBreakSpace = '\u{A0}';
+
 // Group separators people type for one they can't, such as the narrow
 // no-break space in French or the right single quotation mark in Swiss German.
 const groupLookalikes: Record<string, string[]> = {
   '’': ["'"],
-  '\u{A0}': [' '],
-  '\u{202F}': [' ', '\u{A0}'],
+  [noBreakSpace]: [' '],
+  '\u{202F}': [' ', noBreakSpace],
 };
 
 function escape(text: string) {

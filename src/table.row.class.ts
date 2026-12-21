@@ -193,9 +193,9 @@ export default class TableRow extends LitElement {
   // Functional styles go in here rather than in `styles`, so a subclass that
   // sets its own `styles` keeps them.
   protected static override finalizeStyles(
-    subclassStyles?: CSSResultGroup,
+    subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
-    return super.finalizeStyles([styles, subclassStyles ?? []]);
+    return super.finalizeStyles([styles, subclassStyles]);
   }
 
   #internals = this.attachInternals();

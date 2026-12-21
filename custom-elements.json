@@ -43,7 +43,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -231,7 +231,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -640,7 +640,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -1137,7 +1137,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -1474,7 +1474,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -2286,7 +2286,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -2417,7 +2417,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -2751,7 +2751,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -3117,7 +3117,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -3597,7 +3597,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -4112,7 +4112,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -4679,7 +4679,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -5311,7 +5311,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -5893,7 +5893,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -6401,7 +6401,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -6914,7 +6914,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -7678,7 +7678,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -8123,7 +8123,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -8626,7 +8626,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -8861,7 +8861,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -9192,7 +9192,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -9818,7 +9818,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -10297,7 +10297,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -11552,7 +11552,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -12116,7 +12116,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -13409,7 +13409,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -13974,7 +13974,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -15062,7 +15062,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -15310,7 +15310,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -15555,7 +15555,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -15738,7 +15738,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -16232,7 +16232,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -16766,7 +16766,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -17028,7 +17028,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -17222,7 +17222,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -17715,7 +17715,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -18051,7 +18051,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -18657,7 +18657,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -19225,7 +19225,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -19385,7 +19385,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -19936,7 +19936,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -20238,7 +20238,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -20596,7 +20596,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -21195,7 +21195,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -21540,7 +21540,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -21844,7 +21844,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -22001,7 +22001,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -22176,7 +22176,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -22411,7 +22411,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -22579,7 +22579,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -22799,7 +22799,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -23010,7 +23010,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -23194,7 +23194,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -23394,7 +23394,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -23574,7 +23574,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -24211,7 +24211,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -24494,7 +24494,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -24676,7 +24676,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -24959,7 +24959,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -25638,7 +25638,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -26299,7 +26299,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -26667,7 +26667,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -26880,7 +26880,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -27432,7 +27432,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -27628,7 +27628,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -28293,7 +28293,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -28884,7 +28884,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -29297,7 +29297,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -29955,7 +29955,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -30670,7 +30670,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -31362,7 +31362,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -31977,7 +31977,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -32269,7 +32269,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -32418,7 +32418,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -32702,7 +32702,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -32973,7 +32973,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -33153,7 +33153,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -33679,7 +33679,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -33938,7 +33938,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -34052,7 +34052,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -34166,7 +34166,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -34400,7 +34400,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -34651,7 +34651,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -34851,7 +34851,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -34954,7 +34954,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -35101,7 +35101,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -35392,7 +35392,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -35498,7 +35498,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -35663,7 +35663,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -36233,7 +36233,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -36963,7 +36963,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -37708,7 +37708,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -38344,7 +38344,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -38857,7 +38857,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -39050,7 +39050,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -39241,7 +39241,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -39515,7 +39515,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -40264,7 +40264,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -40622,7 +40622,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -40922,7 +40922,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -41307,7 +41307,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -41529,7 +41529,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -41821,7 +41821,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }
@@ -42044,7 +42044,7 @@
               "parameters": [
                 {
                   "name": "subclassStyles",
-                  "optional": true,
+                  "default": "[]",
                   "type": {
                     "text": "CSSResultGroup"
                   }

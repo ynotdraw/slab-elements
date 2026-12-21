@@ -292,9 +292,9 @@ export default class FloatingPanel extends Dialog {
   }
 
   protected static override finalizeStyles(
-    subclassStyles?: CSSResultGroup,
+    subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
-    return super.finalizeStyles([styles, subclassStyles ?? []]);
+    return super.finalizeStyles([styles, subclassStyles]);
   }
 
   // The handles, around what's slotted: the move handle first, so it's the
