@@ -28,7 +28,8 @@ const budget = {
   // Raised to 135 KB when QR Code, about 3.5 KB with its encoder, took it to
   // about 132 KB.
   // Raised to 140 KB when Image Crop took it to about 136 KB.
-  total: 140_000,
+  // Raised to 145 KB when Token Field took it just past 140 KB.
+  total: 145_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);

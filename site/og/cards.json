@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 87 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 88 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "87 elements"
+    "heading": "88 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -438,6 +438,11 @@
     "description": "A row of toggle buttons that Tab reaches once, with one pressed at a time or several.",
     "eyebrow": "Selection",
     "heading": "Toggle Group"
+  },
+  "components/token-field": {
+    "description": "A textarea whose text holds tokens, such as @mentions and /commands, picked from a list that opens as you type a trigger.",
+    "eyebrow": "Form",
+    "heading": "Token Field"
   },
   "components/toolbar": {
     "description": "A group of controls that Tab reaches once, with the arrow keys to move between them.",

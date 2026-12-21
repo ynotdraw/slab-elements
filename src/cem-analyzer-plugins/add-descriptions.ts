@@ -769,6 +769,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         "What its Toggle Group's `value` and `values` hold while it's pressed.",
     },
   },
+  'slab-token-field': {
+    cssParts: { textarea: 'The textarea, in front of its copy of the text' },
+    events: {
+      search:
+        "As the user types after a trigger, when `query` changes, for loading the Options that match it, such as from a server. Setting `value` from code doesn't dispatch it.",
+    },
+    members: {
+      options: 'Its Options, in order.',
+      rows: "How many lines tall it is at least, as a native textarea's `rows`.",
+    },
+  },
   'slab-toolbar': {
     members: { items: 'What it moves focus between, in order.' },
   },
