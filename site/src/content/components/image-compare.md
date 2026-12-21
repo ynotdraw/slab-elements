@@ -2,6 +2,9 @@
 title: Image Compare
 group: Disclosure
 element: '<input type=range>'
+apg:
+  name: 'Slider'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/'
 tags: [slab-image-compare]
 summary: "Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after."
 example: |

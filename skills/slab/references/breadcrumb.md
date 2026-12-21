@@ -4,7 +4,7 @@
 
 > The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.
 
-`<slab-breadcrumb>` · Navigation · built on `<nav> + <ol>`
+`<slab-breadcrumb>` · Navigation · built on `<nav> + <ol>` · APG pattern: [Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/)
 
 Docs: https://slab-elements.dev/components/breadcrumb/
 

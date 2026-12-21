@@ -2,6 +2,9 @@
 title: Calendar
 group: Data
 element: '<table role=grid>'
+apg:
+  name: 'Date Picker Dialog'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/'
 tags: [slab-calendar]
 summary: "A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, keyboard and all."
 example: |

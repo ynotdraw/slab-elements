@@ -4,7 +4,7 @@
 
 > Two images laid over each other, with a divider that's dragged, or moved with the keyboard, to compare before and after.
 
-`<slab-image-compare>` · Disclosure · built on `<input type=range>`
+`<slab-image-compare>` · Disclosure · built on `<input type=range>` · APG pattern: [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/)
 
 Docs: https://slab-elements.dev/components/image-compare/
 

@@ -4,7 +4,7 @@
 
 > Tabs and their Panels, with one Panel showing at a time.
 
-`<slab-tabs>` · Navigation · built on `[role=tablist]`
+`<slab-tabs>` · Navigation · built on `[role=tablist]` · APG pattern: [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
 
 Docs: https://slab-elements.dev/components/tabs/
 

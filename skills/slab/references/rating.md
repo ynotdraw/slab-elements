@@ -4,7 +4,7 @@
 
 > A row of native radios from 1 to `max`, with one label and one value, that previews the value under the pointer.
 
-`<slab-rating>` · Form · built on `[role=radiogroup] + <input type=radio>s`
+`<slab-rating>` · Form · built on `[role=radiogroup] + <input type=radio>s` · APG pattern: [Rating Radio Group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio-rating/)
 
 Docs: https://slab-elements.dev/components/rating/
 

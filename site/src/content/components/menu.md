@@ -2,6 +2,9 @@
 title: Menu
 group: Navigation
 element: '[role=menu] + [popover]'
+apg:
+  name: 'Menu Button'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/'
 tags: [slab-menu, slab-menu-item, slab-menu-group]
 summary: "A button that opens a list of actions. It's the APG's menu button, keyboard and all."
 example: |

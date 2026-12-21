@@ -2,6 +2,9 @@
 title: Menubar
 group: Navigation
 element: '[role=menubar]'
+apg:
+  name: 'Menu and Menubar'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/menubar/'
 tags: [slab-menubar]
 summary: "A row of Menus, such as File, Edit and View, with the arrow keys to move between them. It's the APG's menubar."
 example: |

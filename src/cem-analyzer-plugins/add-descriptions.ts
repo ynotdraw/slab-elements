@@ -487,6 +487,23 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssParts: { item: "Each link's list item" },
     members: { items: "What's in its panel, in order." },
   },
+  'slab-navigation-tree': {
+    members: { items: 'Its top-level Navigation Tree Items, in order.' },
+  },
+  'slab-navigation-tree-item': {
+    cssStates: {
+      current: "While it's `current`, the page the user is on.",
+      'current-ancestor':
+        "While the current item is one of its children, or in one of them, whether it's expanded or not.",
+      expanded: "While it's expanded, showing its children.",
+      parent: 'While it has children.',
+    },
+    events: {
+      toggle:
+        'When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Navigation Tree hears it.',
+    },
+    members: { items: 'Its children.' },
+  },
   'slab-number': {
     members: {
       max: "The highest valid value, as a native number input's `max`.",
@@ -671,6 +688,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       resizeend:
         'When the user lets go of the resizer, or of a key that resized the column, having changed its `width`. Save the width here.',
       sort: 'When the user presses the button to sort by its column. Set `sort` in your handler.',
+    },
+  },
+  'slab-table-of-contents': {
+    events: {
+      currentchange:
+        'When the link to the section being read changes, as the page scrolls, so `current` is another link or `null`.',
+    },
+    members: {
+      current:
+        'The link to the section being read, which has `aria-current="true"`, or `null`, as when the page is scrolled above its first section.',
+      items: 'The slotted links, in order.',
     },
   },
   'slab-tabs': {

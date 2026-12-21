@@ -4,7 +4,7 @@
 
 > A text input that filters a list of Options as you type, to pick one or, with `multiple`, several as removable tags.
 
-`<slab-combobox>` · Selection · built on `<input role=combobox>`
+`<slab-combobox>` · Selection · built on `<input role=combobox>` · APG pattern: [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 
 Docs: https://slab-elements.dev/components/combobox/
 

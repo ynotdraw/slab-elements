@@ -2,6 +2,9 @@
 title: Date Range Picker
 group: Form
 element: '<input type=date>'
+apg:
+  name: 'Date Picker Dialog'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/'
 tags: [slab-date-range-picker]
 summary: 'A Date Range Field with a button that opens a range Calendar in a popover, so both days are picked in one calendar that looks the same in every browser.'
 example: |

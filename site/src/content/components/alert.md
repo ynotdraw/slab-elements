@@ -2,6 +2,9 @@
 title: Alert
 group: Overlays
 element: '[role=alert]'
+apg:
+  name: 'Alert'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/alert/'
 tags: [slab-alert]
 summary: "An inline message that gets announced when it shows up. Put it on the page empty, then fill it in when there's something to say."
 example: |

@@ -4,7 +4,7 @@
 
 > A Date Field with a button that opens a Calendar in a popover, so the picker is the same in every browser and yours to style.
 
-`<slab-date-picker>` · Form · built on `<input type=date>`
+`<slab-date-picker>` · Form · built on `<input type=date>` · APG pattern: [Date Picker Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)
 
 Docs: https://slab-elements.dev/components/date-picker/
 

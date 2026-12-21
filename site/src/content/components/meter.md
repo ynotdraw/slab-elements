@@ -2,6 +2,9 @@
 title: Meter
 group: Data
 element: '<meter>'
+apg:
+  name: 'Meter'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/meter/'
 tags: [slab-meter]
 summary: "A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it."
 example: |

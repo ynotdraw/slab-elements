@@ -4,7 +4,7 @@
 
 > Copy text to the clipboard with a button, and say so once it has.
 
-`<slab-copy-button>` · Form · built on `<button>`
+`<slab-copy-button>` · Form · built on `<button>` · APG pattern: [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 
 Docs: https://slab-elements.dev/components/copy-button/
 

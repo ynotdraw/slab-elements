@@ -4,7 +4,7 @@
 
 > A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.
 
-`<slab-data-grid>` · Data · built on `[role=grid] + rowgroups, rows and grid cells`
+`<slab-data-grid>` · Data · built on `[role=grid] + rowgroups, rows and grid cells` · APG pattern: [Grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/)
 
 Docs: https://slab-elements.dev/components/data-grid/
 

@@ -4,7 +4,7 @@
 
 > A month of days to pick from, or with `range`, a range of them. It's the grid from the APG's date picker, keyboard and all.
 
-`<slab-calendar>` · Data · built on `<table role=grid>`
+`<slab-calendar>` · Data · built on `<table role=grid>` · APG pattern: [Date Picker Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)
 
 Docs: https://slab-elements.dev/components/calendar/
 

@@ -2,6 +2,9 @@
 title: Breadcrumb
 group: Navigation
 element: '<nav> + <ol>'
+apg:
+  name: 'Breadcrumb'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/'
 tags: [slab-breadcrumb]
 summary: 'The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.'
 example: |

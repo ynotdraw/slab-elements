@@ -2,6 +2,9 @@
 title: Color Wheel
 group: Form
 element: '<input type=range>'
+apg:
+  name: 'Slider'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/'
 tags: [slab-color-wheel]
 summary: "A ring of hues to pick a color's hue from, one of the parts of a color picker of your own."
 example: |

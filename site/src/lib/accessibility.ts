@@ -18,6 +18,37 @@ export const sections: Section[] = [
     text: "Each element is built on the native element it matches, where there is one, so it gets that element's semantics from the browser instead of rebuilding them in ARIA. Slab adds what the browser doesn't do. That means keyboard and focus handling, ARIA where no native element fits, labels and descriptions wired to the right element, validation messages, and announcements for changes that wouldn't be read out otherwise.",
   },
   {
+    id: 'apg',
+    heading: 'Following the APG',
+    text: "Where the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) has a pattern for a component, I follow it as closely as I can, from its roles and states to its keyboard. Each component's page links the pattern it follows, next to what it's built on. Some components, like Toast, Popover and Tour, have no pattern there, so I went by the ARIA spec and the native element closest to them. Here's where Slab doesn't do quite what the APG does, and why.",
+    points: [
+      {
+        title: 'Native elements first',
+        text: 'Checkbox, Switch, Slider, Meter and the fields are built on native elements, not the ARIA versions of them in the APG. The APG says to use native HTML where you can, and browsers and screenreaders know those best.',
+      },
+      {
+        title: 'Splitter',
+        text: "It reads as a slider, not a separator. Screenreaders on phones can move a slider with a swipe, but not a separator. Its keys are the APG's window splitter's.",
+      },
+      {
+        title: 'Accordion',
+        text: 'Each item is a native `<details>`, so the browser gives its summary the expanded state, instead of a button with `aria-expanded`. Tab moves between items. I left out the arrow keys between headers, which the APG lists as optional.',
+      },
+      {
+        title: 'Date pickers',
+        text: "The Calendar opens in a non-modal popover, not the APG's modal dialog, so Escape or a click outside closes it like any popover. The field stays a native date input you can type into.",
+      },
+      {
+        title: 'Dialog and Drawer',
+        text: "`show()` opens them non-modal, as it does a native `<dialog>`. The APG's pattern only covers modal dialogs, which is what `showModal()` and `modal` give you.",
+      },
+      {
+        title: 'Navigation Menu',
+        text: "It isn't a menu, on purpose. The APG saves menus for app-style commands, so this follows its disclosure navigation example instead: links, plus buttons that show more links.",
+      },
+    ],
+  },
+  {
     id: 'tested',
     heading: 'What every change is tested for',
     text: "Every change runs the whole suite in the latest Chromium, Firefox and WebKit. Axe checks every element for known violations. ARIA snapshot tests pin down each element's roles, names and states, so any change to them shows up in review. Keyboard tests cover what each element does with the keyboard, including in right-to-left layouts, and some elements also have tests for forced colors and reduced motion.",

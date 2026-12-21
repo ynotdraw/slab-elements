@@ -2,6 +2,9 @@
 title: Date Picker
 group: Form
 element: '<input type=date>'
+apg:
+  name: 'Date Picker Dialog'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/'
 tags: [slab-date-picker]
 summary: 'A Date Field with a button that opens a Calendar in a popover, so the picker is the same in every browser and yours to style.'
 example: |
