@@ -358,3 +358,133 @@ test(
     ).toStrictEqual([]);
   },
 );
+
+test(
+  'leaves the end when scrolled back slowly, a pixel at a time',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-message-log label="Label" style="block-size: 100px">
+          <p style="block-size: 300px">One</p>
+          <p>Two</p>
+        </slab-message-log>`,
+    );
+
+    const host = page.locator('slab-message-log');
+
+    await expect.poll(() => host.evaluate(distanceFromEnd)).toBeLessThan(1);
+
+    // A frame between each pixel, so each is a "scroll" event of its own.
+    await host.evaluate(async (element) => {
+      const log = element.shadowRoot?.querySelector('[part~="log"]') as Element;
+
+      for (let index = 0; index < 5; index++) {
+        log.scrollTop -= 1;
+
+        await new Promise((resolve) => {
+          log.addEventListener('scroll', resolve, { once: true });
+        });
+      }
+    });
+
+    await expect(page.getByRole('button')).toBeVisible();
+
+    await expect
+      .poll(() => host.evaluate((element) => element.matches(':state(at-end)')))
+      .toBe(false);
+  },
+);
+
+test(
+  'leaves the end when scrolled back after the user scrolled to it',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-message-log label="Label" style="block-size: 100px">
+          <p style="block-size: 300px">One</p>
+          <p>Two</p>
+        </slab-message-log>`,
+    );
+
+    const host = page.locator('slab-message-log');
+    const log = page.getByRole('log');
+
+    await log.evaluate((element) => {
+      element.scrollTo(0, 0);
+    });
+
+    await expect(page.getByRole('button')).toBeVisible();
+
+    // Added while scrolled back, so the end is further down than where it
+    // last scrolled itself to.
+    await host.evaluate((element) => {
+      const message = document.createElement('p');
+      message.style.blockSize = '300px';
+      message.textContent = 'Three';
+      element.append(message);
+    });
+
+    await log.evaluate((element) => {
+      element.scrollTo(0, element.scrollHeight);
+    });
+
+    await expect(page.getByRole('button')).toHaveCount(0);
+
+    await log.evaluate((element) => {
+      element.scrollTo(0, element.scrollTop - 50);
+    });
+
+    await expect(page.getByRole('button')).toBeVisible();
+  },
+);
+
+test(
+  'waits for a finger to lift before scrolling to what was added',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-message-log label="Label" style="block-size: 100px">
+          <p style="block-size: 300px">One</p>
+          <p>Two</p>
+        </slab-message-log>`,
+    );
+
+    const host = page.locator('slab-message-log');
+    const log = page.getByRole('log');
+
+    await expect.poll(() => host.evaluate(distanceFromEnd)).toBeLessThan(1);
+
+    // Plain events, since not every browser can make touch events.
+    await log.evaluate((element) => {
+      element.dispatchEvent(new Event('touchstart', { bubbles: true }));
+    });
+
+    await host.evaluate((element) => {
+      const message = document.createElement('p');
+      message.style.blockSize = '200px';
+      message.textContent = 'Three';
+      element.append(message);
+    });
+
+    await expect(page.getByText('Three')).toBeAttached();
+
+    // Long enough for a resize to have been seen and not acted on.
+    await host.evaluate(
+      () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        }),
+    );
+
+    expect(await host.evaluate(distanceFromEnd)).toBeGreaterThan(100);
+
+    await log.evaluate((element) => {
+      element.dispatchEvent(new Event('touchend', { bubbles: true }));
+    });
+
+    await expect.poll(() => host.evaluate(distanceFromEnd)).toBeLessThan(1);
+  },
+);

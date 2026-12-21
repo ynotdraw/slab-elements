@@ -126,6 +126,9 @@ export default class MessageLog extends LitElement {
         tabindex="0"
         ${ref(this.#logElementRef)}
         @scroll=${this.#onScroll}
+        @touchcancel=${this.#onTouchEnd}
+        @touchend=${this.#onTouchEnd}
+        @touchstart=${this.#onTouchStart}
       >
         <!-- The log, which scrolls -->
         <div part="messages" ${ref(this.#messagesElementRef)}>
@@ -216,6 +219,10 @@ export default class MessageLog extends LitElement {
   // messages it starts with.
   #isSlotted = false;
 
+  // Whether a finger is on the log. It isn't scrolled out from under one,
+  // which fights the user and makes the scroll they start hitch on iOS.
+  #isTouched = false;
+
   #logElementRef = createRef<HTMLDivElement>();
 
   // The messages it's had, so only new ones are announced. Those it starts
@@ -227,7 +234,7 @@ export default class MessageLog extends LitElement {
   // The log, and the messages in it, so a log that's resized, or whose
   // messages are added, removed or grow, stays at the end if it was there.
   #resizeObserver = new ResizeObserver(() => {
-    if (this.isAtEnd) {
+    if (this.isAtEnd && !this.#isTouched) {
       this.#stickToEnd();
     }
   });
@@ -251,15 +258,24 @@ export default class MessageLog extends LitElement {
 
     // Its own scroll to the end, or further down, so still at the end. Only
     // scrolling back up, above where it scrolled itself, leaves the end.
+    // Where it scrolled itself only ever moves down here, so a slow scroll
+    // back, a pixel at a time, isn't taken for its own.
     if (this.isAtEnd && log.scrollTop >= this.#endScrollTop - endTolerance) {
-      this.#endScrollTop = log.scrollTop;
+      this.#endScrollTop = Math.max(this.#endScrollTop, log.scrollTop);
       return;
     }
 
     this.isAtEnd =
       log.scrollHeight - log.scrollTop - log.clientHeight <= endTolerance;
+
+    // Scrolled back to the end by the user, or there because its messages
+    // got shorter, which is where it's now at the end.
+    if (this.isAtEnd) {
+      this.#endScrollTop = log.scrollTop;
+    }
   };
 
+  // What was added while a finger was on it is scrolled to once it's lifted,
   #onSlotChange = () => {
     const isFirst = !this.#isSlotted;
     this.#isSlotted = true;
@@ -277,6 +293,19 @@ export default class MessageLog extends LitElement {
     if (!this.busy) {
       this.#announceArrivals();
     }
+  };
+
+  // if the user didn't scroll back meanwhile.
+  #onTouchEnd = () => {
+    this.#isTouched = false;
+
+    if (this.isAtEnd) {
+      this.#stickToEnd();
+    }
+  };
+
+  #onTouchStart = () => {
+    this.#isTouched = true;
   };
 
   // Safari's VoiceOver doesn't announce content slotted into the log, so in
