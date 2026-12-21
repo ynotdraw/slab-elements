@@ -49,7 +49,7 @@
 
 .st-logo {
   font-family: var(--st-serif);
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.136rem + 2.727vw, 2.5rem);
   font-style: italic;
   letter-spacing: -0.01em;
 

@@ -18,6 +18,7 @@ choices that tend to raise questions.
   - [Only functional CSS](#only-functional-css)
   - [Expose `part`s and custom states](#expose-parts-and-custom-states)
   - [Nothing is final](#nothing-is-final)
+  - [Size text in `rem`](#size-text-in-rem)
   - [Don't style `:host`](#dont-style-host)
   - [Style slots rather than wrapping them](#style-slots-rather-than-wrapping-them)
 - [TypeScript conventions](#typescript-conventions)
@@ -322,6 +323,16 @@ Slab already works this way:
 What's left without the feature has to work. That's the line: an animation, a
 convenience or a nicer position can be missing, but the component still opens,
 closes, submits and is announced in every supported browser.
+
+### Size text in `rem`
+
+The styled components and the docs site size text, spacing and breakpoints in
+`rem` or `em`, so they grow with the reader's font size setting, which pixels
+ignore. A fluid size adds a viewport unit to a `rem`, as in
+`clamp(2rem, 1.5rem + 2vw, 3rem)`, because a size in viewport units alone
+ignores the setting and shrinks as the page is zoomed. Pixels are for
+hairlines, rings and shadows, which shouldn't thicken with text. Stylelint
+rejects `px` font sizes and breakpoints in `*.styles.ts`.
 
 ## TypeScript conventions
 
