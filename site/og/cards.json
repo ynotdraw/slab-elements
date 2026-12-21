@@ -394,6 +394,11 @@
     "eyebrow": "Data",
     "heading": "Table"
   },
+  "components/table-of-contents": {
+    "description": "An \"On this page\" list of links to the sections of a page, nested by their headings, that marks the one being read as the page scrolls.",
+    "eyebrow": "Navigation",
+    "heading": "Table of Contents"
+  },
   "components/tabs": {
     "description": "Tabs and their Panels, with one Panel showing at a time.",
     "eyebrow": "Navigation",

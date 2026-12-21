@@ -98,7 +98,7 @@
 }
 
 .rc-title {
-  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-size: clamp(2rem, 1.112rem + 3.947vw, 3.25rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.98;

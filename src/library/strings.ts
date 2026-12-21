@@ -130,6 +130,7 @@ export interface Strings {
   ) => string;
   stepsComplete: string;
   tableColumnWidth: (width: number) => string;
+  tableOfContents: string;
   tableResizeColumn: (column: string) => string;
   tableSelectAll: string;
   tableSelectRow: (row: string) => string;
@@ -379,6 +380,10 @@ export const tableColumnHeaderStrings = {
   tableColumnWidth: (width) => `${width} pixels`,
   tableResizeColumn: (column) => `Resize ${column}`,
   tableSorted: (column, sort) => `Sorted by ${column}, ${sort}`,
+} satisfies Partial<Strings>;
+
+export const tableOfContentsStrings = {
+  tableOfContents: 'On this page',
 } satisfies Partial<Strings>;
 
 export const tagsInputStrings = {
