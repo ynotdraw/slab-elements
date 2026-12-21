@@ -4,7 +4,7 @@
 
 > Show and hide content behind a summary. It's a native `<details>` with a few extras.
 
-`<slab-disclosure>` · Disclosure · built on `<details>`
+`<slab-disclosure>` · Disclosure · built on `<details>` · APG pattern: [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)
 
 Docs: https://slab-elements.dev/components/disclosure/
 

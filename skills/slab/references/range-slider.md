@@ -4,7 +4,7 @@
 
 > A two-thumb slider for picking a range, with a thumb at each end that can meet but not pass the other.
 
-`<slab-range-slider>` · Form · built on `<input type=range>`
+`<slab-range-slider>` · Form · built on `<input type=range>` · APG pattern: [Slider (Multi-Thumb)](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/)
 
 Docs: https://slab-elements.dev/components/range-slider/
 

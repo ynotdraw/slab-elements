@@ -4,7 +4,7 @@
 
 > A group of Disclosures where opening one can close the others. Great for FAQs.
 
-`<slab-accordion>` · Disclosure · built on `group of <details>`
+`<slab-accordion>` · Disclosure · built on `group of <details>` · APG pattern: [Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/)
 
 Docs: https://slab-elements.dev/components/accordion/
 

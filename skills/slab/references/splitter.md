@@ -4,7 +4,7 @@
 
 > Two panes with a separator between them that resizes them, dragged or moved with the keyboard.
 
-`<slab-splitter>` · Disclosure · built on `<input type=range>`
+`<slab-splitter>` · Disclosure · built on `<input type=range>` · APG pattern: [Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/)
 
 Docs: https://slab-elements.dev/components/splitter/
 

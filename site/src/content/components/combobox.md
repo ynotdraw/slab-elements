@@ -2,6 +2,9 @@
 title: Combobox
 group: Selection
 element: '<input role=combobox>'
+apg:
+  name: 'Combobox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/'
 tags: [slab-combobox]
 summary: 'A text input that filters a list of Options as you type, to pick one or, with `multiple`, several as removable tags.'
 example: |

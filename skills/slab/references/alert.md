@@ -4,7 +4,7 @@
 
 > An inline message that gets announced when it shows up. Put it on the page empty, then fill it in when there's something to say.
 
-`<slab-alert>` · Overlays · built on `[role=alert]`
+`<slab-alert>` · Overlays · built on `[role=alert]` · APG pattern: [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/)
 
 Docs: https://slab-elements.dev/components/alert/
 

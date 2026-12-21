@@ -23141,6 +23141,420 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/navigation-tree.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "NavigationTree",
+          "cssParts": [
+            {
+              "name": "nav",
+              "description": "The navigation"
+            },
+            {
+              "name": "list",
+              "description": "The items"
+            },
+            {
+              "name": "item",
+              "description": "Each item's list item"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The Navigation Tree Items, each in an \\`<li>\\` of its own",
+              "type": {
+                "text": "NavigationTreeItem"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the navigation.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "NavigationTreeItem[]"
+              },
+              "description": "Its top-level Navigation Tree Items, in order.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the navigation.",
+              "fieldName": "label",
+              "required": true
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-navigation-tree",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "NavigationTree",
+            "module": "src/navigation-tree.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/navigation-tree.item.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "NavigationTreeItem",
+          "cssParts": [
+            {
+              "name": "row",
+              "description": "The link or label, and the button that shows and hides its children"
+            },
+            {
+              "name": "toggle",
+              "description": "The button that shows and hides its children. When it has no link, the label is in it."
+            },
+            {
+              "name": "marker",
+              "description": "The marker in the button, ▸ while collapsed and ▾ while expanded, or the icon slotted in its place"
+            },
+            {
+              "name": "label",
+              "description": "The label, when it has no link and no children"
+            },
+            {
+              "name": "link",
+              "description": "The link, when it has an href"
+            },
+            {
+              "name": "group",
+              "description": "Its children"
+            },
+            {
+              "name": "item",
+              "description": "Each child's list item"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The label, plus anything else a design puts in it, such as an icon",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "toggle-icon",
+              "description": "An icon to show in the button that shows and hides its children, in place of its marker. The button is still named by the item's text.",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "It's the page the user is on, so its link has `aria-current=\"page\"`.\nSetting it expands the items it's in, so it can be seen.",
+              "attribute": "current",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "expanded",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether its children are shown, when it has any.",
+              "attribute": "expanded",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The URL its link goes to, as a native link's `href`. Without one, it's a\nheading for its children, and its label is the button that shows and\nhides them.",
+              "attribute": "href",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where its link opens, as a native link's `target`.",
+              "attribute": "target",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "NavigationTreeItem[]"
+              },
+              "description": "Its children.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its own text, without its children's: what names the button beside its\nlink.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "optional": true,
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "private-current-change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Navigation Tree hears it."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "It's the page the user is on, so its link has `aria-current=\"page\"`.\nSetting it expands the items it's in, so it can be seen.",
+              "fieldName": "current"
+            },
+            {
+              "name": "expanded",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether its children are shown, when it has any.",
+              "fieldName": "expanded"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The URL its link goes to, as a native link's `href`. Without one, it's a\nheading for its children, and its label is the button that shows and\nhides them.",
+              "fieldName": "href"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where its link opens, as a native link's `target`.",
+              "fieldName": "target"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's `current`, the page the user is on.",
+              "name": "current"
+            },
+            {
+              "description": "While the current item is one of its children, or in one of them, whether it's expanded or not.",
+              "name": "current-ancestor"
+            },
+            {
+              "description": "While it's expanded, showing its children.",
+              "name": "expanded"
+            },
+            {
+              "description": "While it has children.",
+              "name": "parent"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-navigation-tree-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "NavigationTreeItem",
+            "module": "src/navigation-tree.item.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/navigation-tree.item.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/navigation-tree.item.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/navigation-tree.item.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-navigation-tree-item",
+          "declaration": {
+            "module": "src/navigation-tree.item.class.ts",
+            "name": "NavigationTreeItem"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/navigation-tree.item.class.ts",
+            "name": "NavigationTreeItem"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/navigation-tree.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/navigation-tree.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/navigation-tree.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-navigation-tree",
+          "declaration": {
+            "module": "src/navigation-tree.class.ts",
+            "name": "NavigationTree"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/navigation-tree.class.ts",
+            "name": "NavigationTree"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/number.class.ts",
       "declarations": [
         {

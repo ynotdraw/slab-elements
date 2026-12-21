@@ -2,6 +2,9 @@
 title: Angle Slider
 group: Form
 element: '<input type=range>'
+apg:
+  name: 'Slider'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/'
 tags: [slab-angle-slider]
 summary: 'A dial to pick an angle from, such as a rotation or the direction of a gradient.'
 example: |

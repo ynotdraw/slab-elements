@@ -2,6 +2,9 @@
 title: Grid List
 group: Data
 element: '[role=grid] + rows'
+apg:
+  name: 'Grid'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/grid/'
 tags: [slab-grid-list, slab-grid-list-item]
 summary: 'A list of rows that can hold their own buttons, links and checkboxes, moved through with the arrow keys and optionally selected.'
 example: |

@@ -487,6 +487,23 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssParts: { item: "Each link's list item" },
     members: { items: "What's in its panel, in order." },
   },
+  'slab-navigation-tree': {
+    members: { items: 'Its top-level Navigation Tree Items, in order.' },
+  },
+  'slab-navigation-tree-item': {
+    cssStates: {
+      current: "While it's `current`, the page the user is on.",
+      'current-ancestor':
+        "While the current item is one of its children, or in one of them, whether it's expanded or not.",
+      expanded: "While it's expanded, showing its children.",
+      parent: 'While it has children.',
+    },
+    events: {
+      toggle:
+        'When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Navigation Tree hears it.',
+    },
+    members: { items: 'Its children.' },
+  },
   'slab-number': {
     members: {
       max: "The highest valid value, as a native number input's `max`.",

@@ -4,7 +4,7 @@
 
 > A set of Radios with one label, one value, and exactly one checked.
 
-`<slab-radio-group>` · Form · built on `[role=radiogroup]`
+`<slab-radio-group>` · Form · built on `[role=radiogroup]` · APG pattern: [Radio Group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/)
 
 Docs: https://slab-elements.dev/components/radio-group/
 

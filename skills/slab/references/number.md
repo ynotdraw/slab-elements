@@ -4,7 +4,7 @@
 
 > A number field built on the native one, with stepping and validation included.
 
-`<slab-number>` · Form · built on `<input type=number>`
+`<slab-number>` · Form · built on `<input type=number>` · APG pattern: [Spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/)
 
 Docs: https://slab-elements.dev/components/number/
 

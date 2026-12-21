@@ -4,7 +4,7 @@
 
 > Rows and columns, laid out and announced like a native table, that components can render into. Column headers can be buttons that sort, and rows can be selected.
 
-`<slab-table>` · Data · built on `[role=table] + rowgroups, rows and cells`
+`<slab-table>` · Data · built on `[role=table] + rowgroups, rows and cells` · APG pattern: [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/)
 
 Docs: https://slab-elements.dev/components/table/
 

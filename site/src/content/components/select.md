@@ -2,6 +2,9 @@
 title: Select
 group: Selection
 element: '[role=combobox] + [role=listbox]'
+apg:
+  name: 'Select-Only Combobox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/'
 tags: [slab-select]
 summary: 'A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.'
 example: |

@@ -2,6 +2,9 @@
 title: Slider
 group: Form
 element: '<input type=range>'
+apg:
+  name: 'Slider'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/'
 tags: [slab-slider]
 summary: 'A single-thumb slider built on the native range input.'
 example: |

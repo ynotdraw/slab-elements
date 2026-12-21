@@ -4,7 +4,7 @@
 
 > A Date Range Field with a button that opens a range Calendar in a popover, so both days are picked in one calendar that looks the same in every browser.
 
-`<slab-date-range-picker>` · Form · built on `<input type=date>`
+`<slab-date-range-picker>` · Form · built on `<input type=date>` · APG pattern: [Date Picker Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)
 
 Docs: https://slab-elements.dev/components/date-range-picker/
 

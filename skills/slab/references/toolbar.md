@@ -4,7 +4,7 @@
 
 > A group of controls that Tab reaches once, with the arrow keys to move between them.
 
-`<slab-toolbar>` · Navigation · built on `[role=toolbar]`
+`<slab-toolbar>` · Navigation · built on `[role=toolbar]` · APG pattern: [Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/)
 
 Docs: https://slab-elements.dev/components/toolbar/
 

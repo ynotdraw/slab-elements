@@ -2,6 +2,9 @@
 title: Data Grid
 group: Data
 element: '[role=grid] + rowgroups, rows and grid cells'
+apg:
+  name: 'Grid'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/grid/'
 tags:
   [
     slab-data-grid,

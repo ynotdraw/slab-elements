@@ -2,6 +2,9 @@
 title: Command Palette
 group: Overlays
 element: '<dialog> + <input role=combobox>'
+apg:
+  name: 'Combobox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/'
 tags: [slab-command-palette]
 summary: "A search for commands, opened as a modal with `showModal()`: type to filter a list of Options, then Enter runs the best match. It's a Combobox in a Dialog."
 example: |

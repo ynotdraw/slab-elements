@@ -4,7 +4,7 @@
 
 > A modal dialog that asks before something can't be undone. Focus starts on Cancel, and a click outside doesn't close it.
 
-`<slab-alert-dialog>` · Overlays · built on `<dialog role=alertdialog>`
+`<slab-alert-dialog>` · Overlays · built on `<dialog role=alertdialog>` · APG pattern: [Alert and Message Dialogs](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/)
 
 Docs: https://slab-elements.dev/components/alert-dialog/
 

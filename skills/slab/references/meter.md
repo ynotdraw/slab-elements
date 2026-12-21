@@ -4,7 +4,7 @@
 
 > A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.
 
-`<slab-meter>` · Data · built on `<meter>`
+`<slab-meter>` · Data · built on `<meter>` · APG pattern: [Meter](https://www.w3.org/WAI/ARIA/apg/patterns/meter/)
 
 Docs: https://slab-elements.dev/components/meter/
 

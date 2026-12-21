@@ -2,6 +2,9 @@
 title: Switch
 group: Form
 element: '<input type=checkbox role=switch>'
+apg:
+  name: 'Switch'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/switch/'
 tags: [slab-switch]
 summary: 'An on and off toggle built on a native checkbox with the switch role.'
 example: |

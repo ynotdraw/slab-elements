@@ -4,7 +4,7 @@
 
 > A short description that shows up beside an element on hover and focus.
 
-`<slab-tooltip>` · Overlays · built on `[role=tooltip]`
+`<slab-tooltip>` · Overlays · built on `[role=tooltip]` · APG pattern: [Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/)
 
 Docs: https://slab-elements.dev/components/tooltip/
 
