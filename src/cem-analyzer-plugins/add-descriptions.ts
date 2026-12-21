@@ -468,6 +468,12 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   'slab-menubar': {
     members: { menus: 'Its Menus, in order.' },
   },
+  'slab-message-log': {
+    cssStates: {
+      'at-end':
+        "While it's scrolled to the newest message, and stays there as messages are added.",
+    },
+  },
   'slab-meter': {
     cssParts: { meter: 'The meter' },
     cssStates: {

@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 88 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 89 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "88 elements"
+    "heading": "89 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -268,6 +268,11 @@
     "description": "A row of Menus, such as File, Edit and View, with the arrow keys to move between them. It's the APG's menubar.",
     "eyebrow": "Navigation",
     "heading": "Menubar"
+  },
+  "components/message-log": {
+    "description": "A chat or assistant conversation that stays scrolled to the newest message and announces each one as it arrives, with a button back to the newest once the user scrolls up.",
+    "eyebrow": "Data",
+    "heading": "Message Log"
   },
   "components/meter": {
     "description": "A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.",
