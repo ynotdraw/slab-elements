@@ -33,6 +33,17 @@ export default {
     // using component-scoped private custom properties,
     // they do not contain the `--slab-` prefix.
     'custom-property-pattern': '^[a-z]+(-[a-z0-9]+)*(-{1,2}[a-z0-9]+)*$',
+    // Text follows the reader's font size setting, which pixels ignore, so
+    // its sizes are in rem or em. Pixels are for hairlines and shadows.
+    'declaration-property-unit-disallowed-list': {
+      'font-size': ['px', 'pt'],
+      'line-height': ['px', 'pt'],
+    },
+    // Breakpoints in rem move with the reader's font size, so a layout made
+    // for wide screens doesn't squeeze text that's been made larger.
+    'media-feature-name-unit-allowed-list': {
+      '/^(min-|max-)?(width|height|inline-size|block-size)$/': ['rem', 'em'],
+    },
   },
   overrides: [
     {
