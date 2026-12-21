@@ -139,6 +139,8 @@ export interface Strings {
   tagsInputAdded: (text: string) => string;
   tagsInputRemove: (text: string) => string;
   tagsInputRemoved: (text: string) => string;
+  tokenFieldAdded: (text: string) => string;
+  tokenFieldRemoved: (text: string) => string;
   tourBack: string;
   tourClose: string;
   tourDone: string;
@@ -390,6 +392,11 @@ export const tagsInputStrings = {
   tagsInputAdded: (text) => `${text} added`,
   tagsInputRemove: (text) => `Remove ${text}`,
   tagsInputRemoved: (text) => `${text} removed`,
+} satisfies Partial<Strings>;
+
+export const tokenFieldStrings = {
+  tokenFieldAdded: (text) => `${text} added`,
+  tokenFieldRemoved: (text) => `${text} removed`,
 } satisfies Partial<Strings>;
 
 export const tourStrings = {

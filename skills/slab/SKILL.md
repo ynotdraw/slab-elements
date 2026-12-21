@@ -268,6 +268,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Text Field](references/text-field.md): `slab-text-field`, built on `<input>`. A single-line text field built on the native input, validation and all.
 - [Textarea](references/textarea.md): `slab-textarea`, built on `<textarea>`. A multi-line text field built on the native textarea.
 - [Time Field](references/time-field.md): `slab-time-field`, built on `<input type=time>`. A time field built on the native time input. The browser shows a 12- or 24-hour clock for the locale.
+- [Token Field](references/token-field.md): `slab-token-field`, built on `<textarea>`. A textarea whose text holds tokens, such as @mentions and /commands, picked from a list that opens as you type a trigger.
 
 ### Data
 

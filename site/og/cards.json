@@ -444,6 +444,11 @@
     "eyebrow": "Selection",
     "heading": "Toggle Group"
   },
+  "components/token-field": {
+    "description": "A textarea whose text holds tokens, such as @mentions and /commands, picked from a list that opens as you type a trigger.",
+    "eyebrow": "Form",
+    "heading": "Token Field"
+  },
   "components/toolbar": {
     "description": "A group of controls that Tab reaches once, with the arrow keys to move between them.",
     "eyebrow": "Navigation",
