@@ -2,6 +2,9 @@
 title: Range Slider
 group: Form
 element: '<input type=range>'
+apg:
+  name: 'Slider (Multi-Thumb)'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/'
 tags: [slab-range-slider]
 summary: 'A two-thumb slider for picking a range, with a thumb at each end that can meet but not pass the other.'
 example: |

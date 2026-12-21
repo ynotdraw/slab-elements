@@ -284,6 +284,11 @@
     "eyebrow": "Navigation",
     "heading": "Navigation Menu"
   },
+  "components/navigation-tree": {
+    "description": "A sidebar's navigation: nested links that expand and collapse, with the current page marked. It's the APG's disclosure navigation, not a tree.",
+    "eyebrow": "Navigation",
+    "heading": "Navigation Tree"
+  },
   "components/number": {
     "description": "A number field built on the native one, with stepping and validation included.",
     "eyebrow": "Form",

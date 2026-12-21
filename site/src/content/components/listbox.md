@@ -2,6 +2,9 @@
 title: Listbox
 group: Selection
 element: '[role=listbox]'
+apg:
+  name: 'Listbox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/listbox/'
 tags: [slab-listbox, slab-option, slab-option-group]
 summary: 'A list of Options to pick one or more from, right on the page instead of in a popup.'
 example: |

@@ -25,7 +25,8 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { element, example, group, summary, tags, title, usage } = entry.data;
+const { apg, element, example, group, summary, tags, title, usage } =
+  entry.data;
 const usages = frameworks(entry.id, tags, usage, entry.data.frameworks);
 const { Content } = await render(entry);
 const [tag] = tags;
@@ -95,6 +96,16 @@ const tsconfig = `{
             <dt>Built on</dt>
             <dd><code>{element}</code></dd>
           </div>
+          {
+            apg && (
+              <div>
+                <dt>APG pattern</dt>
+                <dd>
+                  <a href={apg.url}>{apg.name}</a>
+                </dd>
+              </div>
+            )
+          }
         </dl>
         <PageActions markdown={`components/${entry.id}.md`} />
       </header>

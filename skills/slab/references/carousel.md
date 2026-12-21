@@ -4,7 +4,7 @@
 
 > Slides one after another that swipe and snap with CSS, with Previous, Next and a marker per slide.
 
-`<slab-carousel>` · Disclosure · built on `CSS scroll snap + <button>s`
+`<slab-carousel>` · Disclosure · built on `CSS scroll snap + <button>s` · APG pattern: [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
 
 Docs: https://slab-elements.dev/components/carousel/
 

@@ -2,6 +2,9 @@
 title: Navigation Menu
 group: Navigation
 element: '<nav> + <button aria-expanded>'
+apg:
+  name: 'Disclosure Navigation Menu'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/'
 tags: [slab-navigation-menu, slab-navigation-menu-item]
 summary: "A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu."
 example: |

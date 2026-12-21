@@ -4,7 +4,7 @@
 
 > An on and off toggle built on a native checkbox with the switch role.
 
-`<slab-switch>` · Form · built on `<input type=checkbox role=switch>`
+`<slab-switch>` · Form · built on `<input type=checkbox role=switch>` · APG pattern: [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/)
 
 Docs: https://slab-elements.dev/components/switch/
 

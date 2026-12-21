@@ -4,7 +4,7 @@
 
 > A list of articles that grows as the user scrolls, like a timeline. Page Down and Page Up move between articles, and a screenreader hears where each one is.
 
-`<slab-feed>` · Data · built on `[role=feed] + <article>s`
+`<slab-feed>` · Data · built on `[role=feed] + <article>s` · APG pattern: [Feed](https://www.w3.org/WAI/ARIA/apg/patterns/feed/)
 
 Docs: https://slab-elements.dev/components/feed/
 

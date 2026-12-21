@@ -4,7 +4,7 @@
 
 > Menu's Menu Items, opened where the user right-clicks or long-presses, or from the keyboard, in place of the browser's own menu.
 
-`<slab-context-menu>` · Navigation · built on `[role=menu] + [popover]`
+`<slab-context-menu>` · Navigation · built on `[role=menu] + [popover]` · APG pattern: [Menu and Menubar](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/)
 
 Docs: https://slab-elements.dev/components/context-menu/
 

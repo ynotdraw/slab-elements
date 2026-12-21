@@ -4,7 +4,7 @@
 
 > A set of Checkboxes with one label, one value, and one validity between them.
 
-`<slab-checkbox-group>` · Form · built on `[role=group]`
+`<slab-checkbox-group>` · Form · built on `[role=group]` · APG pattern: [Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/)
 
 Docs: https://slab-elements.dev/components/checkbox-group/
 

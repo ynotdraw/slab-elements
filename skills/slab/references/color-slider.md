@@ -4,7 +4,7 @@
 
 > A slider for one channel of a color, its hue, saturation, brightness or alpha, one of the parts of a color picker of your own.
 
-`<slab-color-slider>` · Form · built on `<input type=range>`
+`<slab-color-slider>` · Form · built on `<input type=range>` · APG pattern: [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/)
 
 Docs: https://slab-elements.dev/components/color-slider/
 

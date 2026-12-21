@@ -4,7 +4,7 @@
 
 > A single-thumb slider built on the native range input.
 
-`<slab-slider>` · Form · built on `<input type=range>`
+`<slab-slider>` · Form · built on `<input type=range>` · APG pattern: [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/)
 
 Docs: https://slab-elements.dev/components/slider/
 

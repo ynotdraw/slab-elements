@@ -4,7 +4,7 @@
 
 > A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.
 
-`<slab-select>` · Selection · built on `[role=combobox] + [role=listbox]`
+`<slab-select>` · Selection · built on `[role=combobox] + [role=listbox]` · APG pattern: [Select-Only Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/)
 
 Docs: https://slab-elements.dev/components/select/
 

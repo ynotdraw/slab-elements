@@ -2,6 +2,9 @@
 title: Toolbar
 group: Navigation
 element: '[role=toolbar]'
+apg:
+  name: 'Toolbar'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/'
 tags: [slab-toolbar]
 summary: 'A group of controls that Tab reaches once, with the arrow keys to move between them.'
 example: |

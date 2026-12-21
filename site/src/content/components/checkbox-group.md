@@ -2,6 +2,9 @@
 title: Checkbox Group
 group: Form
 element: '[role=group]'
+apg:
+  name: 'Checkbox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/'
 tags: [slab-checkbox-group]
 summary: 'A set of Checkboxes with one label, one value, and one validity between them.'
 example: |

@@ -2,6 +2,9 @@
 title: Carousel
 group: Disclosure
 element: 'CSS scroll snap + <button>s'
+apg:
+  name: 'Carousel'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/carousel/'
 tags: [slab-carousel]
 summary: 'Slides one after another that swipe and snap with CSS, with Previous, Next and a marker per slide.'
 example: |

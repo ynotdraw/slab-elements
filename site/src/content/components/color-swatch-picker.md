@@ -2,6 +2,9 @@
 title: Color Swatch Picker
 group: Form
 element: '[role=listbox]'
+apg:
+  name: 'Listbox'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/listbox/'
 tags: [slab-color-swatch-picker]
 summary: 'Swatches to pick a color from, on their own or as one of the parts of a color picker of your own.'
 example: |

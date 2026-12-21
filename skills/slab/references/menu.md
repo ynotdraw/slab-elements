@@ -4,7 +4,7 @@
 
 > A button that opens a list of actions. It's the APG's menu button, keyboard and all.
 
-`<slab-menu>` · Navigation · built on `[role=menu] + [popover]`
+`<slab-menu>` · Navigation · built on `[role=menu] + [popover]` · APG pattern: [Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
 
 Docs: https://slab-elements.dev/components/menu/
 

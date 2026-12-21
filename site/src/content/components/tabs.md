@@ -2,6 +2,9 @@
 title: Tabs
 group: Navigation
 element: '[role=tablist]'
+apg:
+  name: 'Tabs'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/tabs/'
 tags: [slab-tabs, slab-tabs-tab, slab-tabs-panel]
 summary: 'Tabs and their Panels, with one Panel showing at a time.'
 example: |
