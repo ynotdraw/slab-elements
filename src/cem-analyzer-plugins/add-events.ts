@@ -17,7 +17,9 @@ import getParentClassName from './get-parent-class-name.js';
  * Adds dispatched events to the manifest.
  *
  * 1. Add "invalid" events to the manifest if a class has `checkValidity()`.
- * 2. Add events found in `this.dispatchEvent` calls.
+ * 2. Add events found in `dispatchEvent` calls, on `this` or on an element it
+ *    holds, such as an Option that Command Palette sends "run" from. Events
+ *    named "private-…" are Slab's own and left out.
  *
  * Events dispatched from within class methods are picked up without the help of
  * a plugin. But events dispatched from getters and setters are not because only¹
@@ -80,7 +82,6 @@ export default () => {
         isCallExpression(node) &&
         isPropertyAccessExpression(node.expression) &&
         node.expression.name.getText() === 'dispatchEvent' &&
-        node?.expression.expression.kind === SyntaxKind.ThisKeyword &&
         node.arguments &&
         moduleDoc.declarations
       ) {
@@ -98,6 +99,13 @@ export default () => {
           // `text` instead of `getText()` because `getText()` returns an
           // escaped value that is doubly quoted.
           const eventName = firstArgument.text;
+
+          if (
+            node.expression.expression.kind !== SyntaxKind.ThisKeyword &&
+            eventName.startsWith('private-')
+          ) {
+            return;
+          }
 
           for (const declaration of moduleDoc.declarations) {
             if (

@@ -153,7 +153,7 @@ render() {
 
 ## In a Command Palette
 
-Put one in each [Option](../listbox/) of a [Command Palette](../command-palette/) to list each command's keys beside it. Pressing them chooses that Option whether the palette is open or not. Open, it closes with the Option's `value` as `returnValue`, as a click would. Closed, it sets `returnValue` and sends "close" without opening, so one "close" handler runs every command. A shortcut in the button that opens the palette opens it.
+Put one in each [Option](../listbox/) of a [Command Palette](../command-palette/) to list each command's keys beside it. Pressing them runs that Option whether the palette is open or not. The palette sends "run" from the Option, as it does for a click or Enter, and closes if it's open. If it's closed, it stays closed and sends no "close", so run commands from "run". A shortcut in the button that opens the palette opens it.
 
 ```html
 <button type="button" id="commands">
@@ -179,10 +179,8 @@ Put one in each [Option](../listbox/) of a [Command Palette](../command-palette/
     palette.showModal();
   });
 
-  palette.addEventListener('close', () => {
-    if (palette.returnValue) {
-      run(palette.returnValue);
-    }
+  palette.addEventListener('run', (event) => {
+    run(event.target.value);
   });
 </script>
 ```

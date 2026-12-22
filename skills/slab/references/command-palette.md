@@ -27,7 +27,7 @@ import 'slab-elements/command-palette.js';
 
 It's [Dialog](dialog.md) with a [Combobox](combobox.md)'s input and listbox inside, and its Options are the same ones Combobox uses. Open it as a modal with `showModal()`, or non-modally by setting `open` or calling `show()`. Choosing an Option closes it with that Option's `value` as `returnValue`, so a "close" handler knows what to run. Its Close button, Escape, or a click outside with `closedby="any"` closes it with an empty `returnValue`. The Close button is there because not every browser supports `closedby` (iOS Safari doesn't), so on a phone it's the only way out short of choosing something. Slot your own text or icon into `close` to change what it says.
 
-Put a [Keyboard Shortcut](keyboard-shortcut.md) in an Option to show that command's keys beside it. Pressing them chooses the Option whether the palette is open or not: open, it closes with the Option's `value`, and closed, it sets `returnValue` and sends "close" without opening, so the same "close" handler runs the command. A Keyboard Shortcut in the button that opens the palette, such as `Mod+K`, opens it, as the `keydown` handlers below do by hand.
+Choosing an Option also sends "run" from that Option, so a "run" handler can read the command from `event.target.value`. Put a [Keyboard Shortcut](keyboard-shortcut.md) in an Option to show that command's keys beside it. Pressing them runs the Option whether the palette is open or not. If it's open, the palette closes, as it would for a click. If it's closed, it stays closed and sends only "run", since a native dialog never sends "close" while it's closed. So with shortcuts, run commands from "run" rather than "close". A Keyboard Shortcut in the button that opens the palette, such as `Mod+K`, opens it, as the `keydown` handlers below do by hand.
 
 React:
 
@@ -245,7 +245,7 @@ Opening it empties the input, and the first Option is the active one. Typing fil
 
 ArrowDown and ArrowUp move the active Option, stopping at each end and skipping disabled Options. Enter and a click choose the active Option: the palette closes with that Option's `value` as its `returnValue`, so a "close" handler reads `returnValue` to know what to run. Closing any other way leaves `returnValue` empty. Home, End and the other caret keys stay the input's.
 
-A Keyboard Shortcut in an Option shows that command's keys beside it, and pressing them chooses the Option whether the palette is open or not. Open, it closes with the Option's `value`. Closed, it sets `returnValue` to the Option's `value` and sends "close" without opening, so the same "close" handler runs the command either way.
+Choosing an Option sends "run" from it, so a "run" handler reads `event.target.value` to know what to run. A Keyboard Shortcut in an Option shows that command's keys beside it, and pressing them runs the Option whether the palette is open or not. Open, it closes as a click would. Closed, it stays closed and sends only "run", so a "run" handler runs every command, however it's chosen.
 
 A Close button follows the input, so it can be closed without a keyboard. A click on the backdrop closes it only with `closedby="any"`, which iOS Safari doesn't support. The button says "Close" unless something is slotted into `close`.
 
@@ -286,11 +286,12 @@ Style it through its parts and `:state(empty)`, the backdrop through `::part(dia
 
 #### Events
 
-| Name     | Type          | Description                                                                                                                                           |
-| -------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `close`  | `Event`       | When it closes, as a native dialog's does, and when a Keyboard Shortcut in one of its Options is pressed while it's closed.                           |
-| `cancel` | `Event`       | When something asks it to close: Escape, a click outside with `closedby="any"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's. |
-| `toggle` | `ToggleEvent` | When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.                                  |
+| Name     | Type          | Description                                                                                                                                                                  |
+| -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `run`    | `Event`       | From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`. |
+| `cancel` | `Event`       | When something asks it to close: Escape, a click outside with `closedby="any"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's.                        |
+| `toggle` | `ToggleEvent` | When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.                                                         |
+| `close`  | `Event`       | When it closes, as a native dialog's does.                                                                                                                                   |
 
 #### Slots
 

@@ -563,7 +563,7 @@ test(
 );
 
 test(
-  'chooses its Option in a Command Palette that is open',
+  'runs its Option in a Command Palette that is open, closing it',
   { tag: '@keyboard' },
   async ({ render, page }) => {
     await render(
@@ -573,7 +573,7 @@ test(
             New file
             <slab-keyboard-shortcut keys="Control+N"></slab-keyboard-shortcut>
           </slab-option>
-          <slab-option value="open">
+          <slab-option id="open" value="open">
             Open file
             <slab-keyboard-shortcut keys="Control+O"></slab-keyboard-shortcut>
           </slab-option>
@@ -584,7 +584,16 @@ test(
 
     await expect(palette).toDispatchEvents(
       () => page.keyboard.press('Control+O'),
-      [{ type: 'close', bubbles: false, cancelable: false, composed: false }],
+      [
+        {
+          type: 'run',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          target: 'open',
+        },
+        { type: 'close', bubbles: false, cancelable: false, composed: false },
+      ],
     );
 
     await expect(palette).toHaveJSProperty('open', false);
@@ -593,13 +602,13 @@ test(
 );
 
 test(
-  'chooses its Option in a Command Palette that is closed, without opening it',
+  'runs its Option in a Command Palette that is closed, without opening or closing it',
   { tag: '@keyboard' },
   async ({ render, page }) => {
     await render(
       () =>
         html`<slab-command-palette label="Commands">
-          <slab-option value="new">
+          <slab-option id="new" value="new">
             New file
             <slab-keyboard-shortcut keys="Control+N"></slab-keyboard-shortcut>
           </slab-option>
@@ -618,17 +627,32 @@ test(
 
     await expect(palette).toDispatchEvents(
       () => page.keyboard.press('Control+N'),
-      [{ type: 'close', bubbles: false, cancelable: false, composed: false }],
+      [
+        {
+          type: 'run',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          target: 'new',
+        },
+      ],
+    );
+
+    // It stays closed and sends no "close", as a native dialog never does
+    // while it's closed.
+    await expect(palette).not.toDispatchEvents(
+      () => page.keyboard.press('Control+N'),
+      [{ type: 'close' }, { type: 'toggle' }],
     );
 
     await expect(palette).toHaveJSProperty('open', false);
-    await expect(palette).toHaveJSProperty('returnValue', 'new');
+    await expect(palette).toHaveJSProperty('returnValue', '');
 
-    // A disabled Option, or a shortcut that isn't in an Option, isn't chosen.
+    // A disabled Option, or a shortcut that isn't in an Option, isn't run.
     await expect(palette).not.toDispatchEvents(async () => {
       await page.keyboard.press('Control+O');
       await page.keyboard.press('Control+E');
-    }, [{ type: 'close' }]);
+    }, [{ type: 'run' }]);
   },
 );
 

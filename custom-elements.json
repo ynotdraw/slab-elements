@@ -8320,15 +8320,11 @@
           ],
           "events": [
             {
-              "name": "close",
+              "name": "run",
               "type": {
                 "text": "Event"
               },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When it closes, as a native dialog's does, and when a Keyboard Shortcut in one of its Options is pressed while it's closed."
+              "description": "From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`."
             },
             {
               "name": "cancel",
@@ -8351,6 +8347,17 @@
                 "module": "src/dialog.class.ts"
               },
               "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
+            },
+            {
+              "name": "close",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When it closes, as a native dialog's does."
             }
           ],
           "attributes": [

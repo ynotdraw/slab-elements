@@ -207,8 +207,7 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   },
   'slab-command-palette': {
     events: {
-      close:
-        "When it closes, as a native dialog's does, and when a Keyboard Shortcut in one of its Options is pressed while it's closed.",
+      run: "From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`.",
     },
     cssStates: {
       empty:
