@@ -37,13 +37,13 @@ Give it `controls`, as in the example, and a page whose script hasn't loaded yet
 - The play button reads "Play" or "Pause", for what it does. Clicking a video does the same.
 - The seek slider goes from the start to the end. Screenreaders read it as "1 minute, 5 seconds of 3 minutes". It's disabled until the duration is known, and for a live stream.
 - The time is two `<time>` elements, `::part(current-time)` and `::part(duration)`, written the way the reader's language writes a duration, such as "01:05". The duration is left out until it's known, and for a live stream.
-- The mute button reads "Mute" or "Unmute". The volume slider is at 0 while the media is muted, and turning it all the way down mutes it, so the mute button brings back the volume it had.
+- The mute button reads "Mute" or "Unmute". The volume slider is at 0 while the media is muted, and turning it all the way down mutes it, so the mute button brings back the volume it had. iPhone and iPad don't let a page set the volume, which their own buttons set, so there the volume slider is hidden and the mute button stays.
 - The captions button shows when the media has a `captions` or `subtitles` track. It turns on the first one, or the one it last turned off, and it's pressed while one shows.
 - The full screen button shows for a video, where the browser can make an element full screen. It makes Media Controls full screen rather than the video, so your controls come along.
 
 Each button's text can be changed with an attribute, and each takes an icon in its place, in a slot named like the attribute: `play-label` and `play-icon`, `pause-label` and `pause-icon`, and so on for `mute`, `unmute`, `captions`, `fullscreen` and `exit-fullscreen`. The text stays the button's name, so leave the icon without one of its own. `seek-label` and `volume-label` name the sliders.
 
-A control your design doesn't need can be hidden with `display: none`, such as the volume slider on a phone, whose own buttons set the volume.
+Any other control your design doesn't need can be hidden with `display: none`.
 
 ## Styling
 

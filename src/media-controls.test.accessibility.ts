@@ -242,3 +242,28 @@ test(
     );
   },
 );
+
+test(
+  'has no volume slider where the browser does not let a page set the volume',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      ({ silence }) => {
+        // As on iPhone and iPad, whose media keep a volume of 1.
+        Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
+          configurable: true,
+          get: () => 1,
+          set: () => undefined,
+        });
+
+        return html`<slab-media-controls>
+          <audio src=${silence(5)}></audio>
+        </slab-media-controls>`;
+      },
+      { silence },
+    );
+
+    await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible();
+    await expect(page.getByRole('slider', { name: 'Volume' })).toBeHidden();
+  },
+);

@@ -21706,7 +21706,7 @@
             },
             {
               "name": "volume",
-              "description": "The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage."
+              "description": "The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage. It's hidden where the browser doesn't let a page set the volume, as on iPhone and iPad."
             },
             {
               "name": "captions-button",

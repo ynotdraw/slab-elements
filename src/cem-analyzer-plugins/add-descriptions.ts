@@ -473,7 +473,7 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssParts: {
       seek: 'The slider that seeks, from the start of the media to its end. It has `--media-controls-played` and `--media-controls-buffered`, how much has played and loaded as percentages.',
       volume:
-        "The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage.",
+        "The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage. It's hidden where the browser doesn't let a page set the volume, as on iPhone and iPad.",
     },
     cssStates: {
       captions: "While its media's captions show.",

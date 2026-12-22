@@ -75,9 +75,10 @@ function percent(value: number) {
  * Style it through its parts and its states. The seek slider has
  * `--media-controls-played` and `--media-controls-buffered`, how much of the
  * media has played and loaded as percentages, and the volume slider
- * `--media-controls-volume`, for a fill of your own. A control a design
- * doesn't want, such as the volume slider on a phone, can be hidden with
- * `display: none`.
+ * `--media-controls-volume`, for a fill of your own. The volume slider is
+ * hidden where the browser doesn't let a page set the volume, as on iPhone
+ * and iPad, whose own buttons set it. Any other control a design doesn't
+ * want can be hidden with `display: none`.
  *
  * @attr {string} [captions-label] - The captions button's text, and its name when an icon is slotted into `captions-icon`. "Captions" in English when unset. It's a toggle button, pressed while captions show.
  * @attr {string} [exit-fullscreen-label] - The full screen button's text while it's full screen, and its name when an icon is slotted into `exit-fullscreen-icon`. "Exit full screen" in English when unset.
@@ -108,7 +109,7 @@ function percent(value: number) {
  * @csspart play-button - The button that plays and pauses the media
  * @csspart seek - The slider that seeks, from the start of the media to its end. It has `--media-controls-played` and `--media-controls-buffered`, how much has played and loaded as percentages.
  * @csspart time - The time, then the duration when it's known
- * @csspart volume - The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage.
+ * @csspart volume - The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage. It's hidden where the browser doesn't let a page set the volume, as on iPhone and iPad.
  *
  * @cssstate captions - While its media's captions show.
  * @cssstate ended - While its media has ended, as a native `<video>`'s `ended` says.
@@ -205,6 +206,7 @@ export default class MediaControls extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     document.addEventListener('fullscreenchange', this.#onFullscreenChange);
+    this.#checkVolume();
 
     // Its slot has the same media element when it's moved, and dispatches no
     // "slotchange" for it. The first time, the first "slotchange" does it.
@@ -247,6 +249,8 @@ export default class MediaControls extends LitElement {
     const pauseLabel = this.pauseLabel ?? strings.mediaControlsPause;
     const muteLabel = this.muteLabel ?? strings.mediaControlsMute;
     const unmuteLabel = this.unmuteLabel ?? strings.mediaControlsUnmute;
+
+    const volumeLabel = this.volumeLabel ?? strings.mediaControlsVolume;
     const captionsLabel = this.captionsLabel ?? strings.mediaControlsCaptions;
 
     const fullscreenLabel =
@@ -375,7 +379,7 @@ export default class MediaControls extends LitElement {
         </button>
 
         <input
-          aria-label=${this.volumeLabel ?? strings.mediaControlsVolume}
+          aria-label=${volumeLabel}
           aria-valuetext=${new Intl.NumberFormat(localeOf(this), {
             style: 'percent',
           }).format(volume)}
@@ -389,7 +393,6 @@ export default class MediaControls extends LitElement {
           ?disabled=${!media}
           @input=${this.#onVolumeInput}
         />
-
         ${
           hasCaptions
             ? html`<button
@@ -456,6 +459,9 @@ export default class MediaControls extends LitElement {
     this.#setState('muted', media?.muted ?? false);
     this.#setState('paused', media?.paused ?? true);
     this.#setState('playing', media ? !media.paused : false);
+
+    // Slab's own, for hiding the volume slider where it can't set the volume.
+    this.#setState('private-fixed-volume', !this.canSetVolume);
     this.#setState('waiting', this.isWaiting);
   }
 
@@ -466,6 +472,11 @@ export default class MediaControls extends LitElement {
   ): CSSResultOrNative[] {
     return super.finalizeStyles([styles, subclassStyles]);
   }
+
+  // Whether the browser lets a page set the volume. iPhone and iPad don't:
+  // their own buttons set it, and the media's stays at 1.
+  @state()
+  private canSetVolume = true;
 
   // Whether the media is waiting for data to go on playing, between its
   // "waiting" event and its next "playing", or until it's paused.
@@ -668,6 +679,21 @@ export default class MediaControls extends LitElement {
     return this.#media
       ? [...this.#media.textTracks].filter((track) => isCaptions(track))
       : [];
+  }
+
+  // Sets the volume of media of its own and reads it back, as video.js does.
+  // iPhone and iPad ignore it, but only a moment later since iOS 15, so it's
+  // read again then.
+  #checkVolume() {
+    const probe = document.createElement('audio');
+    const volume = 0.5;
+
+    probe.volume = volume;
+    this.canSetVolume = probe.volume === volume;
+
+    setTimeout(() => {
+      this.canSetVolume &&= probe.volume === volume;
+    });
   }
 
   #datetime(seconds: number) {

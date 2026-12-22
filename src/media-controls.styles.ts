@@ -21,4 +21,12 @@ export default css`
     min-block-size: 0;
     object-fit: contain;
   }
+
+  /*
+    Where the browser doesn't let a page set the volume, as on iPhone and
+    iPad. A consumer's "display" would otherwise show it again.
+  */
+  :host(:state(private-fixed-volume)) [part~='volume'] {
+    display: none !important;
+  }
 `;
