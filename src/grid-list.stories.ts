@@ -32,6 +32,7 @@ const meta: Meta = {
     'addEventListener(event, handler)': '',
     multiple: false,
     selectable: false,
+    virtual: false,
     version: '',
   },
   argTypes: {
@@ -81,6 +82,15 @@ const meta: Meta = {
         },
       },
     },
+    virtual: {
+      table: {
+        defaultValue: { summary: 'false' },
+        type: {
+          summary: 'boolean',
+          detail: '// Lays out only the rows in or near view.',
+        },
+      },
+    },
     version: {
       control: false,
       table: {
@@ -96,6 +106,7 @@ const meta: Meta = {
       label=${arguments_.label}
       ?multiple=${arguments_.multiple}
       ?selectable=${arguments_.selectable}
+      ?virtual=${arguments_.virtual}
     >
       <slab-grid-list-item label="plan.pdf">
         plan.pdf
@@ -117,3 +128,29 @@ const meta: Meta = {
 export default meta;
 
 export const GridList: StoryObj = {};
+
+// A thousand rows, of which only the ones in view are laid out.
+export const Virtual: StoryObj = {
+  args: { virtual: true },
+  render(arguments_) {
+    return html`<style>
+        slab-grid-list::part(grid) {
+          block-size: 20rem;
+        }
+      </style>
+
+      <slab-grid-list
+        label=${arguments_.label}
+        ?multiple=${arguments_.multiple}
+        ?selectable=${arguments_.selectable}
+        ?virtual=${arguments_.virtual}
+      >
+        ${Array.from({ length: 1000 }, (_, index) => {
+          return html`<slab-grid-list-item label="File ${index + 1}">
+            File ${index + 1}
+            <button type="button">Share</button>
+          </slab-grid-list-item>`;
+        })}
+      </slab-grid-list>`;
+  },
+};

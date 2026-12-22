@@ -272,6 +272,41 @@ export function listen(): void {
     { capture: true },
   );
 
+  // A form with `data-done` shows the element it names by `id` in place of
+  // itself once it's submitted, rather than sending anything. Cancelled on
+  // the way down, before the docs site's router takes the submission for a
+  // navigation, but only acted on once the submission reaches the document,
+  // since a Wizard in the form stops one that's really a move to its next
+  // step, or that it found an invalid field in.
+  const doneForm = (event: Event) => {
+    return event.target instanceof HTMLFormElement && event.target.dataset.done
+      ? event.target
+      : null;
+  };
+
+  document.addEventListener(
+    'submit',
+    (event) => {
+      if (doneForm(event)) {
+        event.preventDefault();
+      }
+    },
+    { capture: true },
+  );
+
+  document.addEventListener('submit', (event) => {
+    const form = doneForm(event);
+    const done = form?.dataset.done
+      ? document.getElementById(form.dataset.done)
+      : null;
+
+    if (form && done) {
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    }
+  });
+
   // Color parts that share a `data-color` hand their color along as it
   // changes, as a color picker of your own made of them would. `hue` goes
   // too, since a gray's `value` can't say it.

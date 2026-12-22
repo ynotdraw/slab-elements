@@ -435,7 +435,10 @@ export default class Listbox extends LitElement {
         ${this.#renderSpacer(this.#spacerBeforeElementRef)}
 
         <!-- The Options -->
-        <slot ${assertSlot([Option, OptionGroup])} ${ref(this.#slotElementRef)}>
+        <slot
+          ${assertSlot([Option, OptionGroup], true)}
+          ${ref(this.#slotElementRef)}
+        >
           <!-- @type {Option | OptionGroup} -->
         </slot>
 

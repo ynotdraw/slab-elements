@@ -1303,6 +1303,29 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/announce.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "announce",
+          "declaration": {
+            "name": "announce",
+            "module": "./library/public-announce.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AnnounceOptions",
+          "declaration": {
+            "name": "AnnounceOptions",
+            "module": "./library/public-announce.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/autocomplete.class.ts",
       "declarations": [
         {
@@ -8295,6 +8318,48 @@
               "description": "Opens it as a modal, as a native dialog's `showModal()` does, whether or not `modal` is set."
             }
           ],
+          "events": [
+            {
+              "name": "run",
+              "type": {
+                "text": "Event"
+              },
+              "description": "From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`."
+            },
+            {
+              "name": "cancel",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When something asks it to close: Escape, a click outside with `closedby=\"any\"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's."
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
+            },
+            {
+              "name": "close",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When it closes, as a native dialog's does."
+            }
+          ],
           "attributes": [
             {
               "name": "placeholder",
@@ -8387,42 +8452,7 @@
             "module": "/src/dialog.class.js"
           },
           "tagName": "slab-command-palette",
-          "customElement": true,
-          "events": [
-            {
-              "name": "cancel",
-              "type": {
-                "text": "Event"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When something asks it to close: Escape, a click outside with `closedby=\"any\"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's."
-            },
-            {
-              "name": "toggle",
-              "type": {
-                "text": "ToggleEvent"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
-            },
-            {
-              "name": "close",
-              "type": {
-                "text": "Event"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When it closes, as a native dialog's does."
-            }
-          ]
+          "customElement": true
         }
       ],
       "exports": [
@@ -19173,6 +19203,17 @@
             },
             {
               "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the rows in or near view, for a Grid List with thousands.\nGive `::part(grid)` a block size so it scrolls. Rows are taken to be the\nsame height as each other.",
+              "attribute": "virtual",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "items",
               "type": {
                 "text": "GridListItem[]"
@@ -19269,6 +19310,15 @@
               "default": "false",
               "description": "Whether a row can be selected.",
               "fieldName": "selectable"
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the rows in or near view, for a Grid List with thousands.\nGive `::part(grid)` a block size so it scrolls. Rows are taken to be the\nsame height as each other.",
+              "fieldName": "virtual"
             }
           ],
           "superclass": {
@@ -20779,6 +20829,159 @@
           "declaration": {
             "module": "src/image-crop.class.ts",
             "name": "ImageCrop"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/keyboard-shortcut.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "KeyboardShortcut",
+          "cssParts": [
+            {
+              "name": "keys",
+              "description": "The keys"
+            },
+            {
+              "name": "separator",
+              "description": "The \"+\" between keys, on platforms other than Apple's"
+            },
+            {
+              "name": "key",
+              "description": "Each key"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "What it shows in place of the keys",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turns it off. It's still shown, but its keys do nothing and its control\ndoesn't get them as `aria-keyshortcuts`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "htmlFor",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The ID of the element it presses, in the same root. Without it, it\npresses the button, link, form control or custom element it's in.",
+              "attribute": "for",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "keys",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The keys, the way `aria-keyshortcuts` writes them, such as\n\"Control+Shift+P\", with more than one separated by spaces. \"Mod\" is Meta\non Apple devices and Control elsewhere.",
+              "attribute": "keys",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "control",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "description": "What it presses: the element `for` names, or the button, link, form\ncontrol or custom element it's in.",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "name": "shortcut",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When its keys are pressed, before its control is clicked or focused. Cancel it to do something else."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turns it off. It's still shown, but its keys do nothing and its control\ndoesn't get them as `aria-keyshortcuts`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "for",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The ID of the element it presses, in the same root. Without it, it\npresses the button, link, form control or custom element it's in.",
+              "fieldName": "htmlFor"
+            },
+            {
+              "name": "keys",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The keys, the way `aria-keyshortcuts` writes them, such as\n\"Control+Shift+P\", with more than one separated by spaces. \"Mod\" is Meta\non Apple devices and Control elsewhere.",
+              "fieldName": "keys"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-keyboard-shortcut",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "KeyboardShortcut",
+            "module": "src/keyboard-shortcut.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/keyboard-shortcut.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-keyboard-shortcut",
+          "declaration": {
+            "module": "src/keyboard-shortcut.class.ts",
+            "name": "KeyboardShortcut"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/keyboard-shortcut.class.ts",
+            "name": "KeyboardShortcut"
           }
         }
       ]
@@ -42413,6 +42616,673 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/transfer-list.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "TransferList",
+          "cssParts": [
+            {
+              "name": "label",
+              "description": "The label"
+            },
+            {
+              "name": "group",
+              "description": "The Listboxes and the buttons"
+            },
+            {
+              "name": "actions",
+              "description": "Around the buttons, between the Listboxes"
+            },
+            {
+              "name": "add",
+              "description": "The button that moves the selected Options to the target Listbox"
+            },
+            {
+              "name": "add-all",
+              "description": "The button that moves every Option to the target Listbox"
+            },
+            {
+              "name": "remove",
+              "description": "The button that moves the selected Options back to the source Listbox"
+            },
+            {
+              "name": "remove-all",
+              "description": "The button that moves every Option back to the source Listbox"
+            },
+            {
+              "name": "description",
+              "description": "Text about it, and its validity message when it has one"
+            },
+            {
+              "name": "validity-message",
+              "description": "The validity message, which says why the value is invalid"
+            }
+          ],
+          "slots": [
+            {
+              "name": "source",
+              "description": "The Listbox of Options to choose from.",
+              "type": {
+                "text": "Listbox"
+              }
+            },
+            {
+              "name": "add-icon",
+              "description": "An icon to show in the Add button in place of its text, such as an SVG. The button is still named by its add-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "add-all-icon",
+              "description": "An icon to show in the Add all button in place of its text, such as an SVG. The button is still named by its add-all-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "remove-icon",
+              "description": "An icon to show in the Remove button in place of its text, such as an SVG. The button is still named by its remove-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "remove-all-icon",
+              "description": "An icon to show in the Remove all button in place of its text, such as an SVG. The button is still named by its remove-all-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "target",
+              "description": "The Listbox of Options that are chosen, which are its value.",
+              "type": {
+                "text": "Listbox"
+              }
+            },
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "label",
+              "reflects": true,
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "kind": "field",
+              "name": "addAllLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Add all button's text and so its accessible name, which it stays when\nan icon is slotted into `add-all-icon`. \"Add all\" in English when unset.",
+              "attribute": "add-all-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "addLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Add button's text and so its accessible name, which it stays when an\nicon is slotted into `add-icon`. \"Add\" in English when unset.",
+              "attribute": "add-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-label",
+              "reflects": true,
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name",
+              "reflects": true,
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "removeAllLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Remove all button's text and so its accessible name, which it stays\nwhen an icon is slotted into `remove-all-icon`. \"Remove all\" in English\nwhen unset.",
+              "attribute": "remove-all-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "removeLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Remove button's text and so its accessible name, which it stays when\nan icon is slotted into `remove-icon`. \"Remove\" in English when unset.",
+              "attribute": "remove-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required",
+              "reflects": true,
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value of the first Option in `target`. Setting it moves the Option\nwith that value to `target`, and every other back to `source`. Not\nreflected, to match a native control.",
+              "default": "''",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "customValidity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "custom-validity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "(texts: string[], list: string) => string"
+              },
+              "description": "What screenreaders are told once Options are moved, from the moved\nOptions' text and the label of the Listbox they moved to. \"Basil moved to\nChosen\", or \"3 items moved to Chosen\", in English when unset."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form it belongs to, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it."
+            },
+            {
+              "kind": "field",
+              "name": "source",
+              "type": {
+                "text": "Listbox | null"
+              },
+              "description": "The Listbox in the `source` slot, or `null`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "Listbox | null"
+              },
+              "description": "The Listbox in the `target` slot, or `null`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong, as the validity message says it: the message given to\n`setCustomValidity()` or `setValidity()`, or else the browser's own.\nEmpty while it's valid.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Its `ValidityState`, as a native control's."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether its validity is checked when its form submits. It isn't while it's disabled or read-only."
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "type": {
+                "text": "string[]"
+              },
+              "description": "The value of every Option in `target`, in order. Setting it moves the\nOptions with those values to `target`, and every other back to `source`.",
+              "default": "[]"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. Dispatches \"invalid\" when it isn't, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isDisabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Called by the browser when an ancestor `<fieldset>` is disabled or enabled. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called by the browser when its form resets. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "description": "Called by the browser when it restores the value, such as after the back button. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. When it isn't, dispatches \"invalid\" and shows the validity message, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "resetValidityFeedback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Clears the validity feedback without changing `validity`."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "setValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "flags",
+                  "optional": true,
+                  "type": {
+                    "text": "ValidityStateFlags"
+                  }
+                },
+                {
+                  "name": "message",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "label",
+              "required": true,
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "name": "add-all-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Add all button's text and so its accessible name, which it stays when\nan icon is slotted into `add-all-icon`. \"Add all\" in English when unset.",
+              "fieldName": "addAllLabel"
+            },
+            {
+              "name": "add-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Add button's text and so its accessible name, which it stays when an\nicon is slotted into `add-icon`. \"Add\" in English when unset.",
+              "fieldName": "addLabel"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLabel",
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "remove-all-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Remove all button's text and so its accessible name, which it stays\nwhen an icon is slotted into `remove-all-icon`. \"Remove all\" in English\nwhen unset.",
+              "fieldName": "removeAllLabel"
+            },
+            {
+              "name": "remove-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Remove button's text and so its accessible name, which it stays when\nan icon is slotted into `remove-icon`. \"Remove\" in English when unset.",
+              "fieldName": "removeLabel"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value of the first Option in `target`. Setting it moves the Option\nwith that value to `target`, and every other back to `source`. Not\nreflected, to match a native control.",
+              "default": "''",
+              "fieldName": "value"
+            },
+            {
+              "name": "custom-validity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "customValidity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While Add has Options to move, which are the selected and enabled ones in `source`.",
+              "name": "can-add"
+            },
+            {
+              "description": "While Add all has Options to move, which are the enabled and shown ones in `source`.",
+              "name": "can-add-all"
+            },
+            {
+              "description": "While Remove has Options to move, which are the selected and enabled ones in `target`.",
+              "name": "can-remove"
+            },
+            {
+              "description": "While Remove all has Options to move, which are the enabled and shown ones in `target`.",
+              "name": "can-remove-all"
+            },
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.",
+              "name": "error"
+            },
+            {
+              "description": "While it's required, for styles such as an asterisk.",
+              "name": "required"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-transfer-list",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "TransferList",
+            "module": "src/transfer-list.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/transfer-list.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/transfer-list.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/transfer-list.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-transfer-list",
+          "declaration": {
+            "module": "src/transfer-list.class.ts",
+            "name": "TransferList"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/transfer-list.class.ts",
+            "name": "TransferList"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/tree.class.ts",
       "declarations": [
         {
@@ -43716,6 +44586,415 @@
           "declaration": {
             "module": "src/week-field.class.ts",
             "name": "WeekField"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/wizard.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Wizard",
+          "cssParts": [
+            {
+              "name": "panels",
+              "description": "Holds the panels"
+            },
+            {
+              "name": "actions",
+              "description": "The Back and Next buttons"
+            },
+            {
+              "name": "back",
+              "description": "The button to the previous step"
+            },
+            {
+              "name": "next",
+              "description": "The button to the next step, which submits the form on the last one. Without a form, the last step has none."
+            }
+          ],
+          "slots": [
+            {
+              "name": "steps",
+              "description": "A Steps that shows where the user is, which the Wizard keeps on its own step",
+              "type": {
+                "text": "Steps"
+              }
+            },
+            {
+              "name": "",
+              "description": "The Wizard Panels, in order",
+              "type": {
+                "text": "WizardPanel"
+              }
+            },
+            {
+              "name": "back-icon",
+              "description": "An icon to show in the Back button in place of its text, such as an SVG. The button is still named by its back-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "submit-icon",
+              "description": "An icon to show in the Next button on the last step, in place of its text, such as a check mark. The button is still named by its submit-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the Next button in place of its text, such as an SVG. The button is still named by its next-label.",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "backLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Back button's text and so its accessible name, which it stays when an\nicon is slotted into `back-icon`. \"Back\" in English when unset.",
+              "attribute": "back-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next\" in English when unset.",
+              "attribute": "next-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "The current panel, from 1.",
+              "attribute": "step",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "submitLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text on the last step, where it submits the form, and\nso its accessible name, which it stays when an icon is slotted into\n`submit-icon`. \"Submit\" in English when unset, as a native submit\nbutton's is.",
+              "attribute": "submit-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "panels",
+              "type": {
+                "text": "WizardPanel[]"
+              },
+              "readonly": true,
+              "description": "Its Wizard Panels, in order."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether every field in the current panel is valid. Dispatches \"invalid\"\nat each one that isn't, as a form's `checkValidity()` does, but shows\nnothing."
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Goes to the next panel, stopping at the last. It doesn't check the\ncurrent panel's fields or dispatch \"change\", which are only for the\nuser's moves. Call `reportValidity()` first to check them."
+            },
+            {
+              "kind": "method",
+              "name": "previous",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Goes to the previous panel, stopping at the first. It doesn't dispatch\n\"change\", which is only for the user's moves."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether every field in the current panel is valid. Shows each invalid\none's validity message and focuses the first, as a form's\n`reportValidity()` does."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves to another panel with Back, Next, Enter or a Step's button. Setting `step`, `next()` and `previous()` don't dispatch it."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "back-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Back button's text and so its accessible name, which it stays when an\nicon is slotted into `back-icon`. \"Back\" in English when unset.",
+              "fieldName": "backLabel"
+            },
+            {
+              "name": "next-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next\" in English when unset.",
+              "fieldName": "nextLabel"
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "The current panel, from 1.",
+              "fieldName": "step"
+            },
+            {
+              "name": "submit-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The Next button's text on the last step, where it submits the form, and\nso its accessible name, which it stays when an icon is slotted into\n`submit-icon`. \"Submit\" in English when unset, as a native submit\nbutton's is.",
+              "fieldName": "submitLabel"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While its first panel shows.",
+              "name": "first"
+            },
+            {
+              "description": "While its last panel shows.",
+              "name": "last"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-wizard",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Wizard",
+            "module": "src/wizard.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/wizard.panel.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "WizardPanel",
+          "slots": [
+            {
+              "name": "",
+              "description": "The content",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the panel, which a screenreader reads when the user moves to it.\nUsually the same as its Step's label.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "private-connected",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the panel, which a screenreader reads when the user moves to it.\nUsually the same as its Step's label.",
+              "fieldName": "label",
+              "required": true
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-wizard-panel",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "WizardPanel",
+            "module": "src/wizard.panel.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/wizard.panel.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/wizard.panel.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/wizard.panel.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-wizard-panel",
+          "declaration": {
+            "module": "src/wizard.panel.class.ts",
+            "name": "WizardPanel"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/wizard.panel.class.ts",
+            "name": "WizardPanel"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/wizard.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/wizard.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/wizard.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-wizard",
+          "declaration": {
+            "module": "src/wizard.class.ts",
+            "name": "Wizard"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/wizard.class.ts",
+            "name": "Wizard"
           }
         }
       ]

@@ -603,3 +603,174 @@ test(
     expect(await getSelected(page)).toStrictEqual(['One', 'Three']);
   },
 );
+
+test(
+  'moves to rows that are not rendered when virtual',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-grid-list::part(grid) {
+              block-size: 200px;
+            }
+
+            slab-grid-list-item {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-grid-list label="Pours" virtual>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return html`<slab-grid-list-item
+                >Pour ${index}</slab-grid-list-item
+              >`;
+            })}
+          </slab-grid-list>`,
+    );
+
+    const grid = page.getByRole('grid');
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('End');
+
+    const last = page.getByRole('row', { name: 'Pour 999', exact: true });
+
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport();
+
+    await page.keyboard.press('Home');
+
+    const first = page.getByRole('row', { name: 'Pour 0', exact: true });
+
+    await expect(first).toBeFocused();
+    expect(await grid.evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+
+    for (let index = 0; index < 30; index++) {
+      await page.keyboard.press('ArrowDown');
+    }
+
+    const row = page.getByRole('row', { name: 'Pour 30', exact: true });
+
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+    await expect(first).toBeHidden();
+
+    // Typeahead reaches rows that aren't rendered too.
+    await page.keyboard.type('Pour 9');
+
+    const typed = page.getByRole('row', { name: 'Pour 90', exact: true });
+
+    await expect(typed).toBeFocused();
+    await expect(typed).toBeInViewport();
+  },
+);
+
+test(
+  'comes back to the row it left off on when it is scrolled away from and virtual',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-grid-list::part(grid) {
+              block-size: 200px;
+            }
+
+            slab-grid-list-item {
+              block-size: 20px;
+            }
+          </style>
+
+          <button>Before</button>
+          <slab-grid-list label="Pours" virtual>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return html`<slab-grid-list-item>
+                Pour ${index}
+                <button>Edit</button>
+              </slab-grid-list-item>`;
+            })}
+          </slab-grid-list>
+          <button>After</button>`,
+    );
+
+    const grid = page.getByRole('grid');
+    const row = page.getByRole('row', { name: 'Pour 3 Edit', exact: true });
+
+    await page.getByRole('button', { name: 'Before' }).focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(row).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+
+    await grid.evaluate((element) => {
+      element.scrollTop = 10_000;
+    });
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 500 Edit', exact: true }),
+    ).toBeInViewport();
+
+    // Kept, though it's scrolled away from, so Tab still reaches it.
+    await page.keyboard.press('Shift+Tab');
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+
+    // And Shift with Tab leaves, rather than stopping at what scrolls.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Before' })).toBeFocused();
+    await expect(grid).not.toHaveAttribute('tabindex');
+
+    // From a control in a row too.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await expect(row.getByRole('button')).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Before' })).toBeFocused();
+  },
+);
+
+test(
+  'scrolls to the row Tab reaches when focused and virtual',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-grid-list::part(grid) {
+              block-size: 200px;
+            }
+
+            slab-grid-list-item {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-grid-list label="Pours" selectable virtual>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return html`<slab-grid-list-item ?selected=${index === 700}>
+                Pour ${index}
+              </slab-grid-list-item>`;
+            })}
+          </slab-grid-list>`,
+    );
+
+    await page.getByRole('grid').evaluate((element) => {
+      element.scrollTop = 0;
+    });
+
+    await page.locator('slab-grid-list').evaluate<void, GridList>((element) => {
+      element.focus();
+    });
+
+    const row = page.getByRole('row', { name: 'Pour 700', exact: true });
+
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+  },
+);

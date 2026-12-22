@@ -2,8 +2,8 @@ import { type ReactiveController, type ReactiveControllerHost } from 'lit';
 
 /**
  * What a row does for its host when it's virtualized: an Option for its
- * Listbox or Combobox, a Table Row for its Table, or a Tree Item for its Tree.
- * Only the virtualizer calls these.
+ * Listbox or Combobox, a Table Row for its Table, a Tree Item for its Tree, or
+ * a Grid List Item for its Grid List. Only the virtualizer calls these.
  */
 export interface VirtualRow extends HTMLElement {
   /**
@@ -128,15 +128,15 @@ const overscan = 8;
 const initialCount = 20;
 
 /**
- * Renders only the rows of a Listbox, Combobox, Table or Tree that are in or
- * near view, and puts spacers where the rest would be, so the scrollbar is the
- * size it would be with all of them.
+ * Renders only the rows of a Listbox, Combobox, Table, Tree or Grid List that
+ * are in or near view, and puts spacers where the rest would be, so the
+ * scrollbar is the size it would be with all of them.
  *
- * The rows are still elements, the host's own Options, Table Rows or Tree
- * Items, so finding them, selecting them, keyboard navigation and typeahead
- * are as they are without it: they reach every row, rendered or not. What's
- * left out is layout, paint and the accessibility tree, which is what makes
- * thousands of rows slow. So each rendered row is given its position, and
+ * The rows are still elements, the host's own Options, Table Rows, Tree Items
+ * or Grid List Items, so finding them, selecting them, keyboard navigation and
+ * typeahead are as they are without it: they reach every row, rendered or
+ * not. What's left out is layout, paint and the accessibility tree, which is
+ * what makes thousands of rows slow. So each rendered row is given its position, and
  * screenreaders still say "5 of 2,000".
  *
  * Rows are taken to be the same height as each other, which is measured from
@@ -176,38 +176,7 @@ export default class Virtualizer<
    * Scrolls so `row` is in view, rendering it first if it isn't.
    */
   scrollIntoView(row: Row) {
-    const scroller = this.#config.scroller();
-    const [spacer] = this.#config.spacers();
-
-    if (
-      this.#config.isEnabled() &&
-      scroller &&
-      spacer &&
-      scroller.clientHeight > 0
-    ) {
-      const { entries, rowSize } = this.#layout(this.#config.shownRows());
-      const start = this.#contentStart(scroller, spacer);
-      const viewTop = scroller.scrollTop - start;
-      const viewBottom = viewTop + scroller.clientHeight;
-
-      for (const entry of entries) {
-        if (entry.row === row) {
-          if (entry.top < viewTop) {
-            scroller.scrollTop = entry.top + start;
-          } else if (entry.top + rowSize > viewBottom) {
-            scroller.scrollTop =
-              entry.top + rowSize - scroller.clientHeight + start;
-          }
-
-          break;
-        }
-      }
-
-      // So it's rendered where it belongs before it's scrolled to exactly,
-      // which also corrects for a row that isn't the height measured.
-      this.update();
-    }
-
+    this.#scrollTo(row);
     row.scrollIntoView({ block: 'nearest' });
   }
 
@@ -295,13 +264,16 @@ export default class Virtualizer<
 
     // A row made active while there was nothing to scroll, such as a
     // Combobox's selected Option as it opens, is scrolled to once there is.
+    // Only within the scroller, so a host further down the page, such as a
+    // Grid List with a row selected, doesn't scroll the page to it as it
+    // loads.
     const active = this.#config.activeRow();
     const wasLaidOut = this.#wasLaidOut;
 
     this.#wasLaidOut = isLaidOut;
 
     if (isLaidOut && !wasLaidOut && active) {
-      this.scrollIntoView(active);
+      this.#scrollTo(active);
     }
   }
 
@@ -527,6 +499,43 @@ export default class Virtualizer<
     this.#groupRenderings.clear();
     this.#positions.clear();
     this.#spacerSizes.clear();
+  }
+
+  // Scrolls the scroller, and only the scroller, so `row` is in view, and
+  // renders it there.
+  #scrollTo(row: Row) {
+    const scroller = this.#config.scroller();
+    const [spacer] = this.#config.spacers();
+
+    if (
+      this.#config.isEnabled() &&
+      scroller &&
+      spacer &&
+      scroller.clientHeight > 0
+    ) {
+      const { entries, rowSize } = this.#layout(this.#config.shownRows());
+      const start = this.#contentStart(scroller, spacer);
+      const viewTop = scroller.scrollTop - start;
+      const viewBottom = viewTop + scroller.clientHeight;
+
+      for (const entry of entries) {
+        if (entry.row === row) {
+          if (entry.top < viewTop) {
+            scroller.scrollTop = entry.top + start;
+          } else if (entry.top + rowSize > viewBottom) {
+            scroller.scrollTop =
+              entry.top + rowSize - scroller.clientHeight + start;
+          }
+
+          break;
+        }
+      }
+
+      // So it's rendered where it belongs, before `scrollIntoView()` scrolls
+      // to it exactly, which also corrects for a row that isn't the height
+      // measured.
+      this.update();
+    }
   }
 
   // Each is only set when it changes, so an update touches the few rows

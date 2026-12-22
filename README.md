@@ -24,7 +24,7 @@ it with `::part()` and `:state()`.
 The four apps above use the same elements, each styled by one stylesheet of
 `::part()` and `:state()` selectors. [Try them](https://slab-elements.dev/showcase/).
 
-- **91 components**, from Checkbox and Dialog to Combobox, Calendar, Tree and
+- **94 components**, from Checkbox and Dialog to Combobox, Calendar, Tree and
   Command Palette.
 - **Any framework, or none.** One package works in React, Vue, Svelte, Ember, a
   server-rendered template or a plain HTML file, with types for each.

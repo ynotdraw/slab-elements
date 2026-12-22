@@ -29,9 +29,10 @@ const budget = {
   // about 132 KB.
   // Raised to 140 KB when Image Crop took it to about 136 KB.
   // Raised to 145 KB when Token Field took it just past 140 KB.
-  // Raised to 150 KB when Month Field and Week Field took it to about
-  // 146.2 KB.
-  total: 150_000,
+  // Raised to 150 KB when Wizard took it to about 146.5 KB.
+  // Raised to 155 KB when Month Field and Week Field took it just past
+  // 150 KB.
+  total: 155_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);
