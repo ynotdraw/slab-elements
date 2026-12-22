@@ -8318,6 +8318,48 @@
               "description": "Opens it as a modal, as a native dialog's `showModal()` does, whether or not `modal` is set."
             }
           ],
+          "events": [
+            {
+              "name": "run",
+              "type": {
+                "text": "Event"
+              },
+              "description": "From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`."
+            },
+            {
+              "name": "cancel",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When something asks it to close: Escape, a click outside with `closedby=\"any\"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's."
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
+            },
+            {
+              "name": "close",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When it closes, as a native dialog's does."
+            }
+          ],
           "attributes": [
             {
               "name": "placeholder",
@@ -8410,42 +8452,7 @@
             "module": "/src/dialog.class.js"
           },
           "tagName": "slab-command-palette",
-          "customElement": true,
-          "events": [
-            {
-              "name": "cancel",
-              "type": {
-                "text": "Event"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When something asks it to close: Escape, a click outside with `closedby=\"any\"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's."
-            },
-            {
-              "name": "toggle",
-              "type": {
-                "text": "ToggleEvent"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
-            },
-            {
-              "name": "close",
-              "type": {
-                "text": "Event"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              },
-              "description": "When it closes, as a native dialog's does."
-            }
-          ]
+          "customElement": true
         }
       ],
       "exports": [
@@ -20802,6 +20809,159 @@
           "declaration": {
             "module": "src/image-crop.class.ts",
             "name": "ImageCrop"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/keyboard-shortcut.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "KeyboardShortcut",
+          "cssParts": [
+            {
+              "name": "keys",
+              "description": "The keys"
+            },
+            {
+              "name": "separator",
+              "description": "The \"+\" between keys, on platforms other than Apple's"
+            },
+            {
+              "name": "key",
+              "description": "Each key"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "What it shows in place of the keys",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turns it off. It's still shown, but its keys do nothing and its control\ndoesn't get them as `aria-keyshortcuts`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "htmlFor",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The ID of the element it presses, in the same root. Without it, it\npresses the button, link, form control or custom element it's in.",
+              "attribute": "for",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "keys",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The keys, the way `aria-keyshortcuts` writes them, such as\n\"Control+Shift+P\", with more than one separated by spaces. \"Mod\" is Meta\non Apple devices and Control elsewhere.",
+              "attribute": "keys",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "control",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "description": "What it presses: the element `for` names, or the button, link, form\ncontrol or custom element it's in.",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "name": "shortcut",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When its keys are pressed, before its control is clicked or focused. Cancel it to do something else."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turns it off. It's still shown, but its keys do nothing and its control\ndoesn't get them as `aria-keyshortcuts`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "for",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The ID of the element it presses, in the same root. Without it, it\npresses the button, link, form control or custom element it's in.",
+              "fieldName": "htmlFor"
+            },
+            {
+              "name": "keys",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The keys, the way `aria-keyshortcuts` writes them, such as\n\"Control+Shift+P\", with more than one separated by spaces. \"Mod\" is Meta\non Apple devices and Control elsewhere.",
+              "fieldName": "keys"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-keyboard-shortcut",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "KeyboardShortcut",
+            "module": "src/keyboard-shortcut.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/keyboard-shortcut.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-keyboard-shortcut",
+          "declaration": {
+            "module": "src/keyboard-shortcut.class.ts",
+            "name": "KeyboardShortcut"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/keyboard-shortcut.class.ts",
+            "name": "KeyboardShortcut"
           }
         }
       ]
