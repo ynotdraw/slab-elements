@@ -108,6 +108,7 @@
     "./dist/menubar.js",
     "./dist/message-log.js",
     "./dist/meter.js",
+    "./dist/month-field.js",
     "./dist/navigation-menu.item.js",
     "./dist/navigation-menu.js",
     "./dist/navigation-tree.item.js",
@@ -163,7 +164,8 @@
     "./dist/tour.js",
     "./dist/tour.step.js",
     "./dist/tree.item.js",
-    "./dist/tree.js"
+    "./dist/tree.js",
+    "./dist/week-field.js"
   ],
   "exports": {
     "./*.js": {
