@@ -206,6 +206,9 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
   },
   'slab-command-palette': {
+    events: {
+      run: "From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`.",
+    },
     cssStates: {
       empty:
         'While no command matches what the user typed, for a "no results" message of your own.',
@@ -438,6 +441,30 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         "As the user moves or resizes the area. Setting `crop` doesn't dispatch it.",
       load: 'When the image has loaded and the area is on it, as a native `<img>`\'s "load". Like the native event, it doesn\'t bubble.',
     },
+  },
+  'slab-keyboard-shortcut': {
+    events: {
+      shortcut:
+        'When its keys are pressed, before its control is clicked or focused. Cancel it to do something else.',
+    },
+  },
+  'slab-lightbox': {
+    cssStates: {
+      dragging:
+        "While a pointer pans or pinches the image, until it's let go of.",
+      first: 'While its first image shows.',
+      last: 'While its last image shows.',
+      'max-zoom':
+        "While it's zoomed in as far as `max-zoom` lets it, which is always when `max-zoom` is 1.",
+      zoomed: "While it's zoomed in past 1.",
+    },
+    events: {
+      change:
+        "When the user moves to another image. Setting `index` doesn't dispatch it.",
+      zoomchange:
+        "When the user zooms in or out: on each button press, key press and wheel step, and when a pinch is let go of. Setting `zoom` doesn't dispatch it.",
+    },
+    members: { slides: 'Its images, in order.' },
   },
   'slab-listbox': {
     members: {
@@ -831,6 +858,19 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
     members: { steps: 'Its Tour Steps, in order.' },
   },
+  'slab-transfer-list': {
+    cssParts: { group: 'The Listboxes and the buttons' },
+    cssStates: {
+      'can-add':
+        'While Add has Options to move, which are the selected and enabled ones in `source`.',
+      'can-add-all':
+        'While Add all has Options to move, which are the enabled and shown ones in `source`.',
+      'can-remove':
+        'While Remove has Options to move, which are the selected and enabled ones in `target`.',
+      'can-remove-all':
+        'While Remove all has Options to move, which are the enabled and shown ones in `target`.',
+    },
+  },
   'slab-tree': {
     members: { selectedItem: 'The first selected Tree Item, or `null`.' },
   },
@@ -863,6 +903,27 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       loading:
         "Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
     },
+  },
+  'slab-tree-select': {
+    cssStates: {
+      'placeholder-shown':
+        "While nothing is selected and its placeholder shows, as `:placeholder-shown` matches a native input's.",
+    },
+    events: {
+      toggle:
+        "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. A Tree Item's own \"toggle\", as it expands or collapses, bubbles up through it too, so check that `target` is the Tree Select.",
+    },
+  },
+  'slab-wizard': {
+    cssStates: {
+      first: 'While its first panel shows.',
+      last: 'While its last panel shows.',
+    },
+    events: {
+      change:
+        "When the user moves to another panel with Back, Next, Enter or a Step's button. Setting `step`, `next()` and `previous()` don't dispatch it.",
+    },
+    members: { panels: 'Its Wizard Panels, in order.' },
   },
 };
 

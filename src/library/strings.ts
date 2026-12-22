@@ -86,6 +86,16 @@ export interface Strings {
   ) => string;
   imageCropRight: string;
   imageCropTop: string;
+  keyboardShortcutKey: (
+    key: string,
+    platform: 'apple' | 'other' | 'windows',
+  ) => string;
+  lightboxClose: string;
+  lightboxNext: string;
+  lightboxPrevious: string;
+  lightboxSlide: (index: number, total: number) => string;
+  lightboxZoomIn: string;
+  lightboxZoomOut: string;
   marqueeStart: string;
   marqueeStop: string;
   mediaControls: string;
@@ -100,6 +110,12 @@ export interface Strings {
   mediaControlsUnmute: string;
   mediaControlsVolume: string;
   messageLogLatest: string;
+  monthFieldBadInput: string;
+  monthFieldMonth: string;
+  monthFieldRangeOverflow: (max: string) => string;
+  monthFieldRangeUnderflow: (min: string) => string;
+  monthFieldStepMismatch: (lower: string, upper?: string) => string;
+  monthFieldYear: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -157,6 +173,11 @@ export interface Strings {
   tourDone: string;
   tourNext: string;
   tourProgress: (index: number, total: number) => string;
+  transferListAdd: string;
+  transferListAddAll: string;
+  transferListMoved: (texts: string[], list: string) => string;
+  transferListRemove: string;
+  transferListRemoveAll: string;
   treeInstructions: string;
   treeMoved: (
     label: string,
@@ -164,6 +185,17 @@ export interface Strings {
     position: number,
     total: number,
   ) => string;
+  weekFieldBadInput: string;
+  weekFieldOption: (week: number, range?: string) => string;
+  weekFieldRangeOverflow: (max: string) => string;
+  weekFieldRangeUnderflow: (min: string) => string;
+  weekFieldStepMismatch: (lower: string, upper?: string) => string;
+  weekFieldValue: (week: number, year: number) => string;
+  weekFieldWeek: string;
+  weekFieldYear: string;
+  wizardBack: string;
+  wizardNext: string;
+  wizardSubmit: string;
 }
 
 export const activeItemStrings = {
@@ -311,6 +343,56 @@ export const imageCropStrings = {
   imageCropTop: 'Top edge',
 } satisfies Partial<Strings>;
 
+// How Apple writes each key in its menus, such as "⌘" for Command.
+const appleKeys: Record<string, string> = {
+  ' ': 'Space',
+  Alt: '⌥',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  Backspace: '⌫',
+  Control: '⌃',
+  Delete: '⌦',
+  Enter: '↩',
+  Escape: 'Esc',
+  Meta: '⌘',
+  Shift: '⇧',
+  Tab: '⇥',
+};
+
+// How Windows and Linux write them, such as "Ctrl" for Control.
+const otherKeys: Record<string, string> = {
+  ' ': 'Space',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  Control: 'Ctrl',
+  Escape: 'Esc',
+};
+
+export const keyboardShortcutStrings = {
+  keyboardShortcutKey: (key, platform) => {
+    if (key === 'Meta' && platform === 'windows') {
+      return 'Win';
+    }
+
+    const name = (platform === 'apple' ? appleKeys : otherKeys)[key];
+
+    return name ?? (key.length === 1 ? key.toUpperCase() : key);
+  },
+} satisfies Partial<Strings>;
+
+export const lightboxStrings = {
+  lightboxClose: 'Close',
+  lightboxNext: 'Next image',
+  lightboxPrevious: 'Previous image',
+  lightboxSlide: (index, total) => `${index + 1} of ${total}`,
+  lightboxZoomIn: 'Zoom in',
+  lightboxZoomOut: 'Zoom out',
+} satisfies Partial<Strings>;
+
 export const marqueeStrings = {
   marqueeStart: 'Start scrolling',
   marqueeStop: 'Stop scrolling',
@@ -332,6 +414,16 @@ export const mediaControlsStrings = {
 
 export const messageLogStrings = {
   messageLogLatest: 'Jump to latest',
+} satisfies Partial<Strings>;
+
+export const monthFieldStrings = {
+  monthFieldBadInput: 'Enter a month and a year.',
+  monthFieldMonth: 'Month',
+  monthFieldRangeOverflow: (max) => `Choose ${max} or earlier.`,
+  monthFieldRangeUnderflow: (min) => `Choose ${min} or later.`,
+  monthFieldStepMismatch: (lower, upper) =>
+    upper === undefined ? `Choose ${lower}.` : `Choose ${lower} or ${upper}.`,
+  monthFieldYear: 'Year',
 } satisfies Partial<Strings>;
 
 export const numberStrings = {
@@ -432,6 +524,17 @@ export const tourStrings = {
   tourProgress: (index, total) => `${index + 1} of ${total}`,
 } satisfies Partial<Strings>;
 
+export const transferListStrings = {
+  transferListAdd: 'Add',
+  transferListAddAll: 'Add all',
+  transferListMoved: (texts, list) =>
+    texts.length === 1
+      ? `${texts[0]} moved to ${list}`
+      : `${texts.length} items moved to ${list}`,
+  transferListRemove: 'Remove',
+  transferListRemoveAll: 'Remove all',
+} satisfies Partial<Strings>;
+
 export const treeStrings = {
   treeInstructions:
     'To move the active item, hold Control or Command and Shift, and press the up or down arrow key to move it among the items beside it, or the left or right arrow key to move it out of its parent or into the item above it.',
@@ -439,6 +542,25 @@ export const treeStrings = {
     parent === null
       ? `${label} moved to position ${position} of ${total}`
       : `${label} moved to position ${position} of ${total} in ${parent}`,
+} satisfies Partial<Strings>;
+
+export const weekFieldStrings = {
+  weekFieldBadInput: 'Enter a year and a week.',
+  weekFieldOption: (week, range) =>
+    range === undefined ? `Week ${week}` : `Week ${week}, ${range}`,
+  weekFieldRangeOverflow: (max) => `Choose ${max} or earlier.`,
+  weekFieldRangeUnderflow: (min) => `Choose ${min} or later.`,
+  weekFieldStepMismatch: (lower, upper) =>
+    upper === undefined ? `Choose ${lower}.` : `Choose ${lower} or ${upper}.`,
+  weekFieldValue: (week, year) => `week ${week} of ${year}`,
+  weekFieldWeek: 'Week',
+  weekFieldYear: 'Year',
+} satisfies Partial<Strings>;
+
+export const wizardStrings = {
+  wizardBack: 'Back',
+  wizardNext: 'Next',
+  wizardSubmit: 'Submit',
 } satisfies Partial<Strings>;
 
 // Kept under a registered symbol rather than in this module, so more than one

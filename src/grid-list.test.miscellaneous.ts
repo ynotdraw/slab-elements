@@ -459,3 +459,211 @@ test(
     );
   },
 );
+
+test(
+  'renders only the rows in view when virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-grid-list::part(grid) {
+              block-size: 200px;
+            }
+
+            slab-grid-list-item {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-grid-list label="Pours" virtual>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return html`<slab-grid-list-item
+                >Pour ${index}</slab-grid-list-item
+              >`;
+            })}
+          </slab-grid-list>`,
+    );
+
+    const grid = page.getByRole('grid');
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 0', exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 999', exact: true }),
+    ).toBeHidden();
+
+    // Ten in view plus a few after, rather than all thousand.
+    expect(await page.getByRole('row').count()).toBeLessThan(30);
+
+    // As tall as it would be with every row rendered, so the scrollbar is too.
+    expect(await grid.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
+      20_000,
+    );
+
+    await grid.evaluate((element) => {
+      element.scrollTop = 10_000;
+    });
+
+    const row = page.getByRole('row', { name: 'Pour 500', exact: true });
+
+    await expect(row).toBeInViewport();
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 1', exact: true }),
+    ).toBeHidden();
+
+    // The first row has the Tab stop, so it's kept for Tab to reach, but it
+    // takes no room.
+    expect(
+      await page
+        .getByRole('row', { name: 'Pour 0', exact: true })
+        .boundingBox(),
+    ).toMatchObject({ height: 1, width: 1 });
+
+    // Where it would be with every row rendered.
+    const [gridTop, rowTop] = await Promise.all([
+      grid.evaluate((element) => element.getBoundingClientRect().top),
+      row.evaluate((element) => element.getBoundingClientRect().top),
+    ]);
+
+    expect(rowTop - gridTop).toBe(500 * 20 - 10_000);
+  },
+);
+
+test(
+  'renders rows added to it when virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-grid-list::part(grid) {
+              block-size: 200px;
+            }
+
+            slab-grid-list-item {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-grid-list label="Pours" virtual>
+            <slab-grid-list-item>Pour 0</slab-grid-list-item>
+          </slab-grid-list>`,
+    );
+
+    await page.locator('slab-grid-list').evaluate((element) => {
+      for (let index = 1; index < 100; index++) {
+        const item = document.createElement('slab-grid-list-item');
+        item.textContent = `Pour ${index}`;
+        element.append(item);
+      }
+    });
+
+    await expect(page.getByRole('grid')).toHaveAttribute(
+      'aria-rowcount',
+      '100',
+    );
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 5', exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 99', exact: true }),
+    ).toBeHidden();
+  },
+);
+
+test(
+  'renders every row when virtual is removed',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-grid-list::part(grid) {
+              block-size: 200px;
+            }
+
+            slab-grid-list-item {
+              block-size: 20px;
+            }
+          </style>
+
+          <slab-grid-list label="Pours" virtual>
+            ${Array.from({ length: 100 }, (_, index) => {
+              return html`<slab-grid-list-item
+                >Pour ${index}</slab-grid-list-item
+              >`;
+            })}
+          </slab-grid-list>`,
+    );
+
+    const grid = page.getByRole('grid');
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 99', exact: true }),
+    ).toBeHidden();
+
+    await setProperty(page.locator('slab-grid-list'), 'virtual', false);
+
+    await expect(
+      page.getByRole('row', { name: 'Pour 99', exact: true }),
+    ).toBeAttached();
+
+    await expect(page.getByRole('row')).toHaveCount(100);
+    await expect(grid).not.toHaveAttribute('aria-rowcount');
+
+    await expect(page.getByRole('row').first()).not.toHaveAttribute(
+      'aria-rowindex',
+    );
+
+    await expect(page.locator('[data-test="spacer"]')).toHaveCount(0);
+
+    // No longer scrolling, so every row is laid out.
+    expect(await grid.evaluate(({ scrollHeight }) => scrollHeight)).toBe(
+      100 * 20,
+    );
+  },
+);
+
+test(
+  'scrolls to its selected row as it loads when virtual, without scrolling the page',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-grid-list::part(grid) {
+              block-size: 200px;
+            }
+
+            slab-grid-list-item {
+              block-size: 20px;
+            }
+          </style>
+
+          <div style="block-size: 3000px"></div>
+
+          <slab-grid-list label="Pours" selectable virtual>
+            ${Array.from({ length: 1000 }, (_, index) => {
+              return html`<slab-grid-list-item ?selected=${index === 700}>
+                Pour ${index}
+              </slab-grid-list-item>`;
+            })}
+          </slab-grid-list>`,
+    );
+
+    const grid = page.getByRole('grid');
+
+    // Where Tab will land, so it's in view once the page is scrolled to it.
+    await expect
+      .poll(() => grid.evaluate(({ scrollTop }) => scrollTop))
+      .toBe(700 * 20 + 20 - 200);
+
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  },
+);

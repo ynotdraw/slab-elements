@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 90 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 97 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "90 elements"
+    "heading": "97 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -249,6 +249,16 @@
     "eyebrow": "Form",
     "heading": "Image Crop"
   },
+  "components/keyboard-shortcut": {
+    "description": "Keys that press a button, open a summary or focus a field from anywhere on the page, shown the way each platform writes them.",
+    "eyebrow": "Navigation",
+    "heading": "Keyboard Shortcut"
+  },
+  "components/lightbox": {
+    "description": "A full-screen image viewer that opens over the page, one image at a time, with swipe, zoom and pan by pointer, pinch, wheel or keyboard.",
+    "eyebrow": "Overlays",
+    "heading": "Lightbox"
+  },
   "components/listbox": {
     "description": "A list of Options to pick one or more from, right on the page instead of in a popup.",
     "eyebrow": "Selection",
@@ -283,6 +293,11 @@
     "description": "A measurement in a known range, like disk usage. It tells you which region the value's in, so your design can show it.",
     "eyebrow": "Data",
     "heading": "Meter"
+  },
+  "components/month-field": {
+    "description": "A month of a year, with the value and validity of a native month input, which desktop Firefox and Safari show as a plain text box.",
+    "eyebrow": "Form",
+    "heading": "Month Field"
   },
   "components/navigation-menu": {
     "description": "A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu.",
@@ -469,10 +484,30 @@
     "eyebrow": "Overlays",
     "heading": "Tour"
   },
+  "components/transfer-list": {
+    "description": "Two Listboxes with buttons between them, for choosing some of a long list by moving them from one side to the other.",
+    "eyebrow": "Selection",
+    "heading": "Transfer List"
+  },
   "components/tree": {
     "description": "A nested list of items that expand and collapse, to pick one or more from.",
     "eyebrow": "Navigation",
     "heading": "Tree"
+  },
+  "components/tree-select": {
+    "description": "A button that opens a Tree to pick one or more of its Tree Items from, for choices that nest. It submits like a `<select>` does.",
+    "eyebrow": "Selection",
+    "heading": "Tree Select"
+  },
+  "components/week-field": {
+    "description": "A week of a year, with the value and validity of a native week input, which desktop Firefox and Safari show as a plain text box.",
+    "eyebrow": "Form",
+    "heading": "Week Field"
+  },
+  "components/wizard": {
+    "description": "A form split into steps, one panel at a time, with Back and Next. Next checks the fields in the current step before moving on, and the last step submits the form.",
+    "eyebrow": "Form",
+    "heading": "Wizard"
   },
   "get-started": {
     "description": "Install Slab, import the elements you use, and make them yours.",

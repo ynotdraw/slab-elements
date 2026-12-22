@@ -159,6 +159,16 @@ Slab does the ARIA, focus and keyboard for you, following the ARIA Authoring Pra
 - Headings you choose. Dialog's `label` isn't a heading, so slot your own, such as `<h2 slot="label">`, at the right level.
 - Visible focus styles through the parts, since nothing ships styled.
 - Tooltips for short, supplementary text only. Use Hover Card or Popover for anything interactive.
+- Keyboard shortcuts through Keyboard Shortcut, `<slab-keyboard-shortcut keys="Mod+S">` inside the button it presses or with `for`, rather than your own `keydown` listener. It sets `aria-keyshortcuts` on the control, shows the keys the platform's way, and stays out of fields and modals.
+
+For a change with nothing on the page to say it, like an autosave or a result count, use `announce()` rather than adding a live region of your own. It calls `ariaNotify()` where the browser has it, falls back to live regions, and reads from inside an open modal dialog:
+
+```js
+import { announce } from 'slab-elements/announce.js';
+
+announce('Saved');
+announce('Could not save', { priority: 'high' }); // Interrupts. For errors.
+```
 
 ## Testing
 
@@ -192,6 +202,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Drawer](references/drawer.md): `slab-drawer`, built on `<dialog>`. A dialog for a side panel. Non-modal by default, so the page behind it stays usable, or modal through `showModal()`.
 - [Floating Panel](references/floating-panel.md): `slab-floating-panel`, built on `<dialog>`. A non-modal dialog that floats over the page like a window, moved by its title bar and resized from its corner, with a pointer or the arrow keys.
 - [Hover Card](references/hover-card.md): `slab-hover-card`, built on `[popover]`. A preview of what a link leads to, shown beside it on hover and keyboard focus, with room for links and buttons of its own.
+- [Lightbox](references/lightbox.md): `slab-lightbox`, built on `<dialog>`. A full-screen image viewer that opens over the page, one image at a time, with swipe, zoom and pan by pointer, pinch, wheel or keyboard.
 - [Popover](references/popover.md): `slab-popover`, built on `[popover]`. Content that pops up beside the element that opened it, in the top layer, and gets dismissed the way a native popover does.
 - [Toast](references/toast.md): `slab-toast`, built on `[role=status]`. A polite heads-up that something just happened. It lives on the page up front, so screen readers actually hear it.
 - [Tooltip](references/tooltip.md): `slab-tooltip`, built on `[role=tooltip]`. A short description that shows up beside an element on hover and focus.
@@ -212,6 +223,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Breadcrumb](references/breadcrumb.md): `slab-breadcrumb`, built on `<nav> + <ol>`. The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.
 - [Button Group](references/button-group.md): `slab-button-group`, built on `[role=group]`. Buttons that belong together, named as a group. Make a split button from one with a Menu.
 - [Context Menu](references/context-menu.md): `slab-context-menu`, `slab-menu-item`, built on `[role=menu] + [popover]`. Menu's Menu Items, opened where the user right-clicks or long-presses, or from the keyboard, in place of the browser's own menu.
+- [Keyboard Shortcut](references/keyboard-shortcut.md): `slab-keyboard-shortcut`, built on `<kbd> + aria-keyshortcuts`. Keys that press a button, open a summary or focus a field from anywhere on the page, shown the way each platform writes them.
 - [Menu](references/menu.md): `slab-menu`, `slab-menu-item`, `slab-menu-group`, built on `[role=menu] + [popover]`. A button that opens a list of actions. It's the APG's menu button, keyboard and all.
 - [Menubar](references/menubar.md): `slab-menubar`, built on `[role=menubar]`. A row of Menus, such as File, Edit and View, with the arrow keys to move between them. It's the APG's menubar.
 - [Navigation Menu](references/navigation-menu.md): `slab-navigation-menu`, `slab-navigation-menu-item`, built on `<nav> + <button aria-expanded>`. A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu.
@@ -231,6 +243,8 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Select](references/select.md): `slab-select`, built on `[role=combobox] + [role=listbox]`. A button that opens a list of Options to pick one or more from. It submits like a `<select>` does.
 - [Toggle Button](references/toggle-button.md): `slab-toggle-button`, built on `<button aria-pressed>`. One button that stays pressed until it's pressed again, for a setting that's on or off.
 - [Toggle Group](references/toggle-group.md): `slab-toggle-group`, `slab-toggle-group-button`, built on `[role=group]`. A row of toggle buttons that Tab reaches once, with one pressed at a time or several.
+- [Transfer List](references/transfer-list.md): `slab-transfer-list`, built on `[role=group]`. Two Listboxes with buttons between them, for choosing some of a long list by moving them from one side to the other.
+- [Tree Select](references/tree-select.md): `slab-tree-select`, `slab-tree-item`, built on `[role=combobox] + [role=tree]`. A button that opens a Tree to pick one or more of its Tree Items from, for choices that nest. It submits like a `<select>` does.
 
 ### Form
 
@@ -254,6 +268,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [File Drop](references/file-drop.md): `slab-file-drop`, built on `<input type=file>`. A file input you can also drop files onto. One list of files, either way.
 - [Form](references/form.md): `slab-form`, built on `<form>`. A `<form>` that Slab's controls submit, reset and validate with, like native ones.
 - [Image Crop](references/image-crop.md): `slab-image-crop`, built on `<img> + <input type=range>`. An image with an area on it to crop to, moved and resized by pointer or keyboard, and drawn onto a canvas when you want the result.
+- [Month Field](references/month-field.md): `slab-month-field`, built on `<select> + <input type=number>`. A month of a year, with the value and validity of a native month input, which desktop Firefox and Safari show as a plain text box.
 - [Number](references/number.md): `slab-number`, built on `<input type=number>`. A number field built on the native one, with stepping and validation included.
 - [Password Field](references/password-field.md): `slab-password-field`, built on `<input type=password>`. A password input with a button that shows and hides what was typed.
 - [Pin Input](references/pin-input.md): `slab-pin-input`, built on `<input>`. A PIN or one-time code field: a row of native inputs, one per character, that submits as one value.
@@ -269,6 +284,8 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Textarea](references/textarea.md): `slab-textarea`, built on `<textarea>`. A multi-line text field built on the native textarea.
 - [Time Field](references/time-field.md): `slab-time-field`, built on `<input type=time>`. A time field built on the native time input. The browser shows a 12- or 24-hour clock for the locale.
 - [Token Field](references/token-field.md): `slab-token-field`, built on `<textarea>`. A textarea whose text holds tokens, such as @mentions and /commands, picked from a list that opens as you type a trigger.
+- [Week Field](references/week-field.md): `slab-week-field`, built on `<input type=number> + <select>`. A week of a year, with the value and validity of a native week input, which desktop Firefox and Safari show as a plain text box.
+- [Wizard](references/wizard.md): `slab-wizard`, `slab-wizard-panel`, built on `<form> + [role=group]`. A form split into steps, one panel at a time, with Back and Next. Next checks the fields in the current step before moving on, and the last step submits the form.
 
 ### Data
 

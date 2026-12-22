@@ -116,7 +116,7 @@ test(
 );
 
 test(
-  'closes with the active option as its `returnValue` on Enter',
+  'runs the active option on Enter, closing with it as its `returnValue`',
   { tag: '@keyboard' },
   async ({ render, page }) => {
     await render(
@@ -125,7 +125,7 @@ test(
 
           <slab-command-palette label="Label">
             <slab-option value="one">One</slab-option>
-            <slab-option value="two">Two</slab-option>
+            <slab-option id="two" value="two">Two</slab-option>
           </slab-command-palette>`,
     );
 
@@ -143,7 +143,16 @@ test(
 
     await expect(host).toDispatchEvents(
       () => page.keyboard.press('Enter'),
-      [{ type: 'close', bubbles: false, cancelable: false, composed: false }],
+      [
+        {
+          type: 'run',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          target: 'two',
+        },
+        { type: 'close', bubbles: false, cancelable: false, composed: false },
+      ],
     );
 
     await expect(page.getByTestId('dialog')).toBeHidden();
