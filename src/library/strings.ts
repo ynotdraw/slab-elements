@@ -86,6 +86,10 @@ export interface Strings {
   ) => string;
   imageCropRight: string;
   imageCropTop: string;
+  keyboardShortcutKey: (
+    key: string,
+    platform: 'apple' | 'other' | 'windows',
+  ) => string;
   marqueeStart: string;
   marqueeStop: string;
   messageLogLatest: string;
@@ -306,6 +310,47 @@ export const imageCropStrings = {
     `${width} by ${height} pixels, at ${x}, ${y}`,
   imageCropRight: 'Right edge',
   imageCropTop: 'Top edge',
+} satisfies Partial<Strings>;
+
+// How Apple writes each key in its menus, such as "⌘" for Command.
+const appleKeys: Record<string, string> = {
+  ' ': 'Space',
+  Alt: '⌥',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  Backspace: '⌫',
+  Control: '⌃',
+  Delete: '⌦',
+  Enter: '↩',
+  Escape: 'Esc',
+  Meta: '⌘',
+  Shift: '⇧',
+  Tab: '⇥',
+};
+
+// How Windows and Linux write them, such as "Ctrl" for Control.
+const otherKeys: Record<string, string> = {
+  ' ': 'Space',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  Control: 'Ctrl',
+  Escape: 'Esc',
+};
+
+export const keyboardShortcutStrings = {
+  keyboardShortcutKey: (key, platform) => {
+    if (key === 'Meta' && platform === 'windows') {
+      return 'Win';
+    }
+
+    const name = (platform === 'apple' ? appleKeys : otherKeys)[key];
+
+    return name ?? (key.length === 1 ? key.toUpperCase() : key);
+  },
 } satisfies Partial<Strings>;
 
 export const marqueeStrings = {

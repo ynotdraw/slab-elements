@@ -31,7 +31,8 @@ import StringsController, { commandPaletteStrings } from './library/strings.js';
  * closing it,
  * and "cancel" and "close" from the host. Focus goes back to where it was when
  * it closes, which the `<dialog>` does itself. Opening it from a shortcut such
- * as Ctrl+K is left to you, since which keys are free is the page's to know.
+ * as Ctrl+K is left to you, since which keys are free is the page's to know: a
+ * Keyboard Shortcut in the button that opens it does it.
  *
  * Inside is the APG's editable combobox with list autocomplete, the way
  * Combobox has it, except that the listbox is always shown rather than in a
@@ -56,6 +57,12 @@ import StringsController, { commandPaletteStrings } from './library/strings.js';
  * handler reads `returnValue` to know what to run. Closing any other way
  * leaves `returnValue` empty. Home, End and the other caret keys stay the
  * input's.
+ *
+ * A Keyboard Shortcut in an Option shows that command's keys beside it, and
+ * pressing them chooses the Option whether the palette is open or not. Open,
+ * it closes with the Option's `value`. Closed, it sets `returnValue` to the
+ * Option's `value` and sends "close" without opening, so the same "close"
+ * handler runs the command either way.
  *
  * A Close button follows the input, so it can be closed without a keyboard.
  * A click on the backdrop closes it only with `closedby="any"`, which iOS
@@ -93,7 +100,7 @@ import StringsController, { commandPaletteStrings } from './library/strings.js';
  * @cssstate open - While it's open.
  *
  * @fires {Event} cancel - When something asks it to close: Escape, a click outside with `closedby="any"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's.
- * @fires {Event} close - When it closes, as a native dialog's does.
+ * @fires {Event} close - When it closes, as a native dialog's does, and when a Keyboard Shortcut in one of its Options is pressed while it's closed.
  * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
  *
  * @prop {Option | null} activeOption - The Option the user is on, which Enter chooses. It's pointed at rather than focused, so focus stays in the input.
@@ -302,6 +309,11 @@ export default class CommandPalette extends Dialog {
     return super.finalizeStyles([styles, subclassStyles]);
   }
 
+  constructor() {
+    super();
+    this.addEventListener('shortcut', this.#onShortcut);
+  }
+
   #announceTimeout?: ReturnType<typeof setTimeout>;
 
   #inputElementRef = createRef<HTMLInputElement>();
@@ -414,6 +426,26 @@ export default class CommandPalette extends Dialog {
 
   #onListboxMousedown = (event: MouseEvent) => {
     event.preventDefault();
+  };
+
+  // From a Keyboard Shortcut in one of its Options, which chooses the Option
+  // rather than clicking it, so it runs while the palette is closed too.
+  #onShortcut = (event: Event) => {
+    const { control } = event.target as { control?: unknown };
+    const option = this.options.find((option) => option === control);
+
+    if (!option) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (this.open) {
+      this.close(option.value);
+    } else {
+      this.returnValue = option.value;
+      this.dispatchEvent(new Event('close'));
+    }
   };
 
   #isVisible(option: Option) {

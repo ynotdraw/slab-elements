@@ -206,6 +206,10 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
   },
   'slab-command-palette': {
+    events: {
+      close:
+        "When it closes, as a native dialog's does, and when a Keyboard Shortcut in one of its Options is pressed while it's closed.",
+    },
     cssStates: {
       empty:
         'While no command matches what the user typed, for a "no results" message of your own.',
@@ -437,6 +441,12 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       input:
         "As the user moves or resizes the area. Setting `crop` doesn't dispatch it.",
       load: 'When the image has loaded and the area is on it, as a native `<img>`\'s "load". Like the native event, it doesn\'t bubble.',
+    },
+  },
+  'slab-keyboard-shortcut': {
+    events: {
+      shortcut:
+        'When its keys are pressed, before its control is clicked or focused. Cancel it to do something else.',
     },
   },
   'slab-listbox': {

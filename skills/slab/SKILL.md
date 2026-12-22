@@ -159,6 +159,7 @@ Slab does the ARIA, focus and keyboard for you, following the ARIA Authoring Pra
 - Headings you choose. Dialog's `label` isn't a heading, so slot your own, such as `<h2 slot="label">`, at the right level.
 - Visible focus styles through the parts, since nothing ships styled.
 - Tooltips for short, supplementary text only. Use Hover Card or Popover for anything interactive.
+- Keyboard shortcuts through Keyboard Shortcut, `<slab-keyboard-shortcut keys="Mod+S">` inside the button it presses or with `for`, rather than your own `keydown` listener. It sets `aria-keyshortcuts` on the control, shows the keys the platform's way, and stays out of fields and modals.
 
 For a change with nothing on the page to say it, like an autosave or a result count, use `announce()` rather than adding a live region of your own. It calls `ariaNotify()` where the browser has it, falls back to live regions, and reads from inside an open modal dialog:
 
@@ -221,6 +222,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Breadcrumb](references/breadcrumb.md): `slab-breadcrumb`, built on `<nav> + <ol>`. The trail of links to the current page, as an ordered list in a navigation landmark. Separators are yours to add.
 - [Button Group](references/button-group.md): `slab-button-group`, built on `[role=group]`. Buttons that belong together, named as a group. Make a split button from one with a Menu.
 - [Context Menu](references/context-menu.md): `slab-context-menu`, `slab-menu-item`, built on `[role=menu] + [popover]`. Menu's Menu Items, opened where the user right-clicks or long-presses, or from the keyboard, in place of the browser's own menu.
+- [Keyboard Shortcut](references/keyboard-shortcut.md): `slab-keyboard-shortcut`, built on `<kbd> + aria-keyshortcuts`. Keys that press a button, open a summary or focus a field from anywhere on the page, shown the way each platform writes them.
 - [Menu](references/menu.md): `slab-menu`, `slab-menu-item`, `slab-menu-group`, built on `[role=menu] + [popover]`. A button that opens a list of actions. It's the APG's menu button, keyboard and all.
 - [Menubar](references/menubar.md): `slab-menubar`, built on `[role=menubar]`. A row of Menus, such as File, Edit and View, with the arrow keys to move between them. It's the APG's menubar.
 - [Navigation Menu](references/navigation-menu.md): `slab-navigation-menu`, `slab-navigation-menu-item`, built on `<nav> + <button aria-expanded>`. A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu.
