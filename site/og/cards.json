@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 93 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 95 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "93 elements"
+    "heading": "95 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -284,6 +284,11 @@
     "eyebrow": "Data",
     "heading": "Meter"
   },
+  "components/month-field": {
+    "description": "A month of a year, with the value and validity of a native month input, which desktop Firefox and Safari show as a plain text box.",
+    "eyebrow": "Form",
+    "heading": "Month Field"
+  },
   "components/navigation-menu": {
     "description": "A site's navigation: links, plus buttons that show and hide links of their own. It's the APG's disclosure navigation, not a menu.",
     "eyebrow": "Navigation",
@@ -483,6 +488,11 @@
     "description": "A button that opens a Tree to pick one or more of its Tree Items from, for choices that nest. It submits like a `<select>` does.",
     "eyebrow": "Selection",
     "heading": "Tree Select"
+  },
+  "components/week-field": {
+    "description": "A week of a year, with the value and validity of a native week input, which desktop Firefox and Safari show as a plain text box.",
+    "eyebrow": "Form",
+    "heading": "Week Field"
   },
   "components/wizard": {
     "description": "A form split into steps, one panel at a time, with Back and Next. Next checks the fields in the current step before moving on, and the last step submits the form.",
