@@ -101,6 +101,7 @@
     "./dist/image-compare.js",
     "./dist/image-crop.js",
     "./dist/keyboard-shortcut.js",
+    "./dist/lightbox.js",
     "./dist/listbox.js",
     "./dist/marquee.js",
     "./dist/menu.group.js",

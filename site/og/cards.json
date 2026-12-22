@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 95 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 96 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "95 elements"
+    "heading": "96 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -253,6 +253,11 @@
     "description": "Keys that press a button, open a summary or focus a field from anywhere on the page, shown the way each platform writes them.",
     "eyebrow": "Navigation",
     "heading": "Keyboard Shortcut"
+  },
+  "components/lightbox": {
+    "description": "A full-screen image viewer that opens over the page, one image at a time, with swipe, zoom and pan by pointer, pinch, wheel or keyboard.",
+    "eyebrow": "Overlays",
+    "heading": "Lightbox"
   },
   "components/listbox": {
     "description": "A list of Options to pick one or more from, right on the page instead of in a popup.",

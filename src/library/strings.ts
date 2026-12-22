@@ -90,6 +90,12 @@ export interface Strings {
     key: string,
     platform: 'apple' | 'other' | 'windows',
   ) => string;
+  lightboxClose: string;
+  lightboxNext: string;
+  lightboxPrevious: string;
+  lightboxSlide: (index: number, total: number) => string;
+  lightboxZoomIn: string;
+  lightboxZoomOut: string;
   marqueeStart: string;
   marqueeStop: string;
   messageLogLatest: string;
@@ -365,6 +371,15 @@ export const keyboardShortcutStrings = {
 
     return name ?? (key.length === 1 ? key.toUpperCase() : key);
   },
+} satisfies Partial<Strings>;
+
+export const lightboxStrings = {
+  lightboxClose: 'Close',
+  lightboxNext: 'Next image',
+  lightboxPrevious: 'Previous image',
+  lightboxSlide: (index, total) => `${index + 1} of ${total}`,
+  lightboxZoomIn: 'Zoom in',
+  lightboxZoomOut: 'Zoom out',
 } satisfies Partial<Strings>;
 
 export const marqueeStrings = {
