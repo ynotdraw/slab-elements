@@ -657,6 +657,70 @@ Body rows can nest, like the folders and files of a file browser. Give each row 
 
 A row with children has a toggle button at the start of its row header, or of its first Cell when it has none, which expands and collapses it. Its children are hidden while it's collapsed, and so is every row in them. Set `expanded` on a row to start it expanded. The row dispatches "toggle" as it expands or collapses, a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. Setting `expanded` from code dispatches it too, though not as the row is first rendered.
 
+<div class="stage">
+<slab-styled-table aria-label="Files">
+  <slab-styled-table-head>
+    <slab-styled-table-row>
+      <slab-styled-table-column-header>Name</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Size</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Kind</slab-styled-table-column-header>
+    </slab-styled-table-row>
+  </slab-styled-table-head>
+  <slab-styled-table-body>
+    <slab-styled-table-row expanded>
+      <slab-styled-table-cell row-header>Documents</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Taxes 2026.pdf</slab-styled-table-cell>
+      <slab-styled-table-cell>2.1 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>PDF</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2" expanded>
+      <slab-styled-table-cell row-header>Photos</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="3">
+      <slab-styled-table-cell row-header>Beach.jpg</slab-styled-table-cell>
+      <slab-styled-table-cell>4.3 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>JPEG</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="3">
+      <slab-styled-table-cell row-header>Hike.jpg</slab-styled-table-cell>
+      <slab-styled-table-cell>3.8 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>JPEG</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Receipts</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="3">
+      <slab-styled-table-cell row-header>Lunch.png</slab-styled-table-cell>
+      <slab-styled-table-cell>220 KB</slab-styled-table-cell>
+      <slab-styled-table-cell>PNG</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>Music</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Demo.mp3</slab-styled-table-cell>
+      <slab-styled-table-cell>6.2 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>MP3</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>Notes.txt</slab-styled-table-cell>
+      <slab-styled-table-cell>1 KB</slab-styled-table-cell>
+      <slab-styled-table-cell>Text</slab-styled-table-cell>
+    </slab-styled-table-row>
+  </slab-styled-table-body>
+</slab-styled-table>
+</div>
+
 For children that load when they're asked for, make the row `expandable`. It gets a toggle button without any children yet, and you add them after it when it dispatches "toggle".
 
 <slab-tabs class="frameworks-tabs" label="Framework">
