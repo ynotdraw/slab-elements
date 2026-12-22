@@ -30,7 +30,8 @@ const budget = {
   // Raised to 140 KB when Image Crop took it to about 136 KB.
   // Raised to 145 KB when Token Field took it just past 140 KB.
   // Raised to 150 KB when Wizard took it to about 146.5 KB.
-  total: 150_000,
+  // Raised to 155 KB when Lightbox took it to about 151.6 KB.
+  total: 155_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);
