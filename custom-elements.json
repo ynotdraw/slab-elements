@@ -19203,6 +19203,17 @@
             },
             {
               "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the rows in or near view, for a Grid List with thousands.\nGive `::part(grid)` a block size so it scrolls. Rows are taken to be the\nsame height as each other.",
+              "attribute": "virtual",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "items",
               "type": {
                 "text": "GridListItem[]"
@@ -19299,6 +19310,15 @@
               "default": "false",
               "description": "Whether a row can be selected.",
               "fieldName": "selectable"
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the rows in or near view, for a Grid List with thousands.\nGive `::part(grid)` a block size so it scrolls. Rows are taken to be the\nsame height as each other.",
+              "fieldName": "virtual"
             }
           ],
           "superclass": {
