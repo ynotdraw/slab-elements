@@ -49,6 +49,28 @@ Each row takes the controls in it out of the Tab order with `tabindex="-1"`, Sla
 
 Rows aren't selected unless `selectable` is set, or `multiple`, which allows more than one and needs no `selectable`. Then a click on a row, but not on a control in it, selects it, and Grid List dispatches "change". A design can draw a check box on `:state(selectable)` and fill it on `:state(selected)`, as the styled one does. It's only shown, since the row is what's selected and what a screenreader says is selected.
 
+## Long lists
+
+For thousands of rows, set `virtual`. Only the rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so the keys, typeahead and selection reach every one, and the grid scrolls to whichever row is focused. The row Tab reaches is kept even when it's scrolled away from, so Tab still comes back to it. The grid gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4 of 5,000".
+
+Give `::part(grid)` a block size so it scrolls. Rows are taken to be the same height as each other, which is measured from the ones on screen.
+
+```html
+<style>
+  slab-grid-list::part(grid) {
+    block-size: 20rem;
+  }
+</style>
+
+<slab-grid-list label="Files" virtual>
+  <slab-grid-list-item label="plan.pdf">
+    plan.pdf
+    <button type="button">Share</button>
+  </slab-grid-list-item>
+  <!-- And thousands more -->
+</slab-grid-list>
+```
+
 ## Moving rows
 
 Set `reorderable` and the user can move rows, as in the example above. Drag a row by anywhere but a control in it and drop it on another: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged row back. Touch doesn't drag, so a Grid List can still be scrolled by touch, and every move can be made with the keyboard: hold Control or Command and Shift, and press Up or Down to move the focused row past the one beside it.

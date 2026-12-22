@@ -86,6 +86,10 @@ export interface Strings {
   ) => string;
   imageCropRight: string;
   imageCropTop: string;
+  keyboardShortcutKey: (
+    key: string,
+    platform: 'apple' | 'other' | 'windows',
+  ) => string;
   marqueeStart: string;
   marqueeStop: string;
   messageLogLatest: string;
@@ -151,6 +155,11 @@ export interface Strings {
   tourDone: string;
   tourNext: string;
   tourProgress: (index: number, total: number) => string;
+  transferListAdd: string;
+  transferListAddAll: string;
+  transferListMoved: (texts: string[], list: string) => string;
+  transferListRemove: string;
+  transferListRemoveAll: string;
   treeInstructions: string;
   treeMoved: (
     label: string,
@@ -158,6 +167,9 @@ export interface Strings {
     position: number,
     total: number,
   ) => string;
+  wizardBack: string;
+  wizardNext: string;
+  wizardSubmit: string;
 }
 
 export const activeItemStrings = {
@@ -305,6 +317,47 @@ export const imageCropStrings = {
   imageCropTop: 'Top edge',
 } satisfies Partial<Strings>;
 
+// How Apple writes each key in its menus, such as "⌘" for Command.
+const appleKeys: Record<string, string> = {
+  ' ': 'Space',
+  Alt: '⌥',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  Backspace: '⌫',
+  Control: '⌃',
+  Delete: '⌦',
+  Enter: '↩',
+  Escape: 'Esc',
+  Meta: '⌘',
+  Shift: '⇧',
+  Tab: '⇥',
+};
+
+// How Windows and Linux write them, such as "Ctrl" for Control.
+const otherKeys: Record<string, string> = {
+  ' ': 'Space',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  Control: 'Ctrl',
+  Escape: 'Esc',
+};
+
+export const keyboardShortcutStrings = {
+  keyboardShortcutKey: (key, platform) => {
+    if (key === 'Meta' && platform === 'windows') {
+      return 'Win';
+    }
+
+    const name = (platform === 'apple' ? appleKeys : otherKeys)[key];
+
+    return name ?? (key.length === 1 ? key.toUpperCase() : key);
+  },
+} satisfies Partial<Strings>;
+
 export const marqueeStrings = {
   marqueeStart: 'Start scrolling',
   marqueeStop: 'Stop scrolling',
@@ -425,6 +478,17 @@ export const tourStrings = {
   tourProgress: (index, total) => `${index + 1} of ${total}`,
 } satisfies Partial<Strings>;
 
+export const transferListStrings = {
+  transferListAdd: 'Add',
+  transferListAddAll: 'Add all',
+  transferListMoved: (texts, list) =>
+    texts.length === 1
+      ? `${texts[0]} moved to ${list}`
+      : `${texts.length} items moved to ${list}`,
+  transferListRemove: 'Remove',
+  transferListRemoveAll: 'Remove all',
+} satisfies Partial<Strings>;
+
 export const treeStrings = {
   treeInstructions:
     'To move the active item, hold Control or Command and Shift, and press the up or down arrow key to move it among the items beside it, or the left or right arrow key to move it out of its parent or into the item above it.',
@@ -432,6 +496,12 @@ export const treeStrings = {
     parent === null
       ? `${label} moved to position ${position} of ${total}`
       : `${label} moved to position ${position} of ${total} in ${parent}`,
+} satisfies Partial<Strings>;
+
+export const wizardStrings = {
+  wizardBack: 'Back',
+  wizardNext: 'Next',
+  wizardSubmit: 'Submit',
 } satisfies Partial<Strings>;
 
 // Kept under a registered symbol rather than in this module, so more than one

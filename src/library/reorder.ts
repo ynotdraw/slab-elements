@@ -53,10 +53,10 @@ export interface ReorderControllerConfig<T extends Reorderable> {
   movedLabel: () => MovedAnnouncement;
 
   /**
-   * Brings the item into view after the keyboard moves it. Its own
-   * `scrollIntoView()` when left out.
+   * Brings the item into view after the keyboard moves it, rendering it
+   * first in a `virtual` list.
    */
-  scrollIntoView?: (item: T) => void;
+  scrollIntoView: (item: T) => void;
 
   /**
    * The items an item moves among, it included, in order: its siblings.
@@ -134,7 +134,7 @@ export default class ReorderController<T extends Reorderable> {
 
     if (target) {
       this.#move(item, target, event.key === 'ArrowUp' ? 'before' : 'after');
-      (this.#config.scrollIntoView ?? this.#scrollIntoView)(item);
+      this.#config.scrollIntoView(item);
     }
 
     return true;
@@ -231,10 +231,6 @@ export default class ReorderController<T extends Reorderable> {
     if (!this.#drag?.isDragging) {
       this.#drag = undefined;
     }
-  };
-
-  #scrollIntoView = (item: T) => {
-    item.scrollIntoView({ block: 'nearest' });
   };
 
   // Where a dragged item would go, from the sibling the pointer is over: its

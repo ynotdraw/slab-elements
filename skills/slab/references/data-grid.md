@@ -69,7 +69,7 @@ As in a Table, rows are selected with their check boxes when the Data Grid is `s
 
 ## Moving rows
 
-As in a Table, `reorderable` starts each row with a handle that drags it. The handle's cell is a cell like any other, which takes focus on the handle, and Control or Command with Shift and Up or Down moves the row focus is in, from any of its cells. See [Table](table.md#moving-rows) for the rest.
+As in a Table, `reorderable` starts each row with a handle that drags it, as in the example above. The handle's cell is a cell like any other, which takes focus on the handle, and Control or Command with Shift and Up or Down moves the row focus is in, from any of its cells. See [Table](table.md#moving-rows) for the rest.
 
 ## Long grids
 

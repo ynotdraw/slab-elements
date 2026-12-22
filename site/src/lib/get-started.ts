@@ -248,6 +248,20 @@ registerStrings('de', {
     coda: "`Strings` lists every one. An attribute or property on an element, like Alert's `dismiss-label`, still wins, for the one place you want different words.",
   },
   {
+    id: 'announce',
+    heading: 'Announce your own changes',
+    text: "Some changes have nothing on the page to say them, like an autosave or a search that found 12 results. `announce()` has screenreaders read a message, the way Slab's own elements tell them how many Options a filter left. It calls the browser's `ariaNotify()` where there is one, and uses live regions where there isn't, so you don't have to keep one in your page.",
+    code: {
+      code: `import { announce } from 'slab-elements/announce.js';
+
+announce('Saved');
+announce('Could not save', { priority: 'high' });`,
+      label: 'main.js',
+      lang: 'js',
+    },
+    coda: "`priority: 'high'` interrupts what's being read, so keep it for errors. Pass the element a message is about as `source`, and it's read in that element's language. Inside a modal dialog, where the rest of the page is inert, the message is read from the dialog.",
+  },
+  {
     id: 'typescript',
     heading: 'TypeScript',
     text: "The types come with the package. Each element adds its tag to `HTMLElementTagNameMap`, so `document.querySelector('slab-switch')` is typed as Slab's `Switch`. For your templates, import your framework's types once, and every tag's properties are checked, so a misspelled `hideLabel` or a wrong `orientation` is a type error.",
@@ -308,7 +322,7 @@ import type {} from 'slab-elements/react.js';`,
   {
     id: 'api',
     heading: 'What you can count on',
-    text: "Everything a component's page lists is public: its module and class module, its tag, attributes, properties, methods, events, slots, parts, states and custom properties. So are `registerStrings()` and the framework types. From 1.0, changing any of them waits for a major version. A minor version adds to them, and a patch fixes them without changing what they are.",
+    text: "Everything a component's page lists is public: its module and class module, its tag, attributes, properties, methods, events, slots, parts, states and custom properties. So are `registerStrings()`, `announce()` and the framework types. From 1.0, changing any of them waits for a major version. A minor version adds to them, and a patch fixes them without changing what they are.",
     coda: "Everything else is Slab's own and can change in any release: a member or event whose name starts with `private`, anything marked `@internal`, `slab-elements/library/*`, and whatever is in a shadow root other than its parts. Coming from 0.x? [Upgrade to 1.0](upgrade/) lists what changed.",
   },
   {

@@ -8,7 +8,7 @@ apg:
 tags: [slab-listbox, slab-option, slab-option-group]
 summary: 'A list of Options to pick one or more from, right on the page instead of in a popup.'
 example: |
-  <slab-styled-listbox label="Crew" multiple>
+  <slab-styled-listbox label="Crew" multiple reorderable>
     <slab-styled-option value="ana" selected>Ana, finisher</slab-styled-option>
     <slab-styled-option value="ben">Ben, pump operator</slab-styled-option>
     <slab-styled-option value="chen">Chen, form setter</slab-styled-option>
@@ -258,7 +258,7 @@ export class CityList extends Component {
 
 ## Moving Options
 
-Set `reorderable` and the user can move Options. Drag one and drop it on another: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged Option back, and a press that doesn't move still selects. Touch doesn't drag, so a Listbox can still be scrolled by touch, and every move can be made with the keyboard: hold Control or Command and Shift, and press Up or Down to move the active Option past the one beside it. Options move among those in the same Option Group, or among those in none, never into or out of one.
+Set `reorderable` and the user can move Options, as in the example above. Drag one and drop it on another: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged Option back, and a press that doesn't move still selects. Touch doesn't drag, so a Listbox can still be scrolled by touch, and every move can be made with the keyboard: hold Control or Command and Shift, and press Up or Down to move the active Option past the one beside it. Options move among those in the same Option Group, or among those in none, never into or out of one.
 
 Moving an Option doesn't change which are selected, so there's no "change", though `values` follows the new order. The listbox is described with the keys while it's `reorderable`, from `instructions-label`, and screenreaders hear where an Option lands, such as "Speed moved to position 1 of 3", from `movedLabel`. Word them with `reorderInstructions` and `reorderMoved` in `registerStrings()`.
 

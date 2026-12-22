@@ -17,11 +17,11 @@ tags:
   ]
 summary: 'A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.'
 example: |
-  <slab-styled-data-grid aria-label="Pours" multiple>
+  <slab-styled-data-grid aria-label="Pours" multiple reorderable>
     <slab-styled-table-head>
       <slab-styled-table-row>
-        <slab-styled-table-column-header sortable sort="ascending">Slab</slab-styled-table-column-header>
-        <slab-styled-table-column-header sortable>Yards</slab-styled-table-column-header>
+        <slab-styled-table-column-header>Slab</slab-styled-table-column-header>
+        <slab-styled-table-column-header>Yards</slab-styled-table-column-header>
         <slab-styled-table-column-header>Inspected</slab-styled-table-column-header>
         <slab-styled-table-column-header resizable>Notes</slab-styled-table-column-header>
       </slab-styled-table-row>
@@ -92,7 +92,7 @@ As in a Table, rows are selected with their check boxes when the Data Grid is `s
 
 ## Moving rows
 
-As in a Table, `reorderable` starts each row with a handle that drags it. The handle's cell is a cell like any other, which takes focus on the handle, and Control or Command with Shift and Up or Down moves the row focus is in, from any of its cells. See [Table](/components/table/#moving-rows) for the rest.
+As in a Table, `reorderable` starts each row with a handle that drags it, as in the example above. The handle's cell is a cell like any other, which takes focus on the handle, and Control or Command with Shift and Up or Down moves the row focus is in, from any of its cells. See [Table](/components/table/#moving-rows) for the rest.
 
 ## Long grids
 
