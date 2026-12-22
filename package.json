@@ -162,6 +162,7 @@
     "./dist/tooltip.js",
     "./dist/tour.js",
     "./dist/tour.step.js",
+    "./dist/tree-select.js",
     "./dist/tree.item.js",
     "./dist/tree.js"
   ],
