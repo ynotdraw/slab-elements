@@ -98,10 +98,19 @@ test(
     await render(
       ({ silence }) =>
         html`<slab-media-controls>
-          <audio src=${silence(1)}></audio>
+          <audio src=${silence(30)}></audio>
         </slab-media-controls>`,
       { silence },
     );
+
+    const audio = page.locator('audio');
+
+    // Near its end, so it ends soon, and plays for long once it starts again.
+    await expect(page.locator('[part~="duration"]')).toHaveText('00:30');
+
+    await audio.evaluate((element: HTMLMediaElement) => {
+      element.currentTime = 29.5;
+    });
 
     await page.getByRole('button', { name: 'Play' }).click();
     await expect.poll(() => states(page)).toStrictEqual(['ended', 'paused']);
@@ -109,6 +118,10 @@ test(
 
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+
+    expect(
+      await audio.evaluate((element: HTMLMediaElement) => element.currentTime),
+    ).toBeLessThan(10);
   },
 );
 
@@ -230,20 +243,37 @@ test(
       /--media-controls-volume: 50%/,
     );
 
-    // All the way down mutes it, and leaves its volume where it was.
-    await page.mouse.click(
-      Number(box?.x),
+    // All the way down mutes it, and leaves its volume as it was. Dragged
+    // past the start, since a click at its very edge lands on the thumb's
+    // half-width rather than 0 in some browsers.
+    await page.mouse.move(
+      Number(box?.x) + Number(box?.width) / 2,
       Number(box?.y) + Number(box?.height) / 2,
     );
 
+    await page.mouse.down();
+
+    await page.mouse.move(
+      Number(box?.x) - 20,
+      Number(box?.y) + Number(box?.height) / 2,
+      { steps: 5 },
+    );
+
+    await page.mouse.up();
+
     await expect(page.getByRole('button', { name: 'Unmute' })).toBeVisible();
 
-    expect(
-      await audio.evaluate((element: HTMLMediaElement) => element.volume),
-    ).toBe(0.5);
+    // The drag passed through lower volumes on its way to 0, and the last of
+    // them is kept.
+    const kept = await audio.evaluate(
+      (element: HTMLMediaElement) => element.volume,
+    );
+
+    expect(kept).toBeGreaterThan(0);
+    expect(kept).toBeLessThanOrEqual(0.5);
 
     await page.getByRole('button', { name: 'Unmute' }).click();
-    await expect(volume).toHaveValue('0.5');
+    await expect(volume).toHaveValue(String(kept));
 
     // Turning it up unmutes it.
     await page.getByRole('button', { name: 'Mute' }).click();

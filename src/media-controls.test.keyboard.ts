@@ -3,7 +3,7 @@ import { expect, test } from './playwright/test.js';
 import { silence } from './playwright/media.js';
 
 test(
-  'can be tabbed through, and played and paused with Enter and Space',
+  'can be played and paused with Enter and Space, and tabbed through',
   { tag: '@keyboard' },
   async ({ render, page }) => {
     await render(
@@ -20,8 +20,8 @@ test(
 
     await expect(page.getByRole('slider', { name: 'Seek' })).toBeEnabled();
 
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
+    // Firefox makes the video focusable, ahead of the controls.
+    await page.getByRole('button', { name: 'Play' }).focus();
 
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
@@ -154,6 +154,7 @@ test(
           .locator('audio')
           .evaluate((audio: HTMLMediaElement) => audio.volume),
       )
-      .toBe(0.95);
+      // A media element's volume is a 32-bit float in WebKit.
+      .toBeCloseTo(0.95);
   },
 );
