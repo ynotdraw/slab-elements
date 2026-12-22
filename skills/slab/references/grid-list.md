@@ -38,6 +38,28 @@ Each row takes the controls in it out of the Tab order with `tabindex="-1"`, Sla
 
 Rows aren't selected unless `selectable` is set, or `multiple`, which allows more than one and needs no `selectable`. Then a click on a row, but not on a control in it, selects it, and Grid List dispatches "change". A design can draw a check box on `:state(selectable)` and fill it on `:state(selected)`, as the styled one does. It's only shown, since the row is what's selected and what a screenreader says is selected.
 
+## Long lists
+
+For thousands of rows, set `virtual`. Only the rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so the keys, typeahead and selection reach every one, and the grid scrolls to whichever row is focused. The row Tab reaches is kept even when it's scrolled away from, so Tab still comes back to it. The grid gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4 of 5,000".
+
+Give `::part(grid)` a block size so it scrolls. Rows are taken to be the same height as each other, which is measured from the ones on screen.
+
+```html
+<style>
+  slab-grid-list::part(grid) {
+    block-size: 20rem;
+  }
+</style>
+
+<slab-grid-list label="Files" virtual>
+  <slab-grid-list-item label="plan.pdf">
+    plan.pdf
+    <button type="button">Share</button>
+  </slab-grid-list-item>
+  <!-- And thousands more -->
+</slab-grid-list>
+```
+
 ## Keyboard
 
 | Key          | What it does                                                                               |
@@ -71,15 +93,18 @@ Rows aren't selected unless `selectable` or `multiple` is set. Then Space, Enter
 
 Put controls in it that take focus themselves, such as `<button>`s, links and Slab's own Checkbox. Each row takes them out of the page's Tab order, so Tab leaves the Grid List rather than stopping at each.
 
+With `virtual`, only the rows in or near view are laid out, for a Grid List with thousands, and spacers take the room of the rest. The rows are still all there, so the keys, typeahead and selection reach every one, and the grid scrolls to whichever is focused. The grid gets `aria-rowcount` and each row `aria-rowindex`, so screenreaders still count every row.
+
 Style it through its part, and each row through its part and states.
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                         |
-| ------------------ | --------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `label` (required) | `string`  |         | Names the grid list.                                                                                |
-| `multiple`         | `boolean` | `false` | Whether more than one row can be selected. Rows are selectable when it's set, without `selectable`. |
-| `selectable`       | `boolean` | `false` | Whether a row can be selected.                                                                      |
+| Name               | Type      | Default | Description                                                                                                                                                                 |
+| ------------------ | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` (required) | `string`  |         | Names the grid list.                                                                                                                                                        |
+| `multiple`         | `boolean` | `false` | Whether more than one row can be selected. Rows are selectable when it's set, without `selectable`.                                                                         |
+| `selectable`       | `boolean` | `false` | Whether a row can be selected.                                                                                                                                              |
+| `virtual`          | `boolean` | `false` | Lays out only the rows in or near view, for a Grid List with thousands. Give `::part(grid)` a block size so it scrolls. Rows are taken to be the same height as each other. |
 
 #### Properties
 
