@@ -273,7 +273,14 @@ test(
     expect(kept).toBeLessThanOrEqual(0.5);
 
     await page.getByRole('button', { name: 'Unmute' }).click();
-    await expect(volume).toHaveValue(String(kept));
+
+    // Close to it rather than equal, since WebKit keeps the volume as a 32-bit
+    // float and the input snaps it to its step.
+    await expect
+      .poll(() =>
+        volume.evaluate((element: HTMLInputElement) => element.valueAsNumber),
+      )
+      .toBeCloseTo(kept);
 
     // Turning it up unmutes it.
     await page.getByRole('button', { name: 'Mute' }).click();
