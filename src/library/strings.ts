@@ -153,6 +153,9 @@ export interface Strings {
     position: number,
     total: number,
   ) => string;
+  wizardBack: string;
+  wizardNext: string;
+  wizardSubmit: string;
 }
 
 export const activeItemStrings = {
@@ -414,6 +417,12 @@ export const treeStrings = {
     parent === null
       ? `${label} moved to position ${position} of ${total}`
       : `${label} moved to position ${position} of ${total} in ${parent}`,
+} satisfies Partial<Strings>;
+
+export const wizardStrings = {
+  wizardBack: 'Back',
+  wizardNext: 'Next',
+  wizardSubmit: 'Submit',
 } satisfies Partial<Strings>;
 
 // Kept under a registered symbol rather than in this module, so more than one

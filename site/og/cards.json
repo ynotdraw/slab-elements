@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 89 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 90 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "89 elements"
+    "heading": "90 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -468,6 +468,11 @@
     "description": "A nested list of items that expand and collapse, to pick one or more from.",
     "eyebrow": "Navigation",
     "heading": "Tree"
+  },
+  "components/wizard": {
+    "description": "A form split into steps, one panel at a time, with Back and Next. Next checks the fields in the current step before moving on, and the last step submits the form.",
+    "eyebrow": "Form",
+    "heading": "Wizard"
   },
   "get-started": {
     "description": "Install Slab, import the elements you use, and make them yours.",
