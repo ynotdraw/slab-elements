@@ -26,6 +26,14 @@ export default [
     [part~='handle-cell'] {
       display: table-cell;
     }
+
+    /*
+      Functional, not visual. A touch on the handle drags the row rather than
+      scrolling the page.
+    */
+    [part~='handle'] {
+      touch-action: none;
+    }
   `,
   css`
     /*

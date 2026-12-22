@@ -83,8 +83,8 @@ function setAttribute(
  * The row is moved in the DOM, dispatches "move", and screenreaders are told
  * where it is now, such as "Paint moved to position 2 of 3". Change what
  * they're told with `movedLabel`, and the handle's name with
- * `reorderRowLabel`. Touch doesn't drag, so the page can still be scrolled
- * by touch. Sorting by a column puts the rows in another order, so a
+ * `reorderRowLabel`. A touch drags by the handle at once.
+ * Sorting by a column puts the rows in another order, so a
  * `sortable` Column Header and `reorderable` rarely go together.
  *
  * To load rows as they're scrolled to, add more when it dispatches
@@ -475,6 +475,7 @@ export default class Table extends LitElement {
       [...(row.parentElement?.children ?? [])].filter(
         (each): each is TableRow => each instanceof TableRow,
       ),
+    touch: 'handle',
   });
 
   #reorderStrings = new StringsController(this, reorderStrings);

@@ -73,7 +73,7 @@ Give `::part(grid)` a block size so it scrolls. Rows are taken to be the same he
 
 ## Moving rows
 
-Set `reorderable` and the user can move rows, as in the example above. Drag a row by anywhere but a control in it and drop it on another: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged row back. Touch doesn't drag, so a Grid List can still be scrolled by touch, and every move can be made with the keyboard: hold Control or Command and Shift, and press Up or Down to move the focused row past the one beside it.
+Set `reorderable` and the user can move rows, as in the example above. Drag a row by anywhere but a control in it and drop it on another: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged row back. A touch drags a row once it's pressed and held for half a second, so a swipe still scrolls, and every move can be made with the keyboard: hold Control or Command and Shift, and press Up or Down to move the focused row past the one beside it.
 
 The grid is described with these keys while it's `reorderable`, from `instructions-label`, and screenreaders hear where a row lands, such as "Driveway moved to position 2 of 3", from `movedLabel`, which takes the row's text, its position from 1 and the number of rows. Word them with `reorderInstructions` and `reorderMoved` in `registerStrings()`.
 

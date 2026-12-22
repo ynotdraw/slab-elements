@@ -62,6 +62,13 @@ export interface ReorderControllerConfig<T extends Reorderable> {
    * The items an item moves among, it included, in order: its siblings.
    */
   siblingsOf: (item: T) => T[];
+
+  /**
+   * How a touch drags: from the press, by a handle that doesn't scroll the
+   * page, or after the item is pressed and held, so a swipe across the items
+   * still scrolls.
+   */
+  touch: 'handle' | 'hold';
 }
 
 interface Drag<T> {
@@ -74,13 +81,24 @@ interface Drag<T> {
 
   isDragging: boolean;
   drop?: { item: T; position: DropPosition };
+
+  // A touch that has to be held before it drags, and what's waiting for it.
+  isHold: boolean;
+  timeout?: ReturnType<typeof setTimeout>;
 }
+
+// How long a touch is held before it drags, as long as a long press is on
+// iOS and Android.
+const holdDelay = 500;
+
+// How far a held touch can wander before it's taken as a swipe.
+const holdSlop = 10;
 
 /**
  * Lets the user move the items of a list among their siblings: by dragging
- * one, with a mouse or pen, and dropping it before or after another, or with
- * Control or Command and Shift and the up or down arrow key. Touch doesn't
- * drag, so the list can still be scrolled by touch.
+ * one and dropping it before or after another, or with Control or Command and
+ * Shift and the up or down arrow key. A touch drags from a handle at once, or
+ * from an item once it's held, so a swipe still scrolls.
  *
  * The item stays where it is in the DOM and its siblings are moved around it,
  * so it keeps focus. It then dispatches "move", and screenreaders are told
@@ -145,10 +163,17 @@ export default class ReorderController<T extends Reorderable> {
     this.#host = host;
     this.#config = config;
 
+    host.addEventListener('contextmenu', this.#onHeldTouch);
     host.addEventListener('lostpointercapture', this.#onLostCapture);
+    host.addEventListener('pointercancel', this.#onPointerCancel);
     host.addEventListener('pointerdown', this.#onPointerDown);
     host.addEventListener('pointermove', this.#onPointerMove);
     host.addEventListener('pointerup', this.#onPointerUp);
+    host.addEventListener('selectstart', this.#onHeldTouch);
+
+    // Not passive, so a touch that drags doesn't scroll the page as well.
+    // Safari on iOS scrolls despite `touch-action` unless it's canceled.
+    host.addEventListener('touchmove', this.#onTouchMove, { passive: false });
   }
 
   #config: ReorderControllerConfig<T>;
@@ -162,21 +187,33 @@ export default class ReorderController<T extends Reorderable> {
   // as one.
   #isDragged = false;
 
-  // After "pointerup" and "pointercancel" both, so a drag the browser takes
-  // over still ends.
+  // A held touch would otherwise select the item's text, or open the
+  // browser's menu, rather than drag.
+  #onHeldTouch = (event: Event) => {
+    if (this.#drag?.isHold) {
+      event.preventDefault();
+    }
+  };
+
+  // After "pointerup", so a drag ends with a drop.
   #onLostCapture = () => {
     this.#endDrag(true);
   };
 
-  // Not a drag until it moves, so a click is still a click.
+  // The browser took the pointer over, to scroll or zoom. Before
+  // "lostpointercapture", so what's dragged is put back rather than dropped.
+  #onPointerCancel = () => {
+    this.#endDrag(false);
+  };
+
+  // Not a drag until it moves, or until a touch is held, so a click is still
+  // a click and a swipe still scrolls. The default of a press that isn't a
+  // held touch is prevented, so the drag doesn't select text on its way,
+  // which also stops it focusing what it's on, so that's done here.
   #onPointerDown = (event: PointerEvent) => {
     this.#isDragged = false;
 
-    if (
-      !this.#config.isEnabled() ||
-      event.button !== 0 ||
-      event.pointerType === 'touch'
-    ) {
+    if (!this.#config.isEnabled() || event.button !== 0) {
       return;
     }
 
@@ -186,16 +223,29 @@ export default class ReorderController<T extends Reorderable> {
       return;
     }
 
-    event.preventDefault();
-    this.#config.focus(item);
+    const isHold =
+      event.pointerType === 'touch' && this.#config.touch === 'hold';
 
-    this.#drag = {
+    const drag: Drag<T> = {
       isDragging: false,
+      isHold,
       item,
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
     };
+
+    this.#drag = drag;
+
+    if (isHold) {
+      drag.timeout = setTimeout(() => {
+        this.#config.focus(item);
+        this.#startDrag(drag);
+      }, holdDelay);
+    } else {
+      event.preventDefault();
+      this.#config.focus(item);
+    }
   };
 
   #onPointerMove = (event: PointerEvent) => {
@@ -205,20 +255,27 @@ export default class ReorderController<T extends Reorderable> {
       return;
     }
 
-    // Far enough to be a drag rather than a shaky click.
-    if (
-      !drag.isDragging &&
-      Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4
-    ) {
-      return;
-    }
-
     if (!drag.isDragging) {
-      drag.isDragging = true;
-      drag.item.privateSetGrabbed(true);
+      const distance = Math.hypot(
+        event.clientX - drag.x,
+        event.clientY - drag.y,
+      );
 
-      // On the host, which is never moved, rather than the item.
-      this.#host.setPointerCapture(event.pointerId);
+      // A held touch that wanders before it's held long enough is a swipe.
+      if (drag.isHold) {
+        if (distance >= holdSlop) {
+          this.#endDrag(false);
+        }
+
+        return;
+      }
+
+      // Far enough to be a drag rather than a shaky click.
+      if (distance < 4) {
+        return;
+      }
+
+      this.#startDrag(drag);
     }
 
     drag.drop?.item.privateSetDropTarget(null);
@@ -226,10 +283,19 @@ export default class ReorderController<T extends Reorderable> {
     drag.drop?.item.privateSetDropTarget(drag.drop.position);
   };
 
-  // A press that didn't move far enough to be a drag.
+  // A press that didn't move far enough, or wasn't held long enough, to be a
+  // drag.
   #onPointerUp = () => {
     if (!this.#drag?.isDragging) {
-      this.#drag = undefined;
+      this.#endDrag(false);
+    }
+  };
+
+  #onTouchMove = (event: TouchEvent) => {
+    const drag = this.#drag;
+
+    if (drag && (drag.isDragging || !drag.isHold)) {
+      event.preventDefault();
     }
   };
 
@@ -267,6 +333,7 @@ export default class ReorderController<T extends Reorderable> {
     const drag = this.#drag;
 
     this.#drag = undefined;
+    clearTimeout(drag?.timeout);
 
     if (!drag?.isDragging) {
       return;
@@ -328,5 +395,14 @@ export default class ReorderController<T extends Reorderable> {
       ),
       { source: this.#host },
     );
+  }
+
+  // Picks the item up, by the pointer that pressed it.
+  #startDrag(drag: Drag<T>) {
+    drag.isDragging = true;
+    drag.item.privateSetGrabbed(true);
+
+    // On the host, which is never moved, rather than the item.
+    this.#host.setPointerCapture(drag.pointerId);
   }
 }
