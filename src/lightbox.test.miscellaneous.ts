@@ -12,7 +12,7 @@ function current(page: Page) {
 }
 
 test(
-  'renders only the current image and the ones either side of it',
+  'renders each image in a frame of its own, inert but for the current one',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
     await render(
@@ -21,49 +21,47 @@ test(
           <div>One</div>
           <div>Two</div>
           <div>Three</div>
-          <div>Four</div>
         </slab-lightbox>`,
     );
 
     expect(await current(page)).toStrictEqual(['Two']);
 
-    const assigned = await page.locator('slab-lightbox').evaluate((host) =>
-      [...host.children].map((child) => {
-        const frame = child.assignedSlot?.parentElement;
+    const inert = await page
+      .locator('slab-lightbox')
+      .evaluate((host) =>
+        [...host.children].map((child) =>
+          child.assignedSlot?.closest('[part~="slide"]')?.hasAttribute('inert'),
+        ),
+      );
 
-        return frame ? frame.hasAttribute('inert') : null;
-      }),
-    );
-
-    // One and Three are beside Two, out of view and inert. Four isn't
-    // rendered.
-    expect(assigned).toStrictEqual([true, false, true, null]);
-    await expect(page.getByText('Four')).toBeHidden();
+    expect(inert).toStrictEqual([true, false, true]);
   },
 );
 
 test(
-  'puts the other of two looping images on the next side',
+  'opens scrolled to the current image',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
     await render(
       () =>
-        html`<slab-lightbox label="Photos" loop open>
-          <div>One</div>
-          <div>Two</div>
-        </slab-lightbox>`,
+        html`<style>
+            slab-lightbox::part(stage) {
+              inline-size: 400px;
+            }
+          </style>
+
+          <slab-lightbox index="2" label="Photos" open>
+            <div>One</div>
+            <div>Two</div>
+            <div>Three</div>
+          </slab-lightbox>`,
     );
 
-    const sides = await page
-      .locator('slab-lightbox')
-      .evaluate((host) =>
-        [...host.children].map(
-          (child) => child.assignedSlot?.parentElement?.style.cssText,
-        ),
-      );
-
-    expect(sides[0]).toContain('--lightbox-offset: 0');
-    expect(sides[1]).toContain('--lightbox-offset: 1');
+    await expect
+      .poll(() =>
+        page.getByTestId('stage').evaluate((stage) => stage.scrollLeft),
+      )
+      .toBe(800);
   },
 );
 
@@ -144,7 +142,7 @@ test(
     });
 
     await expect(counter).toHaveText('');
-    await expect(page.getByTestId('current')).not.toHaveAttribute('aria-label');
+    await expect(page.getByTestId('current')).toHaveCount(0);
   },
 );
 
@@ -221,7 +219,7 @@ test(
     );
 
     const host = page.locator('slab-lightbox');
-    const frame = page.getByTestId('current');
+    const frame = page.getByTestId('current').locator('[part~="image"]');
 
     await expect(host).not.toDispatchEvents(
       () => setProperty(host, 'zoom', 2),

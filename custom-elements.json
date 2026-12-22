@@ -20814,11 +20814,7 @@
             },
             {
               "name": "stage",
-              "description": "What the images are shown in, swiped, zoomed and panned. It hides what's outside it"
-            },
-            {
-              "name": "slide",
-              "description": "Each image's frame: the current one's, and the ones either side of it, out of view"
+              "description": "The scroll snap container the images are swiped across, zoomed and panned in"
             },
             {
               "name": "previous",
@@ -20827,6 +20823,14 @@
             {
               "name": "next",
               "description": "The button to the next image"
+            },
+            {
+              "name": "slide",
+              "description": "Each image's frame, one after another, which the stage snaps to"
+            },
+            {
+              "name": "image",
+              "description": "What's in a frame, scaled and moved as the current image is zoomed and panned"
             },
             {
               "name": "dialog",
@@ -20868,17 +20872,6 @@
               }
             },
             {
-              "name": "",
-              "description": "The images",
-              "type": {
-                "text": "Element"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/dialog.class.ts"
-              }
-            },
-            {
               "name": "previous-icon",
               "description": "An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.",
               "type": {
@@ -20890,6 +20883,17 @@
               "description": "An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.",
               "type": {
                 "text": "Element"
+              }
+            },
+            {
+              "name": "",
+              "description": "The images",
+              "type": {
+                "text": "Element"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
               }
             },
             {
@@ -21421,7 +21425,7 @@
           ],
           "cssStates": [
             {
-              "description": "While a pointer swipes, pans or pinches the image, until it's let go of.",
+              "description": "While a pointer pans or pinches the image, until it's let go of.",
               "name": "dragging"
             },
             {

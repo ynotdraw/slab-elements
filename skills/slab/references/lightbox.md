@@ -37,21 +37,21 @@ for (const [index, thumbnail] of thumbnails.entries()) {
 }
 ```
 
-Only the current image is shown, with the ones either side of it waiting out of view, so they slide in as it's swiped. The rest aren't rendered at all, so focus and a screenreader can't reach them, and an image with `loading="lazy"` doesn't load until it's next. The current image is a group named "2 of 3" and so on, which the counter shows too. Set `slideLabel` to word it differently.
+The images sit side by side in a scroll snap container, one per screen, so a swipe or a scroll moves to the next one and snaps it into place, and Previous, Next and the arrow keys scroll there smoothly unless the user prefers reduced motion. Only the current image can be reached: the others are `inert`, so focus and a screenreader skip them, and an image with `loading="lazy"` loads as it scrolls near. The current image is a group named "2 of 3" and so on, which the counter shows too. Set `slideLabel` to word it differently.
 
 Like [Carousel](carousel.md), Previous and Next stop at either end unless `loop` is set, and "change" is dispatched when the user moves to another image.
 
 ## Zooming and panning
 
-Zoom with the zoom buttons, the + and - keys, a double tap or double click on the image, a pinch, or the wheel with Ctrl, which is how a trackpad's pinch arrives. A double tap or a pinch zooms in where it is, so what's under the finger stays there. While zoomed, dragging, the wheel and the arrow keys pan the image, and it stops at its edges.
+Zoom with the zoom buttons, the + and - keys, a double tap or double click on the image, a pinch, or the wheel with Ctrl, which is how a trackpad's pinch arrives. A double tap or a pinch zooms in where it is, so what's under the finger stays there. While zoomed, a drag, the wheel and the arrow keys pan the image instead of moving to the next one, and it stops at its edges.
 
 `zoom` is how far in it is, from 1, where the image fits, to `max-zoom`, which is 4 unless you set it. Set `max-zoom="1"` to turn zooming off. "zoomchange" is dispatched when the user zooms. Moving to another image or closing zooms back out to 1.
 
-Lightbox fits each image to its stage, without cropping it, and does the moving and scaling. The size is yours: the styled one fills the viewport. Your styles can animate how the images move by putting a `transition` on `::part(slide)`, except while it matches `:state(dragging)`, so the image follows the finger exactly:
+Lightbox fits each image to its stage, without cropping it, and does the moving and scaling. The size is yours: the styled one fills the viewport. Moving between images is the browser's own scrolling. Your styles can animate zooming by putting a `transition` on `::part(image)`, except while it matches `:state(dragging)`, so the image follows the finger exactly while it's panned or pinched:
 
 ```css
 @media (prefers-reduced-motion: no-preference) {
-  slab-lightbox:not(:state(dragging))::part(slide) {
+  slab-lightbox:not(:state(dragging))::part(image) {
     transition: transform 250ms ease-out;
   }
 }
@@ -96,11 +96,11 @@ A full-screen image viewer with no visual styles: a modal Dialog that shows one 
 
 It's Dialog, so open it with `showModal()`, close it with `close()`, Escape or a `<form method="dialog">`, and listen for "toggle" and "close", as on a `<dialog>`. Set `index` first to open it on an image other than the first.
 
-Each slotted element is an image, usually an `<img>` or a `<figure>`. Only the current one is rendered, with the ones either side of it laid out beside it, out of view and `inert`, so they slide in as it's swiped. The rest aren't rendered, so they don't load until they're next to the current one, if they're `loading="lazy"`, and neither focus nor a screenreader can reach them. Like Carousel, `index` is the current image's, from 0, `loop` wraps Previous and Next from one end to the other, and "change" is dispatched when the user moves to another image. The current image is a group named "2 of 5" and so on, which the counter shows too.
+Each slotted element is an image, usually an `<img>` or a `<figure>`. Each one is in a frame as wide as the stage, one after another in a scroll snap container, so swiping scrolls to the next one and snaps it into place, as Carousel's slides do. Only the current one can be reached: the others are `inert`, so neither focus nor a screenreader reaches them, and they're out of view, so `loading="lazy"` ones load as they come near. Like Carousel, `index` is the current image's, from 0, `loop` wraps Previous and Next from one end to the other, and "change" is dispatched when the user moves to another image. The current image is a group named "2 of 5" and so on, which the counter shows too.
 
-Swipe, drag, or press the arrow keys to move between images. Zoom with the zoom buttons, the + and - keys, a double tap or double click, a pinch, or the wheel with Ctrl, which is also how a trackpad's pinch arrives. `zoom` is how far in it is, from 1, where the image fits, to `max-zoom`, and "zoomchange" is dispatched when the user changes it. While zoomed, dragging, the wheel and the arrow keys pan the image, kept to its edges, and moving to another image or closing sets `zoom` back to 1.
+Swipe, scroll, or press the arrow keys to move between images. Zoom with the zoom buttons, the + and - keys, a double tap or double click, a pinch, or the wheel with Ctrl, which is also how a trackpad's pinch arrives. `zoom` is how far in it is, from 1, where the image fits, to `max-zoom`, and "zoomchange" is dispatched when the user changes it. While zoomed, a drag, the wheel and the arrow keys pan the image instead, kept to its edges, and moving to another image or closing sets `zoom` back to 1.
 
-Fitting the image to the stage, laying the images side by side, and moving and scaling them is what it does, so that's functional and done here. Give the dialog a size, which a full-screen one usually takes from the viewport, and style the rest through its parts and `:state(first)`, `:state(last)`, `:state(zoomed)`, `:state(max-zoom)` and `:state(dragging)`.
+Fitting the images to the stage, laying them side by side to scroll between, and moving and scaling them is what it does, so that's functional and done here. Give the dialog a size, which a full-screen one usually takes from the viewport, and style the rest through its parts and `:state(first)`, `:state(last)`, `:state(zoomed)`, `:state(max-zoom)` and `:state(dragging)`.
 
 #### Attributes
 
@@ -155,32 +155,33 @@ Fitting the image to the stage, laying the images side by side, and moving and s
 | `zoom-out-icon` | `Element`           | An icon to show in the zoom out button in place of its text, such as an SVG. The button is still named by its zoom-out-label. |
 | `zoom-in-icon`  | `Element`           | An icon to show in the zoom in button in place of its text, such as an SVG. The button is still named by its zoom-in-label.   |
 | `close-icon`    | `Element`           | An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.       |
-| (default)       | `Element`           | The images                                                                                                                    |
 | `previous-icon` | `Element`           | An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label. |
 | `next-icon`     | `Element`           | An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.         |
+| (default)       | `Element`           | The images                                                                                                                    |
 | `label`         | `Element \| string` | Its heading, in place of `label`                                                                                              |
 
 #### CSS parts
 
-| Name       | Description                                                                         |
-| ---------- | ----------------------------------------------------------------------------------- |
-| `close`    | The button that closes it                                                           |
-| `counter`  | Which image this is of how many, such as "2 of 5"                                   |
-| `dialog`   | The native dialog. A modal one's backdrop is its ::backdrop                         |
-| `label`    | The label                                                                           |
-| `next`     | The button to the next image                                                        |
-| `previous` | The button to the previous image                                                    |
-| `slide`    | Each image's frame: the current one's, and the ones either side of it, out of view  |
-| `stage`    | What the images are shown in, swiped, zoomed and panned. It hides what's outside it |
-| `toolbar`  | The counter and the zoom and close buttons                                          |
-| `zoom-in`  | The button that zooms in                                                            |
-| `zoom-out` | The button that zooms out                                                           |
+| Name       | Description                                                                   |
+| ---------- | ----------------------------------------------------------------------------- |
+| `close`    | The button that closes it                                                     |
+| `counter`  | Which image this is of how many, such as "2 of 5"                             |
+| `dialog`   | The native dialog. A modal one's backdrop is its ::backdrop                   |
+| `image`    | What's in a frame, scaled and moved as the current image is zoomed and panned |
+| `label`    | The label                                                                     |
+| `next`     | The button to the next image                                                  |
+| `previous` | The button to the previous image                                              |
+| `slide`    | Each image's frame, one after another, which the stage snaps to               |
+| `stage`    | The scroll snap container the images are swiped across, zoomed and panned in  |
+| `toolbar`  | The counter and the zoom and close buttons                                    |
+| `zoom-in`  | The button that zooms in                                                      |
+| `zoom-out` | The button that zooms out                                                     |
 
 #### CSS states
 
 | Name               | Description                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------- |
-| `:state(dragging)` | While a pointer swipes, pans or pinches the image, until it's let go of.                 |
+| `:state(dragging)` | While a pointer pans or pinches the image, until it's let go of.                         |
 | `:state(first)`    | While its first image shows.                                                             |
 | `:state(last)`     | While its last image shows.                                                              |
 | `:state(max-zoom)` | While it's zoomed in as far as `max-zoom` lets it, which is always when `max-zoom` is 1. |

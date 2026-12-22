@@ -98,7 +98,10 @@ test(
       },
     );
 
-    await expect(page.getByRole('group')).toHaveAccessibleName('Photo 1 of 2');
+    await expect(page.getByTestId('current')).toHaveAccessibleName(
+      'Photo 1 of 2',
+    );
+
     await expect(page.locator('[part~="counter"]')).toHaveText('Photo 1 of 2');
   },
 );
@@ -130,6 +133,6 @@ test(
     }, '/src/strings.ts');
 
     await expect(page.getByRole('button', { name: 'Fermer' })).toBeVisible();
-    await expect(page.getByRole('group')).toHaveAccessibleName('1 sur 2');
+    await expect(page.getByTestId('current')).toHaveAccessibleName('1 sur 2');
   },
 );

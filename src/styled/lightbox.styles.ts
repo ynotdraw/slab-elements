@@ -5,9 +5,9 @@ import { css } from 'lit';
   what stands out. The label and the toolbar share a row across the top, and
   the image fills the rest, with round Previous and Next buttons over its
   sides. The buttons don't show their text, which is still their names: each
-  is drawn as an icon, a chevron, a plus, a minus or a cross. The images glide
-  into place after a swipe and as they zoom, unless the user prefers reduced
-  motion.
+  is drawn as an icon, a chevron, a plus, a minus or a cross. The images scroll
+  into place, snapping to each one, and glide as they zoom, unless the user
+  prefers reduced motion.
 */
 export default css`
   [part~='dialog'] {
@@ -202,11 +202,11 @@ export default css`
   }
 
   /*
-    Glides after a swipe, and as it zooms, but follows the pointer exactly
-    while it's dragged.
+    Glides as it zooms, but follows the pointer exactly while it's panned or
+    pinched.
   */
   @media (prefers-reduced-motion: no-preference) {
-    :host(:not(:state(dragging))) [part~='slide'] {
+    :host(:not(:state(dragging))) [part~='image'] {
       transition: transform 250ms ease-out;
     }
   }

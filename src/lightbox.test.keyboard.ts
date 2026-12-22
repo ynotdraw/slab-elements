@@ -162,7 +162,7 @@ test(
     );
 
     const host = page.locator('slab-lightbox');
-    const frame = page.getByTestId('current');
+    const frame = page.getByTestId('current').locator('[part~="image"]');
 
     await page.getByRole('button', { name: 'Close' }).focus();
 
@@ -286,6 +286,11 @@ test(
 
     await callMethod(page.locator('slab-lightbox'), 'showModal');
     await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
+
+    // The stage, so the images can be scrolled from the keyboard, as
+    // Carousel's slides can.
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('stage')).toBeFocused();
 
     await page.keyboard.press('Tab');
 

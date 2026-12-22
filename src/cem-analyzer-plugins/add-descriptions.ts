@@ -442,7 +442,7 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   'slab-lightbox': {
     cssStates: {
       dragging:
-        "While a pointer swipes, pans or pinches the image, until it's let go of.",
+        "While a pointer pans or pinches the image, until it's let go of.",
       first: 'While its first image shows.',
       last: 'While its last image shows.',
       'max-zoom':

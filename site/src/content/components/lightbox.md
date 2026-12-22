@@ -46,21 +46,21 @@ for (const [index, thumbnail] of thumbnails.entries()) {
 }
 ```
 
-Only the current image is shown, with the ones either side of it waiting out of view, so they slide in as it's swiped. The rest aren't rendered at all, so focus and a screenreader can't reach them, and an image with `loading="lazy"` doesn't load until it's next. The current image is a group named "2 of 3" and so on, which the counter shows too. Set `slideLabel` to word it differently.
+The images sit side by side in a scroll snap container, one per screen, so a swipe or a scroll moves to the next one and snaps it into place, and Previous, Next and the arrow keys scroll there smoothly unless the user prefers reduced motion. Only the current image can be reached: the others are `inert`, so focus and a screenreader skip them, and an image with `loading="lazy"` loads as it scrolls near. The current image is a group named "2 of 3" and so on, which the counter shows too. Set `slideLabel` to word it differently.
 
 Like [Carousel](../carousel/), Previous and Next stop at either end unless `loop` is set, and "change" is dispatched when the user moves to another image.
 
 ## Zooming and panning
 
-Zoom with the zoom buttons, the + and - keys, a double tap or double click on the image, a pinch, or the wheel with Ctrl, which is how a trackpad's pinch arrives. A double tap or a pinch zooms in where it is, so what's under the finger stays there. While zoomed, dragging, the wheel and the arrow keys pan the image, and it stops at its edges.
+Zoom with the zoom buttons, the + and - keys, a double tap or double click on the image, a pinch, or the wheel with Ctrl, which is how a trackpad's pinch arrives. A double tap or a pinch zooms in where it is, so what's under the finger stays there. While zoomed, a drag, the wheel and the arrow keys pan the image instead of moving to the next one, and it stops at its edges.
 
 `zoom` is how far in it is, from 1, where the image fits, to `max-zoom`, which is 4 unless you set it. Set `max-zoom="1"` to turn zooming off. "zoomchange" is dispatched when the user zooms. Moving to another image or closing zooms back out to 1.
 
-Lightbox fits each image to its stage, without cropping it, and does the moving and scaling. The size is yours: the styled one fills the viewport. Your styles can animate how the images move by putting a `transition` on `::part(slide)`, except while it matches `:state(dragging)`, so the image follows the finger exactly:
+Lightbox fits each image to its stage, without cropping it, and does the moving and scaling. The size is yours: the styled one fills the viewport. Moving between images is the browser's own scrolling. Your styles can animate zooming by putting a `transition` on `::part(image)`, except while it matches `:state(dragging)`, so the image follows the finger exactly while it's panned or pinched:
 
 ```css
 @media (prefers-reduced-motion: no-preference) {
-  slab-lightbox:not(:state(dragging))::part(slide) {
+  slab-lightbox:not(:state(dragging))::part(image) {
     transition: transform 250ms ease-out;
   }
 }

@@ -7,17 +7,19 @@ import {
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { createRef, ref } from 'lit/directives/ref.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
+import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import Dialog from './dialog.class.js';
 import StringsController, { lightboxStrings } from './library/strings.js';
 import styles from './lightbox.styles.js';
 
-// How far, in pixels, a pointer moves before a press is a swipe or a pan
-// rather than a tap, and how far a swipe goes before it moves to the next
-// image.
+// How far, in pixels, a pointer moves before a press is a drag rather than a
+// tap.
 const tapDistance = 10;
-const swipeDistance = 40;
+
+// How long, in milliseconds, the images go without scrolling before they've
+// come to rest.
+const settleDelay = 100;
 
 // How soon, in milliseconds, and how near, in pixels, a second tap is to the
 // first for the two to be a double tap.
@@ -38,10 +40,11 @@ interface Point {
 }
 
 // What the pointers on the stage are doing. A press is a tap until it moves,
-// then a swipe or, while zoomed, a pan. A second pointer makes it a pinch, and
-// what's left once a pinch ends does nothing until every pointer is up.
+// then a pan while zoomed, and otherwise the browser's to scroll. A second
+// pointer makes it a pinch, and what's left once a pinch ends does nothing
+// until every pointer is up.
 interface Gesture {
-  kind: 'tap' | 'swipe' | 'pan' | 'pinch' | 'done';
+  kind: 'tap' | 'pan' | 'pinch' | 'done';
   start: Point;
   pan: Point;
   zoom: number;
@@ -57,25 +60,25 @@ interface Gesture {
  * `<dialog>`. Set `index` first to open it on an image other than the first.
  *
  * Each slotted element is an image, usually an `<img>` or a `<figure>`.
- * Only the current one is rendered, with the ones either side of it laid out
- * beside it, out of view and `inert`, so they slide in as it's swiped. The rest
- * aren't rendered, so they don't load until they're next to the current one,
- * if they're `loading="lazy"`, and neither focus nor a screenreader can reach
- * them. Like Carousel, `index` is the current image's, from 0, `loop` wraps
+ * Each one is in a frame as wide as the stage, one after another in a scroll
+ * snap container, so swiping scrolls to the next one and snaps it into place,
+ * as Carousel's slides do. Only the current one can be reached: the others
+ * are `inert`, so neither focus nor a screenreader reaches them, and they're
+ * out of view, so `loading="lazy"` ones load as they come near. Like Carousel, `index` is the current image's, from 0, `loop` wraps
  * Previous and Next from one end to the other, and "change" is dispatched
  * when the user moves to another image. The current image is a group named
  * "2 of 5" and so on, which the counter shows too.
  *
- * Swipe, drag, or press the arrow keys to move between images. Zoom with the
+ * Swipe, scroll, or press the arrow keys to move between images. Zoom with the
  * zoom buttons, the + and - keys, a double tap or double click, a pinch, or the
  * wheel with Ctrl, which is also how a trackpad's pinch arrives. `zoom` is how
  * far in it is, from 1, where the image fits, to `max-zoom`, and "zoomchange"
- * is dispatched when the user changes it. While zoomed, dragging, the wheel and
- * the arrow keys pan the image, kept to its edges, and moving to another
+ * is dispatched when the user changes it. While zoomed, a drag, the wheel and
+ * the arrow keys pan the image instead, kept to its edges, and moving to another
  * image or closing sets `zoom` back to 1.
  *
- * Fitting the image to the stage, laying the images side by side, and moving
- * and scaling them is what it does, so that's functional and done here. Give
+ * Fitting the images to the stage, laying them side by side to scroll between,
+ * and moving and scaling them is what it does, so that's functional and done here. Give
  * the dialog a size, which a full-screen one usually takes from the viewport,
  * and style the rest through its parts and `:state(first)`, `:state(last)`,
  * `:state(zoomed)`, `:state(max-zoom)` and `:state(dragging)`.
@@ -106,16 +109,17 @@ interface Gesture {
  * @csspart close - The button that closes it
  * @csspart counter - Which image this is of how many, such as "2 of 5"
  * @csspart dialog - The native dialog. A modal one's backdrop is its ::backdrop
+ * @csspart image - What's in a frame, scaled and moved as the current image is zoomed and panned
  * @csspart label - The label
  * @csspart next - The button to the next image
  * @csspart previous - The button to the previous image
- * @csspart slide - Each image's frame: the current one's, and the ones either side of it, out of view
- * @csspart stage - What the images are shown in, swiped, zoomed and panned. It hides what's outside it
+ * @csspart slide - Each image's frame, one after another, which the stage snaps to
+ * @csspart stage - The scroll snap container the images are swiped across, zoomed and panned in
  * @csspart toolbar - The counter and the zoom and close buttons
  * @csspart zoom-in - The button that zooms in
  * @csspart zoom-out - The button that zooms out
  *
- * @cssstate dragging - While a pointer swipes, pans or pinches the image, until it's let go of.
+ * @cssstate dragging - While a pointer pans or pinches the image, until it's let go of.
  * @cssstate first - While its first image shows.
  * @cssstate last - While its last image shows.
  * @cssstate max-zoom - While it's zoomed in as far as `max-zoom` lets it, which is always when `max-zoom` is 1.
@@ -249,10 +253,10 @@ export default class Lightbox extends Dialog {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.#observer.disconnect();
+    clearTimeout(this.#settleTimeout);
   }
 
-  // Each frame is laid out beside the current one, which way depending on
-  // which way the page reads, so Previous's is on the left in a left-to-right
+  // Focus goes where Dialog would put it, an `[autofocus]` element or the
   // first in a slotted image that takes it, or else to the close button.
   protected override focusContent(): void {
     super.focusContent();
@@ -262,7 +266,6 @@ export default class Lightbox extends Dialog {
     }
   }
 
-  // page and on the right in a right-to-left one.
   protected override renderContent(): TemplateResult {
     const strings = this.#strings.value;
     const closeLabel = this.closeLabel ?? strings.lightboxClose;
@@ -271,7 +274,6 @@ export default class Lightbox extends Dialog {
     const zoomInLabel = this.zoomInLabel ?? strings.lightboxZoomIn;
     const zoomOutLabel = this.zoomOutLabel ?? strings.lightboxZoomOut;
     const slideLabel = this.slideLabel(this.index, this.slideCount);
-    const side = this.isRtl ? -1 : 1;
 
     return html`<div part="toolbar">
         <!-- The counter and the zoom and close buttons -->
@@ -336,69 +338,25 @@ export default class Lightbox extends Dialog {
         aria-live="polite"
         data-test="stage"
         part="stage"
+        tabindex="0"
         @dragstart=${this.#onDragStart}
+        @keydown=${this.#onUserScroll}
         @lostpointercapture=${this.#onPointerEnd}
         @pointercancel=${this.#onPointerEnd}
         @pointerdown=${this.#onPointerDown}
         @pointermove=${this.#onPointerMove}
         @pointerup=${this.#onPointerEnd}
+        @scroll=${this.#onScroll}
+        @touchmove=${{ handleEvent: this.#onTouchMove, passive: false }}
         @wheel=${this.#onWheel}
         ${ref(this.#stageElementRef)}
       >
-        <!-- What the images are shown in, swiped, zoomed and panned. It hides what's outside it -->
-        <div
-          inert
-          part="slide"
-          style=${styleMap({
-            '--lightbox-offset': String(-side),
-            '--lightbox-swipe': `${this.swipe}px`,
-          })}
-        >
-          <!-- Each image's frame: the current one's, and the ones either side of it, out of view -->
-          <slot ${ref(this.#previousSlotElementRef)}>
-            <!--
-              The images
-              @type {Element}
-            -->
-          </slot>
-        </div>
-
-        <div
-          aria-label=${ifDefined(this.slideCount > 0 ? slideLabel : undefined)}
-          data-test="current"
-          part="slide"
-          role="group"
-          style=${styleMap({
-            '--lightbox-offset': '0',
-            '--lightbox-swipe': `${this.swipe}px`,
-            '--lightbox-x': `${this.panX}px`,
-            '--lightbox-y': `${this.panY}px`,
-            '--lightbox-zoom': String(this.zoom),
-          })}
-        >
-          <slot ${ref(this.#currentSlotElementRef)}>
-            <!--
-              The images
-              @type {Element}
-            -->
-          </slot>
-        </div>
-
-        <div
-          inert
-          part="slide"
-          style=${styleMap({
-            '--lightbox-offset': String(side),
-            '--lightbox-swipe': `${this.swipe}px`,
-          })}
-        >
-          <slot ${ref(this.#nextSlotElementRef)}>
-            <!--
-              The images
-              @type {Element}
-            -->
-          </slot>
-        </div>
+        <!-- The scroll snap container the images are swiped across, zoomed and panned in -->
+        ${repeat(
+          Array.from({ length: this.slideCount }, (_, index) => index),
+          (index) => index,
+          (index) => this.#renderSlide(index),
+        )}
       </div>
 
       ${
@@ -443,6 +401,21 @@ export default class Lightbox extends Dialog {
   override updated() {
     super.updated();
     this.#assignSlots();
+
+    // Instantly as it opens, or when the images change, so it opens on the
+    // current one rather than scrolling to it in front of the user.
+    // Otherwise by the stage's `scroll-behavior`.
+    const isOpening = this.open && !this.#wasOpen;
+
+    if (isOpening || this.slideCount !== this.#slideCountShown) {
+      this.#scrollTo(this.index, 'instant');
+    } else if (this.index !== this.#indexShown) {
+      this.#scrollTo(this.index);
+    }
+
+    this.#slideCountShown = this.slideCount;
+    this.#wasOpen = this.open;
+
     this.#indexShown = this.index;
     this.#zoomShown = this.zoom;
     this.#setState('dragging', this.isDragging);
@@ -488,8 +461,6 @@ export default class Lightbox extends Dialog {
     }
   }
 
-  // Focus goes where Dialog would put it, an `[autofocus]` element or the
-
   protected static override finalizeStyles(
     subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
@@ -520,13 +491,7 @@ export default class Lightbox extends Dialog {
   @state()
   private slideCount = 0;
 
-  // How far, in pixels, a swipe has moved the images across.
-  @state()
-  private swipe = 0;
-
   #closeElementRef = createRef<HTMLButtonElement>();
-
-  #currentSlotElementRef = createRef<HTMLSlotElement>();
 
   #gesture?: Gesture;
 
@@ -539,8 +504,6 @@ export default class Lightbox extends Dialog {
 
   #lastTap?: { point: Point; time: number };
 
-  #nextSlotElementRef = createRef<HTMLSlotElement>();
-
   #observer = new MutationObserver(() => {
     this.slideCount = this.slides.length;
     this.requestUpdate();
@@ -548,11 +511,22 @@ export default class Lightbox extends Dialog {
 
   #pointers = new Map<number, Point>();
 
-  #previousSlotElementRef = createRef<HTMLSlotElement>();
+  // The image Lightbox is scrolling to, until the stage reaches it or the
+  // user scrolls it instead, so a smooth scroll that starts late isn't taken
+  // for the user's.
+  #scrollingTo?: number;
+
+  #settleTimeout?: ReturnType<typeof setTimeout>;
+
+  // How many images there were, and whether it was open, when it last
+  // rendered.
+  #slideCountShown?: number;
 
   #stageElementRef = createRef<HTMLDivElement>();
 
   #strings = new StringsController(this, lightboxStrings);
+
+  #wasOpen = false;
 
   // The zoom the current image was last rendered at, which its size on the
   // page is measured at.
@@ -574,19 +548,11 @@ export default class Lightbox extends Dialog {
     return !this.loop && this.index >= this.slideCount - 1;
   }
 
-  get #next() {
-    return this.#neighbor(1);
-  }
-
-  get #previous() {
-    return this.#neighbor(-1);
-  }
-
   #onCloseClick = () => {
     this.close();
   };
 
-  // So dragging an image swipes it rather than dragging it out of the page.
+  // So dragging an image pans it rather than dragging it out of the page.
   #onDragStart = (event: DragEvent) => {
     event.preventDefault();
   };
@@ -643,6 +609,8 @@ export default class Lightbox extends Dialog {
   #onPointerDown = (event: PointerEvent) => {
     const stage = this.#stageElementRef.value;
 
+    this.#onUserScroll();
+
     if (!stage || event.button !== 0) {
       return;
     }
@@ -664,7 +632,6 @@ export default class Lightbox extends Dialog {
     } else if (this.#pointers.size === 2 && this.maxZoom > 1) {
       const [first, second] = [...this.#pointers.values()] as [Point, Point];
 
-      this.swipe = 0;
       this.isDragging = true;
 
       this.#gesture = {
@@ -707,14 +674,9 @@ export default class Lightbox extends Dialog {
 
     if (gesture.kind === 'tap' && event.type === 'pointerup') {
       this.#onTap({ x: event.clientX, y: event.clientY }, event.timeStamp);
-    } else if (gesture.kind === 'swipe') {
-      // A canceled swipe, such as one the browser took over, slides back.
-      void this.#endSwipe(
-        event.type === 'pointerup' ? event.clientX - gesture.start.x : 0,
-      );
-    } else {
-      this.isDragging = false;
     }
+
+    this.isDragging = false;
   };
 
   #onPointerMove = (event: PointerEvent) => {
@@ -750,16 +712,13 @@ export default class Lightbox extends Dialog {
         return;
       }
 
-      gesture.kind = this.zoom > 1 ? 'pan' : 'swipe';
-      this.isDragging = true;
+      // Not zoomed, a drag is the browser's, to scroll between images.
+      gesture.kind = this.zoom > 1 ? 'pan' : 'done';
+      this.isDragging = gesture.kind === 'pan';
     }
 
     if (gesture.kind === 'pan') {
       this.#pan({ x: gesture.pan.x + x, y: gesture.pan.y + y });
-    } else if (gesture.kind === 'swipe') {
-      // Toward an image that isn't there, it gives a little, then stops.
-      const target = this.#neighbor(this.#directionOf(x));
-      this.swipe = target ? x : x / 3;
     }
   };
 
@@ -767,9 +726,72 @@ export default class Lightbox extends Dialog {
     this.#step(-1);
   };
 
+  // Swiping, scrolling and the scrollbar all move between images. A scroll
+  // that hasn't stopped for a moment hasn't come to rest. Not "scrollend",
+  // which not every browser has, so one path works everywhere.
+  #onScroll = () => {
+    this.#scheduleSettle();
+  };
+
+  // The current image is the one the stage comes to rest on.
+  #onSettle = () => {
+    const stage = this.#stageElementRef.value;
+
+    // Not while it's closed, where the stage has no size and every frame is
+    // as near as any other.
+    if (!stage || stage.clientWidth === 0) {
+      return;
+    }
+
+    const container = stage.getBoundingClientRect();
+    let nearest = this.index;
+    let nearestDistance = Infinity;
+
+    for (const [index, frame] of this.#frames().entries()) {
+      const rect = frame.getBoundingClientRect();
+
+      const distance = Math.abs(
+        this.isRtl ? rect.right - container.right : rect.left - container.left,
+      );
+
+      if (distance < nearestDistance) {
+        nearest = index;
+        nearestDistance = distance;
+      }
+    }
+
+    if (nearest === this.#scrollingTo) {
+      this.#scrollingTo = undefined;
+    }
+
+    if (nearest !== this.index && this.#scrollingTo === undefined) {
+      this.index = nearest;
+
+      this.dispatchEvent(
+        new Event('change', { bubbles: true, composed: true }),
+      );
+    }
+  };
+
+  // Two fingers are a pinch, which is Lightbox's, rather than the start of a
+  // scroll, which the browser would take over. Not passive, so it can say so.
+  #onTouchMove = (event: TouchEvent) => {
+    if (event.touches.length > 1) {
+      event.preventDefault();
+    }
+  };
+
+  // A swipe, the wheel, or a key takes the stage from where Lightbox was
+  // taking it.
+  #onUserScroll = () => {
+    this.#scrollingTo = undefined;
+  };
+
   // Ctrl and the wheel zoom, as a trackpad's pinch does, which arrives as one.
   // Otherwise the wheel pans what's zoomed and leaves the rest alone.
   #onWheel = (event: WheelEvent) => {
+    this.#onUserScroll();
+
     if (event.ctrlKey) {
       event.preventDefault();
 
@@ -797,9 +819,9 @@ export default class Lightbox extends Dialog {
     this.#zoomOut();
   };
 
-  // Only the current image and the ones either side of it are assigned, each
-  // to its frame, and the rest aren't rendered. The label and the icons go to
-  // the slots their `slot` names, as they would without manual assignment.
+  // Each image is assigned to its own frame's slot, in order. The label and
+  // the icons go to the slots their `slot` names, as they would without
+  // manual assignment.
   #assignSlots() {
     for (const slot of this.renderRoot.querySelectorAll<HTMLSlotElement>(
       'slot[name]',
@@ -809,22 +831,11 @@ export default class Lightbox extends Dialog {
       );
     }
 
-    const current = this.slides.at(this.index);
-    const next = this.#next;
+    const slides = this.slides;
 
-    // With two images that loop, the other one is on both sides, and an
-    // element can only be in one slot, so it's on the side swiped toward.
-    const previous = this.#previous === next ? undefined : this.#previous;
-
-    this.#previousSlotElementRef.value?.assign(...(previous ? [previous] : []));
-    this.#nextSlotElementRef.value?.assign(...(next ? [next] : []));
-    this.#currentSlotElementRef.value?.assign(...(current ? [current] : []));
-  }
-
-  // 1 for a swipe toward the next image, -1 toward the previous: right to
-  // left in a left-to-right page, the other way in a right-to-left one.
-  #directionOf(x: number) {
-    return x < 0 === this.isRtl ? -1 : 1;
+    for (const [index, slot] of this.#slots().entries()) {
+      slot.assign(...slides.slice(index, index + 1));
+    }
   }
 
   #dispatchZoomChange() {
@@ -833,28 +844,11 @@ export default class Lightbox extends Dialog {
     );
   }
 
-  // Far enough, and toward an image that's there, the swipe moves to it, and
-  // the images slide the rest of the way from where they were let go of. Not
-  // far enough, they slide back. Either way, how they slide is up to the
-  // page's styles.
-  async #endSwipe(x: number) {
-    const stage = this.#stageElementRef.value;
-    const direction = this.#directionOf(x);
-
-    if (stage && Math.abs(x) >= swipeDistance && this.#neighbor(direction)) {
-      // The image swiped to is in the middle frame now, so the frames are
-      // moved back by a frame's width, which leaves it where it was.
-      this.swipe = x + direction * (this.isRtl ? -1 : 1) * stage.clientWidth;
-      this.#step(direction);
-      await this.updateComplete;
-
-      // A layout between the two, so a transition the page puts on the
-      // frames starts from there.
-      stage.getBoundingClientRect();
-    }
-
-    this.swipe = 0;
-    this.isDragging = false;
+  // The frames, one for each image, in order.
+  #frames() {
+    return [
+      ...this.renderRoot.querySelectorAll<HTMLElement>("[part~='slide']"),
+    ];
   }
 
   // Where a point on the page is from the middle of the stage, which is where
@@ -873,7 +867,7 @@ export default class Lightbox extends Dialog {
     };
   }
 
-  // What the user's buttons, keys and swipes do. Nothing past either end, or
+  // What the user's buttons and keys do. Nothing past either end, or
   // on the current image.
   #go(index: number) {
     if (index < 0 || index >= this.slideCount || index === this.index) {
@@ -882,18 +876,6 @@ export default class Lightbox extends Dialog {
 
     this.index = index;
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-  }
-
-  // The image `direction` away from the current one, wrapping with `loop`.
-  #neighbor(direction: number) {
-    const slides = this.slides;
-    let index = this.index + direction;
-
-    if (this.loop) {
-      index = (index + slides.length) % slides.length;
-    }
-
-    return index === this.index ? undefined : slides[index];
   }
 
   #onTap(point: Point, time: number) {
@@ -952,12 +934,91 @@ export default class Lightbox extends Dialog {
     this.#pan({ x: this.panX + x, y: this.panY + y });
   }
 
+  // Each image is in a frame of its own, as wide as the stage, and only the
+  // current one isn't inert.
+  #renderSlide(index: number) {
+    const isCurrent = index === this.index;
+
+    return html`<div
+      aria-label=${this.slideLabel(index, this.slideCount)}
+      data-test=${isCurrent ? 'current' : 'slide'}
+      ?inert=${!isCurrent}
+      part="slide"
+      role="group"
+    >
+      <!-- Each image's frame, one after another, which the stage snaps to -->
+      <div
+        part="image"
+        style=${styleMap(
+          isCurrent
+            ? {
+                '--lightbox-x': `${this.panX}px`,
+                '--lightbox-y': `${this.panY}px`,
+                '--lightbox-zoom': String(this.zoom),
+              }
+            : {},
+        )}
+      >
+        <!-- What's in a frame, scaled and moved as the current image is zoomed and panned -->
+        <slot>
+          <!--
+            The images
+            @type {Element}
+          -->
+        </slot>
+      </div>
+    </div>`;
+  }
+
+  #scheduleSettle() {
+    clearTimeout(this.#settleTimeout);
+    this.#settleTimeout = setTimeout(this.#onSettle, settleDelay);
+  }
+
+  // Scrolls as far as the frame is from where the stage is now, which is the
+  // same whichever way the page reads. To that offset rather than by that
+  // distance, as "scroll-snap-stop: always" stops a scroll by a distance at
+  // the next frame in Chromium. `behavior` is left to the stage's
+  // `scroll-behavior` unless it's given, so it's smooth unless the user
+  // prefers reduced motion.
+  #scrollTo(index: number, behavior?: ScrollBehavior) {
+    const stage = this.#stageElementRef.value;
+    const frame = this.#frames()[index];
+
+    if (!stage || !frame) {
+      return;
+    }
+
+    this.#scrollingTo = index;
+
+    const container = stage.getBoundingClientRect();
+    const rect = frame.getBoundingClientRect();
+
+    stage.scrollTo({
+      behavior,
+      left:
+        stage.scrollLeft +
+        (this.isRtl
+          ? rect.right - container.right
+          : rect.left - container.left),
+    });
+
+    this.#scheduleSettle();
+  }
+
   #setState(state: string, isActive: boolean) {
     if (isActive) {
       this.internals.states.add(state);
     } else {
       this.internals.states.delete(state);
     }
+  }
+
+  // The frames' slots, one for each image, in order.
+  #slots() {
+    return [
+      ...this.renderRoot.querySelectorAll<HTMLSlotElement>('slot:not([name])'),
+    ];
   }
 
   // Previous and Next: 1 is the next image, -1 the previous, wrapping with

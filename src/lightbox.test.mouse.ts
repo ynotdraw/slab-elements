@@ -159,7 +159,7 @@ test(
 );
 
 test(
-  'moves to the next image when swiped',
+  'moves to the image it is scrolled to',
   { tag: '@mouse' },
   async ({ render, page }) => {
     await render(
@@ -179,107 +179,24 @@ test(
 
     const host = page.locator('slab-lightbox');
 
-    await expect(host).toDispatchEvents(
-      () => drag(page, { x: 100, y: 0 }, { x: -100, y: 10 }),
-      [{ type: 'change', bubbles: true, cancelable: false, composed: true }],
-    );
+    await expect(host).toDispatchEvents(async () => {
+      await page.getByTestId('stage').hover();
+      await page.mouse.wheel(600, 0);
+    }, [{ type: 'change', bubbles: true, cancelable: false, composed: true }]);
 
     await expect(host).toHaveJSProperty('index', 1);
 
     await expect(page.getByTestId('current')).toHaveAttribute(
-      'style',
-      /--lightbox-swipe: ?0px;/,
+      'aria-label',
+      '2 of 2',
     );
 
-    await drag(page, { x: -100, y: 0 }, { x: 100, y: 0 });
-    await expect(host).toHaveJSProperty('index', 0);
+    await expect(page.getByTestId('slide')).toHaveAttribute('inert');
   },
 );
 
 test(
-  'slides back when a swipe is short, canceled, or toward nothing',
-  { tag: '@mouse' },
-  async ({ render, page }) => {
-    await render(
-      () =>
-        html`<style>
-            slab-lightbox::part(stage) {
-              block-size: 400px;
-              inline-size: 600px;
-            }
-          </style>
-
-          <slab-lightbox label="Photos" open>
-            <div>One</div>
-            <div>Two</div>
-          </slab-lightbox>`,
-    );
-
-    const host = page.locator('slab-lightbox');
-    const frame = page.getByTestId('current');
-
-    await drag(page, { x: 0, y: 0 }, { x: -30, y: 0 });
-    await expect(host).toHaveJSProperty('index', 0);
-
-    // Toward an image that isn't there, it gives a third as far.
-    const box = await page.getByTestId('stage').boundingBox();
-    const x = Number(box?.x) + Number(box?.width) / 2;
-    const y = Number(box?.y) + Number(box?.height) / 2;
-
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + 150, y, { steps: 5 });
-    await expect(frame).toHaveAttribute('style', /--lightbox-swipe: ?50px;/);
-
-    await expect
-      .poll(() =>
-        host.evaluate((element) => element.matches(':state(dragging)')),
-      )
-      .toBe(true);
-
-    await page.mouse.up();
-    await expect(host).toHaveJSProperty('index', 0);
-    await expect(frame).toHaveAttribute('style', /--lightbox-swipe: ?0px;/);
-
-    await expect
-      .poll(() =>
-        host.evaluate((element) => element.matches(':state(dragging)')),
-      )
-      .toBe(false);
-
-    // Canceled, as when the browser takes a touch over, it slides back. The
-    // mouse's pointer ID is read from its press, since it differs between
-    // browsers.
-    await page.getByTestId('stage').evaluate((stage: HTMLElement) => {
-      stage.addEventListener(
-        'pointerdown',
-        (event) => {
-          stage.dataset.pointerId = String(event.pointerId);
-        },
-        { once: true },
-      );
-    });
-
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x - 150, y, { steps: 5 });
-
-    await page.getByTestId('stage').evaluate((stage) => {
-      stage.dispatchEvent(
-        new PointerEvent('pointercancel', {
-          pointerId: Number(stage.dataset.pointerId),
-        }),
-      );
-    });
-
-    await page.mouse.up();
-    await expect(host).toHaveJSProperty('index', 0);
-    await expect(frame).toHaveAttribute('style', /--lightbox-swipe: ?0px;/);
-  },
-);
-
-test(
-  'swipes the other way in a right-to-left page',
+  'scrolls the other way in a right-to-left page',
   { tag: '@mouse' },
   async ({ render, page }) => {
     await render(
@@ -294,21 +211,84 @@ test(
           <slab-lightbox dir="rtl" label="Photos" open>
             <div>One</div>
             <div>Two</div>
+            <div>Three</div>
           </slab-lightbox>`,
     );
 
     const host = page.locator('slab-lightbox');
+    const stage = page.getByTestId('stage');
 
-    const sides = await host.evaluate((element) =>
-      [...element.children].map(
-        (child) => child.assignedSlot?.parentElement?.style.cssText,
-      ),
-    );
+    await page.getByRole('button', { name: 'Next image' }).click();
+    await expect(host).toHaveJSProperty('index', 1);
 
     // The next image is on the left.
-    expect(sides[1]).toContain('--lightbox-offset: -1');
+    await expect
+      .poll(() => stage.evaluate((element) => element.scrollLeft))
+      .toBe(-600);
 
-    await drag(page, { x: -100, y: 0 }, { x: 100, y: 0 });
+    await expect(host).toDispatchEvents(async () => {
+      await stage.hover();
+      await page.mouse.wheel(-600, 0);
+    }, [{ type: 'change' }]);
+
+    await expect(host).toHaveJSProperty('index', 2);
+  },
+);
+
+test(
+  'leaves a scroll it started to finish before following the stage',
+  { tag: '@mouse' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-lightbox::part(stage) {
+              block-size: 400px;
+              inline-size: 600px;
+              scroll-behavior: auto;
+            }
+          </style>
+
+          <slab-lightbox label="Photos" open>
+            <div>One</div>
+            <div>Two</div>
+            <div>Three</div>
+          </slab-lightbox>`,
+    );
+
+    const host = page.locator('slab-lightbox');
+    const stage = page.getByTestId('stage');
+
+    // As a slow smooth scroll would, the stage only gets as far as the
+    // second image on its way to the third, and comes to rest there.
+    await stage.evaluate((element) => {
+      const scrollTo = element.scrollTo.bind(element);
+
+      element.scrollTo = () => {
+        scrollTo({ behavior: 'instant', left: 600 });
+      };
+    });
+
+    await expect(host).not.toDispatchEvents(async () => {
+      await setProperty(host, 'index', 2);
+
+      await page.evaluate(
+        () => new Promise((resolve) => setTimeout(resolve, 300)),
+      );
+    }, [{ type: 'change' }]);
+
+    await expect(host).toHaveJSProperty('index', 2);
+
+    // A key, a press or the wheel on the stage takes it back, so where it
+    // rests is the image.
+    await expect(host).toDispatchEvents(async () => {
+      await stage.dispatchEvent('keydown');
+
+      await stage.evaluate((element) => {
+        element.dispatchEvent(new Event('scroll'));
+      });
+    }, [{ type: 'change' }]);
+
     await expect(host).toHaveJSProperty('index', 1);
   },
 );
@@ -337,7 +317,7 @@ test(
     );
 
     const host = page.locator('slab-lightbox');
-    const frame = page.getByTestId('current');
+    const frame = page.getByTestId('current').locator('[part~="image"]');
     const stage = page.getByTestId('stage');
 
     await expect(host).toDispatchEvents(
@@ -441,7 +421,7 @@ test(
     );
 
     const host = page.locator('slab-lightbox');
-    const frame = page.getByTestId('current');
+    const frame = page.getByTestId('current').locator('[part~="image"]');
 
     await setProperty(host, 'zoom', 2);
 
@@ -549,7 +529,7 @@ test(
     );
 
     const host = page.locator('slab-lightbox');
-    const frame = page.getByTestId('current');
+    const frame = page.getByTestId('current').locator('[part~="image"]');
 
     await page.getByTestId('stage').hover();
     await page.mouse.wheel(30, 40);
@@ -586,7 +566,7 @@ test(
     );
 
     const host = page.locator('slab-lightbox');
-    const frame = page.getByTestId('current');
+    const frame = page.getByTestId('current').locator('[part~="image"]');
     const stage = page.getByTestId('stage');
 
     // Synthetic pointers aren't ones the browser knows, so they can't be
@@ -690,5 +670,37 @@ test(
     });
 
     expect(isCanceled).toBe(true);
+  },
+);
+
+test(
+  'keeps a two-finger touch from scrolling, so it can pinch',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Photos" open>
+          <div>One</div>
+          <div>Two</div>
+        </slab-lightbox>`,
+    );
+
+    // A plain event standing in for a TouchEvent, which desktop Firefox
+    // doesn't have.
+    const prevented = await page.getByTestId('stage').evaluate((stage) =>
+      [1, 2].map((count) => {
+        const event = new Event('touchmove', { cancelable: true });
+
+        Object.defineProperty(event, 'touches', {
+          value: Array.from({ length: count }, () => ({})),
+        });
+
+        stage.dispatchEvent(event);
+
+        return event.defaultPrevented;
+      }),
+    );
+
+    expect(prevented).toStrictEqual([false, true]);
   },
 );
