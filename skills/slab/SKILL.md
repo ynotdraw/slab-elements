@@ -160,6 +160,15 @@ Slab does the ARIA, focus and keyboard for you, following the ARIA Authoring Pra
 - Visible focus styles through the parts, since nothing ships styled.
 - Tooltips for short, supplementary text only. Use Hover Card or Popover for anything interactive.
 
+For a change with nothing on the page to say it, like an autosave or a result count, use `announce()` rather than adding a live region of your own. It calls `ariaNotify()` where the browser has it, falls back to live regions, and reads from inside an open modal dialog:
+
+```js
+import { announce } from 'slab-elements/announce.js';
+
+announce('Saved');
+announce('Could not save', { priority: 'high' }); // Interrupts. For errors.
+```
+
 ## Testing
 
 Test Slab in a real browser: Playwright, Cypress, WebdriverIO or Vitest's browser mode. jsdom and happy-dom lack popovers, form association and custom states, so Slab elements can't render there. Query them as you would native ones. Playwright's `getByRole` and `getByLabel` reach through shadow roots, so `page.getByRole('switch', { name: 'Notifications' })` finds a Switch. Then assert on properties like `checked` and `value`, and on events.
