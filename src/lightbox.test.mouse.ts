@@ -250,7 +250,7 @@ test(
     // Canceled, as when the browser takes a touch over, it slides back. The
     // mouse's pointer ID is read from its press, since it differs between
     // browsers.
-    await page.getByTestId('stage').evaluate((stage) => {
+    await page.getByTestId('stage').evaluate((stage: HTMLElement) => {
       stage.addEventListener(
         'pointerdown',
         (event) => {
