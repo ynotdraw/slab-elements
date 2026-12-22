@@ -146,6 +146,11 @@ export interface Strings {
   tourDone: string;
   tourNext: string;
   tourProgress: (index: number, total: number) => string;
+  transferListAdd: string;
+  transferListAddAll: string;
+  transferListMoved: (texts: string[], list: string) => string;
+  transferListRemove: string;
+  transferListRemoveAll: string;
   treeInstructions: string;
   treeMoved: (
     label: string,
@@ -408,6 +413,17 @@ export const tourStrings = {
   tourDone: 'Done',
   tourNext: 'Next',
   tourProgress: (index, total) => `${index + 1} of ${total}`,
+} satisfies Partial<Strings>;
+
+export const transferListStrings = {
+  transferListAdd: 'Add',
+  transferListAddAll: 'Add all',
+  transferListMoved: (texts, list) =>
+    texts.length === 1
+      ? `${texts[0]} moved to ${list}`
+      : `${texts.length} items moved to ${list}`,
+  transferListRemove: 'Remove',
+  transferListRemoveAll: 'Remove all',
 } satisfies Partial<Strings>;
 
 export const treeStrings = {
