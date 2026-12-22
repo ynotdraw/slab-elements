@@ -8,17 +8,31 @@ import {
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import assertSlot from './library/assert-slot.js';
 import GridListItem from './grid-list.item.class.js';
 import ItemsController from './library/items-controller.js';
 import required from './library/required.js';
+import Virtualizer from './library/virtualizer.js';
 import styles from './grid-list.styles.js';
 
 // Controls whose arrow keys, Home and End move a caret or change a value, so
 // they're theirs.
 const editingSelector =
   'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="reset"], [type="submit"]), select, textarea, [contenteditable]:not([contenteditable="false"])';
+
+// Only when it changes, since a `virtual` Grid List looks at every row on each
+// update, and thousands of the same writes add up.
+function setAttribute(element: Element, name: string, value: string | null) {
+  if (element.getAttribute(name) !== value) {
+    if (value === null) {
+      element.removeAttribute(name);
+    } else {
+      element.setAttribute(name, value);
+    }
+  }
+}
 
 /**
  * A Grid List with no visual styles: a `[role=grid]` of rows, Grid List Items,
@@ -51,11 +65,18 @@ const editingSelector =
  * and Slab's own Checkbox. Each row takes them out of the page's Tab order, so
  * Tab leaves the Grid List rather than stopping at each.
  *
+ * With `virtual`, only the rows in or near view are laid out, for a Grid List
+ * with thousands, and spacers take the room of the rest. The rows are still
+ * all there, so the keys, typeahead and selection reach every one, and the
+ * grid scrolls to whichever is focused. The grid gets `aria-rowcount` and each
+ * row `aria-rowindex`, so screenreaders still count every row.
+ *
  * Style it through its part, and each row through its part and states.
  *
  * @attr {string} label - Names the grid list.
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected. Rows are selectable when it's set, without `selectable`.
  * @attr {boolean} [selectable=false] - Whether a row can be selected.
+ * @attr {boolean} [virtual=false] - Lays out only the rows in or near view, for a Grid List with thousands. Give `::part(grid)` a block size so it scrolls. Rows are taken to be the same height as each other.
  *
  * @slot {GridListItem}
  *
@@ -93,6 +114,14 @@ export default class GridList extends LitElement {
   @property({ reflect: true, type: Boolean })
   selectable = false;
 
+  /**
+   * Lays out only the rows in or near view, for a Grid List with thousands.
+   * Give `::part(grid)` a block size so it scrolls. Rows are taken to be the
+   * same height as each other.
+   */
+  @property({ reflect: true, type: Boolean })
+  virtual = false;
+
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
   readonly version: string = slab.version;
@@ -110,7 +139,14 @@ export default class GridList extends LitElement {
   }
 
   override focus(options?: FocusOptions) {
-    this.#tabbableItem?.focus(options);
+    const item = this.#tabbableItem;
+
+    // Rendered first, since one that's scrolled away from is out of view.
+    if (item && this.virtual) {
+      this.#virtualizer.scrollIntoView(item);
+    }
+
+    item?.focus(options);
   }
 
   override render() {
@@ -120,16 +156,22 @@ export default class GridList extends LitElement {
     return html`<div
       aria-label=${ifDefined(this.label)}
       aria-multiselectable=${ifDefined(this.multiple ? 'true' : undefined)}
+      aria-rowcount=${ifDefined(this.virtual ? this.items.length : undefined)}
       part="grid"
       role="grid"
       @click=${this.#onClick}
       @focusin=${this.#onFocusIn}
       @keydown=${this.#onKeydown}
+      ${ref(this.#gridElementRef)}
     >
+      ${this.#renderSpacer(this.#spacerBeforeElementRef)}
+
       <!-- The rows -->
       <slot ${assertSlot([GridListItem])} ${ref(this.#slotElementRef)}>
         <!-- @type {GridListItem} -->
       </slot>
+
+      ${this.#renderSpacer(this.#spacerAfterElementRef)}
     </div>`;
   }
 
@@ -145,6 +187,9 @@ export default class GridList extends LitElement {
     }
 
     this.#updateItems();
+
+    // Last, so it measures what's been rendered.
+    this.#virtualizer.update();
   }
 
   // Functional styles go in here rather than in `styles`, so a subclass that
@@ -164,6 +209,8 @@ export default class GridList extends LitElement {
   // The row the user last selected, where Shift with Space selects from.
   #anchor?: GridListItem;
 
+  #gridElementRef = createRef<HTMLDivElement>();
+
   // The active row is the one focus was last in. It's focused rather than
   // pointed at, so there's no `aria-activedescendant`.
   #items = new ItemsController(this, {
@@ -171,10 +218,31 @@ export default class GridList extends LitElement {
     onChange: () => {
       this.requestUpdate();
     },
+    scrollIntoView: (item) => {
+      this.#virtualizer.scrollIntoView(item);
+    },
     slot: () => this.#slotElementRef.value,
   });
 
   #slotElementRef = createRef<HTMLSlotElement>();
+
+  #spacerAfterElementRef = createRef<HTMLDivElement>();
+
+  #spacerBeforeElementRef = createRef<HTMLDivElement>();
+
+  // The row with the Tab stop is kept, scrolled away from or not, so Tab
+  // still reaches it and focus stays in it.
+  #virtualizer = new Virtualizer<GridListItem>(this, {
+    activeRow: () => this.#tabbableItem ?? null,
+    isEnabled: () => this.virtual,
+    rows: () => this.items,
+    scroller: () => this.#gridElementRef.value,
+    shownRows: () => this.items,
+    spacers: () => [
+      this.#spacerBeforeElementRef.value,
+      this.#spacerAfterElementRef.value,
+    ],
+  });
 
   get #isSelectable() {
     return this.selectable || this.multiple;
@@ -218,6 +286,16 @@ export default class GridList extends LitElement {
 
   // Remembered as the active row, so Tab comes back to it.
   #onFocusIn = (event: FocusEvent) => {
+    // Firefox makes what scrolls a Tab stop of its own, while it's `virtual`,
+    // before every row. Tab moves on to the row that's the Grid List's.
+    // Chromium doesn't, so its coverage can't reach this.
+    /* v8 ignore next 5 */
+    if (event.composedPath()[0] === this.#gridElementRef.value) {
+      this.focus();
+
+      return;
+    }
+
     const item = this.#itemOf(event.target);
 
     if (item && !item.disabled) {
@@ -247,8 +325,12 @@ export default class GridList extends LitElement {
     // Shift+Tab from a control would otherwise land on its row, which is
     // before it and in the Tab order. From the row, it leaves the Grid List,
     // as Tab from a control does.
-    if (event.key === 'Tab' && event.shiftKey && !isOnRow) {
-      item.focus();
+    if (event.key === 'Tab' && event.shiftKey) {
+      this.#leaveScroller();
+
+      if (!isOnRow) {
+        item.focus();
+      }
 
       return;
     }
@@ -371,6 +453,24 @@ export default class GridList extends LitElement {
     });
   }
 
+  // Shift with Tab leaves a `virtual` Grid List, rather than stopping at what
+  // scrolls, which Firefox makes a Tab stop. It's out of the Tab order only
+  // until focus has moved, as a Data Grid's is, so the grid isn't focusable
+  // otherwise.
+  #leaveScroller() {
+    const grid = this.#gridElementRef.value;
+
+    if (!this.virtual || !grid) {
+      return;
+    }
+
+    grid.setAttribute('tabindex', '-1');
+
+    setTimeout(() => {
+      grid.removeAttribute('tabindex');
+    });
+  }
+
   // From the row to each of its controls and back to the row, in the reading
   // direction.
   #moveWithinRow(event: KeyboardEvent, item: GridListItem) {
@@ -386,6 +486,20 @@ export default class GridList extends LitElement {
     const step = event.key === forward ? 1 : -1;
 
     stops.at((current + step) % stops.length)?.focus();
+  }
+
+  // Where the rows that aren't rendered would be, while `virtual`. Hidden from
+  // the accessibility tree, which has room only for rows in a grid.
+  #renderSpacer(reference: ReturnType<typeof createRef<HTMLDivElement>>) {
+    return when(
+      this.virtual,
+      () =>
+        html`<div
+          aria-hidden="true"
+          data-test="spacer"
+          ${ref(reference)}
+        ></div>`,
+    );
   }
 
   // What the user's Enter, Space and clicks do when `single`. "change" is only
@@ -485,18 +599,26 @@ export default class GridList extends LitElement {
   }
 
   // One row is in the page's Tab order. A disabled one can't be focused at
-  // all, even by a click.
+  // all, even by a click. While it's `virtual`, rows that aren't rendered
+  // aren't in the accessibility tree either, so each says where it is, as the
+  // grid says how many there are.
   #updateItems() {
     const tabbable = this.#tabbableItem;
 
-    for (const item of this.items) {
+    for (const [index, item] of this.items.entries()) {
       item.selectable = this.#isSelectable;
 
-      if (item.disabled) {
-        item.removeAttribute('tabindex');
-      } else {
-        item.tabIndex = item === tabbable ? 0 : -1;
-      }
+      setAttribute(
+        item,
+        'tabindex',
+        item.disabled ? null : item === tabbable ? '0' : '-1',
+      );
+
+      setAttribute(
+        item,
+        'aria-rowindex',
+        this.virtual ? String(index + 1) : null,
+      );
     }
   }
 }

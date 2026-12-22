@@ -206,6 +206,9 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
   },
   'slab-command-palette': {
+    events: {
+      run: "From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`.",
+    },
     cssStates: {
       empty:
         'While no command matches what the user typed, for a "no results" message of your own.',
@@ -437,6 +440,12 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       input:
         "As the user moves or resizes the area. Setting `crop` doesn't dispatch it.",
       load: 'When the image has loaded and the area is on it, as a native `<img>`\'s "load". Like the native event, it doesn\'t bubble.',
+    },
+  },
+  'slab-keyboard-shortcut': {
+    events: {
+      shortcut:
+        'When its keys are pressed, before its control is clicked or focused. Cancel it to do something else.',
     },
   },
   'slab-listbox': {
@@ -810,6 +819,19 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
     members: { steps: 'Its Tour Steps, in order.' },
   },
+  'slab-transfer-list': {
+    cssParts: { group: 'The Listboxes and the buttons' },
+    cssStates: {
+      'can-add':
+        'While Add has Options to move, which are the selected and enabled ones in `source`.',
+      'can-add-all':
+        'While Add all has Options to move, which are the enabled and shown ones in `source`.',
+      'can-remove':
+        'While Remove has Options to move, which are the selected and enabled ones in `target`.',
+      'can-remove-all':
+        'While Remove all has Options to move, which are the enabled and shown ones in `target`.',
+    },
+  },
   'slab-tree': {
     members: { selectedItem: 'The first selected Tree Item, or `null`.' },
   },
@@ -852,6 +874,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       toggle:
         "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. A Tree Item's own \"toggle\", as it expands or collapses, bubbles up through it too, so check that `target` is the Tree Select.",
     },
+  },
+  'slab-wizard': {
+    cssStates: {
+      first: 'While its first panel shows.',
+      last: 'While its last panel shows.',
+    },
+    events: {
+      change:
+        "When the user moves to another panel with Back, Next, Enter or a Step's button. Setting `step`, `next()` and `previous()` don't dispatch it.",
+    },
+    members: { panels: 'Its Wizard Panels, in order.' },
   },
 };
 
