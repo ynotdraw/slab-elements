@@ -439,6 +439,24 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
       load: 'When the image has loaded and the area is on it, as a native `<img>`\'s "load". Like the native event, it doesn\'t bubble.',
     },
   },
+  'slab-lightbox': {
+    cssStates: {
+      dragging:
+        "While a pointer swipes, pans or pinches the image, until it's let go of.",
+      first: 'While its first image shows.',
+      last: 'While its last image shows.',
+      'max-zoom':
+        "While it's zoomed in as far as `max-zoom` lets it, which is always when `max-zoom` is 1.",
+      zoomed: "While it's zoomed in past 1.",
+    },
+    events: {
+      change:
+        "When the user moves to another image. Setting `index` doesn't dispatch it.",
+      zoomchange:
+        "When the user zooms in or out: on each button press, key press and wheel step, and when a pinch is let go of. Setting `zoom` doesn't dispatch it.",
+    },
+    members: { slides: 'Its images, in order.' },
+  },
   'slab-listbox': {
     members: {
       defaultValue:

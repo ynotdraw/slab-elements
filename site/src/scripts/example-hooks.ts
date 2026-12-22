@@ -43,7 +43,12 @@ export function listen(): void {
 
     if (showModal) {
       const dialog = document.getElementById(showModal) as
-        (HTMLElement & { showModal(): void }) | null;
+        (HTMLElement & { index?: number; showModal(): void }) | null;
+
+      // A Lightbox opens on the image whose thumbnail was pressed.
+      if (dialog && button.dataset.index) {
+        dialog.index = Number(button.dataset.index);
+      }
 
       dialog?.showModal();
     }

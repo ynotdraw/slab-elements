@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 89 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 90 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "89 elements"
+    "heading": "90 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -248,6 +248,11 @@
     "description": "An image with an area on it to crop to, moved and resized by pointer or keyboard, and drawn onto a canvas when you want the result.",
     "eyebrow": "Form",
     "heading": "Image Crop"
+  },
+  "components/lightbox": {
+    "description": "A full-screen image viewer that opens over the page, one image at a time, with swipe, zoom and pan by pointer, pinch, wheel or keyboard.",
+    "eyebrow": "Overlays",
+    "heading": "Lightbox"
   },
   "components/listbox": {
     "description": "A list of Options to pick one or more from, right on the page instead of in a popup.",

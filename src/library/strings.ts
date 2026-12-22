@@ -86,6 +86,12 @@ export interface Strings {
   ) => string;
   imageCropRight: string;
   imageCropTop: string;
+  lightboxClose: string;
+  lightboxNext: string;
+  lightboxPrevious: string;
+  lightboxSlide: (index: number, total: number) => string;
+  lightboxZoomIn: string;
+  lightboxZoomOut: string;
   marqueeStart: string;
   marqueeStop: string;
   messageLogLatest: string;
@@ -298,6 +304,15 @@ export const imageCropStrings = {
     `${width} by ${height} pixels, at ${x}, ${y}`,
   imageCropRight: 'Right edge',
   imageCropTop: 'Top edge',
+} satisfies Partial<Strings>;
+
+export const lightboxStrings = {
+  lightboxClose: 'Close',
+  lightboxNext: 'Next image',
+  lightboxPrevious: 'Previous image',
+  lightboxSlide: (index, total) => `${index + 1} of ${total}`,
+  lightboxZoomIn: 'Zoom in',
+  lightboxZoomOut: 'Zoom out',
 } satisfies Partial<Strings>;
 
 export const marqueeStrings = {

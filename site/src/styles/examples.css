@@ -137,6 +137,35 @@
   max-inline-size: 30rem;
 }
 
+/* Lightbox's thumbnails: a row of images, each a button that opens it. */
+.lightbox-thumbnails {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 10rem));
+
+  & button {
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: zoom-in;
+    padding: 0;
+
+    &:focus-visible {
+      outline: 3px solid var(--ember);
+      outline-offset: 3px;
+    }
+  }
+
+  & img {
+    aspect-ratio: 4 / 3;
+    block-size: auto;
+    border-radius: 8px;
+    display: block;
+    inline-size: 100%;
+    object-fit: cover;
+  }
+}
+
 /* Message Log's chat: the log, then a row to write a message in. */
 .chat {
   display: grid;
