@@ -1303,6 +1303,29 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/announce.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "announce",
+          "declaration": {
+            "name": "announce",
+            "module": "./library/public-announce.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AnnounceOptions",
+          "declaration": {
+            "name": "AnnounceOptions",
+            "module": "./library/public-announce.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/autocomplete.class.ts",
       "declarations": [
         {
