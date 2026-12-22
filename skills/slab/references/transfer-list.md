@@ -77,7 +77,7 @@ Everything else in each Listbox works as in a [Listbox](listbox.md#keyboard).
 
 Import `slab-elements/transfer-list.js` to register it.
 
-Two Listboxes with buttons between them that move Options from one to the other, with no visual styles. The Options in the `target` Listbox are what's chosen, so it's one form control: its `values` are theirs, and they're submitted under its `name`, as a `<select multiple>`'s selected options are.
+Two Listboxes with buttons between them that move Options from one to the other, with no visual styles. The Options in the target Listbox are what's chosen, so it's one form control: its `values` are theirs, and they're submitted under its `name`, as a `<select multiple>`'s selected options are.
 
 Selecting an Option in either Listbox only marks it to be moved. Add moves the selected Options from `source` to `target`, and Remove moves them back. Add all and Remove all move every enabled Option that's shown, so with an Autocomplete in place of a Listbox, they move the ones its filter leaves. Double-clicking an Option moves it too. An Option keeps its place among the others wherever it goes, so one moved back lands where it started. A disabled Option stays where it is, and counts toward the value when it's in `target`.
 
@@ -151,26 +151,26 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, and 
 
 #### CSS parts
 
-| Name               | Description                                                   |
-| ------------------ | ------------------------------------------------------------- |
-| `actions`          | Around the buttons, between the Listboxes                     |
-| `add`              | The button that moves the selected Options to \`target\`      |
-| `add-all`          | The button that moves every Option to \`target\`              |
-| `description`      | Text about it, and its validity message when it has one       |
-| `group`            |                                                               |
-| `label`            | The label                                                     |
-| `remove`           | The button that moves the selected Options back to \`source\` |
-| `remove-all`       | The button that moves every Option back to \`source\`         |
-| `validity-message` | The validity message, which says why the value is invalid     |
+| Name               | Description                                                           |
+| ------------------ | --------------------------------------------------------------------- |
+| `actions`          | Around the buttons, between the Listboxes                             |
+| `add`              | The button that moves the selected Options to the target Listbox      |
+| `add-all`          | The button that moves every Option to the target Listbox              |
+| `description`      | Text about it, and its validity message when it has one               |
+| `group`            | The Listboxes and the buttons                                         |
+| `label`            | The label                                                             |
+| `remove`           | The button that moves the selected Options back to the source Listbox |
+| `remove-all`       | The button that moves every Option back to the source Listbox         |
+| `validity-message` | The validity message, which says why the value is invalid             |
 
 #### CSS states
 
 | Name                     | Description                                                                                                               |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `:state(can-add)`        |                                                                                                                           |
-| `:state(can-add-all)`    |                                                                                                                           |
-| `:state(can-remove)`     |                                                                                                                           |
-| `:state(can-remove-all)` |                                                                                                                           |
+| `:state(can-add)`        | While Add has Options to move, which are the selected and enabled ones in `source`.                                       |
+| `:state(can-add-all)`    | While Add all has Options to move, which are the enabled and shown ones in `source`.                                      |
+| `:state(can-remove)`     | While Remove has Options to move, which are the selected and enabled ones in `target`.                                    |
+| `:state(can-remove-all)` | While Remove all has Options to move, which are the enabled and shown ones in `target`.                                   |
 | `:state(disabled)`       | While it's disabled.                                                                                                      |
 | `:state(error)`          | While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted. |
 | `:state(required)`       | While it's required, for styles such as an asterisk.                                                                      |

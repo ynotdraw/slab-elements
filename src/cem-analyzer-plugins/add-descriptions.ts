@@ -810,6 +810,19 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
     members: { steps: 'Its Tour Steps, in order.' },
   },
+  'slab-transfer-list': {
+    cssParts: { group: 'The Listboxes and the buttons' },
+    cssStates: {
+      'can-add':
+        'While Add has Options to move, which are the selected and enabled ones in `source`.',
+      'can-add-all':
+        'While Add all has Options to move, which are the enabled and shown ones in `source`.',
+      'can-remove':
+        'While Remove has Options to move, which are the selected and enabled ones in `target`.',
+      'can-remove-all':
+        'While Remove all has Options to move, which are the enabled and shown ones in `target`.',
+    },
+  },
   'slab-tree': {
     members: { selectedItem: 'The first selected Tree Item, or `null`.' },
   },

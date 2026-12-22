@@ -35,7 +35,7 @@ function ariaDisabled(options: Option[]) {
 
 /**
  * Two Listboxes with buttons between them that move Options from one to the
- * other, with no visual styles. The Options in the `target` Listbox are what's
+ * other, with no visual styles. The Options in the target Listbox are what's
  * chosen, so it's one form control: its `values` are theirs, and they're
  * submitted under its `name`, as a `<select multiple>`'s selected options are.
  *
@@ -88,19 +88,19 @@ function ariaDisabled(options: Option[]) {
  * @slot {Element | string} [validity-message] - Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.
  *
  * @csspart actions - Around the buttons, between the Listboxes
- * @csspart add - The button that moves the selected Options to \`target\`
- * @csspart add-all - The button that moves every Option to \`target\`
+ * @csspart add - The button that moves the selected Options to the target Listbox
+ * @csspart add-all - The button that moves every Option to the target Listbox
  * @csspart description - Text about it, and its validity message when it has one
- * @csspart group
+ * @csspart group - The Listboxes and the buttons
  * @csspart label - The label
- * @csspart remove - The button that moves the selected Options back to \`source\`
- * @csspart remove-all - The button that moves every Option back to \`source\`
+ * @csspart remove - The button that moves the selected Options back to the source Listbox
+ * @csspart remove-all - The button that moves every Option back to the source Listbox
  * @csspart validity-message - The validity message, which says why the value is invalid
  *
- * @cssstate can-add
- * @cssstate can-add-all
- * @cssstate can-remove
- * @cssstate can-remove-all
+ * @cssstate can-add - While Add has Options to move, which are the selected and enabled ones in `source`.
+ * @cssstate can-add-all - While Add all has Options to move, which are the enabled and shown ones in `source`.
+ * @cssstate can-remove - While Remove has Options to move, which are the selected and enabled ones in `target`.
+ * @cssstate can-remove-all - While Remove all has Options to move, which are the enabled and shown ones in `target`.
  * @cssstate disabled - While it's disabled.
  * @cssstate error - While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.
  * @cssstate required - While it's required, for styles such as an asterisk.
@@ -436,7 +436,7 @@ export default class TransferList extends LitElement {
             ?disabled=${isDisabled}
             @click=${this.#onAddClick}
           >
-            <!-- The button that moves the selected Options to \`target\` -->
+            <!-- The button that moves the selected Options to the target Listbox -->
             <slot name="add-icon">
               <!--
                 An icon to show in the Add button in place of its text, such as an SVG. The button is still named by its add-label.
@@ -454,7 +454,7 @@ export default class TransferList extends LitElement {
             ?disabled=${isDisabled}
             @click=${this.#onAddAllClick}
           >
-            <!-- The button that moves every Option to \`target\` -->
+            <!-- The button that moves every Option to the target Listbox -->
             <slot name="add-all-icon">
               <!--
                 An icon to show in the Add all button in place of its text, such as an SVG. The button is still named by its add-all-label.
@@ -472,7 +472,7 @@ export default class TransferList extends LitElement {
             ?disabled=${isDisabled}
             @click=${this.#onRemoveClick}
           >
-            <!-- The button that moves the selected Options back to \`source\` -->
+            <!-- The button that moves the selected Options back to the source Listbox -->
             <slot name="remove-icon">
               <!--
                 An icon to show in the Remove button in place of its text, such as an SVG. The button is still named by its remove-label.
@@ -490,7 +490,7 @@ export default class TransferList extends LitElement {
             ?disabled=${isDisabled}
             @click=${this.#onRemoveAllClick}
           >
-            <!-- The button that moves every Option back to \`source\` -->
+            <!-- The button that moves every Option back to the source Listbox -->
             <slot name="remove-all-icon">
               <!--
                 An icon to show in the Remove all button in place of its text, such as an SVG. The button is still named by its remove-all-label.

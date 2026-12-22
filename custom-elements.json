@@ -41697,7 +41697,8 @@
               "description": "The label"
             },
             {
-              "name": "group"
+              "name": "group",
+              "description": "The Listboxes and the buttons"
             },
             {
               "name": "actions",
@@ -41705,19 +41706,19 @@
             },
             {
               "name": "add",
-              "description": "The button that moves the selected Options to \\`target\\`"
+              "description": "The button that moves the selected Options to the target Listbox"
             },
             {
               "name": "add-all",
-              "description": "The button that moves every Option to \\`target\\`"
+              "description": "The button that moves every Option to the target Listbox"
             },
             {
               "name": "remove",
-              "description": "The button that moves the selected Options back to \\`source\\`"
+              "description": "The button that moves the selected Options back to the source Listbox"
             },
             {
               "name": "remove-all",
-              "description": "The button that moves every Option back to \\`source\\`"
+              "description": "The button that moves every Option back to the source Listbox"
             },
             {
               "name": "description",
@@ -42265,15 +42266,19 @@
           ],
           "cssStates": [
             {
+              "description": "While Add has Options to move, which are the selected and enabled ones in `source`.",
               "name": "can-add"
             },
             {
+              "description": "While Add all has Options to move, which are the enabled and shown ones in `source`.",
               "name": "can-add-all"
             },
             {
+              "description": "While Remove has Options to move, which are the selected and enabled ones in `target`.",
               "name": "can-remove"
             },
             {
+              "description": "While Remove all has Options to move, which are the enabled and shown ones in `target`.",
               "name": "can-remove-all"
             },
             {
