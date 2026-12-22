@@ -559,6 +559,210 @@ Columns are laid out as a native table's are, so a column can't be narrower than
 
 A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
 
+## Moving rows
+
+Set `reorderable` and each row starts with one more column. In a body row it holds a handle, a `<button>` named "Reorder" and the row header's text, or the first Cell's when there's no row header. Drag the handle and drop the row on another in its Table Body: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged row back. Touch doesn't drag, so the page can still be scrolled by touch, and every move can be made with the keyboard: with focus anywhere in a body row, such as on its handle or its check box, hold Control or Command and Shift, and press Up or Down to move the row past the one beside it. A control that edits text keeps those keys. A disabled row's handle is disabled.
+
+What goes in the handle is yours, such as a grip icon, through each row's `handle` slot, or draw one on `::part(handle)` as the styled Table does. The head row's column is named "Reorder", visually hidden, from `reorder-label`, and the foot row's is empty. Name the handles with `reorderRowLabel`, describe them with `instructions-label`, and word what screenreaders hear when a row lands, such as "Driveway moved to position 2 of 3", with `movedLabel`, or `tableReorder`, `tableReorderRow`, `tableReorderInstructions` and `reorderMoved` in `registerStrings()`.
+
+Table moves the row in the DOM itself, and the row dispatches "move", which bubbles. Sorting puts the rows in an order of its own, so a `reorderable` Table rarely has `sortable` Column Headers. While a row is dragged, it has `:state(grabbed)`, and the one it would land by has `:state(drop-before)` or `:state(drop-after)`.
+
+React:
+
+```jsx
+export function Pours() {
+  function onMove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-table-row'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+
+  return (
+    <slab-table aria-label="Pours" onmove={onMove} reorderable>
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header>Slab</slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      <slab-table-body>
+        <slab-table-row id="footings">
+          <slab-table-cell>Footings</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row id="driveway">
+          <slab-table-cell>Driveway</slab-table-cell>
+        </slab-table-row>
+      </slab-table-body>
+    </slab-table>
+  );
+}
+```
+
+Lit:
+
+```ts
+#onMove(event: Event) {
+  const item = event.target as HTMLElementTagNameMap['slab-table-row'];
+  const siblings = [...(item.parentElement?.children ?? [])].filter((child) =>
+    child.matches('slab-table-row'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+render() {
+  return html`
+    <slab-table aria-label="Pours" reorderable @move=${this.#onMove}>
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header>Slab</slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      <slab-table-body>
+        <slab-table-row id="footings">
+          <slab-table-cell>Footings</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row id="driveway">
+          <slab-table-cell>Driveway</slab-table-cell>
+        </slab-table-row>
+      </slab-table-body>
+    </slab-table>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-table-row'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+</script>
+
+<template>
+  <slab-table aria-label="Pours" reorderable @move="onMove">
+    <slab-table-head>
+      <slab-table-row>
+        <slab-table-column-header>Slab</slab-table-column-header>
+      </slab-table-row>
+    </slab-table-head>
+    <slab-table-body>
+      <slab-table-row id="footings">
+        <slab-table-cell>Footings</slab-table-cell>
+      </slab-table-row>
+      <slab-table-row id="driveway">
+        <slab-table-cell>Driveway</slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  function onmove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-table-row'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+</script>
+
+<slab-table aria-label="Pours" {onmove} reorderable>
+  <slab-table-head>
+    <slab-table-row>
+      <slab-table-column-header>Slab</slab-table-column-header>
+    </slab-table-row>
+  </slab-table-head>
+  <slab-table-body>
+    <slab-table-row id="footings">
+      <slab-table-cell>Footings</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row id="driveway">
+      <slab-table-cell>Driveway</slab-table-cell>
+    </slab-table-row>
+  </slab-table-body>
+</slab-table>
+```
+
+Ember:
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-table-row'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+<template>
+  <slab-table aria-label="Pours" reorderable {{on "move" onMove}}>
+    <slab-table-head>
+      <slab-table-row>
+        <slab-table-column-header>Slab</slab-table-column-header>
+      </slab-table-row>
+    </slab-table-head>
+    <slab-table-body>
+      <slab-table-row id="footings">
+        <slab-table-cell>Footings</slab-table-cell>
+      </slab-table-row>
+      <slab-table-row id="driveway">
+        <slab-table-cell>Driveway</slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+HTML:
+
+```html
+<slab-table aria-label="Pours" reorderable>
+  <slab-table-head>
+    <slab-table-row>
+      <slab-table-column-header>Slab</slab-table-column-header>
+    </slab-table-row>
+  </slab-table-head>
+  <slab-table-body>
+    <slab-table-row id="footings">
+      <slab-table-cell>Footings</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row id="driveway">
+      <slab-table-cell>Driveway</slab-table-cell>
+    </slab-table-row>
+  </slab-table-body>
+</slab-table>
+
+<script type="module">
+  document.querySelector('slab-table').addEventListener('move', (event) => {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-table-row'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  });
+</script>
+```
+
+</slab-tabs-panel>
+
 ## Long tables
 
 For thousands of rows, set `virtual`. Only the body rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so selection, sorting and `selectedRows` reach every one. The Table gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4,002 of 5,001". A row with focus in it stays in the accessibility tree, and keeps focus, when it's scrolled away from.
@@ -594,14 +798,15 @@ A `virtual` Table scrolls, so give it a block size. What scrolls is `::part(scro
 
 ## Keyboard
 
-| Key          | What it does                                                                                        |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| Tab          | Moves through the check boxes, sortable Column Headers, resizers and what's in the Cells, in order. |
-| Enter, Space | On a sortable Column Header, sorts its column.                                                      |
-| Space        | On a row's check box, selects or unselects the row. On the head row's, selects every row or none.   |
-| Right, Left  | On a resizer, makes its column 10 pixels wider or narrower. Swapped when it's right to left.        |
-| Up, Down     | On a resizer, makes its column 10 pixels wider or narrower.                                         |
-| Home, End    | On a resizer, makes its column `min-width` or `max-width`.                                          |
+| Key                                        | What it does                                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Tab                                        | Moves through the check boxes, sortable Column Headers, resizers and what's in the Cells, in order. |
+| Enter, Space                               | On a sortable Column Header, sorts its column.                                                      |
+| Space                                      | On a row's check box, selects or unselects the row. On the head row's, selects every row or none.   |
+| Right, Left                                | On a resizer, makes its column 10 pixels wider or narrower. Swapped when it's right to left.        |
+| Up, Down                                   | On a resizer, makes its column 10 pixels wider or narrower.                                         |
+| Home, End                                  | On a resizer, makes its column `min-width` or `max-width`.                                          |
+| Control or Command with Shift and Down, Up | In a body row, moves the row past the next or previous one, when `reorderable`.                     |
 
 ## Elements
 
@@ -619,6 +824,8 @@ Clicking a `sortable` Column Header sorts its column and dispatches "sort" from 
 
 Rows aren't selected unless `selectable` or `multiple` is set. `multiple` allows more than one, and needs no `selectable`. Then each body row starts with a check box that selects it, and Table dispatches "change" when the user checks or unchecks one. Without `multiple`, checking one unchecks the rest. With `multiple`, the head row's check box selects every enabled row, or none when they all are, and Shift with a click selects every row from the one last checked to the clicked one.
 
+With `reorderable`, the user moves body rows. Each row starts with a handle, a `<button>`: drag it and drop the row before or after another in its Table Body. Or, with focus anywhere in a body row, hold Control or Command and Shift and press Up or Down to move it past the row beside it. The row is moved in the DOM, dispatches "move", and screenreaders are told where it is now, such as "Paint moved to position 2 of 3". Change what they're told with `movedLabel`, and the handle's name with `reorderRowLabel`. Touch doesn't drag, so the page can still be scrolled by touch. Sorting by a column puts the rows in another order, so a `sortable` Column Header and `reorderable` rarely go together.
+
 To load rows as they're scrolled to, add more when it dispatches "loadmore", which it does as its end nears the user's view, whatever scrolls, and set `busy` while you load them. While it's busy, it's `aria-busy`, so screenreaders wait, what's in the `loading` slot shows below the rows, and it doesn't ask again. When there's nothing more, add nothing and leave `busy` unset. It asks again only once the end is scrolled away from and back to. Style it while it's loading through `:state(busy)`.
 
 It's a table, not a grid: it's read rather than moved through with the arrow keys, and the only things in it that take focus are a sortable Column Header's button, the check boxes of a selectable Table, and whatever you put in a Cell. Data Grid is the same, as a grid.
@@ -627,23 +834,28 @@ With `virtual`, only the body rows in or near view are laid out, for a Table wit
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                              |
-| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.        |
-| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.             |
-| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
-| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
-| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
-| `virtual`          | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
+| Name                 | Type      | Default | Description                                                                                                                                                              |
+| -------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `busy`               | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.        |
+| `instructions-label` | `string`  |         | Describes each handle to screenreaders while it's `reorderable`, with the keys that move a row. "To move the row…" in English when unset.                                |
+| `multiple`           | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.             |
+| `reorder-label`      | `string`  |         | Names the column of handles while it's `reorderable`. "Reorder" in English when unset.                                                                                   |
+| `reorderable`        | `boolean` | `false` | Lets the user move body rows, by dragging a handle at the start of each or with the keyboard.                                                                            |
+| `select-all-label`   | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
+| `selectable`         | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
+| `selection-label`    | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
+| `virtual`            | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
 
 #### Properties
 
-| Name                        | Type                      | Description                                                                                                                                                 |
-| --------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `selectRowLabel`            | `(row: string) => string` | Names each body row's check box, from the text of its row header, or its first Cell when it has no row header. "Select" and the text in English when unset. |
-| `columnHeaders` (read-only) | `TableColumnHeader[]`     | Its Column Headers, in order.                                                                                                                               |
-| `selectedRow` (read-only)   | `TableRow \| null`        | The first selected body row, or `null`.                                                                                                                     |
-| `selectedRows` (read-only)  | `TableRow[]`              | Every selected body row, in order.                                                                                                                          |
+| Name                        | Type                      | Description                                                                                                                                                                                                                                      |
+| --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `movedLabel`                | `MovedAnnouncement`       | What screenreaders are told when a body row is moved, from the text of its row header, or its first Cell when it has no row header, and where it is in its Table Body, from 1. "Paint moved to position 2 of 3" and so on in English when unset. |
+| `reorderRowLabel`           | `(row: string) => string` | Names each body row's handle, from the text of its row header, or its first Cell when it has no row header. "Reorder" and the text in English when unset.                                                                                        |
+| `selectRowLabel`            | `(row: string) => string` | Names each body row's check box, from the text of its row header, or its first Cell when it has no row header. "Select" and the text in English when unset.                                                                                      |
+| `columnHeaders` (read-only) | `TableColumnHeader[]`     | Its Column Headers, in order.                                                                                                                                                                                                                    |
+| `selectedRow` (read-only)   | `TableRow \| null`        | The first selected body row, or `null`.                                                                                                                                                                                                          |
+| `selectedRows` (read-only)  | `TableRow[]`              | Every selected body row, in order.                                                                                                                                                                                                               |
 
 #### Events
 
@@ -717,7 +929,9 @@ A Table Row with no visual styles: a `[role=row]` of Column Headers or Cells, in
 
 In a `selectable` Table, each body row starts with a Cell holding a check box that selects it, named "Select" and its row header's text. The head row starts with a Column Header holding a check box that selects every row, when the Table is `multiple`, and the foot row with an empty Cell, so the columns line up. A selected row has `aria-selected="true"`.
 
-Its Table sets `:state(selectable)` on each body row while it's selectable. The row sets `:state(disabled)` and `:state(selected)` itself.
+In a `reorderable` Table, each row starts with one more column: a Cell holding a handle, a `<button>` named "Reorder" and its row header's text, that moves the row, in a body row, a Column Header named "Reorder" in a head row, and an empty Cell in a foot row. What goes in the handle is yours, such as a grip icon, through the `handle` slot. A disabled row's handle is disabled.
+
+Its Table sets `:state(selectable)` on each body row while it's selectable, and, while it's `reorderable`, `:state(grabbed)` on a row while it's dragged and `:state(drop-before)` or `:state(drop-after)` on the row it would be dropped beside. The row sets `:state(disabled)` and `:state(selected)` itself.
 
 #### Attributes
 
@@ -732,27 +946,40 @@ Its Table sets `:state(selectable)` on each body row while it's selectable. The 
 | ------------ | --------- | -------------------------------- |
 | `selectable` | `boolean` | Set by its Table, on a body row. |
 
+#### Events
+
+| Name   | Type    | Description                                                                                                                                     |
+| ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `move` | `Event` | When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to. |
+
 #### Slots
 
-| Name      | Type                             | Description                            |
-| --------- | -------------------------------- | -------------------------------------- |
-| (default) | `TableCell \| TableColumnHeader` | The row's Cells, or its Column Headers |
+| Name      | Type                             | Description                                                                      |
+| --------- | -------------------------------- | -------------------------------------------------------------------------------- |
+| (default) | `TableCell \| TableColumnHeader` | The row's Cells, or its Column Headers                                           |
+| `handle`  | `Element \| string`              | Shown in a body row's handle while its Table is reorderable, such as a grip icon |
 
 #### CSS parts
 
 | Name              | Description                                                                                                                                              |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkbox`        | The check box, a native `<input type="checkbox">`: the row's own in a body row, or the head row's, which selects every row, when its Table is `multiple` |
+| `handle`          | The button that moves a body row, while its Table is reorderable                                                                                         |
+| `handle-cell`     | Holds the handle, first in the row, while its Table is reorderable. In a head row it's a Column Header, and in a foot row it's empty                     |
+| `handle-label`    | Names the column of handles, visually hidden, in a head row                                                                                              |
 | `selection-cell`  | Holds the check box, before the row's Cells, while its Table is selectable. In a head row it's a Column Header, and in a foot row it's empty             |
 | `selection-label` | Names the column of check boxes, visually hidden, when its Table is selectable but not multiple                                                          |
 
 #### CSS states
 
-| Name                 | Description                                   |
-| -------------------- | --------------------------------------------- |
-| `:state(disabled)`   | While it's disabled.                          |
-| `:state(selectable)` | While its Table is selectable, on a body row. |
-| `:state(selected)`   | While it's selected.                          |
+| Name                  | Description                                                    |
+| --------------------- | -------------------------------------------------------------- |
+| `:state(disabled)`    | While it's disabled.                                           |
+| `:state(drop-after)`  | While a row is dragged over it and would be dropped after it.  |
+| `:state(drop-before)` | While a row is dragged over it and would be dropped before it. |
+| `:state(grabbed)`     | While it's dragged.                                            |
+| `:state(selectable)`  | While its Table is selectable, on a body row.                  |
+| `:state(selected)`    | While it's selected.                                           |
 
 ### `<slab-table-column-header>`
 

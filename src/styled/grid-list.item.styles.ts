@@ -103,4 +103,18 @@ export default css`
       transition: none;
     }
   }
+
+  /* In a reorderable Grid List: faded while it's dragged, and a line of ember
+  on the side the dragged one would land. */
+  :host(:state(grabbed)) {
+    opacity: 0.5;
+  }
+
+  :host(:state(drop-before)) {
+    box-shadow: inset 0 2px 0 var(--ember);
+  }
+
+  :host(:state(drop-after)) {
+    box-shadow: inset 0 -2px 0 var(--ember);
+  }
 `;

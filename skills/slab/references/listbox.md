@@ -237,14 +237,159 @@ HTML:
 </script>
 ```
 
+## Moving Options
+
+Set `reorderable` and the user can move Options. Drag one and drop it on another: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged Option back, and a press that doesn't move still selects. Touch doesn't drag, so a Listbox can still be scrolled by touch, and every move can be made with the keyboard: hold Control or Command and Shift, and press Up or Down to move the active Option past the one beside it. Options move among those in the same Option Group, or among those in none, never into or out of one.
+
+Moving an Option doesn't change which are selected, so there's no "change", though `values` follows the new order. The listbox is described with the keys while it's `reorderable`, from `instructions-label`, and screenreaders hear where an Option lands, such as "Speed moved to position 1 of 3", from `movedLabel`. Word them with `reorderInstructions` and `reorderMoved` in `registerStrings()`.
+
+Listbox moves the Option in the DOM itself, and the Option dispatches "move", which bubbles. In a framework that renders the Options from data, update the data on "move" and key each Option. While an Option is dragged, it has `:state(grabbed)`, and the one it would land by has `:state(drop-before)` or `:state(drop-after)`.
+
+React:
+
+```jsx
+export function Priorities() {
+  function onMove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-option'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+
+  return (
+    <slab-listbox label="Priorities" onmove={onMove} reorderable>
+      <slab-option id="cost">Cost</slab-option>
+      <slab-option id="speed">Speed</slab-option>
+      <slab-option id="finish">Finish</slab-option>
+    </slab-listbox>
+  );
+}
+```
+
+Lit:
+
+```ts
+#onMove(event: Event) {
+  const item = event.target as HTMLElementTagNameMap['slab-option'];
+  const siblings = [...(item.parentElement?.children ?? [])].filter((child) =>
+    child.matches('slab-option'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+render() {
+  return html`
+    <slab-listbox label="Priorities" reorderable @move=${this.#onMove}>
+      <slab-option id="cost">Cost</slab-option>
+      <slab-option id="speed">Speed</slab-option>
+      <slab-option id="finish">Finish</slab-option>
+    </slab-listbox>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-option'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+</script>
+
+<template>
+  <slab-listbox label="Priorities" reorderable @move="onMove">
+    <slab-option id="cost">Cost</slab-option>
+    <slab-option id="speed">Speed</slab-option>
+    <slab-option id="finish">Finish</slab-option>
+  </slab-listbox>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  function onmove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-option'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+</script>
+
+<slab-listbox label="Priorities" {onmove} reorderable>
+  <slab-option id="cost">Cost</slab-option>
+  <slab-option id="speed">Speed</slab-option>
+  <slab-option id="finish">Finish</slab-option>
+</slab-listbox>
+```
+
+Ember:
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-option'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+<template>
+  <slab-listbox label="Priorities" reorderable {{on "move" onMove}}>
+    <slab-option id="cost">Cost</slab-option>
+    <slab-option id="speed">Speed</slab-option>
+    <slab-option id="finish">Finish</slab-option>
+  </slab-listbox>
+</template>
+```
+
+HTML:
+
+```html
+<slab-listbox label="Priorities" reorderable>
+  <slab-option id="cost">Cost</slab-option>
+  <slab-option id="speed">Speed</slab-option>
+  <slab-option id="finish">Finish</slab-option>
+</slab-listbox>
+
+<script type="module">
+  document.querySelector('slab-listbox').addEventListener('move', (event) => {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-option'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  });
+</script>
+```
+
+</slab-tabs-panel>
+
 ## Keyboard
 
-| Key          | What it does                                                              |
-| ------------ | ------------------------------------------------------------------------- |
-| Up, Down     | Moves the active Option, stopping at each end and skipping disabled ones. |
-| Home, End    | Moves to the first or last Option.                                        |
-| A character  | Moves to the next Option whose label starts with what's typed.            |
-| Enter, Space | Selects the active Option, or toggles it when `multiple` is set.          |
+| Key                                        | What it does                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| Up, Down                                   | Moves the active Option, stopping at each end and skipping disabled ones.  |
+| Home, End                                  | Moves to the first or last Option.                                         |
+| A character                                | Moves to the next Option whose label starts with what's typed.             |
+| Enter, Space                               | Selects the active Option, or toggles it when `multiple` is set.           |
+| Control or Command with Shift and Down, Up | Moves the active Option past the next or previous one, when `reorderable`. |
 
 With `multiple`, Shift with Up or Down moves and toggles, Shift with Space
 selects from the last selected Option to the active one, Control or Command
@@ -267,29 +412,34 @@ Focus stays on the listbox, and the active Option is pointed at with `aria-activ
 
 The arrow keys, Home and End move the active Option, stopping at each end and skipping disabled Options. Typing moves it to the next Option whose label starts with what was typed. Space, Enter, and a click select it, or toggle it when `multiple` is set. Then, as in the APG's multi-select listbox, Shift with an arrow key moves and toggles, Shift with Space selects every Option from the one last selected to the active one, Control or Command with Shift and Home or End selects every Option from the active one to the first or last and moves there, and Control or Command with A selects every Option, or none when all of them already are.
 
+With `reorderable`, the user moves Options. Drag one and drop it before or after another, or hold Control or Command and Shift and press Up or Down to move the active one past the one beside it. Options move among those in the same Option Group, or among those in none. The Option is moved in the DOM, dispatches "move", and screenreaders are told where it is now, such as "Apple moved to position 2 of 3". Change what they're told with `movedLabel`. Touch doesn't drag, so a Listbox can still be scrolled by touch. Moving an Option doesn't change which are selected, so it dispatches no "change", but `values` follows the order they're in.
+
 To load Options as they're scrolled to, add more when it dispatches "loadmore", which it does as the end of its Options nears the user's view, and set `busy` while you load them. While it's busy, screenreaders are told so, what's in the `loading` slot shows at the end, and it doesn't ask again. When there's nothing more, add nothing and leave `busy` unset. It asks again only once the end is scrolled away from and back to.
 
 Style it through its parts and through `:state(busy)`, `:state(disabled)`, `:state(error)`, and `:state(required)`, and each Option through `:state(active)`, `:state(disabled)`, and `:state(selected)`.
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                                                                                                                                                                                |
-| ------------------ | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` (required) | `string`  |         | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
-| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.                                                                                                                                                          |
-| `disabled`         | `boolean` | `false` | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
-| `hide-label`       | `boolean` | `false` | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
-| `multiple`         | `boolean` | `false` | Lets more than one be selected at a time.                                                                                                                                                                                                                                                                                  |
-| `name`             | `string`  | `''`    | The name its value is submitted under, as a native control's `name`.                                                                                                                                                                                                                                                       |
-| `required`         | `boolean` | `false` | Makes it invalid while it has no value, as `required` does a native control.                                                                                                                                                                                                                                               |
-| `virtual`          | `boolean` | `false` | Lays out only the Options in or near view, for a Listbox with thousands. Give `::part(listbox)` a block size so it scrolls. Options are taken to be the same height as each other.                                                                                                                                         |
-| `value`            | `string`  | `''`    | The value of the first selected and enabled Option. Setting it selects the Option with that value, and only that one. Not reflected, to match a native control.                                                                                                                                                            |
-| `custom-validity`  | `string`  |         | Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid. |
+| Name                 | Type      | Default | Description                                                                                                                                                                                                                                                                                                                |
+| -------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` (required)   | `string`  |         | Names it. It's the accessible name, and the visible label where there is one.                                                                                                                                                                                                                                              |
+| `busy`               | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.                                                                                                                                                          |
+| `disabled`           | `boolean` | `false` | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                                                                                                                                                                              |
+| `hide-label`         | `boolean` | `false` | Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.                                                                                                                                                                                                           |
+| `instructions-label` | `string`  |         | Describes the listbox to screenreaders while it's `reorderable`, with the keys that move an Option. "To move the active item…" in English when unset.                                                                                                                                                                      |
+| `multiple`           | `boolean` | `false` | Lets more than one be selected at a time.                                                                                                                                                                                                                                                                                  |
+| `name`               | `string`  | `''`    | The name its value is submitted under, as a native control's `name`.                                                                                                                                                                                                                                                       |
+| `reorderable`        | `boolean` | `false` | Lets the user move Options, by dragging them or with the keyboard.                                                                                                                                                                                                                                                         |
+| `required`           | `boolean` | `false` | Makes it invalid while it has no value, as `required` does a native control.                                                                                                                                                                                                                                               |
+| `virtual`            | `boolean` | `false` | Lays out only the Options in or near view, for a Listbox with thousands. Give `::part(listbox)` a block size so it scrolls. Options are taken to be the same height as each other.                                                                                                                                         |
+| `value`              | `string`  | `''`    | The value of the first selected and enabled Option. Setting it selects the Option with that value, and only that one. Not reflected, to match a native control.                                                                                                                                                            |
+| `custom-validity`    | `string`  |         | Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid. |
 
 #### Properties
 
 | Name                            | Type                      | Description                                                                                                                                                                             |
 | ------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `movedLabel`                    | `MovedAnnouncement`       | What screenreaders are told when an Option is moved, from its text and where it is among its siblings, from 1. "Apple moved to position 2 of 3" and so on in English when unset.        |
 | `defaultValue`                  | `string`                  | The value it selects when none of its Options has `selected`, and goes back to when its form resets. It's the `value` attribute, so setting it sets the attribute, and `value` with it. |
 | `activeOption`                  | `Option \| null`          | The Option the user is on, which Space, Enter and typeahead act from. It's pointed at rather than focused, so focus stays where it is.                                                  |
 | `form` (read-only)              | `HTMLFormElement \| null` | The form it belongs to, or `null`.                                                                                                                                                      |
@@ -375,6 +525,12 @@ Its Listbox sets `:state(active)`. It sets `:state(disabled)`, which is also set
 | `defaultSelected`  | `boolean` | Whether it starts selected, and is selected again when its form resets. It's the `selected` attribute, as a native option's `defaultSelected` is, so setting it sets the attribute, and `selected` with it. |
 | `text` (read-only) | `string`  | What the user reads as the Option's name: its label, or its text when it has no label.                                                                                                                      |
 
+#### Events
+
+| Name   | Type    | Description                                                                                                                  |
+| ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `move` | `Event` | When the user moves it, by dragging it or with the keyboard, in a `reorderable` Listbox. It's already where it was moved to. |
+
 #### Slots
 
 | Name      | Type                | Description                                              |
@@ -383,11 +539,14 @@ Its Listbox sets `:state(active)`. It sets `:state(disabled)`, which is also set
 
 #### CSS states
 
-| Name               | Description                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------- |
-| `:state(active)`   | While it's the active one, which the keyboard moves through while focus stays on its container. |
-| `:state(disabled)` | While it's disabled.                                                                            |
-| `:state(selected)` | While it's selected.                                                                            |
+| Name                  | Description                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `:state(active)`      | While it's the active one, which the keyboard moves through while focus stays on its container. |
+| `:state(disabled)`    | While it's disabled.                                                                            |
+| `:state(drop-after)`  | While an Option is dragged over it and would be dropped after it.                               |
+| `:state(drop-before)` | While an Option is dragged over it and would be dropped before it.                              |
+| `:state(grabbed)`     | While it's dragged.                                                                             |
+| `:state(selected)`    | While it's selected.                                                                            |
 
 ### `<slab-option-group>`
 

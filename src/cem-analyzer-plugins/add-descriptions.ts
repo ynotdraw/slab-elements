@@ -411,7 +411,15 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   },
   'slab-grid-list-item': {
     cssStates: {
+      'drop-after':
+        'While a row is dragged over it and would be dropped after it.',
+      'drop-before':
+        'While a row is dragged over it and would be dropped before it.',
+      grabbed: "While it's dragged.",
       selectable: 'While its Grid List is selectable.',
+    },
+    events: {
+      move: "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Grid List. It's already where it was moved to.",
     },
   },
   'slab-hover-card': {
@@ -509,6 +517,18 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Navigation Tree hears it.',
     },
     members: { items: 'Its children.' },
+  },
+  'slab-option': {
+    cssStates: {
+      'drop-after':
+        'While an Option is dragged over it and would be dropped after it.',
+      'drop-before':
+        'While an Option is dragged over it and would be dropped before it.',
+      grabbed: "While it's dragged.",
+    },
+    events: {
+      move: "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Listbox. It's already where it was moved to.",
+    },
   },
   'slab-number': {
     members: {
@@ -677,7 +697,15 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'The check box, a native `<input type="checkbox">`: the row\'s own in a body row, or the head row\'s, which selects every row, when its Table is `multiple`',
     },
     cssStates: {
+      'drop-after':
+        'While a row is dragged over it and would be dropped after it.',
+      'drop-before':
+        'While a row is dragged over it and would be dropped before it.',
+      grabbed: "While it's dragged.",
       selectable: 'While its Table is selectable, on a body row.',
+    },
+    events: {
+      move: "When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to.",
     },
   },
   'slab-table-column-header': {

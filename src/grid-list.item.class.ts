@@ -7,6 +7,7 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
+import { type DropPosition } from './library/reorder.js';
 import styles from './grid-list.item.styles.js';
 
 // What can take focus in a row. A custom element whose focus goes to its
@@ -43,7 +44,9 @@ const focusableSelector = [
  * Its Grid List sets `:state(active)` on the row focus was last in, and
  * `:state(selectable)` on each row when it has `selectable` or `multiple`, so
  * a design can draw a check box. It sets `:state(disabled)` and
- * `:state(selected)` itself.
+ * `:state(selected)` itself. In a `reorderable` Grid List, it sets
+ * `:state(grabbed)` on a row while it's dragged, and `:state(drop-before)` or
+ * `:state(drop-after)` on the row it would be dropped beside.
  *
  * @attr {boolean} [disabled=false] - Can't be focused or selected. The controls in it are yours to disable.
  * @attr {string} [label] - Names the row in place of its content, and is what typeahead matches against.
@@ -55,8 +58,13 @@ const focusableSelector = [
  *
  * @cssstate active - While it's the active one, which the keyboard moves through while focus stays on its container.
  * @cssstate disabled - While it's disabled.
+ * @cssstate drop-after - While a row is dragged over it and would be dropped after it.
+ * @cssstate drop-before - While a row is dragged over it and would be dropped before it.
+ * @cssstate grabbed - While it's dragged.
  * @cssstate selectable - While its Grid List is selectable.
  * @cssstate selected - While it's selected.
+ *
+ * @fires {Event} move - When the user moves it, by dragging it or with the keyboard, in a `reorderable` Grid List. It's already where it was moved to.
  *
  * @readonly
  * @prop {HTMLElement[]} controls - What in the row can take focus, in order, other than disabled controls.
@@ -142,10 +150,28 @@ export default class GridListItem extends LitElement {
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
   }
 
+  // Private because it's only meant to be called by its Grid List, which
+  // moves it.
+  privateDispatchMove() {
+    this.dispatchEvent(new Event('move', { bubbles: true, composed: true }));
+  }
+
   // Private because it's only meant to be called by ItemsController, which
   // keeps one active row at a time for a Grid List.
   privateSetActive(isActive: boolean) {
     this.#setState('active', isActive);
+  }
+
+  // Private because it's only meant to be called by its Grid List, which
+  // knows where a dragged row would be dropped.
+  privateSetDropTarget(position: DropPosition | null) {
+    this.#setState('drop-after', position === 'after');
+    this.#setState('drop-before', position === 'before');
+  }
+
+  // Private for the same reason. Whether it's being dragged.
+  privateSetGrabbed(isGrabbed: boolean) {
+    this.#setState('grabbed', isGrabbed);
   }
 
   override render() {

@@ -564,3 +564,82 @@ test(
     `);
   },
 );
+
+test(
+  'is accessible when `reorderable`, with a column of handles',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" reorderable>
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header>Name</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row disabled>
+              <slab-table-cell>Patio</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+          <slab-table-foot>
+            <slab-table-row>
+              <slab-table-cell>Two</slab-table-cell>
+            </slab-table-row>
+          </slab-table-foot>
+        </slab-table>`,
+    );
+
+    await expect(page).toBeAccessible('slab-table');
+
+    await expect(page.locator('slab-table')).toMatchAriaSnapshot(`
+      - table "Pours":
+        - rowgroup:
+          - row "Reorder Name":
+            - columnheader "Reorder"
+            - columnheader "Name"
+        - rowgroup:
+          - row "Reorder Driveway Driveway":
+            - cell "Reorder Driveway":
+              - button "Reorder Driveway"
+            - cell "Driveway"
+          - row "Reorder Patio Patio":
+            - cell "Reorder Patio":
+              - button "Reorder Patio" [disabled]
+            - cell "Patio"
+        - rowgroup:
+          - row "Two":
+            - cell
+            - cell "Two"
+    `);
+
+    const handle = page.getByRole('button', { name: 'Reorder Driveway' });
+
+    await expect(handle).toHaveAccessibleDescription(
+      'To move the row, hold Control or Command and Shift, and press the up or down arrow key.',
+    );
+
+    await page.locator('slab-table').evaluate((element: Table) => {
+      element.instructionsLabel = 'Instructions';
+      element.reorderLabel = 'Move';
+      element.reorderRowLabel = (row) => `Move ${row}`;
+    });
+
+    await expect(
+      page.getByRole('button', { name: 'Move Driveway' }),
+    ).toHaveAccessibleDescription('Instructions');
+
+    await expect(
+      page.getByRole('columnheader', { name: 'Move', exact: true }),
+    ).toBeAttached();
+
+    await page.locator('slab-table').evaluate((element: Table) => {
+      element.reorderable = false;
+    });
+
+    await expect(page.getByRole('button')).toHaveCount(0);
+  },
+);

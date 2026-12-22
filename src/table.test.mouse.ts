@@ -644,3 +644,107 @@ test(
     await expect(header).toHaveJSProperty('width', 130);
   },
 );
+
+const getOrder = (page: import('@playwright/test').Page) => {
+  return page.locator('slab-table-body').evaluate((body) => {
+    return [...body.children].map((row) => row.textContent.trim()).join(', ');
+  });
+};
+
+// The middle of an element.
+const getCenter = (locator: import('@playwright/test').Locator) => {
+  return locator.evaluate((element) => {
+    const { height, left, top, width } = element.getBoundingClientRect();
+    return { x: left + width / 2, y: top + height / 2 };
+  });
+};
+
+// A point on a row, `fraction` of the way down it.
+const getPoint = (
+  page: import('@playwright/test').Page,
+  name: string,
+  fraction: number,
+) => {
+  return page.getByRole('row', { name }).evaluate((row, fraction) => {
+    const { height, left, top, width } = row.getBoundingClientRect();
+    return { x: left + width / 2, y: top + height * fraction };
+  }, fraction);
+};
+
+test(
+  'moves a body row before or after another when it is dragged there by its handle when `reorderable`',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" reorderable>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>Patio</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row disabled>
+              <slab-table-cell>Steps</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const getAnnouncements = await listenForAnnouncements(page);
+
+    const host = page.locator('slab-table');
+    const driveway = page.getByRole('row', { name: 'Driveway' });
+    const handle = page.getByRole('button', { name: 'Reorder Driveway' });
+    const from = await getCenter(handle);
+
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+
+    const to = await getPoint(page, 'Patio', 0.8);
+    await page.mouse.move(to.x, to.y, { steps: 5 });
+
+    expect(
+      await driveway.evaluate((element) => element.matches(':state(grabbed)')),
+    ).toBe(true);
+
+    expect(
+      await page
+        .getByRole('row', { name: 'Patio' })
+        .evaluate((element) => element.matches(':state(drop-after)')),
+    ).toBe(true);
+
+    await expect(handle).toBeFocused();
+
+    await expect(driveway).toDispatchEvents(
+      () => page.mouse.up(),
+      [{ type: 'move', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(await getOrder(page)).toBe('Patio, Driveway, Steps');
+
+    await expect
+      .poll(getAnnouncements)
+      .toStrictEqual(['Driveway moved to position 2 of 3']);
+
+    // Not by a row's Cells, and not by a disabled row's handle.
+    const below = await getPoint(page, 'Steps', 0.9);
+
+    for (const point of [
+      await getPoint(page, 'Patio', 0.5),
+      await getCenter(page.getByRole('button', { name: 'Reorder Steps' })),
+    ]) {
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.down();
+      await page.mouse.move(below.x, below.y, { steps: 5 });
+
+      await expect(host).not.toDispatchEvents(
+        () => page.mouse.up(),
+        [{ type: 'move' }],
+      );
+    }
+
+    expect(await getOrder(page)).toBe('Patio, Driveway, Steps');
+  },
+);

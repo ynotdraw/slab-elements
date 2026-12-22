@@ -1559,6 +1559,32 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "attribute": "instructions-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when an Option is moved, from its text and\nwhere it is among its siblings, from 1. \"Apple moved to position 2 of 3\"\nand so on in English when unset.",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -1586,6 +1612,21 @@
                 "module": "src/listbox.class.ts"
               },
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
             },
             {
               "kind": "field",
@@ -2047,6 +2088,18 @@
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "fieldName": "instructionsLabel",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -2071,6 +2124,19 @@
                 "module": "src/listbox.class.ts"
               },
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "fieldName": "reorderable",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
             },
             {
               "name": "required",
@@ -9057,6 +9123,32 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "attribute": "instructions-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when a body row is moved, from the text of\nits row header, or its first Cell when it has no row header, and where it\nis in its Table Body, from 1. \"Paint moved to position 2 of 3\" and so on\nin English when unset.",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -9065,6 +9157,47 @@
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "attribute": "multiple",
               "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "reorderLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "attribute": "reorder-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "reorderRowLabel",
+              "type": {
+                "text": "(row: string) => string"
+              },
+              "description": "Names each body row's handle, from the text of its row header, or its\nfirst Cell when it has no row header. \"Reorder\" and the text in English\nwhen unset.",
               "inheritedFrom": {
                 "name": "Table",
                 "module": "src/table.class.ts"
@@ -9275,6 +9408,18 @@
               "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "fieldName": "instructionsLabel",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -9282,6 +9427,31 @@
               "default": "false",
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "fieldName": "multiple",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "reorder-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "fieldName": "reorderLabel",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "fieldName": "reorderable",
               "inheritedFrom": {
                 "name": "Table",
                 "module": "src/table.class.ts"
@@ -19151,6 +19321,24 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the grid to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the active item…\" in English when unset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when a row is moved, from its text and where\nit is, from 1. \"Driveway moved to position 2 of 3\" and so on in English\nwhen unset."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -19158,6 +19346,17 @@
               "default": "false",
               "description": "Whether more than one row can be selected. Rows are selectable when it's\nset, without `selectable`.",
               "attribute": "multiple",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move rows, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
               "reflects": true
             },
             {
@@ -19253,6 +19452,14 @@
               "required": true
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the grid to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the active item…\" in English when unset.",
+              "fieldName": "instructionsLabel"
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -19260,6 +19467,15 @@
               "default": "false",
               "description": "Whether more than one row can be selected. Rows are selectable when it's\nset, without `selectable`.",
               "fieldName": "multiple"
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move rows, by dragging them or with the keyboard.",
+              "fieldName": "reorderable"
             },
             {
               "name": "selectable",
@@ -19401,6 +19617,13 @@
               }
             },
             {
+              "name": "move",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Grid List. It's already where it was moved to."
+            },
+            {
               "name": "private-selected-change",
               "type": {
                 "text": "Event"
@@ -19449,6 +19672,18 @@
             {
               "description": "While it's disabled.",
               "name": "disabled"
+            },
+            {
+              "description": "While a row is dragged over it and would be dropped after it.",
+              "name": "drop-after"
+            },
+            {
+              "description": "While a row is dragged over it and would be dropped before it.",
+              "name": "drop-before"
+            },
+            {
+              "description": "While it's dragged.",
+              "name": "grabbed"
             },
             {
               "description": "While its Grid List is selectable.",
@@ -20897,6 +21132,24 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when an Option is moved, from its text and\nwhere it is among its siblings, from 1. \"Apple moved to position 2 of 3\"\nand so on in English when unset."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -20916,6 +21169,17 @@
               "attribute": "name",
               "reflects": true,
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -21271,6 +21535,14 @@
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "fieldName": "instructionsLabel"
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -21287,6 +21559,15 @@
               "default": "''",
               "fieldName": "name",
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "fieldName": "reorderable"
             },
             {
               "name": "required",
@@ -24692,6 +24973,13 @@
               }
             },
             {
+              "name": "move",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Listbox. It's already where it was moved to."
+            },
+            {
               "name": "private-selected-change",
               "type": {
                 "text": "Event"
@@ -24755,6 +25043,18 @@
             {
               "description": "While it's disabled.",
               "name": "disabled"
+            },
+            {
+              "description": "While an Option is dragged over it and would be dropped after it.",
+              "name": "drop-after"
+            },
+            {
+              "description": "While an Option is dragged over it and would be dropped before it.",
+              "name": "drop-before"
+            },
+            {
+              "description": "While it's dragged.",
+              "name": "grabbed"
             },
             {
               "description": "While it's selected.",
@@ -34301,6 +34601,24 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when a body row is moved, from the text of\nits row header, or its first Cell when it has no row header, and where it\nis in its Table Body, from 1. \"Paint moved to position 2 of 3\" and so on\nin English when unset."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -34309,6 +34627,35 @@
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "attribute": "multiple",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "attribute": "reorder-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderRowLabel",
+              "type": {
+                "text": "(row: string) => string"
+              },
+              "description": "Names each body row's handle, from the text of its row header, or its\nfirst Cell when it has no row header. \"Reorder\" and the text in English\nwhen unset."
             },
             {
               "kind": "field",
@@ -34435,6 +34782,14 @@
               "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "fieldName": "instructionsLabel"
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -34442,6 +34797,23 @@
               "default": "false",
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "fieldName": "multiple"
+            },
+            {
+              "name": "reorder-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "fieldName": "reorderLabel"
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "fieldName": "reorderable"
             },
             {
               "name": "select-all-label",
@@ -35036,6 +35408,18 @@
           "name": "TableRow",
           "cssParts": [
             {
+              "name": "handle-label",
+              "description": "Names the column of handles, visually hidden, in a head row"
+            },
+            {
+              "name": "handle-cell",
+              "description": "Holds the handle, first in the row, while its Table is reorderable. In a head row it's a Column Header, and in a foot row it's empty"
+            },
+            {
+              "name": "handle",
+              "description": "The button that moves a body row, while its Table is reorderable"
+            },
+            {
               "name": "selection-label",
               "description": "Names the column of check boxes, visually hidden, when its Table is selectable but not multiple"
             },
@@ -35054,6 +35438,13 @@
               "description": "The row's Cells, or its Column Headers",
               "type": {
                 "text": "TableCell | TableColumnHeader"
+              }
+            },
+            {
+              "name": "handle",
+              "description": "Shown in a body row's handle while its Table is reorderable, such as a grip icon",
+              "type": {
+                "text": "Element | string"
               }
             }
           ],
@@ -35117,6 +35508,13 @@
               }
             },
             {
+              "name": "move",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to."
+            },
+            {
               "name": "private-selected-change",
               "type": {
                 "text": "Event"
@@ -35165,6 +35563,18 @@
             {
               "description": "While it's disabled.",
               "name": "disabled"
+            },
+            {
+              "description": "While a row is dragged over it and would be dropped after it.",
+              "name": "drop-after"
+            },
+            {
+              "description": "While a row is dragged over it and would be dropped before it.",
+              "name": "drop-before"
+            },
+            {
+              "description": "While it's dragged.",
+              "name": "grabbed"
             },
             {
               "description": "While its Table is selectable, on a body row.",

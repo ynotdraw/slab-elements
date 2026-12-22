@@ -972,3 +972,95 @@ test(
       .toStrictEqual(['One', 'Two', 'Two, selected']);
   },
 );
+
+const getOrder = (page: import('@playwright/test').Page) => {
+  return page.locator('slab-listbox').evaluate((element) => {
+    return [...element.querySelectorAll('slab-option')]
+      .map((option) => option.textContent.trim())
+      .join(', ');
+  });
+};
+
+test(
+  'moves the active option via Control or Command with Shift and Up or Down when `reorderable`, within its group',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label" reorderable>
+          <slab-option>One</slab-option>
+          <slab-option>Two</slab-option>
+          <slab-option-group label="Group">
+            <slab-option>Three</slab-option>
+            <slab-option>Four</slab-option>
+          </slab-option-group>
+        </slab-listbox>`,
+    );
+
+    const one = page.getByRole('option', { name: 'One' });
+
+    await page.keyboard.press('Tab');
+
+    await expect(one).toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowDown'),
+      [{ type: 'move', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(await getOrder(page)).toBe('Two, One, Three, Four');
+
+    // Still the active one, and not out of its group, or into one.
+    await expect.poll(() => isActive(one)).toBe(true);
+
+    await expect(one).not.toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowDown'),
+      [{ type: 'move' }],
+    );
+
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+    expect(await getOrder(page)).toBe('Two, One, Four, Three');
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    expect(await getOrder(page)).toBe('Two, One, Three, Four');
+
+    // Moving isn't selecting.
+    await expect(page.locator('slab-listbox')).toHaveJSProperty('value', '');
+  },
+);
+
+test(
+  'does not move options with the keyboard when not `reorderable` or when disabled',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label">
+          <slab-option>One</slab-option>
+          <slab-option>Two</slab-option>
+        </slab-listbox>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+    expect(await getOrder(page)).toBe('One, Two');
+
+    await page
+      .locator('slab-listbox')
+      .evaluate(
+        (
+          element: HTMLElement & { disabled: boolean; reorderable: boolean },
+        ) => {
+          element.reorderable = true;
+          element.disabled = true;
+        },
+      );
+
+    await page.locator('slab-listbox').dispatchEvent('keydown', {
+      ctrlKey: true,
+      key: 'ArrowDown',
+      shiftKey: true,
+    });
+
+    expect(await getOrder(page)).toBe('One, Two');
+  },
+);

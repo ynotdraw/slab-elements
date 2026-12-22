@@ -27,6 +27,10 @@ import OptionsController from './library/options-controller.js';
 import browserValidationMessage from './library/browser-validation-message.js';
 import Virtualizer from './library/virtualizer.js';
 import LoadMoreController from './library/load-more.js';
+import ReorderController, {
+  type MovedAnnouncement,
+} from './library/reorder.js';
+import StringsController, { reorderStrings } from './library/strings.js';
 
 /**
  * A list of Options to select one or more from, with no visual styles.
@@ -55,6 +59,16 @@ import LoadMoreController from './library/load-more.js';
  * to the first or last and moves there, and Control or Command with A selects
  * every Option, or none when all of them already are.
  *
+ * With `reorderable`, the user moves Options. Drag one and drop it before or
+ * after another, or hold Control or Command and Shift and press Up or Down to
+ * move the active one past the one beside it. Options move among those in the
+ * same Option Group, or among those in none. The Option is moved in the DOM,
+ * dispatches "move", and screenreaders are told where it is now, such as
+ * "Apple moved to position 2 of 3". Change what they're told with
+ * `movedLabel`. Touch doesn't drag, so a Listbox can still be scrolled by
+ * touch. Moving an Option doesn't change which are selected, so it dispatches
+ * no "change", but `values` follows the order they're in.
+ *
  * To load Options as they're scrolled to, add more when it dispatches
  * "loadmore", which it does as the end of its Options nears the user's view,
  * and set `busy` while you load them. While it's busy, screenreaders are told
@@ -71,8 +85,10 @@ import LoadMoreController from './library/load-more.js';
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
+ * @attr {string} [instructions-label] - Describes the listbox to screenreaders while it's `reorderable`, with the keys that move an Option. "To move the active item…" in English when unset.
  * @attr {boolean} [multiple=false] - Lets more than one be selected at a time.
  * @attr {string} [name=''] - The name its value is submitted under, as a native control's `name`.
+ * @attr {boolean} [reorderable=false] - Lets the user move Options, by dragging them or with the keyboard.
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {string} [value=''] - The value of the first selected and enabled Option. Setting it selects the Option with that value, and only that one. Not reflected, to match a native control.
  * @attr {boolean} [virtual=false] - Lays out only the Options in or near view, for a Listbox with thousands. Give `::part(listbox)` a block size so it scrolls. Options are taken to be the same height as each other.
@@ -106,6 +122,8 @@ import LoadMoreController from './library/load-more.js';
  *
  * @readonly
  * @prop {NodeList} labels - The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it.
+ *
+ * @prop {MovedAnnouncement} movedLabel - What screenreaders are told when an Option is moved, from its text and where it is among its siblings, from 1. "Apple moved to position 2 of 3" and so on in English when unset.
  *
  * @readonly
  * @prop {Option[]} options - Its Options, in order.
@@ -163,11 +181,34 @@ export default class Listbox extends LitElement {
   @property({ attribute: 'hide-label', reflect: true, type: Boolean })
   hideLabel = false;
 
+  /**
+   * Describes the listbox to screenreaders while it's `reorderable`, with the
+   * keys that move an Option. "To move the active item…" in English when
+   * unset.
+   */
+  @property({ attribute: 'instructions-label', reflect: true })
+  instructionsLabel?: string;
+
+  /**
+   * What screenreaders are told when an Option is moved, from its text and
+   * where it is among its siblings, from 1. "Apple moved to position 2 of 3"
+   * and so on in English when unset.
+   */
+  @property({ attribute: false })
+  movedLabel: MovedAnnouncement = (...arguments_) =>
+    this.#strings.value.reorderMoved(...arguments_);
+
   @property({ reflect: true, type: Boolean })
   multiple = false;
 
   @property({ reflect: true, useDefault: true })
   name = '';
+
+  /**
+   * Lets the user move Options, by dragging them or with the keyboard.
+   */
+  @property({ reflect: true, type: Boolean })
+  reorderable = false;
 
   @property({ reflect: true, type: Boolean })
   required = false;
@@ -412,7 +453,9 @@ export default class Listbox extends LitElement {
 
       <div
         aria-busy=${this.busy ? 'true' : 'false'}
-        aria-describedby="description"
+        aria-describedby=${
+          this.reorderable ? 'description instructions' : 'description'
+        }
         aria-disabled=${this.#isDisabled ? 'true' : 'false'}
         aria-invalid=${this.#isShowValidationFeedback ? 'true' : 'false'}
         aria-labelledby="label"
@@ -454,6 +497,15 @@ export default class Listbox extends LitElement {
       </div>
 
       ${this.renderAfterListbox()}
+      ${when(
+        this.reorderable,
+        () =>
+          html`<span hidden id="instructions"
+            >${
+              this.instructionsLabel ?? this.#strings.value.reorderInstructions
+            }</span
+          >`,
+      )}
 
       <div id="description" part="description">
         <!-- Text about the Listbox, and its validity message when it has one -->
@@ -682,11 +734,38 @@ export default class Listbox extends LitElement {
   // The Option the user last selected, where Shift with Space selects from.
   #rangeStart?: Option;
 
+  #reorder = new ReorderController<Option>(this, {
+    dragItemOf: (event) => {
+      const path = event.composedPath();
+      const option = this.options.find((each) => path.includes(each));
+
+      return option && !option.disabled ? option : undefined;
+    },
+    focus: () => {
+      this.focus({ preventScroll: true });
+    },
+    isEnabled: () => this.reorderable && !this.#isDisabled,
+    labelOf: (option) => option.text,
+    movedLabel: () => this.movedLabel,
+    scrollIntoView: (option) => {
+      this.#virtualizer.scrollIntoView(option);
+    },
+    // Those in the same Option Group, or in none, that are shown.
+    siblingsOf: (option) =>
+      this.options.filter(
+        (each) =>
+          each.parentElement === option.parentElement &&
+          this.isOptionShown(each),
+      ),
+  });
+
   #slotElementRef = createRef<HTMLSlotElement>();
 
   #spacerAfterElementRef = createRef<HTMLDivElement>();
 
   #spacerBeforeElementRef = createRef<HTMLDivElement>();
+
+  #strings = new StringsController(this, reorderStrings);
 
   #virtualizer = new Virtualizer<Option>(this, {
     activeRow: () => this.#options.activeOption,
@@ -726,6 +805,10 @@ export default class Listbox extends LitElement {
   };
 
   #onListboxClick = (event: MouseEvent) => {
+    if (this.#reorder.isClickAfterDrag()) {
+      return;
+    }
+
     const option = this.options.find((option) => {
       return event.target instanceof Node && option.contains(event.target);
     });
@@ -752,6 +835,10 @@ export default class Listbox extends LitElement {
   #onListboxKeydown = (event: KeyboardEvent) => {
     const options = this.#options;
     const active = options.activeOption;
+
+    if (this.#reorder.keydown(event, active ?? undefined)) {
+      return;
+    }
 
     // Modifiers are left alone, other than the ones below, so the browser's
     // and the operating system's shortcuts still work.

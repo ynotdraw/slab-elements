@@ -67,6 +67,10 @@ A `resizable` Column Header's resizer is one of its controls, so the Column Head
 
 As in a Table, rows are selected with their check boxes when the Data Grid is `selectable` or `multiple`, which dispatches "change". From the keyboard, Shift with Space on a body row's cell selects or unselects its row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Both dispatch "change" too. See [Table](table.md#selecting-rows) for the rest.
 
+## Moving rows
+
+As in a Table, `reorderable` starts each row with a handle that drags it. The handle's cell is a cell like any other, which takes focus on the handle, and Control or Command with Shift and Up or Down moves the row focus is in, from any of its cells. See [Table](table.md#moving-rows) for the rest.
+
 ## Long grids
 
 As in a Table, `virtual` lays out only the body rows in or near view, for a Data Grid with thousands. The arrow keys, Page Up and Page Down, and Control or Command with Home and End move to any row, and the Data Grid scrolls to it and renders it first. The row with the cell Tab comes back to stays in the accessibility tree when it's scrolled away from, so Tab still reaches the Data Grid. Give it a block size, since it scrolls. See [Table](table.md#long-tables) for the rest.
@@ -77,20 +81,21 @@ To load rows as they're scrolled to, listen for "loadmore" and set `busy` while 
 
 ## Keyboard
 
-| Key                               | What it does                                                                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tab                               | Moves focus into the Data Grid, to the cell focus was last in, and out of it again.                                                                |
-| Right, Left                       | Moves to the next or previous cell in the row. From a control in a cell, moves between the cell and its controls. Swapped when it's right to left. |
-| Down, Up                          | Moves to the cell below or above.                                                                                                                  |
-| Home, End                         | Moves to the first or last cell in the row.                                                                                                        |
-| Control or Command with Home, End | Moves to the first cell of the first row, or the last cell of the last row.                                                                        |
-| Page Down, Page Up                | Moves down or up by as many rows as fit in the window.                                                                                             |
-| Enter, F2                         | On a cell with controls, moves focus to its first control.                                                                                         |
-| Escape, F2                        | On a control in a cell, moves focus back to the cell.                                                                                              |
-| Shift with Space                  | Selects or unselects the row, when the Data Grid is selectable.                                                                                    |
-| Control or Command with A         | Selects every row, or none when they all are, when the Data Grid is `multiple`.                                                                    |
-| Enter, Space                      | On a sortable Column Header, sorts its column. On a check box, checks or unchecks it.                                                              |
-| Arrow keys, Home, End             | On a Column Header's resizer, resizes its column, as in a [Table](table.md#keyboard).                                                              |
+| Key                                        | What it does                                                                                                                                       |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tab                                        | Moves focus into the Data Grid, to the cell focus was last in, and out of it again.                                                                |
+| Right, Left                                | Moves to the next or previous cell in the row. From a control in a cell, moves between the cell and its controls. Swapped when it's right to left. |
+| Down, Up                                   | Moves to the cell below or above.                                                                                                                  |
+| Home, End                                  | Moves to the first or last cell in the row.                                                                                                        |
+| Control or Command with Home, End          | Moves to the first cell of the first row, or the last cell of the last row.                                                                        |
+| Page Down, Page Up                         | Moves down or up by as many rows as fit in the window.                                                                                             |
+| Enter, F2                                  | On a cell with controls, moves focus to its first control.                                                                                         |
+| Escape, F2                                 | On a control in a cell, moves focus back to the cell.                                                                                              |
+| Shift with Space                           | Selects or unselects the row, when the Data Grid is selectable.                                                                                    |
+| Control or Command with A                  | Selects every row, or none when they all are, when the Data Grid is `multiple`.                                                                    |
+| Control or Command with Shift and Down, Up | Moves the row focus is in past the next or previous one, when the Data Grid is `reorderable`.                                                      |
+| Enter, Space                               | On a sortable Column Header, sorts its column. On a check box, checks or unchecks it.                                                              |
+| Arrow keys, Home, End                      | On a Column Header's resizer, resizes its column, as in a [Table](table.md#keyboard).                                                              |
 
 ## Elements
 
@@ -108,29 +113,36 @@ A cell whose only control doesn't edit text, such as a sortable Column Header's 
 
 In a selectable Data Grid, Shift with Space on a body row's cell selects or unselects the row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Each dispatches "change", as a click on a check box does.
 
+With `reorderable`, as in a Table, each row starts with a handle that drags it, and Control or Command with Shift and Up or Down moves the row focus is in. The handle's cell takes focus on the handle.
+
 Name it with `aria-labelledby`, pointing at a heading or caption near it, or with `aria-label`.
 
 With `virtual`, as in a Table, only the body rows in or near view are laid out. The keys move to any row, rendering it first, and the row with the Tab stop stays in the accessibility tree once it's scrolled away from.
 
 #### Attributes
 
-| Name               | Type      | Default | Description                                                                                                                                                              |
-| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `busy`             | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.        |
-| `multiple`         | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.             |
-| `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
-| `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
-| `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
-| `virtual`          | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
+| Name                 | Type      | Default | Description                                                                                                                                                              |
+| -------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `busy`               | `boolean` | `false` | More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.        |
+| `instructions-label` | `string`  |         | Describes each handle to screenreaders while it's `reorderable`, with the keys that move a row. "To move the row…" in English when unset.                                |
+| `multiple`           | `boolean` | `false` | Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.             |
+| `reorder-label`      | `string`  |         | Names the column of handles while it's `reorderable`. "Reorder" in English when unset.                                                                                   |
+| `reorderable`        | `boolean` | `false` | Lets the user move body rows, by dragging a handle at the start of each or with the keyboard.                                                                            |
+| `select-all-label`   | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
+| `selectable`         | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
+| `selection-label`    | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
+| `virtual`            | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
 
 #### Properties
 
-| Name                        | Type                      | Description                                                                                                                                                 |
-| --------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `selectRowLabel`            | `(row: string) => string` | Names each body row's check box, from the text of its row header, or its first Cell when it has no row header. "Select" and the text in English when unset. |
-| `columnHeaders` (read-only) | `TableColumnHeader[]`     | Its Column Headers, in order.                                                                                                                               |
-| `selectedRow` (read-only)   | `TableRow \| null`        | The first selected body row, or `null`.                                                                                                                     |
-| `selectedRows` (read-only)  | `TableRow[]`              | Every selected body row, in order.                                                                                                                          |
+| Name                        | Type                      | Description                                                                                                                                                                                                                                      |
+| --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `movedLabel`                | `MovedAnnouncement`       | What screenreaders are told when a body row is moved, from the text of its row header, or its first Cell when it has no row header, and where it is in its Table Body, from 1. "Paint moved to position 2 of 3" and so on in English when unset. |
+| `reorderRowLabel`           | `(row: string) => string` | Names each body row's handle, from the text of its row header, or its first Cell when it has no row header. "Reorder" and the text in English when unset.                                                                                        |
+| `selectRowLabel`            | `(row: string) => string` | Names each body row's check box, from the text of its row header, or its first Cell when it has no row header. "Select" and the text in English when unset.                                                                                      |
+| `columnHeaders` (read-only) | `TableColumnHeader[]`     | Its Column Headers, in order.                                                                                                                                                                                                                    |
+| `selectedRow` (read-only)   | `TableRow \| null`        | The first selected body row, or `null`.                                                                                                                                                                                                          |
+| `selectedRows` (read-only)  | `TableRow[]`              | Every selected body row, in order.                                                                                                                                                                                                               |
 
 #### Methods
 
@@ -210,7 +222,9 @@ A Table Row with no visual styles: a `[role=row]` of Column Headers or Cells, in
 
 In a `selectable` Table, each body row starts with a Cell holding a check box that selects it, named "Select" and its row header's text. The head row starts with a Column Header holding a check box that selects every row, when the Table is `multiple`, and the foot row with an empty Cell, so the columns line up. A selected row has `aria-selected="true"`.
 
-Its Table sets `:state(selectable)` on each body row while it's selectable. The row sets `:state(disabled)` and `:state(selected)` itself.
+In a `reorderable` Table, each row starts with one more column: a Cell holding a handle, a `<button>` named "Reorder" and its row header's text, that moves the row, in a body row, a Column Header named "Reorder" in a head row, and an empty Cell in a foot row. What goes in the handle is yours, such as a grip icon, through the `handle` slot. A disabled row's handle is disabled.
+
+Its Table sets `:state(selectable)` on each body row while it's selectable, and, while it's `reorderable`, `:state(grabbed)` on a row while it's dragged and `:state(drop-before)` or `:state(drop-after)` on the row it would be dropped beside. The row sets `:state(disabled)` and `:state(selected)` itself.
 
 #### Attributes
 
@@ -225,27 +239,40 @@ Its Table sets `:state(selectable)` on each body row while it's selectable. The 
 | ------------ | --------- | -------------------------------- |
 | `selectable` | `boolean` | Set by its Table, on a body row. |
 
+#### Events
+
+| Name   | Type    | Description                                                                                                                                     |
+| ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `move` | `Event` | When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to. |
+
 #### Slots
 
-| Name      | Type                             | Description                            |
-| --------- | -------------------------------- | -------------------------------------- |
-| (default) | `TableCell \| TableColumnHeader` | The row's Cells, or its Column Headers |
+| Name      | Type                             | Description                                                                      |
+| --------- | -------------------------------- | -------------------------------------------------------------------------------- |
+| (default) | `TableCell \| TableColumnHeader` | The row's Cells, or its Column Headers                                           |
+| `handle`  | `Element \| string`              | Shown in a body row's handle while its Table is reorderable, such as a grip icon |
 
 #### CSS parts
 
 | Name              | Description                                                                                                                                              |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkbox`        | The check box, a native `<input type="checkbox">`: the row's own in a body row, or the head row's, which selects every row, when its Table is `multiple` |
+| `handle`          | The button that moves a body row, while its Table is reorderable                                                                                         |
+| `handle-cell`     | Holds the handle, first in the row, while its Table is reorderable. In a head row it's a Column Header, and in a foot row it's empty                     |
+| `handle-label`    | Names the column of handles, visually hidden, in a head row                                                                                              |
 | `selection-cell`  | Holds the check box, before the row's Cells, while its Table is selectable. In a head row it's a Column Header, and in a foot row it's empty             |
 | `selection-label` | Names the column of check boxes, visually hidden, when its Table is selectable but not multiple                                                          |
 
 #### CSS states
 
-| Name                 | Description                                   |
-| -------------------- | --------------------------------------------- |
-| `:state(disabled)`   | While it's disabled.                          |
-| `:state(selectable)` | While its Table is selectable, on a body row. |
-| `:state(selected)`   | While it's selected.                          |
+| Name                  | Description                                                    |
+| --------------------- | -------------------------------------------------------------- |
+| `:state(disabled)`    | While it's disabled.                                           |
+| `:state(drop-after)`  | While a row is dragged over it and would be dropped after it.  |
+| `:state(drop-before)` | While a row is dragged over it and would be dropped before it. |
+| `:state(grabbed)`     | While it's dragged.                                            |
+| `:state(selectable)`  | While its Table is selectable, on a body row.                  |
+| `:state(selected)`    | While it's selected.                                           |
 
 ### `<slab-table-column-header>`
 

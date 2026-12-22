@@ -9,16 +9,29 @@ import { property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
-import StringsController, { tableStrings } from './library/strings.js';
+import StringsController, {
+  reorderStrings,
+  tableStrings,
+} from './library/strings.js';
 import Virtualizer from './library/virtualizer.js';
 import TableBody from './table.body.class.js';
 import TableCell from './table.cell.class.js';
 import TableColumnHeader from './table.column-header.class.js';
 import TableFoot from './table.foot.class.js';
 import TableHead from './table.head.class.js';
-import TableRow, { type TableRowSelection } from './table.row.class.js';
+import TableRow, {
+  type TableRowReorder,
+  type TableRowSelection,
+} from './table.row.class.js';
 import LoadMoreController from './library/load-more.js';
+import ReorderController, {
+  type MovedAnnouncement,
+} from './library/reorder.js';
 import styles from './table.styles.js';
+
+// Controls whose arrow keys move a caret or change a value, so they're theirs.
+const editingSelector =
+  'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="reset"], [type="submit"]), select, textarea, [contenteditable]:not([contenteditable="false"])';
 
 // Only when it changes, since a `virtual` Table sets one on each of
 // thousands of rows.
@@ -63,6 +76,17 @@ function setAttribute(
  * or none when they all are, and Shift with a click selects every row from
  * the one last checked to the clicked one.
  *
+ * With `reorderable`, the user moves body rows. Each row starts with a
+ * handle, a `<button>`: drag it and drop the row before or after another in
+ * its Table Body. Or, with focus anywhere in a body row, hold Control or
+ * Command and Shift and press Up or Down to move it past the row beside it.
+ * The row is moved in the DOM, dispatches "move", and screenreaders are told
+ * where it is now, such as "Paint moved to position 2 of 3". Change what
+ * they're told with `movedLabel`, and the handle's name with
+ * `reorderRowLabel`. Touch doesn't drag, so the page can still be scrolled
+ * by touch. Sorting by a column puts the rows in another order, so a
+ * `sortable` Column Header and `reorderable` rarely go together.
+ *
  * To load rows as they're scrolled to, add more when it dispatches
  * "loadmore", which it does as its end nears the user's view, whatever
  * scrolls, and set `busy` while you load them. While it's busy, it's
@@ -83,7 +107,10 @@ function setAttribute(
  * every row.
  *
  * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
+ * @attr {string} [instructions-label] - Describes each handle to screenreaders while it's `reorderable`, with the keys that move a row. "To move the row…" in English when unset.
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
+ * @attr {string} [reorder-label] - Names the column of handles while it's `reorderable`. "Reorder" in English when unset.
+ * @attr {boolean} [reorderable=false] - Lets the user move body rows, by dragging a handle at the start of each or with the keyboard.
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
  * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
@@ -104,6 +131,8 @@ function setAttribute(
  * @readonly
  * @prop {TableColumnHeader[]} columnHeaders - Its Column Headers, in order.
  *
+ * @prop {MovedAnnouncement} movedLabel - What screenreaders are told when a body row is moved, from the text of its row header, or its first Cell when it has no row header, and where it is in its Table Body, from 1. "Paint moved to position 2 of 3" and so on in English when unset.
+ * @prop {(row: string) => string} reorderRowLabel - Names each body row's handle, from the text of its row header, or its first Cell when it has no row header. "Reorder" and the text in English when unset.
  * @prop {(row: string) => string} selectRowLabel - Names each body row's check box, from the text of its row header, or its first Cell when it has no row header. "Select" and the text in English when unset.
  *
  * @readonly
@@ -117,12 +146,52 @@ export default class Table extends LitElement {
   busy = false;
 
   /**
+   * Describes each handle to screenreaders while it's `reorderable`, with the
+   * keys that move a row. "To move the row…" in English when unset.
+   */
+  @property({ attribute: 'instructions-label', reflect: true })
+  instructionsLabel?: string;
+
+  /**
+   * What screenreaders are told when a body row is moved, from the text of
+   * its row header, or its first Cell when it has no row header, and where it
+   * is in its Table Body, from 1. "Paint moved to position 2 of 3" and so on
+   * in English when unset.
+   */
+  @property({ attribute: false })
+  movedLabel: MovedAnnouncement = (...arguments_) =>
+    this.#reorderStrings.value.reorderMoved(...arguments_);
+
+  /**
    * Whether more than one row can be selected, with a check box in the head
    * row that selects every row. Rows are selectable when it's set, without
    * `selectable`.
    */
   @property({ reflect: true, type: Boolean })
   multiple = false;
+
+  /**
+   * Names the column of handles while it's `reorderable`. "Reorder" in
+   * English when unset.
+   */
+  @property({ attribute: 'reorder-label', reflect: true })
+  reorderLabel?: string;
+
+  /**
+   * Lets the user move body rows, by dragging a handle at the start of each
+   * or with the keyboard.
+   */
+  @property({ reflect: true, type: Boolean })
+  reorderable = false;
+
+  /**
+   * Names each body row's handle, from the text of its row header, or its
+   * first Cell when it has no row header. "Reorder" and the text in English
+   * when unset.
+   */
+  @property({ attribute: false })
+  reorderRowLabel: (row: string) => string = (row) =>
+    this.#strings.value.tableReorderRow(row);
 
   /**
    * Names the head row's check box when `multiple`. "Select all" in English
@@ -337,6 +406,7 @@ export default class Table extends LitElement {
 
     this.addEventListener('focusin', this.#onFocusIn);
     this.addEventListener('focusout', this.#onFocusOut);
+    this.addEventListener('keydown', this.#onKeydown);
     this.addEventListener('private-connected', this.#onRowChange);
     this.addEventListener('private-disabled-change', this.#onRowChange);
     this.addEventListener('private-select', this.#onSelect);
@@ -380,6 +450,35 @@ export default class Table extends LitElement {
   });
 
   // What `privateRows` gives.
+  #reorder = new ReorderController<TableRow>(this, {
+    // By its handle, which is disabled on a disabled row.
+    dragItemOf: (event) => {
+      const path = event.composedPath();
+
+      return this.#bodyRowsCache.find((row) => {
+        const handle = row.privateHandle;
+
+        return !row.disabled && handle && path.includes(handle);
+      });
+    },
+    focus: (row) => {
+      row.privateHandle?.focus({ preventScroll: true });
+    },
+    isEnabled: () => this.reorderable,
+    labelOf: (row) => row.privateText,
+    movedLabel: () => this.movedLabel,
+    scrollIntoView: (row) => {
+      this.privateScrollIntoView(row);
+    },
+    // The rows in its Table Body.
+    siblingsOf: (row) =>
+      [...(row.parentElement?.children ?? [])].filter(
+        (each): each is TableRow => each instanceof TableRow,
+      ),
+  });
+
+  #reorderStrings = new StringsController(this, reorderStrings);
+
   #rowsCache: TableRow[] = [];
 
   #scrollerElementRef = createRef<HTMLDivElement>();
@@ -449,6 +548,27 @@ export default class Table extends LitElement {
     if (!(relatedTarget instanceof Node && this.contains(relatedTarget))) {
       this.#focusedRow = undefined;
     }
+  };
+
+  // The keys that move the body row focus is in, other than from a control
+  // that edits text, which keeps its arrow keys.
+  #onKeydown = (event: KeyboardEvent) => {
+    if (event.defaultPrevented) {
+      return;
+    }
+
+    const path = event.composedPath();
+    const [origin] = path;
+
+    if (origin instanceof Element && origin.matches(editingSelector)) {
+      return;
+    }
+
+    const row = this.#bodyRowsCache.find(
+      (each) => !each.disabled && path.includes(each),
+    );
+
+    this.#reorder.keydown(event, row);
   };
 
   #onRowChange = () => {
@@ -536,6 +656,37 @@ export default class Table extends LitElement {
     }
 
     return ancestor === this;
+  }
+
+  // What goes first in a row while it's `reorderable`: a handle in each body
+  // row, a named header in each head row, and empty Cells elsewhere.
+  #reorderOf(
+    row: TableRow,
+    bodyRows: Set<TableRow>,
+    strings: typeof tableStrings,
+  ): TableRowReorder | undefined {
+    if (!this.reorderable) {
+      return undefined;
+    }
+
+    if (bodyRows.has(row)) {
+      return {
+        kind: 'row',
+        instructions:
+          this.instructionsLabel ?? strings.tableReorderInstructions,
+        label: this.reorderRowLabel,
+        role: this.privateCellRole,
+      };
+    }
+
+    if (row.parentElement instanceof TableHead) {
+      return {
+        kind: 'header',
+        label: this.reorderLabel ?? strings.tableReorder,
+      };
+    }
+
+    return { kind: 'cell', role: this.privateCellRole };
   }
 
   #selectOnly(selected: TableRow) {
@@ -661,6 +812,7 @@ export default class Table extends LitElement {
       }
 
       row.privateSetSelection(selection);
+      row.privateSetReorder(this.#reorderOf(row, bodyRows, strings));
     }
   }
 
