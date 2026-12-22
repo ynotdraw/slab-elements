@@ -244,6 +244,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Toggle Button](references/toggle-button.md): `slab-toggle-button`, built on `<button aria-pressed>`. One button that stays pressed until it's pressed again, for a setting that's on or off.
 - [Toggle Group](references/toggle-group.md): `slab-toggle-group`, `slab-toggle-group-button`, built on `[role=group]`. A row of toggle buttons that Tab reaches once, with one pressed at a time or several.
 - [Transfer List](references/transfer-list.md): `slab-transfer-list`, built on `[role=group]`. Two Listboxes with buttons between them, for choosing some of a long list by moving them from one side to the other.
+- [Tree Select](references/tree-select.md): `slab-tree-select`, `slab-tree-item`, built on `[role=combobox] + [role=tree]`. A button that opens a Tree to pick one or more of its Tree Items from, for choices that nest. It submits like a `<select>` does.
 
 ### Form
 
@@ -267,6 +268,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [File Drop](references/file-drop.md): `slab-file-drop`, built on `<input type=file>`. A file input you can also drop files onto. One list of files, either way.
 - [Form](references/form.md): `slab-form`, built on `<form>`. A `<form>` that Slab's controls submit, reset and validate with, like native ones.
 - [Image Crop](references/image-crop.md): `slab-image-crop`, built on `<img> + <input type=range>`. An image with an area on it to crop to, moved and resized by pointer or keyboard, and drawn onto a canvas when you want the result.
+- [Month Field](references/month-field.md): `slab-month-field`, built on `<select> + <input type=number>`. A month of a year, with the value and validity of a native month input, which desktop Firefox and Safari show as a plain text box.
 - [Number](references/number.md): `slab-number`, built on `<input type=number>`. A number field built on the native one, with stepping and validation included.
 - [Password Field](references/password-field.md): `slab-password-field`, built on `<input type=password>`. A password input with a button that shows and hides what was typed.
 - [Pin Input](references/pin-input.md): `slab-pin-input`, built on `<input>`. A PIN or one-time code field: a row of native inputs, one per character, that submits as one value.
@@ -282,6 +284,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Textarea](references/textarea.md): `slab-textarea`, built on `<textarea>`. A multi-line text field built on the native textarea.
 - [Time Field](references/time-field.md): `slab-time-field`, built on `<input type=time>`. A time field built on the native time input. The browser shows a 12- or 24-hour clock for the locale.
 - [Token Field](references/token-field.md): `slab-token-field`, built on `<textarea>`. A textarea whose text holds tokens, such as @mentions and /commands, picked from a list that opens as you type a trigger.
+- [Week Field](references/week-field.md): `slab-week-field`, built on `<input type=number> + <select>`. A week of a year, with the value and validity of a native week input, which desktop Firefox and Safari show as a plain text box.
 - [Wizard](references/wizard.md): `slab-wizard`, `slab-wizard-panel`, built on `<form> + [role=group]`. A form split into steps, one panel at a time, with Back and Next. Next checks the fields in the current step before moving on, and the last step submits the form.
 
 ### Data

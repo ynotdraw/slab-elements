@@ -883,6 +883,16 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         "Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
     },
   },
+  'slab-tree-select': {
+    cssStates: {
+      'placeholder-shown':
+        "While nothing is selected and its placeholder shows, as `:placeholder-shown` matches a native input's.",
+    },
+    events: {
+      toggle:
+        "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. A Tree Item's own \"toggle\", as it expands or collapses, bubbles up through it too, so check that `target` is the Tree Select.",
+    },
+  },
   'slab-wizard': {
     cssStates: {
       first: 'While its first panel shows.',

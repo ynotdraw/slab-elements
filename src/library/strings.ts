@@ -99,6 +99,12 @@ export interface Strings {
   marqueeStart: string;
   marqueeStop: string;
   messageLogLatest: string;
+  monthFieldBadInput: string;
+  monthFieldMonth: string;
+  monthFieldRangeOverflow: (max: string) => string;
+  monthFieldRangeUnderflow: (min: string) => string;
+  monthFieldStepMismatch: (lower: string, upper?: string) => string;
+  monthFieldYear: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -168,6 +174,14 @@ export interface Strings {
     position: number,
     total: number,
   ) => string;
+  weekFieldBadInput: string;
+  weekFieldOption: (week: number, range?: string) => string;
+  weekFieldRangeOverflow: (max: string) => string;
+  weekFieldRangeUnderflow: (min: string) => string;
+  weekFieldStepMismatch: (lower: string, upper?: string) => string;
+  weekFieldValue: (week: number, year: number) => string;
+  weekFieldWeek: string;
+  weekFieldYear: string;
   wizardBack: string;
   wizardNext: string;
   wizardSubmit: string;
@@ -377,6 +391,16 @@ export const messageLogStrings = {
   messageLogLatest: 'Jump to latest',
 } satisfies Partial<Strings>;
 
+export const monthFieldStrings = {
+  monthFieldBadInput: 'Enter a month and a year.',
+  monthFieldMonth: 'Month',
+  monthFieldRangeOverflow: (max) => `Choose ${max} or earlier.`,
+  monthFieldRangeUnderflow: (min) => `Choose ${min} or later.`,
+  monthFieldStepMismatch: (lower, upper) =>
+    upper === undefined ? `Choose ${lower}.` : `Choose ${lower} or ${upper}.`,
+  monthFieldYear: 'Year',
+} satisfies Partial<Strings>;
+
 export const numberStrings = {
   numberBadInput: 'Enter a number.',
 } satisfies Partial<Strings>;
@@ -493,6 +517,19 @@ export const treeStrings = {
     parent === null
       ? `${label} moved to position ${position} of ${total}`
       : `${label} moved to position ${position} of ${total} in ${parent}`,
+} satisfies Partial<Strings>;
+
+export const weekFieldStrings = {
+  weekFieldBadInput: 'Enter a year and a week.',
+  weekFieldOption: (week, range) =>
+    range === undefined ? `Week ${week}` : `Week ${week}, ${range}`,
+  weekFieldRangeOverflow: (max) => `Choose ${max} or earlier.`,
+  weekFieldRangeUnderflow: (min) => `Choose ${min} or later.`,
+  weekFieldStepMismatch: (lower, upper) =>
+    upper === undefined ? `Choose ${lower}.` : `Choose ${lower} or ${upper}.`,
+  weekFieldValue: (week, year) => `week ${week} of ${year}`,
+  weekFieldWeek: 'Week',
+  weekFieldYear: 'Year',
 } satisfies Partial<Strings>;
 
 export const wizardStrings = {
