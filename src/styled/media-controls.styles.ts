@@ -102,28 +102,22 @@ export default css`
   [part~='seek'],
   [part~='volume'] {
     appearance: none;
-    background: transparent;
     block-size: 1.5rem;
     cursor: pointer;
     margin: 0;
     min-inline-size: 0;
 
     &::-webkit-slider-runnable-track {
+      background: transparent;
       block-size: 0.25rem;
       border: 0;
       border-radius: 999px;
     }
 
     &::-moz-range-track {
-      background-color: color-mix(in srgb, var(--ink) 14%, transparent);
+      background: transparent;
       block-size: 0.25rem;
       border: 0;
-      border-radius: 999px;
-    }
-
-    &::-moz-range-progress {
-      background-color: var(--ember);
-      block-size: 0.25rem;
       border-radius: 999px;
     }
 
@@ -170,33 +164,36 @@ export default css`
     }
   }
 
+  /*
+    The fills are drawn on the inputs themselves, a line the track's height
+    across their middle, rather than on their tracks. Safari doesn't repaint a
+    track's pseudo-element when a custom property it uses changes, so a fill
+    there stays where it was first drawn.
+  */
   [part~='seek'] {
-    flex: 1 1 auto;
-
-    /* Played in ember, loaded in a lighter line, the rest in a faint one. */
-    &::-webkit-slider-runnable-track {
-      background: linear-gradient(
+    background: linear-gradient(
         to right,
         var(--ember) var(--media-controls-played, 0%),
         color-mix(in srgb, var(--ink) 28%, transparent)
           var(--media-controls-played, 0%) var(--media-controls-buffered, 0%),
         color-mix(in srgb, var(--ink) 14%, transparent)
           var(--media-controls-buffered, 0%)
-      );
-    }
+      )
+      center / 100% 0.25rem no-repeat;
+    border-radius: 999px;
+    flex: 1 1 auto;
   }
 
   [part~='volume'] {
-    flex: 0 1 5rem;
-
-    &::-webkit-slider-runnable-track {
-      background: linear-gradient(
+    background: linear-gradient(
         to right,
         var(--ember) var(--media-controls-volume, 100%),
         color-mix(in srgb, var(--ink) 14%, transparent)
           var(--media-controls-volume, 100%)
-      );
-    }
+      )
+      center / 100% 0.25rem no-repeat;
+    border-radius: 999px;
+    flex: 0 1 5rem;
   }
 
   /* Full screen, the card fills the screen and the video takes what's left. */
