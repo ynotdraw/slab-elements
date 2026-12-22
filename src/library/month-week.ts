@@ -150,4 +150,23 @@ export function numberToWeek(value: number): Week | undefined {
   return weekOf(weekStart({ week: 1, year: 1970 }) + value * week);
 }
 
+// The numbers either side of `value` that a step allows, counting from
+// `base`, leaving out the one above when it's past `max`. Worked out here
+// rather than with a number input's `stepUp()`, which browsers clamp to `max`
+// differently.
+export function stepNeighbors(
+  value: number,
+  base: number,
+  step: number,
+  max?: number,
+): { lower: number; upper?: number } {
+  const lower = base + Math.floor((value - base) / step) * step;
+  const upper = lower + step;
+
+  return {
+    lower,
+    upper: max === undefined || upper <= max ? upper : undefined,
+  };
+}
+
 export { day as dayInMilliseconds, week as weekInMilliseconds };

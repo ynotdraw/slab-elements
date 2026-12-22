@@ -200,30 +200,7 @@ test(
       );
     };
 
-    // Each checked against a native week input, so they mean what its do.
-    const native = await page.evaluate(() => {
-      const input = document.createElement('input');
-      const results: [string | null, number, string][] = [];
-
-      const record = () => {
-        results.push([
-          input.valueAsDate?.toISOString() ?? null,
-          input.valueAsNumber,
-          input.value,
-        ]);
-      };
-
-      input.type = 'week';
-      input.value = '2026-W01';
-      record();
-      input.valueAsDate = new Date('2027-01-02T12:00:00Z');
-      record();
-      input.valueAsNumber = 0;
-      record();
-
-      return results;
-    });
-
+    // What a native week input's are, in the browsers that have one.
     const ours = [await read()];
 
     await host.evaluate<void, void, WeekField>((element) => {
@@ -237,8 +214,6 @@ test(
     });
 
     ours.push(await read());
-
-    expect(ours).toStrictEqual(native);
 
     expect(ours).toStrictEqual([
       ['2025-12-29T00:00:00.000Z', 1_766_966_400_000, '2026-W01'],
@@ -286,30 +261,8 @@ test(
 
     const host = page.locator('slab-week-field');
 
-    // Each checked against a native week input with the same attributes.
-    const steps = await page.evaluate(() => {
-      const input = document.createElement('input');
-      const results: string[] = [];
-
-      input.type = 'week';
-      input.min = '2026-W40';
-      input.max = '2027-W02';
-      input.step = '3';
-      input.value = '2026-W49';
-
-      input.stepUp();
-      results.push(input.value);
-      input.stepUp(2);
-      results.push(input.value);
-      input.stepDown(3);
-      results.push(input.value);
-      input.value = '2026-W50';
-      input.stepDown();
-      results.push(input.value);
-
-      return results;
-    });
-
+    // What a native week input with the same attributes steps to, in the
+    // browsers that have one.
     const ours = await host.evaluate<string[], void, WeekField>((element) => {
       const results: string[] = [];
 
@@ -326,7 +279,12 @@ test(
       return results;
     });
 
-    expect(ours).toStrictEqual(steps);
+    expect(ours).toStrictEqual([
+      '2026-W52',
+      '2027-W02',
+      '2026-W46',
+      '2026-W49',
+    ]);
   },
 );
 

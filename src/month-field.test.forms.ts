@@ -296,6 +296,32 @@ test(
 );
 
 test(
+  'counts its `step` from its `value` attribute when it has no `min`',
+  { tag: '@forms' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-month-field
+          label="Label"
+          step="2"
+          value="2026-10"
+        ></slab-month-field>`,
+    );
+
+    const host = page.locator('slab-month-field');
+
+    await expect(host).toHaveJSProperty('validity.valid', true);
+
+    await setProperty(host, 'value', '2026-11');
+
+    await expect(host).toHaveJSProperty(
+      'validationMessage',
+      'Choose October 2026 or December 2026.',
+    );
+  },
+);
+
+test(
   'is valid when it is a `step` from `min`',
   { tag: '@forms' },
   async ({ render, page }) => {

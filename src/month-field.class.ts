@@ -19,6 +19,7 @@ import {
   monthToNumber,
   numberToMonth,
   parseMonth,
+  stepNeighbors,
   utc,
   type Month,
 } from './library/month-week.js';
@@ -820,23 +821,26 @@ export default class MonthField extends LitElement {
       return strings.monthFieldRangeOverflow(this.#describe(max));
     }
 
-    // Otherwise it's a step mismatch, and the months either side of it that
-    // the step allows are what a native input steps to from it.
-    const lower = this.#steps(this.value);
-    const upper = this.#steps(this.value);
+    // Otherwise it's a step mismatch, so it names the months either side of
+    // it that the step allows, counted from where a native input counts them.
+    const defaultValue = parseMonth(this.defaultValue);
+    const base = min ?? defaultValue;
 
-    lower.stepDown();
-    upper.stepUp();
+    const { lower, upper } = stepNeighbors(
+      /* v8 ignore next */
+      monthToNumber(parseMonth(this.value) ?? { month: 1, year: 1970 }),
+      base ? monthToNumber(base) : 0,
+      Number(this.step),
+      max ? monthToNumber(max) : undefined,
+    );
 
-    const lowerMonth = numberToMonth(lower.valueAsNumber);
-    const upperMonth = numberToMonth(upper.valueAsNumber);
+    const lowerMonth = numberToMonth(lower);
+    const upperMonth = upper === undefined ? undefined : numberToMonth(upper);
 
     return strings.monthFieldStepMismatch(
       /* v8 ignore next */
       lowerMonth ? this.#describe(lowerMonth) : '',
-      upperMonth && upper.valueAsNumber !== lower.valueAsNumber
-        ? this.#describe(upperMonth)
-        : undefined,
+      upperMonth ? this.#describe(upperMonth) : undefined,
     );
   }
 

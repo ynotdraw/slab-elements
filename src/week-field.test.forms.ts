@@ -271,22 +271,8 @@ test(
 
     const host = page.locator('slab-week-field');
 
-    // Checked against a native week input with the same `step`.
-    const native = await page.evaluate(() => {
-      const input = document.createElement('input');
-
-      input.type = 'week';
-      input.step = '5';
-
-      return ['2026-W01', '2026-W02', '2026-W03', '2026-W04', '2026-W05'].map(
-        (value) => {
-          input.value = value;
-
-          return input.validity.stepMismatch;
-        },
-      );
-    });
-
+    // What a native week input with the same `step` says, in the browsers
+    // that have one: 2026-W04 is a whole number of 5 weeks from 1970-W01.
     const ours: boolean[] = [];
 
     for (const value of [
@@ -305,8 +291,33 @@ test(
       );
     }
 
-    expect(ours).toStrictEqual(native);
-    expect(ours.filter((isMismatch) => !isMismatch)).toHaveLength(1);
+    expect(ours).toStrictEqual([true, true, true, false, true]);
+  },
+);
+
+test(
+  'counts its `step` from its `value` attribute when it has no `min`',
+  { tag: '@forms' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-week-field
+          label="Label"
+          step="2"
+          value="2026-W10"
+        ></slab-week-field>`,
+    );
+
+    const host = page.locator('slab-week-field');
+
+    await expect(host).toHaveJSProperty('validity.valid', true);
+
+    await setProperty(host, 'value', '2026-W11');
+
+    await expect(host).toHaveJSProperty(
+      'validationMessage',
+      'Choose week 10 of 2026 or week 12 of 2026.',
+    );
   },
 );
 

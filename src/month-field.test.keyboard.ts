@@ -29,7 +29,7 @@ test(
 
     // "change" once focus leaves the year, as a number input's is.
     await expect(host).toDispatchEvents(
-      () => page.keyboard.press('Tab'),
+      () => page.locator('[data-test="year"]').blur(),
       [{ type: 'change', bubbles: true, cancelable: false, composed: true }],
     );
   },

@@ -19,6 +19,7 @@ import {
   maxYear,
   numberToWeek,
   parseWeek,
+  stepNeighbors,
   weekOf,
   weeksInYear,
   weekStart,
@@ -787,23 +788,26 @@ export default class WeekField extends LitElement {
       return strings.weekFieldRangeOverflow(this.#describe(max));
     }
 
-    // Otherwise it's a step mismatch, and the weeks either side of it that
-    // the step allows are what a native input steps to from it.
-    const lower = this.#steps(this.value);
-    const upper = this.#steps(this.value);
+    // Otherwise it's a step mismatch, so it names the weeks either side of
+    // it that the step allows, counted from where a native input counts them.
+    const defaultValue = parseWeek(this.defaultValue);
+    const base = min ?? defaultValue;
 
-    lower.stepDown();
-    upper.stepUp();
+    const { lower, upper } = stepNeighbors(
+      /* v8 ignore next */
+      weekToNumber(parseWeek(this.value) ?? { week: 1, year: 1970 }),
+      base ? weekToNumber(base) : 0,
+      Number(this.step),
+      max ? weekToNumber(max) : undefined,
+    );
 
-    const lowerWeek = numberToWeek(lower.valueAsNumber);
-    const upperWeek = numberToWeek(upper.valueAsNumber);
+    const lowerWeek = numberToWeek(lower);
+    const upperWeek = upper === undefined ? undefined : numberToWeek(upper);
 
     return strings.weekFieldStepMismatch(
       /* v8 ignore next */
       lowerWeek ? this.#describe(lowerWeek) : '',
-      upperWeek && upper.valueAsNumber !== lower.valueAsNumber
-        ? this.#describe(upperWeek)
-        : undefined,
+      upperWeek ? this.#describe(upperWeek) : undefined,
     );
   }
 

@@ -132,17 +132,12 @@ test(
       );
     };
 
-    // Checked against a native month input, so they mean what its do.
-    const native = await page.evaluate(() => {
-      const input = document.createElement('input');
-
-      input.type = 'month';
-      input.value = '2026-12';
-
-      return [input.valueAsDate?.toISOString() ?? null, input.valueAsNumber];
-    });
-
-    expect(await read()).toStrictEqual([...native, '2026-12']);
+    // What a native month input's are, in the browsers that have one.
+    expect(await read()).toStrictEqual([
+      '2026-12-01T00:00:00.000Z',
+      683,
+      '2026-12',
+    ]);
 
     await host.evaluate<void, void, MonthField>((element) => {
       element.valueAsDate = new Date('2027-03-15T12:00:00Z');
@@ -217,30 +212,8 @@ test(
 
     const host = page.locator('slab-month-field');
 
-    // Each checked against a native month input with the same attributes.
-    const steps = await page.evaluate(() => {
-      const input = document.createElement('input');
-      const results: string[] = [];
-
-      input.type = 'month';
-      input.min = '2026-01';
-      input.max = '2027-02';
-      input.step = '3';
-      input.value = '2026-10';
-
-      input.stepUp();
-      results.push(input.value);
-      input.stepUp();
-      results.push(input.value);
-      input.stepDown(2);
-      results.push(input.value);
-      input.value = '2026-11';
-      input.stepDown();
-      results.push(input.value);
-
-      return results;
-    });
-
+    // What a native month input with the same attributes steps to, in the
+    // browsers that have one.
     const ours = await host.evaluate<string[], void, MonthField>((element) => {
       const results: string[] = [];
 
@@ -257,7 +230,6 @@ test(
       return results;
     });
 
-    expect(ours).toStrictEqual(steps);
     expect(ours).toStrictEqual(['2027-01', '2027-01', '2026-07', '2026-10']);
   },
 );
