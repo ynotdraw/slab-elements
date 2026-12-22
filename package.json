@@ -109,6 +109,7 @@
     "./dist/menubar.js",
     "./dist/message-log.js",
     "./dist/meter.js",
+    "./dist/month-field.js",
     "./dist/navigation-menu.item.js",
     "./dist/navigation-menu.js",
     "./dist/navigation-tree.item.js",
@@ -166,6 +167,7 @@
     "./dist/transfer-list.js",
     "./dist/tree.item.js",
     "./dist/tree.js",
+    "./dist/week-field.js",
     "./dist/wizard.js",
     "./dist/wizard.panel.js"
   ],
