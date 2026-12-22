@@ -2,14 +2,14 @@ import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 
 test(
-  'closes with an option as its `returnValue` when the option is clicked',
+  'runs an option when it is clicked, closing with it as its `returnValue`',
   { tag: '@mouse' },
   async ({ render, page }) => {
     await render(
       () =>
         html`<slab-command-palette label="Label" modal open>
           <slab-option value="one">One</slab-option>
-          <slab-option value="two"><span>Two</span></slab-option>
+          <slab-option id="two" value="two"><span>Two</span></slab-option>
         </slab-command-palette>`,
     );
 
@@ -18,7 +18,16 @@ test(
     // On an element inside the option.
     await expect(host).toDispatchEvents(
       () => page.locator('slab-option span').click(),
-      [{ type: 'close', bubbles: false, cancelable: false, composed: false }],
+      [
+        {
+          type: 'run',
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          target: 'two',
+        },
+        { type: 'close', bubbles: false, cancelable: false, composed: false },
+      ],
     );
 
     await expect(host).toHaveJSProperty('open', false);

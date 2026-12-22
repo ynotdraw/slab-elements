@@ -33,11 +33,12 @@ const [tag] = tags;
 const styledTag = tag!.replace('slab-', 'slab-styled-');
 
 // The same example as it ships: the headless elements, with no CSS. Its ids
-// are its own, so its buttons open its Dialog rather than the styled one.
+// are its own, and so are the `for`s that point at them, so its buttons open
+// its Dialog rather than the styled one.
 const asItShips = example
   .replaceAll('slab-styled-', 'slab-')
   .replaceAll(
-    /\b(id|data-open|data-show|data-show-modal|data-announce|data-highlight|data-send)="([^"]+)"/g,
+    /(?<=\s)(id|for|data-open|data-show|data-show-modal|data-announce|data-highlight|data-send|data-done)="([^"]+)"/g,
     '$1="$2-as-it-ships"',
   );
 const files = styledFiles(tags);

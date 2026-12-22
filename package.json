@@ -100,6 +100,7 @@
     "./dist/hover-card.js",
     "./dist/image-compare.js",
     "./dist/image-crop.js",
+    "./dist/keyboard-shortcut.js",
     "./dist/listbox.js",
     "./dist/marquee.js",
     "./dist/menu.group.js",
@@ -162,8 +163,11 @@
     "./dist/tooltip.js",
     "./dist/tour.js",
     "./dist/tour.step.js",
+    "./dist/transfer-list.js",
     "./dist/tree.item.js",
-    "./dist/tree.js"
+    "./dist/tree.js",
+    "./dist/wizard.js",
+    "./dist/wizard.panel.js"
   ],
   "exports": {
     "./*.js": {

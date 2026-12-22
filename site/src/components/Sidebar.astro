@@ -39,17 +39,17 @@ const { label, sections } = Astro.props;
   </nav>
 </details>
 
-<script>
-  // Closed on narrow screens, where it sits above the page rather than
-  // beside it. Open by default, so it's open with no script. On every page,
-  // since each navigation brings a new one.
-  document.addEventListener('astro:page-load', () => {
-    const sidebar = document.querySelector<HTMLDetailsElement>('.sidebar');
-
-    if (sidebar && matchMedia('(width < 56rem)').matches) {
-      sidebar.open = false;
-    }
-  });
+<!--
+  Closed on narrow screens, where it sits above the page rather than beside
+  it. Open by default, so it's open with no script. Closed here, as soon as
+  it's parsed, because a module script runs after the first paint, so it
+  would show open and then close. layouts/Base.astro closes the one each
+  navigation swaps in, before it's shown.
+-->
+<script is:inline>
+  if (matchMedia('(width < 56rem)').matches) {
+    document.currentScript.previousElementSibling.open = false;
+  }
 </script>
 
 <style>
