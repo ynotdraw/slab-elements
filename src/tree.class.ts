@@ -161,6 +161,9 @@ export default class Tree extends LitElement {
   @property({ reflect: true, type: Boolean })
   virtual = false;
 
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected readonly isTreeFocusable: boolean = true;
+
   /**
    * Every Tree Item, at every depth, in order.
    */
@@ -179,26 +182,85 @@ export default class Tree extends LitElement {
     return this.items.filter(({ selected }) => selected);
   }
 
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get activeDescendantElement(): HTMLElement | undefined {
+    return this.#treeElementRef.value;
+  }
+
+  /**
+   * @internal For Slab's own subclasses. Not public API.
+   * @default null
+   */
+  protected get activeItem(): TreeItem | null {
+    return this.#items.activeItem;
+  }
+
+  protected set activeItem(item: TreeItem | null) {
+    this.#items.activeItem = item;
+  }
+
+  /**
+   * @internal For Slab's own subclasses. Not public API. Whether the user is
+   * part-way through typing a label, during which Space is part of what's
+   * typed.
+   */
+  protected get isTyping(): boolean {
+    return this.#items.isTyping;
+  }
+
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get navigableItems(): TreeItem[] {
+    return this.#items.navigableItems;
+  }
+
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected dispatchChange(): void {
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  }
+
   override focus(options?: FocusOptions) {
     this.#treeElementRef.value?.focus(options);
   }
 
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected handleKeydown(event: KeyboardEvent): void {
+    this.#onKeydown(event);
+  }
+
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected isActiveDescendantShown(): boolean {
+    return true;
+  }
+
+  /**
+   * @internal For Slab's own subclasses. Not public API. Whether the user can
+   * select a Tree Item, which a disabled one never is.
+   */
+  protected isSelectable(item: TreeItem): boolean {
+    return !item.disabled;
+  }
+
   override render() {
+    return html`${this.renderTree()}`;
+  }
+
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected renderTree(): unknown {
     // ARIA goes on attributes rather than on ElementInternals. Screenreaders
     // read both. But Playwright's role queries and ARIA snapshots, and Axe,
     // only read attributes, which would leave the ARIA untested.
     //
     // The tree's clicks are its Tree Items', and its keyboard is
-    // `#onKeydown`.
+    // `#onKeydown`. A subclass whose focus is elsewhere, such as Tree
+    // Select's combobox, leaves the tree out of the tab order.
     return html`<div
-        aria-describedby=${ifDefined(
-          this.reorderable ? 'instructions' : undefined,
-        )}
+        aria-describedby=${ifDefined(this.reorderable ? 'instructions' : undefined)}
         aria-label=${ifDefined(this.label)}
         aria-multiselectable=${this.multiple ? 'true' : 'false'}
+        id="tree"
         part="tree"
         role="tree"
-        tabindex="0"
+        tabindex=${ifDefined(this.isTreeFocusable ? 0 : undefined)}
         @click=${this.#onClick}
         @focus=${this.#onFocus}
         @keydown=${this.#onKeydown}
@@ -222,9 +284,7 @@ export default class Tree extends LitElement {
         this.reorderable,
         () =>
           html`<span hidden id="instructions"
-            >${
-              this.instructionsLabel ?? this.#strings.value.treeInstructions
-            }</span
+            >${this.instructionsLabel ?? this.#strings.value.treeInstructions}</span
           >`,
       )}`;
   }
@@ -280,7 +340,8 @@ export default class Tree extends LitElement {
   // Every Tree Item that can be seen: the top-level ones, and the children of
   // each expanded one.
   #items = new ItemsController(this, {
-    activeDescendantElement: () => this.#treeElementRef.value,
+    activeDescendantElement: () => this.activeDescendantElement,
+    isActiveDescendantShown: () => this.isActiveDescendantShown(),
     itemClass: TreeItem,
     items: () => this.#flatten(this.#topLevelItems, ({ expanded }) => expanded),
     onChange: () => {
@@ -345,9 +406,11 @@ export default class Tree extends LitElement {
 
     this.#items.activeItem = item;
 
-    if (this.multiple) {
+    // One that can't be selected, such as a parent in a Tree Select, is only
+    // expanded or collapsed.
+    if (this.isSelectable(item) && this.multiple) {
       this.#toggle(item);
-    } else {
+    } else if (this.isSelectable(item)) {
       this.#select(item);
     }
 
@@ -485,6 +548,16 @@ export default class Tree extends LitElement {
         return;
       }
 
+      // One that can't be selected, such as a parent in a Tree Select, is
+      // expanded or collapsed instead.
+      if (!this.isSelectable(active)) {
+        if (active.privateIsParent) {
+          active.expanded = !active.expanded;
+        }
+
+        return;
+      }
+
       const wasSelected = active.selected;
 
       if (this.multiple && event.shiftKey && event.key === ' ') {
@@ -551,6 +624,7 @@ export default class Tree extends LitElement {
       if (
         next &&
         next !== active &&
+        this.isSelectable(next) &&
         this.multiple &&
         event.shiftKey &&
         (event.key === 'ArrowDown' || event.key === 'ArrowUp')
@@ -643,10 +717,6 @@ export default class Tree extends LitElement {
       this.#selectOnly(event.target);
     }
   };
-
-  #dispatchChange() {
-    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-  }
 
   // Where a dragged Tree Item would go, from the label the pointer is over.
   // Its top quarter is before, its bottom quarter after, and its middle
@@ -827,19 +897,20 @@ export default class Tree extends LitElement {
     }
 
     this.#selectOnly(item);
-    this.#dispatchChange();
+    this.dispatchChange();
   }
 
-  // Every enabled Tree Item, at every depth, or none when they all are.
+  // Every one that can be selected, at every depth, or none when they all
+  // are.
   #selectAll() {
-    const enabled = this.items.filter(({ disabled }) => !disabled);
+    const enabled = this.items.filter((item) => this.isSelectable(item));
     const isAllSelected = enabled.every(({ selected }) => selected);
 
     for (const item of enabled) {
       item.selected = !isAllSelected;
     }
 
-    this.#dispatchChange();
+    this.dispatchChange();
   }
 
   // One at a time, at every depth.
@@ -860,10 +931,9 @@ export default class Tree extends LitElement {
     const end = navigable.indexOf(to);
     const start = navigable.includes(from) ? navigable.indexOf(from) : end;
 
-    const range = navigable.slice(
-      Math.min(start, end),
-      Math.max(start, end) + 1,
-    );
+    const range = navigable
+      .slice(Math.min(start, end), Math.max(start, end) + 1)
+      .filter((item) => this.isSelectable(item));
 
     const isChange = range.some(({ selected }) => !selected);
 
@@ -872,7 +942,7 @@ export default class Tree extends LitElement {
     }
 
     if (isChange) {
-      this.#dispatchChange();
+      this.dispatchChange();
     }
   }
 
@@ -892,7 +962,7 @@ export default class Tree extends LitElement {
       this.#anchor = item;
     }
 
-    this.#dispatchChange();
+    this.dispatchChange();
   }
 
   // A Tree Item that isn't rendered is still laid out, without its label,

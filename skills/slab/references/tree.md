@@ -591,6 +591,7 @@ Its Tree sets `:state(active)`. It sets `:state(disabled)`, `:state(expanded)`, 
 | `expanded`   | `boolean` | `false` | Whether its children are shown, when it has any.                                                                                          |
 | `label`      | `string`  |         | Names the Tree Item in place of its text, and is what typeahead matches against.                                                          |
 | `selected`   | `boolean` | `false` | Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`. |
+| `value`      | `string`  | `''`    | What a Tree Select submits for it: its label, or its text when it has no label, when not set. The same as an Option's.                    |
 
 #### Properties
 

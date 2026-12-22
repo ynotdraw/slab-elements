@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 94 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 95 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "94 elements"
+    "heading": "95 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -483,6 +483,11 @@
     "description": "A nested list of items that expand and collapse, to pick one or more from.",
     "eyebrow": "Navigation",
     "heading": "Tree"
+  },
+  "components/tree-select": {
+    "description": "A button that opens a Tree to pick one or more of its Tree Items from, for choices that nest. It submits like a `<select>` does.",
+    "eyebrow": "Selection",
+    "heading": "Tree Select"
   },
   "components/week-field": {
     "description": "A week of a year, with the value and validity of a native week input, which desktop Firefox and Safari show as a plain text box.",

@@ -243,6 +243,7 @@ Chrome and Edge 125, Firefox 126 and Safari 17.4 or newer. Don't add polyfills f
 - [Toggle Button](references/toggle-button.md): `slab-toggle-button`, built on `<button aria-pressed>`. One button that stays pressed until it's pressed again, for a setting that's on or off.
 - [Toggle Group](references/toggle-group.md): `slab-toggle-group`, `slab-toggle-group-button`, built on `[role=group]`. A row of toggle buttons that Tab reaches once, with one pressed at a time or several.
 - [Transfer List](references/transfer-list.md): `slab-transfer-list`, built on `[role=group]`. Two Listboxes with buttons between them, for choosing some of a long list by moving them from one side to the other.
+- [Tree Select](references/tree-select.md): `slab-tree-select`, `slab-tree-item`, built on `[role=combobox] + [role=tree]`. A button that opens a Tree to pick one or more of its Tree Items from, for choices that nest. It submits like a `<select>` does.
 
 ### Form
 
