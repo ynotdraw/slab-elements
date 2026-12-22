@@ -247,13 +247,29 @@ test(
       )
       .toBe(false);
 
-    // Canceled, as when the browser takes a touch over, it slides back.
+    // Canceled, as when the browser takes a touch over, it slides back. The
+    // mouse's pointer ID is read from its press, since it differs between
+    // browsers.
+    await page.getByTestId('stage').evaluate((stage) => {
+      stage.addEventListener(
+        'pointerdown',
+        (event) => {
+          stage.dataset.pointerId = String(event.pointerId);
+        },
+        { once: true },
+      );
+    });
+
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 150, y, { steps: 5 });
 
     await page.getByTestId('stage').evaluate((stage) => {
-      stage.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 }));
+      stage.dispatchEvent(
+        new PointerEvent('pointercancel', {
+          pointerId: Number(stage.dataset.pointerId),
+        }),
+      );
     });
 
     await page.mouse.up();
@@ -475,6 +491,7 @@ test(
     await page.mouse.move(x, y);
     await page.keyboard.down('Control');
 
+    // Near 2, as browsers scale the wheel's distance a little differently.
     await expect(host).toDispatchEvents(
       () => page.mouse.wheel(0, -100 * Math.log(2)),
       [
@@ -493,7 +510,7 @@ test(
           (element: HTMLElement & { zoom: number }) => element.zoom,
         ),
       )
-      .toBeCloseTo(2);
+      .toBeCloseTo(2, 1);
 
     // Already all the way out, it doesn't zoom out further.
     await page.mouse.wheel(0, 1000);
