@@ -88,6 +88,17 @@ export interface Strings {
   imageCropTop: string;
   marqueeStart: string;
   marqueeStop: string;
+  mediaControls: string;
+  mediaControlsCaptions: string;
+  mediaControlsExitFullscreen: string;
+  mediaControlsFullscreen: string;
+  mediaControlsMute: string;
+  mediaControlsPause: string;
+  mediaControlsPlay: string;
+  mediaControlsSeek: string;
+  mediaControlsTime: (time: string, duration: string) => string;
+  mediaControlsUnmute: string;
+  mediaControlsVolume: string;
   messageLogLatest: string;
   numberBadInput: string;
   pagination: string;
@@ -303,6 +314,20 @@ export const imageCropStrings = {
 export const marqueeStrings = {
   marqueeStart: 'Start scrolling',
   marqueeStop: 'Stop scrolling',
+} satisfies Partial<Strings>;
+
+export const mediaControlsStrings = {
+  mediaControls: 'Media controls',
+  mediaControlsCaptions: 'Captions',
+  mediaControlsExitFullscreen: 'Exit full screen',
+  mediaControlsFullscreen: 'Full screen',
+  mediaControlsMute: 'Mute',
+  mediaControlsPause: 'Pause',
+  mediaControlsPlay: 'Play',
+  mediaControlsSeek: 'Seek',
+  mediaControlsTime: (time, duration) => `${time} of ${duration}`,
+  mediaControlsUnmute: 'Unmute',
+  mediaControlsVolume: 'Volume',
 } satisfies Partial<Strings>;
 
 export const messageLogStrings = {
