@@ -67,6 +67,12 @@ A `resizable` Column Header's resizer is one of its controls, so the Column Head
 
 As in a Table, rows are selected with their check boxes when the Data Grid is `selectable` or `multiple`, which dispatches "change". From the keyboard, Shift with Space on a body row's cell selects or unselects its row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Both dispatch "change" too. See [Table](table.md#selecting-rows) for the rest.
 
+## Nesting rows
+
+Rows nest as in a [Table](table.md#nesting-rows), with a `level` on each row that's in another, and `expanded` and `expandable` on rows with children. Once any does, the Data Grid is a treegrid, `[role=treegrid]`, the APG's treegrid, and each body row has `aria-level`, `aria-posinset` and `aria-setsize`, and `aria-expanded` when it has children, so a screenreader says "Photos, expanded, level 2, 2 of 3".
+
+The toggle button is only for a pointer here. It's out of the Tab order and hidden from the accessibility tree, since the row says whether it's expanded, and the row header, or the first Cell when there's none, takes focus itself. There, Right expands a collapsed row and Left collapses an expanded one, swapped when it's right to left. Left on a row that isn't expanded, when the row header is its first cell, moves to its parent row. Otherwise Right and Left move between cells as usual, and Up and Down pass over the rows of a collapsed row. When the row with the cell Tab comes back to is collapsed away, Tab comes back to the row it's in.
+
 ## Long grids
 
 As in a Table, `virtual` lays out only the body rows in or near view, for a Data Grid with thousands. The arrow keys, Page Up and Page Down, and Control or Command with Home and End move to any row, and the Data Grid scrolls to it and renders it first. The row with the cell Tab comes back to stays in the accessibility tree when it's scrolled away from, so Tab still reaches the Data Grid. Give it a block size, since it scrolls. See [Table](table.md#long-tables) for the rest.
@@ -81,6 +87,8 @@ To load rows as they're scrolled to, listen for "loadmore" and set `busy` while 
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tab                               | Moves focus into the Data Grid, to the cell focus was last in, and out of it again.                                                                |
 | Right, Left                       | Moves to the next or previous cell in the row. From a control in a cell, moves between the cell and its controls. Swapped when it's right to left. |
+| Right                             | On a collapsed row's row header, expands it.                                                                                                       |
+| Left                              | On an expanded row's row header, collapses it. On a row header that's its row's first cell, otherwise, moves to the parent row.                    |
 | Down, Up                          | Moves to the cell below or above.                                                                                                                  |
 | Home, End                         | Moves to the first or last cell in the row.                                                                                                        |
 | Control or Command with Home, End | Moves to the first cell of the first row, or the last cell of the last row.                                                                        |
@@ -121,6 +129,7 @@ With `virtual`, as in a Table, only the body rows in or near view are laid out. 
 | `select-all-label` | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
 | `selectable`       | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
 | `selection-label`  | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
+| `toggle-label`     | `string`  |         | Names the toggle button that expands and collapses a row with children. "Expand" in English when unset. The button's `aria-expanded` says whether it is.                 |
 | `virtual`          | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
 
 #### Properties
@@ -212,18 +221,30 @@ In a `selectable` Table, each body row starts with a Cell holding a check box th
 
 Its Table sets `:state(selectable)` on each body row while it's selectable. The row sets `:state(disabled)` and `:state(selected)` itself.
 
+A body row with a `level` of 2 or more is a child of the nearest row above it with a lower one, as in a file browser, and is hidden while that row is collapsed. Rows stay flat in the markup, one after another, as they're laid out. A row with children, or that's `expandable`, has a toggle button in its row header, or its first Cell, that expands and collapses it. The row dispatches "toggle" when it does, as a native `<details>` does. Load the children of an `expandable` row then, and add them after it. In a Data Grid, which is then a treegrid, the row has `aria-expanded`, `aria-level`, `aria-posinset` and `aria-setsize`, which ARIA doesn't allow in a table. It sets `:state(parent)`, `:state(expanded)` and `:state(child)`, so a design can tell them apart.
+
 #### Attributes
 
-| Name       | Type      | Default | Description                                                                                                                               |
-| ---------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `disabled` | `boolean` | `false` | Can't be selected.                                                                                                                        |
-| `selected` | `boolean` | `false` | Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`. |
+| Name         | Type      | Default | Description                                                                                                                               |
+| ------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `disabled`   | `boolean` | `false` | Can't be selected.                                                                                                                        |
+| `expandable` | `boolean` | `false` | Has children that haven't been added yet, so it has a toggle button without them. Add them when it dispatches "toggle".                   |
+| `expanded`   | `boolean` | `false` | Whether its children are shown, when it has any.                                                                                          |
+| `level`      | `number`  | `1`     | How deep it is in the tree its Table's body rows make. A row with a higher one, right after it, is its child.                             |
+| `selected`   | `boolean` | `false` | Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`. |
 
 #### Properties
 
-| Name         | Type      | Description                      |
-| ------------ | --------- | -------------------------------- |
-| `selectable` | `boolean` | Set by its Table, on a body row. |
+| Name                    | Type               | Description                         |
+| ----------------------- | ------------------ | ----------------------------------- |
+| `selectable`            | `boolean`          | Set by its Table, on a body row.    |
+| `parentRow` (read-only) | `TableRow \| null` | The row it's a child of, or `null`. |
+
+#### Events
+
+| Name     | Type          | Description                                                                                                          |
+| -------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `toggle` | `ToggleEvent` | When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. |
 
 #### Slots
 
@@ -241,11 +262,14 @@ Its Table sets `:state(selectable)` on each body row while it's selectable. The 
 
 #### CSS states
 
-| Name                 | Description                                   |
-| -------------------- | --------------------------------------------- |
-| `:state(disabled)`   | While it's disabled.                          |
-| `:state(selectable)` | While its Table is selectable, on a body row. |
-| `:state(selected)`   | While it's selected.                          |
+| Name                 | Description                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `:state(child)`      | While it's a child of another row, with a `level` of 2 or more. |
+| `:state(disabled)`   | While it's disabled.                                            |
+| `:state(expanded)`   | While it's expanded, showing its children.                      |
+| `:state(parent)`     | While it has children, or is `expandable`.                      |
+| `:state(selectable)` | While its Table is selectable, on a body row.                   |
+| `:state(selected)`   | While it's selected.                                            |
 
 ### `<slab-table-column-header>`
 
@@ -325,6 +349,8 @@ A Table Cell with no visual styles: a `[role=cell]` in a Table Row, or a `[role=
 
 A row header names its row, as a Column Header names its column, so a screenreader moving down a column reads each Cell with its row's header. Make the Cell that says what the row is about, such as a name, the row header.
 
+When its Table's body rows make a tree, the row header of each, or its first Cell when it has none, starts with an indent for each row it's in, and then a toggle button that expands and collapses the row, when it has children, or an empty placeholder as wide, when it doesn't, so the content lines up. The button has `aria-expanded`, is named "Expand" in English, and shows a marker, ▸ or ▾, which an icon slotted into `toggle-icon` replaces. In a Data Grid, the button is only for a pointer. It's hidden from the accessibility tree and out of the Tab order, since the row says whether it's expanded and the Cell's arrow keys expand and collapse it.
+
 #### Attributes
 
 | Name         | Type      | Default | Description                                                 |
@@ -333,6 +359,21 @@ A row header names its row, as a Column Header names its column, so a screenread
 
 #### Slots
 
-| Name      | Type                | Description        |
-| --------- | ------------------- | ------------------ |
-| (default) | `Element \| string` | The Cell's content |
+| Name          | Type                | Description                                                                                                                                 |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| (default)     | `Element \| string` | The Cell's content                                                                                                                          |
+| `toggle-icon` | `Element`           | An icon to show in the toggle button, in place of its marker, when the Cell has one. The button is still named by its Table's toggle-label. |
+
+#### CSS parts
+
+| Name                 | Description                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `marker`             | The marker in the toggle button, ▸ while collapsed and ▾ while expanded, or the icon slotted in its place                |
+| `toggle`             | The button that expands and collapses the Cell's row, before its content, when the row has children                      |
+| `toggle-placeholder` | Where the toggle button would be, when the Cell's row has no children, so the content lines up with that of rows that do |
+
+#### CSS states
+
+| Name               | Description                                             |
+| ------------------ | ------------------------------------------------------- |
+| `:state(expanded)` | While it has the toggle button and its row is expanded. |

@@ -98,3 +98,35 @@ test(
     await expect(page.getByRole('textbox', { name: 'Mix' })).toBeFocused();
   },
 );
+
+test(
+  "expands and collapses a row with its toggle button, which isn't a Tab stop",
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const row = page.locator('slab-table-row').first();
+    const toggle = row.locator('[part~="toggle"]');
+
+    await expect(toggle).toHaveAttribute('tabindex', '-1');
+
+    await toggle.click();
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Taxes.pdf')).toBeVisible();
+
+    await toggle.click();
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+  },
+);

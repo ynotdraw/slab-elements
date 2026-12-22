@@ -158,3 +158,38 @@ const meta: Meta = {
 export default meta;
 
 export const DataGrid: StoryObj = {};
+
+export const NestedRows: StoryObj = {
+  render() {
+    return html`<slab-data-grid aria-label="Files">
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header>Name</slab-table-column-header>
+          <slab-table-column-header>Size</slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      <slab-table-body>
+        <slab-table-row expanded>
+          <slab-table-cell row-header>Documents</slab-table-cell>
+          <slab-table-cell>—</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row level="2">
+          <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+          <slab-table-cell>2 MB</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row level="2">
+          <slab-table-cell row-header>Photos</slab-table-cell>
+          <slab-table-cell>—</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row level="3">
+          <slab-table-cell row-header>Beach.jpg</slab-table-cell>
+          <slab-table-cell>4 MB</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row>
+          <slab-table-cell row-header>Notes.txt</slab-table-cell>
+          <slab-table-cell>1 KB</slab-table-cell>
+        </slab-table-row>
+      </slab-table-body>
+    </slab-data-grid>`;
+  },
+};

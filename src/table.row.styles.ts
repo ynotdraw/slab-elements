@@ -22,10 +22,11 @@ export default [
   css`
     /*
       Functional, not visual. A "virtual" Table lays out only the body rows in
-      or near view. Important, so a "display" from a subclass or a page can't
+      or near view, and the children of a collapsed row are hidden. Important, so a "display" from a subclass or a page can't
       lay out the rest.
     */
-    :host(:state(private-unrendered)) {
+    :host(:state(private-unrendered)),
+    :host(:state(private-hidden)) {
       display: none !important;
     }
 

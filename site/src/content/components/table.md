@@ -651,6 +651,291 @@ Columns are laid out as a native table's are, so a column can't be narrower than
 
 A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
 
+## Nesting rows
+
+Body rows can nest, like the folders and files of a file browser. Give each row that's in another a `level`: 2 for a child of a top-level row, 3 for its children, and so on. The rows stay flat in the markup, one after another in the order they're shown, each parent followed by its children. A row is the child of the nearest row above it with a lower `level`, and a row's `level` counts as at most one more than the row before it's, so a child can't skip one. Each Table Body starts over.
+
+A row with children has a toggle button at the start of its row header, or of its first Cell when it has none, which expands and collapses it. Its children are hidden while it's collapsed, and so is every row in them. Set `expanded` on a row to start it expanded. The row dispatches "toggle" as it expands or collapses, a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. Setting `expanded` from code dispatches it too, though not as the row is first rendered.
+
+For children that load when they're asked for, make the row `expandable`. It gets a toggle button without any children yet, and you add them after it when it dispatches "toggle".
+
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+import { useState } from 'react';
+
+export function Files() {
+  const [files, setFiles] = useState(rootFiles); // [{ id, name, level, folder }]
+
+  async function onToggle(event, file) {
+    if (event.newState === 'open' && !file.loaded) {
+      const children = await fetchFiles(file.id);
+      const index = files.indexOf(file);
+
+      setFiles([
+        ...files.slice(0, index),
+        { ...file, loaded: true },
+        ...children.map((child) => ({ ...child, level: file.level + 1 })),
+        ...files.slice(index + 1),
+      ]);
+    }
+  }
+
+  return (
+    <slab-table aria-label="Files">
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        {files.map((file) => (
+          <slab-table-row
+            key={file.id}
+            expandable={file.folder || undefined}
+            level={file.level}
+            ontoggle={(event) => onToggle(event, file)}
+          >
+            <slab-table-cell row-header>{file.name}</slab-table-cell>
+          </slab-table-row>
+        ))}
+      </slab-table-body>
+    </slab-table>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+@state()
+private files: File[] = rootFiles; // [{ id, name, level, folder }]
+
+async #onToggle(event: ToggleEvent, file: File) {
+  if (event.newState === 'open' && !file.loaded) {
+    file.loaded = true;
+    const children = await fetchFiles(file.id);
+    const index = this.files.indexOf(file);
+
+    this.files = [
+      ...this.files.slice(0, index + 1),
+      ...children.map((child) => ({ ...child, level: file.level + 1 })),
+      ...this.files.slice(index + 1),
+    ];
+  }
+}
+
+render() {
+  return html`
+    <slab-table aria-label="Files">
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        ${repeat(
+          this.files,
+          (file) => file.id,
+          (file) => html`
+            <slab-table-row
+              ?expandable=${file.folder}
+              .level=${file.level}
+              @toggle=${(event: ToggleEvent) => this.#onToggle(event, file)}
+            >
+              <slab-table-cell row-header>${file.name}</slab-table-cell>
+            </slab-table-row>
+          `,
+        )}
+      </slab-table-body>
+    </slab-table>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const files = ref(rootFiles); // [{ id, name, level, folder }]
+
+async function onToggle(event, file) {
+  if (event.newState === 'open' && !file.loaded) {
+    file.loaded = true;
+    const children = await fetchFiles(file.id);
+    const index = files.value.indexOf(file);
+
+    files.value.splice(
+      index + 1,
+      0,
+      ...children.map((child) => ({ ...child, level: file.level + 1 })),
+    );
+  }
+}
+</script>
+
+<template>
+  <slab-table aria-label="Files">
+    <slab-table-head>…</slab-table-head>
+    <slab-table-body>
+      <slab-table-row
+        v-for="file in files"
+        :key="file.id"
+        :expandable="file.folder"
+        :level="file.level"
+        @toggle="onToggle($event, file)"
+      >
+        <slab-table-cell row-header>{{ file.name }}</slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  let files = $state(rootFiles); // [{ id, name, level, folder }]
+
+  async function ontoggle(event, file) {
+    if (event.newState === 'open' && !file.loaded) {
+      file.loaded = true;
+      const children = await fetchFiles(file.id);
+      const index = files.indexOf(file);
+
+      files.splice(
+        index + 1,
+        0,
+        ...children.map((child) => ({ ...child, level: file.level + 1 })),
+      );
+    }
+  }
+</script>
+
+<slab-table aria-label="Files">
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    {#each files as file (file.id)}
+      <slab-table-row
+        expandable={file.folder}
+        level={file.level}
+        ontoggle={(event) => ontoggle(event, file)}
+      >
+        <slab-table-cell row-header>{file.name}</slab-table-cell>
+      </slab-table-row>
+    {/each}
+  </slab-table-body>
+</slab-table>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+import { fn } from '@ember/helper';
+
+export default class Files extends Component {
+  @tracked files = rootFiles; // [{ id, name, level, folder }]
+
+  onToggle = async (file, event) => {
+    if (event.newState === 'open' && !file.loaded) {
+      file.loaded = true;
+      const children = await fetchFiles(file.id);
+      const index = this.files.indexOf(file);
+
+      this.files = [
+        ...this.files.slice(0, index + 1),
+        ...children.map((child) => ({ ...child, level: file.level + 1 })),
+        ...this.files.slice(index + 1),
+      ];
+    }
+  };
+
+  <template>
+    <slab-table aria-label="Files">
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        {{#each this.files key="id" as |file|}}
+          <slab-table-row
+            expandable={{file.folder}}
+            level={{file.level}}
+            {{on "toggle" (fn this.onToggle file)}}
+          >
+            <slab-table-cell row-header>{{file.name}}</slab-table-cell>
+          </slab-table-row>
+        {{/each}}
+      </slab-table-body>
+    </slab-table>
+  </template>
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
+```html
+<slab-table aria-label="Files">
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row expanded>
+      <slab-table-cell row-header>Documents</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row level="2">
+      <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row level="2" expandable id="photos">
+      <slab-table-cell row-header>Photos</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row>
+      <slab-table-cell row-header>Notes.txt</slab-table-cell>
+    </slab-table-row>
+  </slab-table-body>
+</slab-table>
+```
+
+```js
+const photos = document.querySelector('#photos');
+
+photos.addEventListener(
+  'toggle',
+  async () => {
+    for (const file of (await fetchFiles('photos')).toReversed()) {
+      const row = document.createElement('slab-table-row');
+      const cell = document.createElement('slab-table-cell');
+
+      row.level = 3;
+      cell.rowHeader = true;
+      cell.textContent = file.name;
+      row.append(cell);
+      photos.after(row);
+    }
+  },
+  { once: true },
+);
+```
+
+</slab-tabs-panel>
+
+</slab-tabs>
+
+The toggle button is named "Expand", which `toggle-label` or `tableToggleRow` in `registerStrings()` words, and its `aria-expanded` says whether the row is. It shows a marker, ▸ or ▾, which an icon slotted into the Cell's `toggle-icon` replaces. Before it, the Cell has an `::part(indent)` for each row it's in, which a design gives a width to indent it, and a row without children has an empty `::part(toggle-placeholder)` where the button would be, so names line up. Style the button through `::part(toggle)` and `::part(marker)`, and rows on `:state(parent)`, `:state(expanded)` and `:state(child)`. The Cell with the button has `:state(expanded)` while its row is.
+
+ARIA has no way for a table's rows to say how deep they are, so a screenreader hears whether a row is expanded from its button, but not its level. When the levels matter to someone who can't see the indents, use a [Data Grid](/components/data-grid/#nesting-rows), which is a treegrid once its rows nest, whose rows say their level and position. Sorting nested rows is yours, as sorting is: keep each row's children after it. `virtual` works with nested rows, and counts only the rows that are shown in `aria-rowcount`.
+
 ## Long tables
 
 For thousands of rows, set `virtual`. Only the body rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so selection, sorting and `selectedRows` reach every one. The Table gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4,002 of 5,001". A row with focus in it stays in the accessibility tree, and keeps focus, when it's scrolled away from.
@@ -694,3 +979,4 @@ A `virtual` Table scrolls, so give it a block size. What scrolls is `::part(scro
 | Right, Left  | On a resizer, makes its column 10 pixels wider or narrower. Swapped when it's right to left.        |
 | Up, Down     | On a resizer, makes its column 10 pixels wider or narrower.                                         |
 | Home, End    | On a resizer, makes its column `min-width` or `max-width`.                                          |
+| Enter, Space | On a row's toggle button, expands or collapses the row.                                             |

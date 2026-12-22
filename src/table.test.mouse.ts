@@ -644,3 +644,43 @@ test(
     await expect(header).toHaveJSProperty('width', 130);
   },
 );
+
+test(
+  'expands and collapses a row with its toggle button',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const row = page.locator('slab-table-row').first();
+    const button = page.getByRole('button', { name: 'Expand' });
+
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+
+    await expect(row).toDispatchEvents(
+      () => button.click(),
+      [{ type: 'toggle', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    await expect(row).toHaveJSProperty('expanded', true);
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Taxes.pdf')).toBeVisible();
+
+    await button.click();
+
+    await expect(row).toHaveJSProperty('expanded', false);
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+  },
+);

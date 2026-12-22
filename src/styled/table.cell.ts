@@ -14,7 +14,7 @@ declare global {
 }
 
 /**
- * Table Cell, styled: roomy padding, and semibold as a row header.
+ * Table Cell, styled: roomy padding, semibold as a row header, and a chevron toggle with indents when its Table's rows nest.
  */
 @customElement('slab-styled-table-cell')
 export default class StyledTableCell extends TableCell {

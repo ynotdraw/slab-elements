@@ -677,7 +677,15 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'The check box, a native `<input type="checkbox">`: the row\'s own in a body row, or the head row\'s, which selects every row, when its Table is `multiple`',
     },
     cssStates: {
+      child: "While it's a child of another row, with a `level` of 2 or more.",
+      expanded: "While it's expanded, showing its children.",
+      parent: 'While it has children, or is `expandable`.',
       selectable: 'While its Table is selectable, on a body row.',
+    },
+  },
+  'slab-table-cell': {
+    cssStates: {
+      expanded: 'While it has the toggle button and its row is expanded.',
     },
   },
   'slab-table-column-header': {

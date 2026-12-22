@@ -564,3 +564,64 @@ test(
     `);
   },
 );
+
+test(
+  'is accessible with rows that nest, and names each toggle button',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header>Name</slab-table-column-header>
+              <slab-table-column-header>Size</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row expanded>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+              <slab-table-cell>—</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+              <slab-table-cell>2 MB</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Photos</slab-table-cell>
+              <slab-table-cell>—</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="3">
+              <slab-table-cell row-header>Beach.jpg</slab-table-cell>
+              <slab-table-cell>4 MB</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    await expect(page).toBeAccessible('slab-table');
+
+    // ARIA has no level for a table's rows, so they have none.
+    await expect(page.locator('slab-table')).toMatchAriaSnapshot(`
+      - table "Files":
+        - rowgroup:
+          - row "Name Size":
+            - columnheader "Name"
+            - columnheader "Size"
+        - rowgroup:
+          - row "Expand Documents —":
+            - rowheader "Expand Documents":
+              - button "Expand" [expanded]
+              - text: Documents
+            - cell "—"
+          - row "Taxes.pdf 2 MB":
+            - rowheader "Taxes.pdf"
+            - cell "2 MB"
+          - row "Expand Photos —":
+            - rowheader "Expand Photos":
+              - button "Expand"
+              - text: Photos
+            - cell "—"
+    `);
+  },
+);

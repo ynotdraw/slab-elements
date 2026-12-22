@@ -16,7 +16,10 @@ import TableCell from './table.cell.class.js';
 import TableColumnHeader from './table.column-header.class.js';
 import TableFoot from './table.foot.class.js';
 import TableHead from './table.head.class.js';
-import TableRow, { type TableRowSelection } from './table.row.class.js';
+import TableRow, {
+  type TableRowSelection,
+  type TableRowTree,
+} from './table.row.class.js';
 import LoadMoreController from './library/load-more.js';
 import styles from './table.styles.js';
 
@@ -76,6 +79,16 @@ function setAttribute(
  * Header's button, the check boxes of a selectable Table, and whatever you put
  * in a Cell. Data Grid is the same, as a grid.
  *
+ * Body rows can nest, as in a file browser, with a `level` on each row that's
+ * a child of another. The rows stay flat in the markup, each child after its
+ * parent. A row with children, or that's `expandable`, gets a toggle button,
+ * named by `toggle-label`, at the start of its row header, or its first Cell,
+ * and its children are hidden while it's collapsed. A parent row dispatches
+ * "toggle" as it expands and collapses. A screenreader hears whether a row's
+ * expanded from its toggle button. ARIA has no way for a table's rows to say
+ * how deep they are, so when that matters to someone who can't see the
+ * indents, use a Data Grid, which is then a treegrid whose rows say it.
+ *
  * With `virtual`, only the body rows in or near view are laid out, for a
  * Table with thousands. The Table scrolls, so give it a block size, and lays
  * its Head, Body and Foot out as a table in `::part(table)`. It gets
@@ -87,6 +100,7 @@ function setAttribute(
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
  * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
+ * @attr {string} [toggle-label] - Names the toggle button that expands and collapses a row with children. "Expand" in English when unset. The button's `aria-expanded` says whether it is.
  * @attr {boolean} [virtual=false] - Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other.
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
@@ -154,6 +168,14 @@ export default class Table extends LitElement {
   selectRowLabel: (row: string) => string = (row) =>
     this.#strings.value.tableSelectRow(row);
 
+  /**
+   * Names the toggle button that expands and collapses a row with children.
+   * "Expand" in English when unset. The button's `aria-expanded` says whether
+   * it is.
+   */
+  @property({ attribute: 'toggle-label', reflect: true })
+  toggleLabel?: string;
+
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
   readonly version: string = slab.version;
@@ -213,6 +235,14 @@ export default class Table extends LitElement {
    */
   protected privateActiveRow(): TableRow | null {
     return this.#focusedRow ?? null;
+  }
+
+  /**
+   * @internal Whether its body rows make a tree, which they do once any has
+   * a `level` above 1 or is `expandable`. Not public API.
+   */
+  protected get privateIsTree(): boolean {
+    return this.#isTree;
   }
 
   /**
@@ -343,6 +373,7 @@ export default class Table extends LitElement {
     this.addEventListener('private-select-all', this.#onSelectAll);
     this.addEventListener('private-selected-change', this.#onSelectedChange);
     this.addEventListener('private-sort', this.#onSort);
+    this.addEventListener('private-tree-change', this.#onRowChange);
   }
 
   // The body row the user last selected, where Shift with a click selects
@@ -362,6 +393,9 @@ export default class Table extends LitElement {
   // Whether a `virtual` Table is waiting for the definitions of its Head,
   // Body, Foot or rows, during which none of them is laid out.
   #isPending = false;
+
+  // What `privateIsTree` gives.
+  #isTree = false;
 
   #loadMore = new LoadMoreController(this, {
     canLoad: () => !this.busy,
@@ -384,6 +418,10 @@ export default class Table extends LitElement {
 
   #scrollerElementRef = createRef<HTMLDivElement>();
 
+  // Its own body rows that are shown, rather than in a collapsed row, as of
+  // its last update.
+  #shownBodyRowsCache: TableRow[] = [];
+
   #strings = new StringsController(this, tableStrings);
 
   #virtualizer = new Virtualizer<TableRow>(this, {
@@ -394,7 +432,7 @@ export default class Table extends LitElement {
     },
     rows: () => this.#bodyRowsCache,
     scroller: () => this.#scrollerElementRef.value,
-    shownRows: () => this.#bodyRowsCache,
+    shownRows: () => this.#shownBodyRowsCache,
     spacers: () => {
       const bodies = [
         ...new Set(this.#bodyRowsCache.map((row) => row.parentElement)),
@@ -595,11 +633,20 @@ export default class Table extends LitElement {
 
     this.#rowsCache = ordered;
 
-    for (const [index, row] of ordered.entries()) {
-      setAttribute(row, 'aria-rowindex', this.virtual ? index + 1 : null);
+    // Rows in a collapsed row aren't counted, as they aren't shown.
+    const shown = ordered.filter((row) => !row.privateTree?.isHidden);
+
+    for (const row of ordered) {
+      setAttribute(
+        row,
+        'aria-rowindex',
+        this.virtual && !row.privateTree?.isHidden
+          ? shown.indexOf(row) + 1
+          : null,
+      );
     }
 
-    setAttribute(this, 'aria-rowcount', this.virtual ? rows.length : null);
+    setAttribute(this, 'aria-rowcount', this.virtual ? shown.length : null);
   }
 
   // What goes before each row's Cells: a check box in each body row, the
@@ -614,6 +661,12 @@ export default class Table extends LitElement {
     );
 
     this.#bodyRowsCache = [...bodyRows];
+    this.#updateTree(this.#bodyRowsCache);
+
+    this.#shownBodyRowsCache = this.#bodyRowsCache.filter(
+      (row) => !row.privateTree?.isHidden,
+    );
+
     this.#updatePositions(rows, bodyRows);
 
     const enabled = [...bodyRows].filter(({ disabled }) => !disabled);
@@ -661,6 +714,103 @@ export default class Table extends LitElement {
       }
 
       row.privateSetSelection(selection);
+    }
+  }
+
+  // Where each body row is in the tree they make, from their levels, and the
+  // toggle button in each one's row header, or first Cell. A row's level is
+  // at most one more than the row before it's, so a child can't skip one.
+  // Each Body starts a tree of its own.
+  #updateTree(bodyRows: TableRow[]) {
+    const wasTree = this.#isTree;
+
+    this.#isTree = bodyRows.some(
+      ({ expandable, level }) => expandable || level > 1,
+    );
+
+    // Spares looking through the Cells of thousands of rows that have never
+    // made a tree.
+    if (!this.#isTree && !wasTree) {
+      return;
+    }
+
+    const trees = new Map<TableRow, TableRowTree>();
+    const siblings = new Map<TableRow | TableBody, TableRowTree[]>();
+
+    // The rows the current one may be in, one for each level above it.
+    let ancestors: TableRow[] = [];
+    let body: Element | null = null;
+
+    for (const row of this.#isTree ? bodyRows : []) {
+      if (row.parentElement !== body) {
+        body = row.parentElement;
+        ancestors = [];
+      }
+
+      const depth = Math.max(1, Math.min(row.level, ancestors.length + 1));
+
+      ancestors = ancestors.slice(0, depth - 1);
+
+      const parentRow = ancestors.at(-1);
+      const parentTree = parentRow && trees.get(parentRow);
+
+      if (parentTree) {
+        parentTree.isParent = true;
+      }
+
+      const key = parentRow ?? (body as TableBody);
+      const set = siblings.get(key) ?? [];
+
+      const tree: TableRowTree = {
+        isTreegrid: this.privateCellRole === 'gridcell',
+        isHidden:
+          parentRow !== undefined &&
+          (!parentRow.expanded || parentTree?.isHidden === true),
+        isParent: row.expandable,
+        level: depth,
+        parent: parentRow,
+        position: set.length + 1,
+        size: 0,
+      };
+
+      set.push(tree);
+      siblings.set(key, set);
+      trees.set(row, tree);
+      ancestors.push(row);
+    }
+
+    for (const set of siblings.values()) {
+      for (const tree of set) {
+        tree.size = set.length;
+      }
+    }
+
+    const label = this.toggleLabel ?? this.#strings.value.tableToggleRow;
+
+    for (const row of bodyRows) {
+      const tree = trees.get(row);
+
+      row.privateSetTree(tree);
+
+      const cells = [...row.children].filter(
+        (child): child is TableCell => child instanceof TableCell,
+      );
+
+      const toggled = cells.find(({ rowHeader }) => rowHeader) ?? cells.at(0);
+
+      for (const cell of cells) {
+        cell.privateSetToggle(
+          tree && cell === toggled
+            ? {
+                expanded: row.expanded,
+                isFocusable: this.privateCellRole === 'cell',
+                isParent: tree.isParent,
+                label,
+                level: tree.level,
+              }
+            : undefined,
+        );
+      }
     }
   }
 

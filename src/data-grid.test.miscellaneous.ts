@@ -547,3 +547,46 @@ test(
     await expect(page.getByRole('gridcell')).toHaveCount(4);
   },
 );
+
+test(
+  'moves focus from a row’s toggle button to its row header',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>
+                Documents <a href="#documents">Open</a>
+              </slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    // Safari doesn't focus a clicked button, so it's focused from here.
+    await page
+      .locator('[part~="toggle"]')
+      .evaluate((toggle: HTMLElement) => toggle.focus());
+
+    const cell = page.getByRole('rowheader', { name: 'Documents' });
+
+    await expect(cell).toBeFocused();
+
+    // The cell is a stop of its own, though its only other control is a
+    // link, and Enter goes to the link rather than the toggle button.
+    await page.keyboard.press('ArrowRight');
+
+    await expect(page.locator('slab-table-row').first()).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('link', { name: 'Open' })).toBeFocused();
+  },
+);

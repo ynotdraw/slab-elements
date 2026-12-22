@@ -260,3 +260,36 @@ test(
     ).toHaveJSProperty('width', 100);
   },
 );
+
+test(
+  'expands and collapses a row on Enter and Space on its toggle button',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const button = page.getByRole('button', { name: 'Expand' });
+
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Taxes.pdf')).toBeVisible();
+
+    await page.keyboard.press(' ');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+  },
+);
