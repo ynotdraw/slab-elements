@@ -47,7 +47,7 @@ Moving with Back or Next dispatches "change" and moves focus to the new panel, w
 
 ## Steps
 
-Put a [Steps](steps.md) in the `steps` slot to show where the user is. The Wizard keeps the Steps' `step` on its own, so give each Step the same label as its panel. With `navigable`, a Step's button moves the Wizard too, back freely, and forward only once every panel along the way is valid. It stops at the first that isn't and shows its errors.
+A Wizard draws no step indicator of its own, and a Steps holds no content: Steps shows where the user is, and the Wizard shows each step's panel and moves between them. Put a [Steps](steps.md) in the `steps` slot to show where the user is. The Wizard keeps the Steps' `step` on its own, so give each Step the same label as its panel. With `navigable`, a Step's button moves the Wizard too, back freely, and forward only once every panel along the way is valid. It stops at the first that isn't and shows its errors.
 
 ## In a form
 

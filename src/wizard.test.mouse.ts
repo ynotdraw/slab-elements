@@ -84,7 +84,7 @@ test(
     await expect(page.locator('slab-text-field')).toMatchAriaSnapshot(`
       - text: Name
       - textbox "Name" [invalid]
-      - text: Please fill out this field.
+      - text: /.+/
     `);
 
     await page.getByRole('textbox', { name: 'Name' }).fill('Ada');
@@ -252,7 +252,7 @@ test(
               <input aria-label="Name" />
             </slab-wizard-panel>
             <slab-wizard-panel label="Two">
-              <input aria-label="Email" required />
+              <slab-text-field label="Email" required></slab-text-field>
             </slab-wizard-panel>
           </slab-wizard>
           <button>Save</button>

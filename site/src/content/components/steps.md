@@ -33,6 +33,8 @@ usage: |
 
 Steps shows where the user is, not each step's content. Show the content for `step` yourself, and move along with `next()` and `previous()` from your own buttons, which don't dispatch "change". Setting `step` past the last Step makes every one complete, for when the task is done.
 
+For steps that are panels of one form on the same page, use a [Wizard](../wizard/) with a Steps in its `steps` slot. It shows one panel at a time, adds Back and Next buttons, checks each panel's fields before moving on, and keeps the Steps on its step. Steps alone suits progress whose steps aren't panels, such as an order's status or a checkout of separate pages.
+
 With `navigable`, each Step is a `<button>`, and clicking one sets `step` and dispatches "change". Set `disabled` on the Steps the user can't go to yet, such as those after the current one in a form that has to be filled in order. Without `navigable`, nothing in it is interactive.
 
 The current Step has `aria-current="step"`, and each complete one has `complete-label` ("Completed" unless you set it) after its label, hidden visually, so screenreaders can tell it from an upcoming one. The number is hidden from them, since they read the list's own. A design's checkmark or color goes on `:state(complete)`, `:state(current)` and `:state(upcoming)`.

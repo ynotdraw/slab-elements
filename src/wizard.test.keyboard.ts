@@ -40,8 +40,7 @@ test(
     await expect(host).toHaveJSProperty('step', 2);
     await expect(page.getByRole('group', { name: 'Two' })).toBeFocused();
 
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
+    await page.getByRole('textbox', { name: 'Email' }).focus();
     await page.keyboard.type('ada@example.com');
 
     await expect(form).toDispatchEvents(

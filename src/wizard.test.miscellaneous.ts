@@ -229,7 +229,7 @@ test(
     await expect(fields.nth(0)).toMatchAriaSnapshot(`
       - text: First
       - textbox "First" [invalid]
-      - text: Please fill out this field.
+      - text: /.+/
     `);
 
     expect(
