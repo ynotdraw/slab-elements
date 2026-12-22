@@ -155,6 +155,15 @@ const json = JSON.stringify(structuredData).replaceAll('<', String.raw`\u003c`);
       // script. Set before the first paint, so the links don't show and then
       // fold, and left off without a script, so they stay.
       document.documentElement.dataset.menu = '';
+
+      // A page's sidebar folds closed on narrow screens. It closes itself as
+      // it loads, but on a navigation its script runs only after the new page
+      // is shown, so it'd show open and then close. "astro:after-swap" comes
+      // before the new page is shown.
+      document.addEventListener('astro:after-swap', () => {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar && matchMedia('(width < 56rem)').matches) sidebar.open = false;
+      });
     </script>
     <!--
       Navigation swaps the page in place, so the elements a page has
