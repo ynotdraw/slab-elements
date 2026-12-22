@@ -164,7 +164,9 @@
     "./dist/tour.step.js",
     "./dist/transfer-list.js",
     "./dist/tree.item.js",
-    "./dist/tree.js"
+    "./dist/tree.js",
+    "./dist/wizard.js",
+    "./dist/wizard.panel.js"
   ],
   "exports": {
     "./*.js": {

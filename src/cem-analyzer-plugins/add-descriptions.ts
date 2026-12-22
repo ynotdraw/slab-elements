@@ -856,6 +856,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         "Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
     },
   },
+  'slab-wizard': {
+    cssStates: {
+      first: 'While its first panel shows.',
+      last: 'While its last panel shows.',
+    },
+    events: {
+      change:
+        "When the user moves to another panel with Back, Next, Enter or a Step's button. Setting `step`, `next()` and `previous()` don't dispatch it.",
+    },
+    members: { panels: 'Its Wizard Panels, in order.' },
+  },
 };
 
 // What a subclass inherits is described as its superclass's is, such as
