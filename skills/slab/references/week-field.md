@@ -115,16 +115,16 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, `:st
 | ------------------ | -------------------------------------------------------------- |
 | `container`        | The label, the controls and the description                    |
 | `description`      | Text about the field, and its validity message when it has one |
-| `field`            | The year input and its label                                   |
+| `field`            | A control and its label                                        |
 | `fields`           | Both controls and their labels                                 |
-| `input`            | The input                                                      |
-| `input-label`      | The year input's label                                         |
+| `input`            | The year input and the week select                             |
+| `input-label`      | The year input's label and the week select's                   |
 | `label`            | The label                                                      |
 | `validity-message` | The validity message, which says why the value is invalid      |
-| `week`             |                                                                |
+| `week`             | The week select                                                |
 | `week-field`       | The week select and its label                                  |
 | `week-label`       | The week select's label                                        |
-| `year`             |                                                                |
+| `year`             | The year input                                                 |
 | `year-field`       | The year input and its label                                   |
 | `year-label`       | The year input's label                                         |
 

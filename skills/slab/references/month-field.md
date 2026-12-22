@@ -122,9 +122,18 @@ Style it through its parts and through `:state(disabled)`, `:state(error)`, `:st
 | ------------------ | -------------------------------------------------------------- |
 | `container`        | The label, the controls and the description                    |
 | `description`      | Text about the field, and its validity message when it has one |
+| `field`            | A control and its label                                        |
 | `fields`           | Both controls and their labels                                 |
+| `input`            | The month select and the year input                            |
+| `input-label`      | The month select's label and the year input's                  |
 | `label`            | The label                                                      |
+| `month`            | The month select                                               |
+| `month-field`      | The month select and its label                                 |
+| `month-label`      | The month select's label                                       |
 | `validity-message` | The validity message, which says why the value is invalid      |
+| `year`             | The year input                                                 |
+| `year-field`       | The year input and its label                                   |
+| `year-label`       | The year input's label                                         |
 
 #### CSS states
 

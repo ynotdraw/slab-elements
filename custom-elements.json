@@ -22968,6 +22968,42 @@
               "description": "Both controls and their labels"
             },
             {
+              "name": "field",
+              "description": "A control and its label"
+            },
+            {
+              "name": "input",
+              "description": "The month select and the year input"
+            },
+            {
+              "name": "input-label",
+              "description": "The month select's label and the year input's"
+            },
+            {
+              "name": "month",
+              "description": "The month select"
+            },
+            {
+              "name": "month-field",
+              "description": "The month select and its label"
+            },
+            {
+              "name": "month-label",
+              "description": "The month select's label"
+            },
+            {
+              "name": "year",
+              "description": "The year input"
+            },
+            {
+              "name": "year-field",
+              "description": "The year input and its label"
+            },
+            {
+              "name": "year-label",
+              "description": "The year input's label"
+            },
+            {
               "name": "description",
               "description": "Text about the field, and its validity message when it has one"
             },
@@ -42997,26 +43033,19 @@
             },
             {
               "name": "field",
-              "description": "The year input and its label"
-            },
-            {
-              "name": "year-field",
-              "description": "The year input and its label"
-            },
-            {
-              "name": "input-label",
-              "description": "The year input's label"
-            },
-            {
-              "name": "year-label",
-              "description": "The year input's label"
+              "description": "A control and its label"
             },
             {
               "name": "input",
-              "description": "The input"
+              "description": "The year input and the week select"
             },
             {
-              "name": "year"
+              "name": "input-label",
+              "description": "The year input's label and the week select's"
+            },
+            {
+              "name": "week",
+              "description": "The week select"
             },
             {
               "name": "week-field",
@@ -43027,7 +43056,16 @@
               "description": "The week select's label"
             },
             {
-              "name": "week"
+              "name": "year",
+              "description": "The year input"
+            },
+            {
+              "name": "year-field",
+              "description": "The year input and its label"
+            },
+            {
+              "name": "year-label",
+              "description": "The year input's label"
             },
             {
               "name": "description",

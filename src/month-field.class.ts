@@ -88,9 +88,18 @@ const months = Array.from({ length: 12 }, (_, index) => index + 1);
  *
  * @csspart container - The label, the controls and the description
  * @csspart description - Text about the field, and its validity message when it has one
+ * @csspart field - A control and its label
  * @csspart fields - Both controls and their labels
+ * @csspart input - The month select and the year input
+ * @csspart input-label - The month select's label and the year input's
  * @csspart label - The label
+ * @csspart month - The month select
+ * @csspart month-field - The month select and its label
+ * @csspart month-label - The month select's label
  * @csspart validity-message - The validity message, which says why the value is invalid
+ * @csspart year - The year input
+ * @csspart year-field - The year input and its label
+ * @csspart year-label - The year input's label
  *
  * @cssstate disabled - While it's disabled.
  * @cssstate error - While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.
@@ -446,7 +455,18 @@ export default class MonthField extends LitElement {
       </div>
 
       <div part="fields">
-        <!-- Both controls and their labels -->
+        <!--
+          Both controls and their labels
+          @part field - A control and its label
+          @part input - The month select and the year input
+          @part input-label - The month select's label and the year input's
+          @part month - The month select
+          @part month-field - The month select and its label
+          @part month-label - The month select's label
+          @part year - The year input
+          @part year-field - The year input and its label
+          @part year-label - The year input's label
+        -->
         ${this.#isYearFirst ? [year, month] : [month, year]}
       </div>
 

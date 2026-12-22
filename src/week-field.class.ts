@@ -91,16 +91,16 @@ import afterReflection from './library/after-reflection.js';
  *
  * @csspart container - The label, the controls and the description
  * @csspart description - Text about the field, and its validity message when it has one
- * @csspart field - The year input and its label
+ * @csspart field - A control and its label
  * @csspart fields - Both controls and their labels
- * @csspart input - The input
- * @csspart input-label - The year input's label
+ * @csspart input - The year input and the week select
+ * @csspart input-label - The year input's label and the week select's
  * @csspart label - The label
  * @csspart validity-message - The validity message, which says why the value is invalid
- * @csspart week
+ * @csspart week - The week select
  * @csspart week-field - The week select and its label
  * @csspart week-label - The week select's label
- * @csspart year
+ * @csspart year - The year input
  * @csspart year-field - The year input and its label
  * @csspart year-label - The year input's label
  *
@@ -389,7 +389,18 @@ export default class WeekField extends LitElement {
       </div>
 
       <div part="fields">
-        <!-- Both controls and their labels -->
+        <!--
+          Both controls and their labels
+          @part field - A control and its label
+          @part input - The year input and the week select
+          @part input-label - The year input's label and the week select's
+          @part week - The week select
+          @part week-field - The week select and its label
+          @part week-label - The week select's label
+          @part year - The year input
+          @part year-field - The year input and its label
+          @part year-label - The year input's label
+        -->
         <div part="field year-field">
           <!-- The year input and its label -->
           <label for="year" id="year-label" part="input-label year-label">
