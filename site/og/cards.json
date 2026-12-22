@@ -20,9 +20,9 @@
     "heading": "Slab vs Web Awesome and Shoelace"
   },
   "components": {
-    "description": "All 90 of Slab's headless Web Components, each built on a native element.",
+    "description": "All 93 of Slab's headless Web Components, each built on a native element.",
     "eyebrow": "Components",
-    "heading": "90 elements"
+    "heading": "93 elements"
   },
   "components/accordion": {
     "description": "A group of Disclosures where opening one can close the others. Great for FAQs.",
@@ -249,6 +249,11 @@
     "eyebrow": "Form",
     "heading": "Image Crop"
   },
+  "components/keyboard-shortcut": {
+    "description": "Keys that press a button, open a summary or focus a field from anywhere on the page, shown the way each platform writes them.",
+    "eyebrow": "Navigation",
+    "heading": "Keyboard Shortcut"
+  },
   "components/lightbox": {
     "description": "A full-screen image viewer that opens over the page, one image at a time, with swipe, zoom and pan by pointer, pinch, wheel or keyboard.",
     "eyebrow": "Overlays",
@@ -469,10 +474,20 @@
     "eyebrow": "Overlays",
     "heading": "Tour"
   },
+  "components/transfer-list": {
+    "description": "Two Listboxes with buttons between them, for choosing some of a long list by moving them from one side to the other.",
+    "eyebrow": "Selection",
+    "heading": "Transfer List"
+  },
   "components/tree": {
     "description": "A nested list of items that expand and collapse, to pick one or more from.",
     "eyebrow": "Navigation",
     "heading": "Tree"
+  },
+  "components/wizard": {
+    "description": "A form split into steps, one panel at a time, with Back and Next. Next checks the fields in the current step before moving on, and the last step submits the form.",
+    "eyebrow": "Form",
+    "heading": "Wizard"
   },
   "get-started": {
     "description": "Install Slab, import the elements you use, and make them yours.",

@@ -31,7 +31,8 @@ import StringsController, { commandPaletteStrings } from './library/strings.js';
  * closing it,
  * and "cancel" and "close" from the host. Focus goes back to where it was when
  * it closes, which the `<dialog>` does itself. Opening it from a shortcut such
- * as Ctrl+K is left to you, since which keys are free is the page's to know.
+ * as Ctrl+K is left to you, since which keys are free is the page's to know: a
+ * Keyboard Shortcut in the button that opens it does it.
  *
  * Inside is the APG's editable combobox with list autocomplete, the way
  * Combobox has it, except that the listbox is always shown rather than in a
@@ -56,6 +57,13 @@ import StringsController, { commandPaletteStrings } from './library/strings.js';
  * handler reads `returnValue` to know what to run. Closing any other way
  * leaves `returnValue` empty. Home, End and the other caret keys stay the
  * input's.
+ *
+ * Choosing an Option sends "run" from it, so a "run" handler reads
+ * `event.target.value` to know what to run. A Keyboard Shortcut in an Option
+ * shows that command's keys beside it, and pressing them runs the Option
+ * whether the palette is open or not. Open, it closes as a click would.
+ * Closed, it stays closed and sends only "run", so a "run" handler runs every
+ * command, however it's chosen.
  *
  * A Close button follows the input, so it can be closed without a keyboard.
  * A click on the backdrop closes it only with `closedby="any"`, which iOS
@@ -94,6 +102,7 @@ import StringsController, { commandPaletteStrings } from './library/strings.js';
  *
  * @fires {Event} cancel - When something asks it to close: Escape, a click outside with `closedby="any"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's.
  * @fires {Event} close - When it closes, as a native dialog's does.
+ * @fires {Event} run - From an Option when it's chosen: clicked, picked with Enter, or its Keyboard Shortcut pressed, even while the palette is closed. Read the command from `event.target.value`.
  * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
  *
  * @prop {Option | null} activeOption - The Option the user is on, which Enter chooses. It's pointed at rather than focused, so focus stays in the input.
@@ -302,6 +311,11 @@ export default class CommandPalette extends Dialog {
     return super.finalizeStyles([styles, subclassStyles]);
   }
 
+  constructor() {
+    super();
+    this.addEventListener('shortcut', this.#onShortcut);
+  }
+
   #announceTimeout?: ReturnType<typeof setTimeout>;
 
   #inputElementRef = createRef<HTMLInputElement>();
@@ -397,7 +411,7 @@ export default class CommandPalette extends Dialog {
       const active = this.#options.activeOption;
 
       if (active) {
-        this.close(active.value);
+        this.#run(active);
       }
     }
   };
@@ -408,7 +422,7 @@ export default class CommandPalette extends Dialog {
     });
 
     if (option && !option.disabled) {
-      this.close(option.value);
+      this.#run(option);
     }
   };
 
@@ -416,10 +430,35 @@ export default class CommandPalette extends Dialog {
     event.preventDefault();
   };
 
+  // From a Keyboard Shortcut in one of its Options, which runs the Option
+  // rather than clicking it, so it runs while the palette is closed too.
+  #onShortcut = (event: Event) => {
+    const { control } = event.target as { control?: unknown };
+    const option = this.options.find((option) => option === control);
+
+    if (option) {
+      event.preventDefault();
+      this.#run(option);
+    }
+  };
+
   #isVisible(option: Option) {
     const { filter } = this;
 
     return this.#query === '' || filter(option, this.#query);
+  }
+
+  // Runs an Option: "run" from the Option, so a handler reads the command
+  // from `event.target.value` however it was chosen, then a close with its
+  // `value` as `returnValue` if the palette is open. A shortcut can run one
+  // while it's closed, and then it stays closed and sends no "close", as a
+  // native dialog never does while it's closed.
+  #run(option: Option) {
+    option.dispatchEvent(new Event('run', { bubbles: true, composed: true }));
+
+    if (this.open) {
+      this.close(option.value);
+    }
   }
 
   #setState(state: string, isActive: boolean) {

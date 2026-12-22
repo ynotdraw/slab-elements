@@ -7,6 +7,7 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
+import { type Rendering } from './library/virtualizer.js';
 import styles from './grid-list.item.styles.js';
 
 // What can take focus in a row. A custom element whose focus goes to its
@@ -146,6 +147,14 @@ export default class GridListItem extends LitElement {
   // keeps one active row at a time for a Grid List.
   privateSetActive(isActive: boolean) {
     this.#setState('active', isActive);
+  }
+
+  // Private because it's only meant to be called by the Virtualizer of a
+  // `virtual` Grid List. Whether it's laid out, which `virtual` reserves for
+  // the rows in or near view.
+  privateSetRendering(rendering: Rendering) {
+    this.#setState('private-unrendered', rendering === 'unrendered');
+    this.#setState('private-offscreen', rendering === 'offscreen');
   }
 
   override render() {
