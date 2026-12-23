@@ -495,6 +495,27 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   'slab-menubar': {
     members: { menus: 'Its Menus, in order.' },
   },
+  'slab-media-controls': {
+    // The sliders are void elements, which can't hold a comment.
+    cssParts: {
+      seek: 'The slider that seeks, from the start of the media to its end. It has `--media-controls-played` and `--media-controls-buffered`, how much has played and loaded as percentages.',
+      volume:
+        "The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage. It's hidden where the browser doesn't let a page set the volume, as on iPhone and iPad.",
+    },
+    cssStates: {
+      captions: "While its media's captions show.",
+      ended: "While its media has ended, as a native `<video>`'s `ended` says.",
+      fullscreen: "While it's full screen.",
+      muted:
+        'While its media is muted, as a native `<video>` matches `:muted`.',
+      paused:
+        'While its media is paused, as a native `<video>` matches `:paused`. It is without media, too.',
+      playing:
+        'While its media is playing, as a native `<video>` matches `:playing`.',
+      waiting:
+        'While its media is playing but waiting for data to go on, as a native `<video>` matches `:buffering`.',
+    },
+  },
   'slab-message-log': {
     cssStates: {
       'at-end':

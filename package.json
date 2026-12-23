@@ -104,6 +104,7 @@
     "./dist/lightbox.js",
     "./dist/listbox.js",
     "./dist/marquee.js",
+    "./dist/media-controls.js",
     "./dist/menu.group.js",
     "./dist/menu.item.js",
     "./dist/menu.js",
