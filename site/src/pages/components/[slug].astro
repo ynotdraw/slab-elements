@@ -414,7 +414,8 @@ const tsconfig = `{
     inline text an undefined element renders, and it fades in once they are.
     The stage keeps its size, so nothing moves.
   */
-  .stage:has(:not(:defined)) {
+  .stage:has(:not(:defined)),
+  .prose :global(.stage:has(:not(:defined))) {
     opacity: 0;
   }
 
@@ -604,7 +605,12 @@ const tsconfig = `{
     color: CanvasText;
   }
 
-  .stage {
+  /*
+    A live example in a page's prose, such as Table's nested rows, is a stage
+    too, written as a "<div class="stage">" in its Markdown.
+  */
+  .stage,
+  .prose :global(.stage) {
     transition: opacity 150ms ease-out;
     background-color: var(--paper);
     border: 1px solid var(--hairline);
@@ -642,6 +648,10 @@ const tsconfig = `{
 
     /* Framework tabs in the prose, which FrameworkTabs.astro's script wraps. */
     :global(.frameworks-scroll) {
+      margin-block-end: 1rem;
+    }
+
+    :global(.stage) {
       margin-block-end: 1rem;
     }
 
@@ -684,7 +694,8 @@ const tsconfig = `{
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .stage {
+    .stage,
+    .prose :global(.stage) {
       transition: none;
     }
   }

@@ -50,6 +50,25 @@ export type TableRowReorder =
     };
 
 /**
+ * Where its Table has put a body row in the tree its rows make, once any of
+ * them has a `level` or is `expandable`. Not public API. Not marked internal
+ * either, for the same reason as `TableRowSelection`.
+ */
+export interface TableRowTree {
+  // Whether its Table is a treegrid, as a Data Grid is once its rows nest,
+  // which `aria-expanded`, `aria-level`, `aria-posinset` and `aria-setsize`
+  // on a row need. ARIA has no way for a table's row to say it.
+  isTreegrid: boolean;
+  // A row it's in is collapsed.
+  isHidden: boolean;
+  isParent: boolean;
+  level: number;
+  parent?: TableRow;
+  position: number;
+  size: number;
+}
+
+/**
  * A Table Row with no visual styles: a `[role=row]` of Column Headers or
  * Cells, in a Table Head, Body or Foot.
  *
@@ -72,7 +91,24 @@ export type TableRowReorder =
  * would be dropped beside. The row sets `:state(disabled)` and
  * `:state(selected)` itself.
  *
+ * A body row with a `level` of 2 or more is a child of the nearest row above
+ * it with a lower one, as in a file browser, and is hidden while that row is
+ * collapsed. Rows stay flat in the markup, one after another, as they're laid
+ * out. A row with children, or that's `expandable`, has a toggle button in its
+ * row header, or its first Cell, that expands and collapses it. The row
+ * dispatches "toggle" when it does, as a native `<details>` does. Load the
+ * children of an `expandable` row then, and add them after it. In a Data
+ * Grid, which is then a treegrid, the row has `aria-expanded`, `aria-level`,
+ * `aria-posinset` and `aria-setsize`, which ARIA doesn't allow in a table. Set
+ * `busy` while you load an `expandable` row's children, as on a Tree Item. It
+ * sets `:state(parent)`, `:state(expanded)` and `:state(busy)`, as a Tree
+ * Item does.
+ *
+ * @attr {boolean} [busy=false] - Its children are loading. A screenreader waits until it's unset, as `aria-busy` says.
  * @attr {boolean} [disabled=false] - Can't be selected.
+ * @attr {boolean} [expandable=false] - Has children that haven't been added yet, so it has a toggle button without them. Add them when it dispatches "toggle".
+ * @attr {boolean} [expanded=false] - Whether its children are shown, when it has any.
+ * @attr {number} [level=1] - How deep it is in the tree its Table's body rows make. A row with a higher one, right after it, is its child.
  * @attr {boolean} [selected=false] - Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`.
  *
  * @slot {TableCell | TableColumnHeader} - The row's Cells, or its Column Headers
@@ -85,23 +121,54 @@ export type TableRowReorder =
  * @csspart selection-cell - Holds the check box, before the row's Cells, while its Table is selectable. In a head row it's a Column Header, and in a foot row it's empty
  * @csspart selection-label - Names the column of check boxes, visually hidden, when its Table is selectable but not multiple
  *
+ * @cssstate busy - While it's `busy`, loading its children.
  * @cssstate disabled - While it's disabled.
  * @cssstate drop-after - While a row is dragged over it and would be dropped after it.
  * @cssstate drop-before - While a row is dragged over it and would be dropped before it.
+ * @cssstate expanded - While it's expanded, showing its children.
  * @cssstate grabbed - While it's dragged.
+ * @cssstate parent - While it has children, or is `expandable`.
  * @cssstate selectable - While its Table is selectable, on a body row.
  * @cssstate selected - While it's selected.
  *
  * @fires {Event} move - When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to.
+ * @fires {ToggleEvent} toggle - When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here.
  *
  * @prop {boolean} selectable - Set by its Table, on a body row.
  */
 export default class TableRow extends LitElement {
   /**
+   * Its children are loading. A screenreader waits until it's unset, as
+   * `aria-busy` says.
+   */
+  @property({ reflect: true, type: Boolean })
+  busy = false;
+
+  /**
    * Can't be selected.
    */
   @property({ reflect: true, type: Boolean })
   disabled = false;
+
+  /**
+   * Has children that haven't been added yet, so it has a toggle button
+   * without them. Add them when it dispatches "toggle".
+   */
+  @property({ reflect: true, type: Boolean })
+  expandable = false;
+
+  /**
+   * Whether its children are shown, when it has any.
+   */
+  @property({ reflect: true, type: Boolean })
+  expanded = false;
+
+  /**
+   * How deep it is in the tree its Table's body rows make. A row with a
+   * higher one, right after it, is its child.
+   */
+  @property({ type: Number })
+  level = 1;
 
   /**
    * Set by its Table, on a body row.
@@ -139,6 +206,9 @@ export default class TableRow extends LitElement {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.#observer.disconnect();
+
+    // Out of its Table's tree, so it isn't left hidden in another Table.
+    this.privateSetTree();
   }
 
   override firstUpdated() {
@@ -165,6 +235,12 @@ export default class TableRow extends LitElement {
     return this.renderRoot.querySelector<HTMLElement>(
       '[part~="selection-cell"]',
     );
+  }
+
+  // Private because it's only meant for a Data Grid, which moves through rows
+  // with its arrow keys and expands and collapses them.
+  get privateTree(): TableRowTree | undefined {
+    return this.#tree;
   }
 
   // Private because it's only meant for a Data Grid, which leaves the Cells of
@@ -237,6 +313,22 @@ export default class TableRow extends LitElement {
     }
   }
 
+  // Private because it's only meant to be called by its Table, which says
+  // where the row is in the tree its rows make, or `undefined` when they
+  // don't make one.
+  privateSetTree(tree?: TableRowTree) {
+    // The parent compared on its own, since an element isn't JSON.
+    const isSame =
+      tree?.parent === this.#tree?.parent &&
+      JSON.stringify({ ...tree, parent: undefined }) ===
+        JSON.stringify({ ...this.#tree, parent: undefined });
+
+    if (!isSame) {
+      this.#tree = tree;
+      this.#updateTree();
+    }
+  }
+
   override render() {
     return html`${this.#renderReorder()}${this.#renderSelection()}<slot>
         <!--
@@ -267,6 +359,30 @@ export default class TableRow extends LitElement {
       );
     }
 
+    // As a native `<details>` does, though not as it's first rendered.
+    if (changes.has('expanded') && changes.get('expanded') !== undefined) {
+      this.dispatchEvent(
+        new ToggleEvent('toggle', {
+          bubbles: true,
+          composed: true,
+          newState: this.expanded ? 'open' : 'closed',
+          oldState: this.expanded ? 'closed' : 'open',
+        }),
+      );
+    }
+
+    if (
+      changes.has('busy') ||
+      changes.has('expandable') ||
+      changes.has('expanded') ||
+      changes.has('level')
+    ) {
+      this.#updateTree();
+
+      // Its Table hides and shows the rows in it, and gives it a toggle button.
+      this.dispatchEvent(new Event('private-tree-change', { bubbles: true }));
+    }
+
     if (changes.has('disabled')) {
       this.#setState('disabled', this.disabled);
 
@@ -285,6 +401,11 @@ export default class TableRow extends LitElement {
     return super.finalizeStyles([styles, subclassStyles]);
   }
 
+  constructor() {
+    super();
+    this.addEventListener('private-toggle', this.#onToggle);
+  }
+
   #internals = this.attachInternals();
 
   #observer = new MutationObserver(() => {
@@ -300,6 +421,8 @@ export default class TableRow extends LitElement {
   // Whether Shift was held when the check box was clicked, which "change"
   // doesn't say.
   #shiftKey = false;
+
+  #tree?: TableRowTree;
 
   // The row header's text, or the first Cell's when there's no row header.
   get #name() {
@@ -335,6 +458,12 @@ export default class TableRow extends LitElement {
 
   #onSelectAllChange = () => {
     this.dispatchEvent(new Event('private-select-all', { bubbles: true }));
+  };
+
+  // From the toggle button its Table put in one of its Cells.
+  #onToggle = (event: Event) => {
+    event.stopPropagation();
+    this.expanded = !this.expanded;
   };
 
   #renderReorder() {
@@ -447,5 +576,33 @@ export default class TableRow extends LitElement {
     } else {
       this.#internals.states.delete(state);
     }
+  }
+
+  #updateTree() {
+    const tree = this.#tree;
+    const isParent = tree?.isParent === true;
+
+    const treegrid = tree?.isTreegrid ? tree : undefined;
+
+    const attributes = {
+      'aria-busy': this.busy ? 'true' : null,
+      'aria-expanded': treegrid?.isParent ? String(this.expanded) : null,
+      'aria-level': treegrid ? String(treegrid.level) : null,
+      'aria-posinset': treegrid ? String(treegrid.position) : null,
+      'aria-setsize': treegrid ? String(treegrid.size) : null,
+    };
+
+    for (const [name, value] of Object.entries(attributes)) {
+      if (value === null) {
+        this.removeAttribute(name);
+      } else if (this.getAttribute(name) !== value) {
+        this.setAttribute(name, value);
+      }
+    }
+
+    this.#setState('busy', this.busy);
+    this.#setState('expanded', isParent && this.expanded);
+    this.#setState('parent', isParent);
+    this.#setState('private-hidden', tree?.isHidden === true);
   }
 }

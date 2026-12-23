@@ -90,6 +90,76 @@ A `resizable` Column Header's resizer is one of its controls, so the Column Head
 
 As in a Table, rows are selected with their check boxes when the Data Grid is `selectable` or `multiple`, which dispatches "change". From the keyboard, Shift with Space on a body row's cell selects or unselects its row, and Control or Command with A selects every enabled row, or none when they all are, when it's `multiple`. Both dispatch "change" too. See [Table](/components/table/#selecting-rows) for the rest.
 
+## Nesting rows
+
+Rows nest as in a [Table](/components/table/#nesting-rows), with a `level` on each row that's in another, and `expanded` and `expandable` on rows with children. Once any does, the Data Grid is a treegrid, `[role=treegrid]`, the APG's treegrid, and each body row has `aria-level`, `aria-posinset` and `aria-setsize`, and `aria-expanded` when it has children, so a screenreader says "Photos, expanded, level 2, 2 of 3".
+
+<div class="stage">
+<slab-styled-data-grid aria-label="Files">
+  <slab-styled-table-head>
+    <slab-styled-table-row>
+      <slab-styled-table-column-header>Name</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Size</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Kind</slab-styled-table-column-header>
+    </slab-styled-table-row>
+  </slab-styled-table-head>
+  <slab-styled-table-body>
+    <slab-styled-table-row expanded>
+      <slab-styled-table-cell row-header>Documents</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Taxes 2026.pdf</slab-styled-table-cell>
+      <slab-styled-table-cell>2.1 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>PDF</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2" expanded>
+      <slab-styled-table-cell row-header>Photos</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="3">
+      <slab-styled-table-cell row-header>Beach.jpg</slab-styled-table-cell>
+      <slab-styled-table-cell>4.3 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>JPEG</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="3">
+      <slab-styled-table-cell row-header>Hike.jpg</slab-styled-table-cell>
+      <slab-styled-table-cell>3.8 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>JPEG</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Receipts</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="3">
+      <slab-styled-table-cell row-header>Lunch.png</slab-styled-table-cell>
+      <slab-styled-table-cell>220 KB</slab-styled-table-cell>
+      <slab-styled-table-cell>PNG</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>Music</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+      <slab-styled-table-cell>Folder</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Demo.mp3</slab-styled-table-cell>
+      <slab-styled-table-cell>6.2 MB</slab-styled-table-cell>
+      <slab-styled-table-cell>MP3</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>Notes.txt</slab-styled-table-cell>
+      <slab-styled-table-cell>1 KB</slab-styled-table-cell>
+      <slab-styled-table-cell>Text</slab-styled-table-cell>
+    </slab-styled-table-row>
+  </slab-styled-table-body>
+</slab-styled-data-grid>
+</div>
+
+The toggle button is only for a pointer here. It's out of the Tab order and hidden from the accessibility tree, since the row says whether it's expanded, and the row header, or the first Cell when there's none, takes focus itself. There, Right expands a collapsed row and Left collapses an expanded one, swapped when it's right to left. Left on a row that isn't expanded, when the row header is its first cell, moves to its parent row. Otherwise Right and Left move between cells as usual, and Up and Down pass over the rows of a collapsed row. When the row with the cell Tab comes back to is collapsed away, Tab comes back to the row it's in.
+
 ## Moving rows
 
 As in a Table, `reorderable` starts each row with a handle that drags it, as in the example above. The handle's cell is a cell like any other, which takes focus on the handle, and Control or Command with Shift and Up or Down moves the row focus is in, from any of its cells. See [Table](/components/table/#moving-rows) for the rest.
@@ -108,6 +178,8 @@ To load rows as they're scrolled to, listen for "loadmore" and set `busy` while 
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tab                                        | Moves focus into the Data Grid, to the cell focus was last in, and out of it again.                                                                |
 | Right, Left                                | Moves to the next or previous cell in the row. From a control in a cell, moves between the cell and its controls. Swapped when it's right to left. |
+| Right                                      | On a collapsed row's row header, expands it.                                                                                                       |
+| Left                                       | On an expanded row's row header, collapses it. On a row header that's its row's first cell, otherwise, moves to the parent row.                    |
 | Down, Up                                   | Moves to the cell below or above.                                                                                                                  |
 | Home, End                                  | Moves to the first or last cell in the row.                                                                                                        |
 | Control or Command with Home, End          | Moves to the first cell of the first row, or the last cell of the last row.                                                                        |

@@ -1310,3 +1310,390 @@ test(
     );
   },
 );
+
+test(
+  'hides the rows in a collapsed row, and shows them once it expands',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2" id="photos">
+              <slab-table-cell row-header>Photos</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="3">
+              <slab-table-cell row-header>Beach.jpg</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell row-header>Notes.txt</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const documents = page.locator('slab-table-row').first();
+    const photos = page.locator('#photos');
+
+    await expect(page.getByText('Photos')).toBeHidden();
+    await expect(page.getByText('Beach.jpg')).toBeHidden();
+    await expect(page.getByText('Notes.txt')).toBeVisible();
+
+    await documents.evaluate((row: TableRow) => {
+      row.expanded = true;
+    });
+
+    await expect(page.getByText('Photos')).toBeVisible();
+    await expect(page.getByText('Beach.jpg')).toBeHidden();
+
+    await photos.evaluate((row: TableRow) => {
+      row.expanded = true;
+    });
+
+    await expect(page.getByText('Beach.jpg')).toBeVisible();
+
+    // Collapsing a row hides every row in it, however deep.
+    await documents.evaluate((row: TableRow) => {
+      row.expanded = false;
+    });
+
+    await expect(page.getByText('Photos')).toBeHidden();
+    await expect(page.getByText('Beach.jpg')).toBeHidden();
+  },
+);
+
+test(
+  'dispatches "toggle" as a row expands and collapses, though not as it is first rendered',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-body>
+            <slab-table-row expanded>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const row = page.locator('slab-table-row').first();
+
+    await expect(page.locator('slab-table')).toDispatchEvents(
+      () =>
+        row.evaluate((row: TableRow) => {
+          row.expanded = false;
+        }),
+      [{ type: 'toggle', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+
+    const states = await row.evaluate(async (row: TableRow) => {
+      const events: string[] = [];
+
+      row.addEventListener('toggle', (event) => {
+        const { newState, oldState } = event as ToggleEvent;
+        events.push(`${oldState} ${newState}`);
+      });
+
+      row.expanded = true;
+      await row.updateComplete;
+
+      return events;
+    });
+
+    expect(states).toStrictEqual(['closed open']);
+  },
+);
+
+test(
+  'gives a row with children, or that is expandable, a toggle button in its row header or first Cell',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files" toggle-label="Show files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>2 folders</slab-table-cell>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell>1 file</slab-table-cell>
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row expandable>
+              <slab-table-cell>Photos</slab-table-cell>
+              <slab-table-cell>—</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    await expect(page.locator('slab-table')).toMatchAriaSnapshot(`
+      - table "Files":
+        - rowgroup:
+          - row "2 folders Show files Documents":
+            - cell "2 folders"
+            - rowheader "Show files Documents":
+              - button "Show files"
+              - text: Documents
+          - row "Show files Photos —":
+            - cell "Show files Photos":
+              - button "Show files"
+              - text: Photos
+            - cell "—"
+    `);
+
+    // An expandable row's children are added once it expands.
+    await page.getByRole('button', { name: 'Show files' }).last().click();
+
+    await page.locator('slab-table-row[expandable]').evaluate((row) => {
+      row.insertAdjacentHTML(
+        'afterend',
+        '<slab-table-row level="2"><slab-table-cell>Beach.jpg</slab-table-cell></slab-table-row>',
+      );
+    });
+
+    await expect(page.getByText('Beach.jpg')).toBeVisible();
+
+    await expect(
+      page.locator('slab-table-row').last().locator('[part~="indent"]'),
+    ).toHaveCount(1);
+
+    await expect(
+      page
+        .locator('slab-table-row')
+        .last()
+        .locator('[part~="toggle-placeholder"]'),
+    ).toHaveCount(1);
+  },
+);
+
+test(
+  "takes a row's level as at most one more than the row before it's, and starts over in each Body",
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-body>
+            <slab-table-row expanded id="documents">
+              <slab-table-cell>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="3" id="taxes">
+              <slab-table-cell>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+          <slab-table-body>
+            <slab-table-row level="2" id="notes">
+              <slab-table-cell>Notes.txt</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    // Taxes.pdf is one level in, and in Documents.
+    await expect(
+      page.locator('#taxes slab-table-cell [part~="indent"]'),
+    ).toHaveCount(1);
+
+    // Notes.txt is at the top of its own Body, with no row above it to be in.
+    await expect(
+      page.locator('#notes slab-table-cell [part~="indent"]'),
+    ).toHaveCount(0);
+
+    await page.locator('#documents').evaluate((row: TableRow) => {
+      row.expanded = false;
+    });
+
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+    await expect(page.getByText('Notes.txt')).toBeVisible();
+  },
+);
+
+test(
+  'sets :state(parent), :state(expanded) and :state(busy) on rows, and on the toggle Cell, and aria-busy on a busy row',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-body>
+            <slab-table-row expanded>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+              <slab-table-cell>—</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+              <slab-table-cell>2 MB</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const parent = page.locator('slab-table-row').first();
+    const cell = parent.locator('slab-table-cell').first();
+
+    const states = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('slab-table-row, slab-table-cell')].map(
+          (element) =>
+            ['parent', 'expanded', 'busy']
+              .filter((state) => element.matches(`:state(${state})`))
+              .join(' '),
+        ),
+      );
+
+    // Each row, then its Cells.
+    expect(await states()).toStrictEqual([
+      'parent expanded',
+      'expanded',
+      '',
+      '',
+      '',
+      '',
+    ]);
+
+    await parent.evaluate((row: TableRow) => {
+      row.expanded = false;
+      row.busy = true;
+    });
+
+    await expect(cell.locator('[part~="toggle"]')).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    await expect(parent).toHaveAttribute('aria-busy', 'true');
+
+    expect(await states()).toStrictEqual([
+      'parent busy',
+      'busy',
+      '',
+      '',
+      '',
+      '',
+    ]);
+
+    await parent.evaluate((row: TableRow) => {
+      row.busy = false;
+    });
+
+    await expect(parent).not.toHaveAttribute('aria-busy');
+    expect(await states()).toStrictEqual(['parent', '', '', '', '', '']);
+  },
+);
+
+test(
+  'goes back to flat rows once none nests',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    await expect(page.getByRole('button', { name: 'Expand' })).toBeVisible();
+
+    await page
+      .locator('slab-table-row')
+      .last()
+      .evaluate((row: TableRow) => {
+        row.level = 1;
+      });
+
+    await expect(page.getByRole('button', { name: 'Expand' })).toHaveCount(0);
+    await expect(page.locator('[part~="toggle-placeholder"]')).toHaveCount(0);
+    await expect(page.getByText('Taxes.pdf')).toBeVisible();
+  },
+);
+
+test(
+  'shows a hidden row once it is moved to a Table whose rows do not nest',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files">
+            <slab-table-body>
+              <slab-table-row>
+                <slab-table-cell>Documents</slab-table-cell>
+              </slab-table-row>
+              <slab-table-row level="2" id="taxes">
+                <slab-table-cell>Taxes.pdf</slab-table-cell>
+              </slab-table-row>
+            </slab-table-body>
+          </slab-table>
+
+          <slab-table aria-label="Archive">
+            <slab-table-body id="archive"></slab-table-body>
+          </slab-table>`,
+    );
+
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+
+    await page.evaluate(() => {
+      document
+        .querySelector('#archive')
+        ?.append(document.querySelector('#taxes') as TableRow);
+    });
+
+    await expect(page.getByText('Taxes.pdf')).toBeVisible();
+  },
+);
+
+test(
+  'counts only the rows that are shown in aria-rowindex and aria-rowcount while virtual',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files" virtual style="block-size: 20rem">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>Notes.txt</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const table = page.locator('slab-table');
+    const rows = page.locator('slab-table-row');
+
+    await expect(table).toHaveAttribute('aria-rowcount', '2');
+    await expect(rows.nth(1)).not.toHaveAttribute('aria-rowindex');
+    await expect(rows.nth(2)).toHaveAttribute('aria-rowindex', '2');
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+
+    await rows.first().evaluate((row: TableRow) => {
+      row.expanded = true;
+    });
+
+    await expect(table).toHaveAttribute('aria-rowcount', '3');
+    await expect(rows.nth(1)).toHaveAttribute('aria-rowindex', '2');
+    await expect(page.getByText('Taxes.pdf')).toBeVisible();
+  },
+);

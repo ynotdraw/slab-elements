@@ -168,6 +168,7 @@ export interface Strings {
   tableSelectRow: (row: string) => string;
   tableSelection: string;
   tableSorted: (column: string, sort: 'ascending' | 'descending') => string;
+  tableToggleRow: string;
   tagsInputAdded: (text: string) => string;
   tagsInputRemove: (text: string) => string;
   tagsInputRemoved: (text: string) => string;
@@ -511,6 +512,7 @@ export const tableStrings = {
   tableSelectAll: 'Select all',
   tableSelectRow: (row) => `Select ${row}`,
   tableSelection: 'Selection',
+  tableToggleRow: 'Expand',
 } satisfies Partial<Strings>;
 
 export const tableColumnHeaderStrings = {

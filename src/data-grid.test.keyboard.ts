@@ -935,3 +935,179 @@ test(
     ).toBeFocused();
   },
 );
+
+test(
+  'expands a row on Right and collapses it on Left from its row header, and moves to its parent row on Left',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Files">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+              <slab-table-cell>—</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+              <slab-table-cell>2 MB</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell row-header>Notes.txt</slab-table-cell>
+              <slab-table-cell>1 KB</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const documents = page.getByRole('rowheader', { name: 'Documents' });
+    const row = page.locator('slab-table-row').first();
+
+    await page.keyboard.press('Tab');
+    await expect(documents).toBeFocused();
+
+    // A collapsed row's children are passed over.
+    await page.keyboard.press('ArrowDown');
+
+    await expect(
+      page.getByRole('rowheader', { name: 'Notes.txt' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowUp');
+
+    await expect(row).toDispatchEvents(
+      () => page.keyboard.press('ArrowRight'),
+      [{ type: 'toggle', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    await expect(documents).toBeFocused();
+
+    // Right on an expanded row moves to the next cell.
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('gridcell', { name: '—' })).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowDown');
+
+    const taxes = page.getByRole('rowheader', { name: 'Taxes.pdf' });
+
+    await expect(taxes).toBeFocused();
+
+    // Right on a row without children moves to the next cell too.
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('gridcell', { name: '2 MB' })).toBeFocused();
+
+    // Left from a cell that isn't the row header moves to the previous cell.
+    await page.keyboard.press('ArrowLeft');
+    await expect(taxes).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(documents).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await expect(documents).toBeFocused();
+
+    // A row at the top level has no parent to move to.
+    await page.keyboard.press('ArrowLeft');
+    await expect(documents).toBeFocused();
+  },
+);
+
+test(
+  'expands and collapses a row from its first Cell, with Left and Right swapped in a right-to-left Data Grid',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Files" dir="rtl">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const row = page.locator('slab-table-row').first();
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowLeft');
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+  },
+);
+
+test(
+  'moves from a selectable row header to its check box on Left, rather than to its parent row',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Files" selectable>
+          <slab-table-body>
+            <slab-table-row expanded>
+              <slab-table-cell row-header>Documents</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.getByRole('rowheader', { name: 'Taxes.pdf' }).click();
+    await page.keyboard.press('ArrowLeft');
+
+    await expect(
+      page.getByRole('checkbox', { name: 'Select Taxes.pdf' }),
+    ).toBeFocused();
+  },
+);
+
+test(
+  'puts the Tab stop on the row a collapsed row is in, when it was in the collapsed row',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Files">
+            <slab-table-body>
+              <slab-table-row expanded>
+                <slab-table-cell row-header>Documents</slab-table-cell>
+              </slab-table-row>
+              <slab-table-row level="2" expanded>
+                <slab-table-cell row-header>Photos</slab-table-cell>
+              </slab-table-row>
+              <slab-table-row level="3">
+                <slab-table-cell row-header>Beach.jpg</slab-table-cell>
+              </slab-table-row>
+            </slab-table-body>
+          </slab-data-grid>
+
+          <button type="button">After</button>`,
+    );
+
+    await page.getByRole('rowheader', { name: 'Beach.jpg' }).click();
+    await page.getByRole('button', { name: 'After' }).focus();
+
+    await page
+      .locator('slab-table-row')
+      .first()
+      .evaluate((row) => {
+        (row as HTMLElement & { expanded: boolean }).expanded = false;
+      });
+
+    await page.keyboard.press('Shift+Tab');
+
+    await expect(
+      page.getByRole('rowheader', { name: 'Documents' }),
+    ).toBeFocused();
+  },
+);

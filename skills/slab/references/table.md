@@ -559,6 +559,273 @@ Columns are laid out as a native table's are, so a column can't be narrower than
 
 A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
 
+## Nesting rows
+
+Body rows can nest, like the folders and files of a file browser. Give each row that's in another a `level`: 2 for a child of a top-level row, 3 for its children, and so on. The rows stay flat in the markup, one after another in the order they're shown, each parent followed by its children. A row is the child of the nearest row above it with a lower `level`, and a row's `level` counts as at most one more than the row before it's, so a child can't skip one. Each Table Body starts over.
+
+A row with children has a toggle button at the start of its row header, or of its first Cell when it has none, which expands and collapses it. Its children are hidden while it's collapsed, and so is every row in them. Set `expanded` on a row to start it expanded. The row dispatches "toggle" as it expands or collapses, a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. Setting `expanded` from code dispatches it too, though not as the row is first rendered.
+
+For children that load when they're asked for, make the row `expandable`. It gets a toggle button without any children yet, and you add them after it when it dispatches "toggle". Set `busy` on the row while you load them, as on a Tree Item. It has `aria-busy`, so a screenreader waits for them, and `:state(busy)`, and so does the Cell with its toggle button, for a spinner or a fading marker.
+
+React:
+
+```jsx
+import { useState } from 'react';
+
+export function Files() {
+  const [files, setFiles] = useState(rootFiles); // [{ id, name, level, folder }]
+
+  async function onToggle(event, file) {
+    if (event.newState === 'open' && !file.loaded) {
+      const children = await fetchFiles(file.id);
+      const index = files.indexOf(file);
+
+      setFiles([
+        ...files.slice(0, index),
+        { ...file, loaded: true },
+        ...children.map((child) => ({ ...child, level: file.level + 1 })),
+        ...files.slice(index + 1),
+      ]);
+    }
+  }
+
+  return (
+    <slab-table aria-label="Files">
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        {files.map((file) => (
+          <slab-table-row
+            key={file.id}
+            expandable={file.folder || undefined}
+            level={file.level}
+            ontoggle={(event) => onToggle(event, file)}
+          >
+            <slab-table-cell row-header>{file.name}</slab-table-cell>
+          </slab-table-row>
+        ))}
+      </slab-table-body>
+    </slab-table>
+  );
+}
+```
+
+Lit:
+
+```ts
+@state()
+private files: File[] = rootFiles; // [{ id, name, level, folder }]
+
+async #onToggle(event: ToggleEvent, file: File) {
+  if (event.newState === 'open' && !file.loaded) {
+    file.loaded = true;
+    const children = await fetchFiles(file.id);
+    const index = this.files.indexOf(file);
+
+    this.files = [
+      ...this.files.slice(0, index + 1),
+      ...children.map((child) => ({ ...child, level: file.level + 1 })),
+      ...this.files.slice(index + 1),
+    ];
+  }
+}
+
+render() {
+  return html`
+    <slab-table aria-label="Files">
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        ${repeat(
+          this.files,
+          (file) => file.id,
+          (file) => html`
+            <slab-table-row
+              ?expandable=${file.folder}
+              .level=${file.level}
+              @toggle=${(event: ToggleEvent) => this.#onToggle(event, file)}
+            >
+              <slab-table-cell row-header>${file.name}</slab-table-cell>
+            </slab-table-row>
+          `,
+        )}
+      </slab-table-body>
+    </slab-table>
+  `;
+}
+```
+
+Vue:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const files = ref(rootFiles); // [{ id, name, level, folder }]
+
+async function onToggle(event, file) {
+  if (event.newState === 'open' && !file.loaded) {
+    file.loaded = true;
+    const children = await fetchFiles(file.id);
+    const index = files.value.indexOf(file);
+
+    files.value.splice(
+      index + 1,
+      0,
+      ...children.map((child) => ({ ...child, level: file.level + 1 })),
+    );
+  }
+}
+</script>
+
+<template>
+  <slab-table aria-label="Files">
+    <slab-table-head>…</slab-table-head>
+    <slab-table-body>
+      <slab-table-row
+        v-for="file in files"
+        :key="file.id"
+        :expandable="file.folder"
+        :level="file.level"
+        @toggle="onToggle($event, file)"
+      >
+        <slab-table-cell row-header>{{ file.name }}</slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script>
+  let files = $state(rootFiles); // [{ id, name, level, folder }]
+
+  async function ontoggle(event, file) {
+    if (event.newState === 'open' && !file.loaded) {
+      file.loaded = true;
+      const children = await fetchFiles(file.id);
+      const index = files.indexOf(file);
+
+      files.splice(
+        index + 1,
+        0,
+        ...children.map((child) => ({ ...child, level: file.level + 1 })),
+      );
+    }
+  }
+</script>
+
+<slab-table aria-label="Files">
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    {#each files as file (file.id)}
+      <slab-table-row
+        expandable={file.folder}
+        level={file.level}
+        ontoggle={(event) => ontoggle(event, file)}
+      >
+        <slab-table-cell row-header>{file.name}</slab-table-cell>
+      </slab-table-row>
+    {/each}
+  </slab-table-body>
+</slab-table>
+```
+
+Ember:
+
+```gjs
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
+import { fn } from '@ember/helper';
+
+export default class Files extends Component {
+  @tracked files = rootFiles; // [{ id, name, level, folder }]
+
+  onToggle = async (file, event) => {
+    if (event.newState === 'open' && !file.loaded) {
+      file.loaded = true;
+      const children = await fetchFiles(file.id);
+      const index = this.files.indexOf(file);
+
+      this.files = [
+        ...this.files.slice(0, index + 1),
+        ...children.map((child) => ({ ...child, level: file.level + 1 })),
+        ...this.files.slice(index + 1),
+      ];
+    }
+  };
+
+  <template>
+    <slab-table aria-label="Files">
+      <slab-table-head>…</slab-table-head>
+      <slab-table-body>
+        {{#each this.files key="id" as |file|}}
+          <slab-table-row
+            expandable={{file.folder}}
+            level={{file.level}}
+            {{on "toggle" (fn this.onToggle file)}}
+          >
+            <slab-table-cell row-header>{{file.name}}</slab-table-cell>
+          </slab-table-row>
+        {{/each}}
+      </slab-table-body>
+    </slab-table>
+  </template>
+}
+```
+
+HTML:
+
+```html
+<slab-table aria-label="Files">
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row expanded>
+      <slab-table-cell row-header>Documents</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row level="2">
+      <slab-table-cell row-header>Taxes.pdf</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row level="2" expandable id="photos">
+      <slab-table-cell row-header>Photos</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row>
+      <slab-table-cell row-header>Notes.txt</slab-table-cell>
+    </slab-table-row>
+  </slab-table-body>
+</slab-table>
+```
+
+```js
+const photos = document.querySelector('#photos');
+
+photos.addEventListener(
+  'toggle',
+  async () => {
+    photos.busy = true;
+
+    for (const file of (await fetchFiles('photos')).toReversed()) {
+      const row = document.createElement('slab-table-row');
+      const cell = document.createElement('slab-table-cell');
+
+      row.level = 3;
+      cell.rowHeader = true;
+      cell.textContent = file.name;
+      row.append(cell);
+      photos.after(row);
+    }
+
+    photos.busy = false;
+  },
+  { once: true },
+);
+```
+
+The toggle button is named "Expand", which `toggle-label` or `tableToggleRow` in `registerStrings()` words, and its `aria-expanded` says whether the row is. It shows a marker, ▸ or ▾, which an icon slotted into the Cell's `toggle-icon` replaces. Before it, the Cell has an `::part(indent)` for each row it's in, which a design gives a width to indent it, and a row without children has an empty `::part(toggle-placeholder)` where the button would be, so names line up. Style the button through `::part(toggle)` and `::part(marker)`, and rows on `:state(parent)` and `:state(expanded)`, as on a Tree Item. The Cell with the button has `:state(expanded)` and `:state(busy)` while its row does.
+
+ARIA has no way for a table's rows to say how deep they are, so a screenreader hears whether a row is expanded from its button, but not its level. When the levels matter to someone who can't see the indents, use a [Data Grid](data-grid.md#nesting-rows), which is a treegrid once its rows nest, whose rows say their level and position. Sorting nested rows is yours, as sorting is: keep each row's children after it. `virtual` works with nested rows, and counts only the rows that are shown in `aria-rowcount`.
+
 ## Moving rows
 
 Set `reorderable` and each row starts with one more column. The [Data Grid's example](data-grid.md) shows it. In a body row it holds a handle, a `<button>` named "Reorder" and the row header's text, or the first Cell's when there's no row header. Drag the handle and drop the row on another in its Table Body: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged row back. Touch doesn't drag, so the page can still be scrolled by touch, and every move can be made with the keyboard: with focus anywhere in a body row, such as on its handle or its check box, hold Control or Command and Shift, and press Up or Down to move the row past the one beside it. A control that edits text keeps those keys. A disabled row's handle is disabled.
@@ -807,6 +1074,7 @@ A `virtual` Table scrolls, so give it a block size. What scrolls is `::part(scro
 | Up, Down                                   | On a resizer, makes its column 10 pixels wider or narrower.                                         |
 | Home, End                                  | On a resizer, makes its column `min-width` or `max-width`.                                          |
 | Control or Command with Shift and Down, Up | In a body row, moves the row past the next or previous one, when `reorderable`.                     |
+| Enter, Space                               | On a row's toggle button, expands or collapses the row.                                             |
 
 ## Elements
 
@@ -830,6 +1098,8 @@ To load rows as they're scrolled to, add more when it dispatches "loadmore", whi
 
 It's a table, not a grid: it's read rather than moved through with the arrow keys, and the only things in it that take focus are a sortable Column Header's button, the check boxes of a selectable Table, and whatever you put in a Cell. Data Grid is the same, as a grid.
 
+Body rows can nest, as in a file browser, with a `level` on each row that's a child of another. The rows stay flat in the markup, each child after its parent. A row with children, or that's `expandable`, gets a toggle button, named by `toggle-label`, at the start of its row header, or its first Cell, and its children are hidden while it's collapsed. A parent row dispatches "toggle" as it expands and collapses. A screenreader hears whether a row's expanded from its toggle button. ARIA has no way for a table's rows to say how deep they are, so when that matters to someone who can't see the indents, use a Data Grid, which is then a treegrid whose rows say it.
+
 With `virtual`, only the body rows in or near view are laid out, for a Table with thousands. The Table scrolls, so give it a block size, and lays its Head, Body and Foot out as a table in `::part(table)`. It gets `aria-rowcount` and each row `aria-rowindex`, so screenreaders still count every row.
 
 #### Attributes
@@ -844,6 +1114,7 @@ With `virtual`, only the body rows in or near view are laid out, for a Table wit
 | `select-all-label`   | `string`  |         | Names the head row's check box when `multiple`. "Select all" in English when unset.                                                                                      |
 | `selectable`         | `boolean` | `false` | Whether a row can be selected, with a check box at its start.                                                                                                            |
 | `selection-label`    | `string`  |         | Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.                |
+| `toggle-label`       | `string`  |         | Names the toggle button that expands and collapses a row with children. "Expand" in English when unset. The button's `aria-expanded` says whether it is.                 |
 | `virtual`            | `boolean` | `false` | Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other. |
 
 #### Properties
@@ -933,12 +1204,18 @@ In a `reorderable` Table, each row starts with one more column: a Cell holding a
 
 Its Table sets `:state(selectable)` on each body row while it's selectable, and, while it's `reorderable`, `:state(grabbed)` on a row while it's dragged and `:state(drop-before)` or `:state(drop-after)` on the row it would be dropped beside. The row sets `:state(disabled)` and `:state(selected)` itself.
 
+A body row with a `level` of 2 or more is a child of the nearest row above it with a lower one, as in a file browser, and is hidden while that row is collapsed. Rows stay flat in the markup, one after another, as they're laid out. A row with children, or that's `expandable`, has a toggle button in its row header, or its first Cell, that expands and collapses it. The row dispatches "toggle" when it does, as a native `<details>` does. Load the children of an `expandable` row then, and add them after it. In a Data Grid, which is then a treegrid, the row has `aria-expanded`, `aria-level`, `aria-posinset` and `aria-setsize`, which ARIA doesn't allow in a table. Set `busy` while you load an `expandable` row's children, as on a Tree Item. It sets `:state(parent)`, `:state(expanded)` and `:state(busy)`, as a Tree Item does.
+
 #### Attributes
 
-| Name       | Type      | Default | Description                                                                                                                               |
-| ---------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `disabled` | `boolean` | `false` | Can't be selected.                                                                                                                        |
-| `selected` | `boolean` | `false` | Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`. |
+| Name         | Type      | Default | Description                                                                                                                               |
+| ------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `busy`       | `boolean` | `false` | Its children are loading. A screenreader waits until it's unset, as `aria-busy` says.                                                     |
+| `disabled`   | `boolean` | `false` | Can't be selected.                                                                                                                        |
+| `expandable` | `boolean` | `false` | Has children that haven't been added yet, so it has a toggle button without them. Add them when it dispatches "toggle".                   |
+| `expanded`   | `boolean` | `false` | Whether its children are shown, when it has any.                                                                                          |
+| `level`      | `number`  | `1`     | How deep it is in the tree its Table's body rows make. A row with a higher one, right after it, is its child.                             |
+| `selected`   | `boolean` | `false` | Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`. |
 
 #### Properties
 
@@ -948,9 +1225,10 @@ Its Table sets `:state(selectable)` on each body row while it's selectable, and,
 
 #### Events
 
-| Name   | Type    | Description                                                                                                                                     |
-| ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `move` | `Event` | When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to. |
+| Name     | Type          | Description                                                                                                                                                                                          |
+| -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `move`   | `Event`       | When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to.                                                      |
+| `toggle` | `ToggleEvent` | When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here. |
 
 #### Slots
 
@@ -974,10 +1252,13 @@ Its Table sets `:state(selectable)` on each body row while it's selectable, and,
 
 | Name                  | Description                                                    |
 | --------------------- | -------------------------------------------------------------- |
+| `:state(busy)`        | While it's `busy`, loading its children.                       |
 | `:state(disabled)`    | While it's disabled.                                           |
 | `:state(drop-after)`  | While a row is dragged over it and would be dropped after it.  |
 | `:state(drop-before)` | While a row is dragged over it and would be dropped before it. |
+| `:state(expanded)`    | While it's expanded, showing its children.                     |
 | `:state(grabbed)`     | While it's dragged.                                            |
+| `:state(parent)`      | While it has children, or is `expandable`.                     |
 | `:state(selectable)`  | While its Table is selectable, on a body row.                  |
 | `:state(selected)`    | While it's selected.                                           |
 
@@ -1059,6 +1340,8 @@ A Table Cell with no visual styles: a `[role=cell]` in a Table Row, or a `[role=
 
 A row header names its row, as a Column Header names its column, so a screenreader moving down a column reads each Cell with its row's header. Make the Cell that says what the row is about, such as a name, the row header.
 
+When its Table's body rows make a tree, the row header of each, or its first Cell when it has none, starts with an indent for each row it's in, and then a toggle button that expands and collapses the row, when it has children, or an empty placeholder as wide, when it doesn't, so the content lines up. The button has `aria-expanded`, is named "Expand" in English, and shows a marker, ▸ or ▾, which an icon slotted into `toggle-icon` replaces. In a Data Grid, the button is only for a pointer. It's hidden from the accessibility tree and out of the Tab order, since the row says whether it's expanded and the Cell's arrow keys expand and collapse it.
+
 #### Attributes
 
 | Name         | Type      | Default | Description                                                 |
@@ -1067,6 +1350,22 @@ A row header names its row, as a Column Header names its column, so a screenread
 
 #### Slots
 
-| Name      | Type                | Description        |
-| --------- | ------------------- | ------------------ |
-| (default) | `Element \| string` | The Cell's content |
+| Name          | Type                | Description                                                                                                                                 |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| (default)     | `Element \| string` | The Cell's content                                                                                                                          |
+| `toggle-icon` | `Element`           | An icon to show in the toggle button, in place of its marker, when the Cell has one. The button is still named by its Table's toggle-label. |
+
+#### CSS parts
+
+| Name                 | Description                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `marker`             | The marker in the toggle button, ▸ while collapsed and ▾ while expanded, or the icon slotted in its place                |
+| `toggle`             | The button that expands and collapses the Cell's row, before its content, when the row has children                      |
+| `toggle-placeholder` | Where the toggle button would be, when the Cell's row has no children, so the content lines up with that of rows that do |
+
+#### CSS states
+
+| Name               | Description                                                                 |
+| ------------------ | --------------------------------------------------------------------------- |
+| `:state(busy)`     | While it has the toggle button and its row is `busy`, loading its children. |
+| `:state(expanded)` | While it has the toggle button and its row is expanded.                     |

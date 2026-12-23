@@ -23,13 +23,18 @@ export function exampleCode(example: string): string {
  * a label above each fence instead, since a Markdown reader has no tabs.
  */
 function frameworkTabsAsLabels(body: string): string {
-  return body
-    .replaceAll(
-      /<slab-tabs class="frameworks-tabs"[^>]*>\n(?:<slab-tabs-tab\b.*\n)*\n/g,
-      '',
-    )
-    .replaceAll(/<slab-tabs-panel name="([^"]+)">/g, '$1:')
-    .replaceAll(/<\/slab-tabs-panel>\n\n|<\/slab-tabs>\n?/g, '');
+  return (
+    body
+      // A live example in the prose, which the HTML page shows and a Markdown
+      // reader can't run. The framework tabs after it show how to write it.
+      .replaceAll(/<div class="stage">\n[\s\S]*?\n<\/div>\n+/g, '')
+      .replaceAll(
+        /<slab-tabs class="frameworks-tabs"[^>]*>\n(?:<slab-tabs-tab\b.*\n)*\n/g,
+        '',
+      )
+      .replaceAll(/<slab-tabs-panel name="([^"]+)">/g, '$1:')
+      .replaceAll(/<\/slab-tabs-panel>\n\n|<\/slab-tabs>\n?/g, '')
+  );
 }
 
 const fence = (lang: string, code: string) =>

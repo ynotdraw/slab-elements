@@ -98,6 +98,7 @@ interface Position {
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
  * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
+ * @attr {string} [toggle-label] - Names the toggle button that expands and collapses a row with children. "Expand" in English when unset. The button's `aria-expanded` says whether it is.
  * @attr {boolean} [virtual=false] - Lays out only the body rows in or near view, for a Table with thousands. The Table scrolls, so give it a block size. Rows are taken to be the same height as each other.
  *
  * @slot {TableBody | TableFoot | TableHead} - The Table Head, Body and Foot
@@ -171,19 +172,27 @@ export default class DataGrid extends Table {
   override updated(changes: PropertyValues<this>) {
     super.updated(changes);
 
+    // A treegrid once its rows nest, as the APG's is.
+    this.setAttribute('role', this.privateIsTree ? 'treegrid' : 'grid');
+
     if (this.multiple) {
       this.setAttribute('aria-multiselectable', 'true');
     } else {
       this.removeAttribute('aria-multiselectable');
     }
 
-    // Each row and Column Header renders its check box or button after this.
+    // Each row and Column Header renders its check box or button after this,
+    // and each row's row header its toggle button.
     void Promise.all(
       this.#rows.flatMap((row) => [
         row.updateComplete,
         ...[...row.children]
-          .filter((child) => child instanceof TableColumnHeader)
-          .map(({ updateComplete }) => updateComplete),
+          .filter(
+            (child) =>
+              child instanceof TableColumnHeader ||
+              (child instanceof TableCell && row.privateTree),
+          )
+          .map((child) => (child as TableCell).updateComplete),
       ]),
     ).then(() => {
       this.#updateTabStops();
@@ -211,7 +220,22 @@ export default class DataGrid extends Table {
   // Where Tab lands: the cell or control focus was last in, or else the first
   // cell of the first row.
   get #tabbable(): HTMLElement | undefined {
-    const position = this.#active && this.#positionOf(this.#active);
+    let position = this.#active && this.#positionOf(this.#active);
+
+    // In a row that's been collapsed away, it's the shown row it's in.
+    // A hidden row always has a parent, which is a tree row with a toggle
+    // cell.
+    if (position?.row.privateTree?.isHidden) {
+      let row: TableRow | undefined = position.row;
+
+      while (row?.privateTree?.isHidden) {
+        row = row.privateTree.parent;
+      }
+
+      const cell = row && this.#treeCellOf(row);
+
+      position = cell && this.#positionOf(cell);
+    }
 
     if (position && this.#active && position.stops.includes(this.#active)) {
       return this.#active;
@@ -221,7 +245,7 @@ export default class DataGrid extends Table {
       return position.stops.at(0);
     }
 
-    const cell = this.#rows.flatMap((row) => this.#cellsOf(row)).at(0);
+    const cell = this.#shownRows.flatMap((row) => this.#cellsOf(row)).at(0);
 
     return cell && this.#stopsOf(cell).at(0);
   }
@@ -246,6 +270,11 @@ export default class DataGrid extends Table {
     return rows.toSorted((a, b) => order(a) - order(b));
   }
 
+  // Its rows that aren't in a collapsed row.
+  get #shownRows(): TableRow[] {
+    return this.#rows.filter((row) => !row.privateTree?.isHidden);
+  }
+
   #onFocusIn = (event: FocusEvent) => {
     const [origin] = event.composedPath();
 
@@ -266,6 +295,17 @@ export default class DataGrid extends Table {
     }
 
     const [first] = position.stops;
+
+    // A click on a row's toggle button, which isn't one of the cell's stops,
+    // focuses the cell, whose arrow keys expand and collapse the row.
+    if (
+      position.cell instanceof TableCell &&
+      origin === position.cell.privateToggle
+    ) {
+      this.#focus(position.cell);
+
+      return;
+    }
 
     // A click on a cell whose only stop is its control, such as a row's check
     // box, focuses the control.
@@ -348,6 +388,20 @@ export default class DataGrid extends Table {
       return;
     }
 
+    if (isOnCell && !isControl && !event.shiftKey) {
+      const target = this.#expandOrCollapse(event, position);
+
+      if (target) {
+        event.preventDefault(); // Prevent page scroll
+
+        if (target instanceof HTMLElement) {
+          this.#focus(target);
+        }
+
+        return;
+      }
+    }
+
     const next = this.#next(event, position, origin, isInCell);
 
     // Modifiers are left alone, other than Control or Command with Home and
@@ -421,10 +475,52 @@ export default class DataGrid extends Table {
           // before that Table's definition loaded.
           !(element instanceof TableCell) &&
           !(element instanceof TableColumnHeader) &&
+          // The cell's arrow keys expand and collapse its row instead.
+          !(cell instanceof TableCell && element === cell.privateToggle) &&
           !element.matches(':disabled') &&
           !element.closest('[hidden]'),
       ),
     );
+  }
+
+  // From a row's toggle cell, Right expands a collapsed row and Left
+  // collapses an expanded one, as in the APG's treegrid. Left from a row
+  // that isn't expanded, on its first cell, goes to its parent row. Returns
+  // where focus goes, `true` when it stays, or `undefined` when the key is
+  // left to move between cells.
+  #expandOrCollapse(
+    event: KeyboardEvent,
+    { cell, cells, row }: Position,
+  ): HTMLElement | true | undefined {
+    const tree = row.privateTree;
+
+    if (!tree || cell !== this.#treeCellOf(row)) {
+      return undefined;
+    }
+
+    const isRtl = getComputedStyle(this).direction === 'rtl';
+    const forward = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = isRtl ? 'ArrowRight' : 'ArrowLeft';
+
+    if (event.key === forward && tree.isParent && !row.expanded) {
+      row.expanded = true;
+
+      return true;
+    }
+
+    if (event.key === back && tree.isParent && row.expanded) {
+      row.expanded = false;
+
+      return true;
+    }
+
+    const parentCell = tree.parent && this.#treeCellOf(tree.parent);
+
+    if (event.key === back && cells.indexOf(cell) === 0 && parentCell) {
+      return this.#stopsOf(parentCell).at(0);
+    }
+
+    return undefined;
   }
 
   // Made the Tab stop first, since a cell that isn't one may not be
@@ -481,8 +577,8 @@ export default class DataGrid extends Table {
       return clamped(stops, index + (event.key === forward ? 1 : -1));
     }
 
-    // Rows without cells are passed over.
-    const grid = this.#rows
+    // Rows without cells are passed over, and so are rows in a collapsed row.
+    const grid = this.#shownRows
       .map((each) => (each === row ? cells : this.#cellsOf(each)))
       .filter((each) => each.length > 0);
 
@@ -616,16 +712,42 @@ export default class DataGrid extends Table {
     }
   }
 
-  // doesn't edit text, or else the cell and then each of its controls.
+  // doesn't edit text, or else the cell and then each of its controls. A
+  // row's toggle cell is always a stop itself, since its arrow keys expand
+  // and collapse the row.
   #stopsOf(cell: HTMLElement): HTMLElement[] {
     const controls = this.#controlsOf(cell);
     const [only] = controls;
 
-    if (only && controls.length === 1 && !this.#isEditing(only)) {
+    const isToggleCell =
+      cell instanceof TableCell &&
+      cell.parentElement instanceof TableRow &&
+      this.#treeCellOf(cell.parentElement) === cell;
+
+    if (
+      only &&
+      controls.length === 1 &&
+      !this.#isEditing(only) &&
+      !isToggleCell
+    ) {
       return [only];
     }
 
     return [cell, ...controls];
+  }
+
+  // The Cell of a row whose toggle button expands and collapses it: its row
+  // header, or else its first Cell.
+  #treeCellOf(row: TableRow): TableCell | undefined {
+    if (!row.privateTree) {
+      return undefined;
+    }
+
+    const cells = [...row.children].filter(
+      (child): child is TableCell => child instanceof TableCell,
+    );
+
+    return cells.find(({ rowHeader }) => rowHeader) ?? cells.at(0);
   }
 
   // The cell or control that's the Tab stop is in the page's Tab order, and
