@@ -221,12 +221,13 @@ In a `selectable` Table, each body row starts with a Cell holding a check box th
 
 Its Table sets `:state(selectable)` on each body row while it's selectable. The row sets `:state(disabled)` and `:state(selected)` itself.
 
-A body row with a `level` of 2 or more is a child of the nearest row above it with a lower one, as in a file browser, and is hidden while that row is collapsed. Rows stay flat in the markup, one after another, as they're laid out. A row with children, or that's `expandable`, has a toggle button in its row header, or its first Cell, that expands and collapses it. The row dispatches "toggle" when it does, as a native `<details>` does. Load the children of an `expandable` row then, and add them after it. In a Data Grid, which is then a treegrid, the row has `aria-expanded`, `aria-level`, `aria-posinset` and `aria-setsize`, which ARIA doesn't allow in a table. It sets `:state(parent)`, `:state(expanded)` and `:state(child)`, so a design can tell them apart.
+A body row with a `level` of 2 or more is a child of the nearest row above it with a lower one, as in a file browser, and is hidden while that row is collapsed. Rows stay flat in the markup, one after another, as they're laid out. A row with children, or that's `expandable`, has a toggle button in its row header, or its first Cell, that expands and collapses it. The row dispatches "toggle" when it does, as a native `<details>` does. Load the children of an `expandable` row then, and add them after it. In a Data Grid, which is then a treegrid, the row has `aria-expanded`, `aria-level`, `aria-posinset` and `aria-setsize`, which ARIA doesn't allow in a table. Set `busy` while you load an `expandable` row's children, as on a Tree Item. It sets `:state(parent)`, `:state(expanded)` and `:state(busy)`, as a Tree Item does.
 
 #### Attributes
 
 | Name         | Type      | Default | Description                                                                                                                               |
 | ------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `busy`       | `boolean` | `false` | Its children are loading. A screenreader waits until it's unset, as `aria-busy` says.                                                     |
 | `disabled`   | `boolean` | `false` | Can't be selected.                                                                                                                        |
 | `expandable` | `boolean` | `false` | Has children that haven't been added yet, so it has a toggle button without them. Add them when it dispatches "toggle".                   |
 | `expanded`   | `boolean` | `false` | Whether its children are shown, when it has any.                                                                                          |
@@ -235,16 +236,15 @@ A body row with a `level` of 2 or more is a child of the nearest row above it wi
 
 #### Properties
 
-| Name                    | Type               | Description                         |
-| ----------------------- | ------------------ | ----------------------------------- |
-| `selectable`            | `boolean`          | Set by its Table, on a body row.    |
-| `parentRow` (read-only) | `TableRow \| null` | The row it's a child of, or `null`. |
+| Name         | Type      | Description                      |
+| ------------ | --------- | -------------------------------- |
+| `selectable` | `boolean` | Set by its Table, on a body row. |
 
 #### Events
 
-| Name     | Type          | Description                                                                                                          |
-| -------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `toggle` | `ToggleEvent` | When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. |
+| Name     | Type          | Description                                                                                                                                                                                          |
+| -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toggle` | `ToggleEvent` | When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here. |
 
 #### Slots
 
@@ -262,14 +262,14 @@ A body row with a `level` of 2 or more is a child of the nearest row above it wi
 
 #### CSS states
 
-| Name                 | Description                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `:state(child)`      | While it's a child of another row, with a `level` of 2 or more. |
-| `:state(disabled)`   | While it's disabled.                                            |
-| `:state(expanded)`   | While it's expanded, showing its children.                      |
-| `:state(parent)`     | While it has children, or is `expandable`.                      |
-| `:state(selectable)` | While its Table is selectable, on a body row.                   |
-| `:state(selected)`   | While it's selected.                                            |
+| Name                 | Description                                   |
+| -------------------- | --------------------------------------------- |
+| `:state(busy)`       | While it's `busy`, loading its children.      |
+| `:state(disabled)`   | While it's disabled.                          |
+| `:state(expanded)`   | While it's expanded, showing its children.    |
+| `:state(parent)`     | While it has children, or is `expandable`.    |
+| `:state(selectable)` | While its Table is selectable, on a body row. |
+| `:state(selected)`   | While it's selected.                          |
 
 ### `<slab-table-column-header>`
 
@@ -374,6 +374,7 @@ When its Table's body rows make a tree, the row header of each, or its first Cel
 
 #### CSS states
 
-| Name               | Description                                             |
-| ------------------ | ------------------------------------------------------- |
-| `:state(expanded)` | While it has the toggle button and its row is expanded. |
+| Name               | Description                                                                 |
+| ------------------ | --------------------------------------------------------------------------- |
+| `:state(busy)`     | While it has the toggle button and its row is `busy`, loading its children. |
+| `:state(expanded)` | While it has the toggle button and its row is expanded.                     |

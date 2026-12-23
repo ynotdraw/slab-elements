@@ -72,10 +72,12 @@ export interface TableRowTree {
  * dispatches "toggle" when it does, as a native `<details>` does. Load the
  * children of an `expandable` row then, and add them after it. In a Data
  * Grid, which is then a treegrid, the row has `aria-expanded`, `aria-level`,
- * `aria-posinset` and `aria-setsize`, which ARIA doesn't allow in a table. It
- * sets `:state(parent)`, `:state(expanded)` and `:state(child)`, so a design
- * can tell them apart.
+ * `aria-posinset` and `aria-setsize`, which ARIA doesn't allow in a table. Set
+ * `busy` while you load an `expandable` row's children, as on a Tree Item. It
+ * sets `:state(parent)`, `:state(expanded)` and `:state(busy)`, as a Tree
+ * Item does.
  *
+ * @attr {boolean} [busy=false] - Its children are loading. A screenreader waits until it's unset, as `aria-busy` says.
  * @attr {boolean} [disabled=false] - Can't be selected.
  * @attr {boolean} [expandable=false] - Has children that haven't been added yet, so it has a toggle button without them. Add them when it dispatches "toggle".
  * @attr {boolean} [expanded=false] - Whether its children are shown, when it has any.
@@ -88,21 +90,25 @@ export interface TableRowTree {
  * @csspart selection-cell - Holds the check box, before the row's Cells, while its Table is selectable. In a head row it's a Column Header, and in a foot row it's empty
  * @csspart selection-label - Names the column of check boxes, visually hidden, when its Table is selectable but not multiple
  *
- * @cssstate child - While it's a child of another row, with a `level` of 2 or more.
+ * @cssstate busy - While it's `busy`, loading its children.
  * @cssstate disabled - While it's disabled.
  * @cssstate expanded - While it's expanded, showing its children.
  * @cssstate parent - While it has children, or is `expandable`.
  * @cssstate selectable - While its Table is selectable, on a body row.
  * @cssstate selected - While it's selected.
  *
- * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
- *
- * @readonly
- * @prop {TableRow | null} parentRow - The row it's a child of, or `null`.
+ * @fires {ToggleEvent} toggle - When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here.
  *
  * @prop {boolean} selectable - Set by its Table, on a body row.
  */
 export default class TableRow extends LitElement {
+  /**
+   * Its children are loading. A screenreader waits until it's unset, as
+   * `aria-busy` says.
+   */
+  @property({ reflect: true, type: Boolean })
+  busy = false;
+
   /**
    * Can't be selected.
    */
@@ -145,15 +151,6 @@ export default class TableRow extends LitElement {
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
   readonly version: string = slab.version;
-
-  /**
-   * The row it's a child of, or `null`.
-   *
-   * @readonly
-   */
-  get parentRow(): TableRow | null {
-    return this.#tree?.parent ?? null;
-  }
 
   override connectedCallback() {
     super.connectedCallback();
@@ -289,6 +286,7 @@ export default class TableRow extends LitElement {
     }
 
     if (
+      changes.has('busy') ||
       changes.has('expandable') ||
       changes.has('expanded') ||
       changes.has('level')
@@ -451,6 +449,7 @@ export default class TableRow extends LitElement {
     const treegrid = tree?.isTreegrid ? tree : undefined;
 
     const attributes = {
+      'aria-busy': this.busy ? 'true' : null,
       'aria-expanded': treegrid?.isParent ? String(this.expanded) : null,
       'aria-level': treegrid ? String(treegrid.level) : null,
       'aria-posinset': treegrid ? String(treegrid.position) : null,
@@ -465,7 +464,7 @@ export default class TableRow extends LitElement {
       }
     }
 
-    this.#setState('child', (tree?.level ?? 1) > 1);
+    this.#setState('busy', this.busy);
     this.#setState('expanded', isParent && this.expanded);
     this.#setState('parent', isParent);
     this.#setState('private-hidden', tree?.isHidden === true);

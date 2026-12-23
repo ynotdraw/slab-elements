@@ -686,14 +686,22 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'The check box, a native `<input type="checkbox">`: the row\'s own in a body row, or the head row\'s, which selects every row, when its Table is `multiple`',
     },
     cssStates: {
-      child: "While it's a child of another row, with a `level` of 2 or more.",
+      busy: "While it's `busy`, loading its children.",
       expanded: "While it's expanded, showing its children.",
       parent: 'While it has children, or is `expandable`.',
       selectable: 'While its Table is selectable, on a body row.',
     },
+    events: {
+      toggle:
+        "When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here.",
+    },
+    members: {
+      busy: "Its children are loading. A screenreader waits until it's unset, as `aria-busy` says.",
+    },
   },
   'slab-table-cell': {
     cssStates: {
+      busy: 'While it has the toggle button and its row is `busy`, loading its children.',
       expanded: 'While it has the toggle button and its row is expanded.',
     },
   },

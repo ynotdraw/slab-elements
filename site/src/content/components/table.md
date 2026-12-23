@@ -721,7 +721,7 @@ A row with children has a toggle button at the start of its row header, or of it
 </slab-styled-table>
 </div>
 
-For children that load when they're asked for, make the row `expandable`. It gets a toggle button without any children yet, and you add them after it when it dispatches "toggle".
+For children that load when they're asked for, make the row `expandable`. It gets a toggle button without any children yet, and you add them after it when it dispatches "toggle". Set `busy` on the row while you load them, as on a Tree Item. It has `aria-busy`, so a screenreader waits for them, and `:state(busy)`, and so does the Cell with its toggle button, for a spinner or a fading marker.
 
 <slab-tabs class="frameworks-tabs" label="Framework">
 <slab-tabs-tab panel="React">React</slab-tabs-tab>
@@ -977,6 +977,8 @@ const photos = document.querySelector('#photos');
 photos.addEventListener(
   'toggle',
   async () => {
+    photos.busy = true;
+
     for (const file of (await fetchFiles('photos')).toReversed()) {
       const row = document.createElement('slab-table-row');
       const cell = document.createElement('slab-table-cell');
@@ -987,6 +989,8 @@ photos.addEventListener(
       row.append(cell);
       photos.after(row);
     }
+
+    photos.busy = false;
   },
   { once: true },
 );
@@ -996,7 +1000,7 @@ photos.addEventListener(
 
 </slab-tabs>
 
-The toggle button is named "Expand", which `toggle-label` or `tableToggleRow` in `registerStrings()` words, and its `aria-expanded` says whether the row is. It shows a marker, ▸ or ▾, which an icon slotted into the Cell's `toggle-icon` replaces. Before it, the Cell has an `::part(indent)` for each row it's in, which a design gives a width to indent it, and a row without children has an empty `::part(toggle-placeholder)` where the button would be, so names line up. Style the button through `::part(toggle)` and `::part(marker)`, and rows on `:state(parent)`, `:state(expanded)` and `:state(child)`. The Cell with the button has `:state(expanded)` while its row is.
+The toggle button is named "Expand", which `toggle-label` or `tableToggleRow` in `registerStrings()` words, and its `aria-expanded` says whether the row is. It shows a marker, ▸ or ▾, which an icon slotted into the Cell's `toggle-icon` replaces. Before it, the Cell has an `::part(indent)` for each row it's in, which a design gives a width to indent it, and a row without children has an empty `::part(toggle-placeholder)` where the button would be, so names line up. Style the button through `::part(toggle)` and `::part(marker)`, and rows on `:state(parent)` and `:state(expanded)`, as on a Tree Item. The Cell with the button has `:state(expanded)` and `:state(busy)` while its row does.
 
 ARIA has no way for a table's rows to say how deep they are, so a screenreader hears whether a row is expanded from its button, but not its level. When the levels matter to someone who can't see the indents, use a [Data Grid](/components/data-grid/#nesting-rows), which is a treegrid once its rows nest, whose rows say their level and position. Sorting nested rows is yours, as sorting is: keep each row's children after it. `virtual` works with nested rows, and counts only the rows that are shown in `aria-rowcount`.
 

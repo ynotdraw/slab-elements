@@ -1500,25 +1500,27 @@ test(
         </slab-table>`,
     );
 
-    const parents = await page.evaluate(() =>
-      ['documents', 'taxes', 'notes'].map(
-        (id) =>
-          (document.querySelector(`#${id}`) as TableRow).parentRow?.id ?? null,
-      ),
-    );
-
-    expect(parents).toStrictEqual([null, 'documents', null]);
-
+    // Taxes.pdf is one level in, and in Documents.
     await expect(
       page.locator('#taxes slab-table-cell [part~="indent"]'),
     ).toHaveCount(1);
 
+    // Notes.txt is at the top of its own Body, with no row above it to be in.
+    await expect(
+      page.locator('#notes slab-table-cell [part~="indent"]'),
+    ).toHaveCount(0);
+
+    await page.locator('#documents').evaluate((row: TableRow) => {
+      row.expanded = false;
+    });
+
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
     await expect(page.getByText('Notes.txt')).toBeVisible();
   },
 );
 
 test(
-  'sets :state(parent), :state(expanded) and :state(child) on rows, and :state(expanded) on the toggle Cell',
+  'sets :state(parent), :state(expanded) and :state(busy) on rows, and on the toggle Cell, and aria-busy on a busy row',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
     await render(
@@ -1544,7 +1546,7 @@ test(
       page.evaluate(() =>
         [...document.querySelectorAll('slab-table-row, slab-table-cell')].map(
           (element) =>
-            ['parent', 'expanded', 'child']
+            ['parent', 'expanded', 'busy']
               .filter((state) => element.matches(`:state(${state})`))
               .join(' '),
         ),
@@ -1555,13 +1557,14 @@ test(
       'parent expanded',
       'expanded',
       '',
-      'child',
+      '',
       '',
       '',
     ]);
 
     await parent.evaluate((row: TableRow) => {
       row.expanded = false;
+      row.busy = true;
     });
 
     await expect(cell.locator('[part~="toggle"]')).toHaveAttribute(
@@ -1569,7 +1572,23 @@ test(
       'false',
     );
 
-    expect(await states()).toStrictEqual(['parent', '', '', 'child', '', '']);
+    await expect(parent).toHaveAttribute('aria-busy', 'true');
+
+    expect(await states()).toStrictEqual([
+      'parent busy',
+      'busy',
+      '',
+      '',
+      '',
+      '',
+    ]);
+
+    await parent.evaluate((row: TableRow) => {
+      row.busy = false;
+    });
+
+    await expect(parent).not.toHaveAttribute('aria-busy');
+    expect(await states()).toStrictEqual(['parent', '', '', '', '', '']);
   },
 );
 

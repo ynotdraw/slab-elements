@@ -85,9 +85,25 @@ export default css`
     rotate: 45deg;
   }
 
+  /* The chevron fades in and out while the row's children load. */
+  :host(:state(busy)) [part~='marker'] {
+    animation: busy 800ms ease-in-out infinite alternate;
+  }
+
+  @keyframes busy {
+    to {
+      opacity: 0.3;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     [part~='marker']::before {
       transition: none;
+    }
+
+    :host(:state(busy)) [part~='marker'] {
+      animation: none;
+      opacity: 0.5;
     }
   }
 `;

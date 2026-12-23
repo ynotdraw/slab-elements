@@ -34431,6 +34431,10 @@
           ],
           "cssStates": [
             {
+              "description": "While it has the toggle button and its row is `busy`, loading its children.",
+              "name": "busy"
+            },
+            {
               "description": "While it has the toggle button and its row is expanded.",
               "name": "expanded"
             }
@@ -35320,6 +35324,17 @@
           "members": [
             {
               "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Its children are loading. A screenreader waits until it's unset, as\n`aria-busy` says.",
+              "attribute": "busy",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -35381,15 +35396,6 @@
               "attribute": "selected"
             },
             {
-              "kind": "field",
-              "name": "parentRow",
-              "type": {
-                "text": "TableRow | null"
-              },
-              "description": "The row it's a child of, or `null`.",
-              "readonly": true
-            },
-            {
               "kind": "method",
               "name": "finalizeStyles",
               "privacy": "protected",
@@ -35428,7 +35434,7 @@
               "type": {
                 "text": "ToggleEvent"
               },
-              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
+              "description": "When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here."
             },
             {
               "name": "private-tree-change",
@@ -35456,6 +35462,15 @@
             }
           ],
           "attributes": [
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Its children are loading. A screenreader waits until it's unset, as\n`aria-busy` says.",
+              "fieldName": "busy"
+            },
             {
               "name": "disabled",
               "type": {
@@ -35504,8 +35519,8 @@
           ],
           "cssStates": [
             {
-              "description": "While it's a child of another row, with a `level` of 2 or more.",
-              "name": "child"
+              "description": "While it's `busy`, loading its children.",
+              "name": "busy"
             },
             {
               "description": "While it's disabled.",

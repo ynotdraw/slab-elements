@@ -17,6 +17,7 @@ import styles from './table.cell.styles.js';
  * internal either, since `privateSetToggle()` names it in the published types.
  */
 export interface TableCellToggle {
+  busy: boolean;
   expanded: boolean;
   // Whether the toggle button is in the page's Tab order. It isn't in a Data
   // Grid, whose arrow keys expand and collapse the row from the Cell.
@@ -54,6 +55,7 @@ export interface TableCellToggle {
  * @csspart toggle - The button that expands and collapses the Cell's row, before its content, when the row has children
  * @csspart toggle-placeholder - Where the toggle button would be, when the Cell's row has no children, so the content lines up with that of rows that do
  *
+ * @cssstate busy - While it has the toggle button and its row is `busy`, loading its children.
  * @cssstate expanded - While it has the toggle button and its row is expanded.
  */
 export default class TableCell extends LitElement {
@@ -110,11 +112,10 @@ export default class TableCell extends LitElement {
       this.#updateRole();
     }
 
-    if (this.#toggle?.isParent && this.#toggle.expanded) {
-      this.#internals.states.add('expanded');
-    } else {
-      this.#internals.states.delete('expanded');
-    }
+    const isParent = this.#toggle?.isParent === true;
+
+    this.#setState('busy', isParent && this.#toggle?.busy === true);
+    this.#setState('expanded', isParent && this.#toggle?.expanded === true);
   }
 
   // Functional styles go in here rather than in `styles`, so a subclass that
@@ -181,6 +182,14 @@ export default class TableCell extends LitElement {
             <!-- Where the toggle button would be, when the Cell's row has no children, so the content lines up with that of rows that do -->
           </span>`
     }`;
+  }
+
+  #setState(state: string, isActive: boolean) {
+    if (isActive) {
+      this.#internals.states.add(state);
+    } else {
+      this.#internals.states.delete(state);
+    }
   }
 
   #updateRole() {

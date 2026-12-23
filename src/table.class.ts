@@ -802,6 +802,7 @@ export default class Table extends LitElement {
         cell.privateSetToggle(
           tree && cell === toggled
             ? {
+                busy: row.busy,
                 expanded: row.expanded,
                 isFocusable: this.privateCellRole === 'cell',
                 isParent: tree.isParent,
