@@ -1582,6 +1582,32 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "attribute": "instructions-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when an Option is moved, from its text and\nwhere it is among its siblings, from 1. \"Apple moved to position 2 of 3\"\nand so on in English when unset.",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -1609,6 +1635,21 @@
                 "module": "src/listbox.class.ts"
               },
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
             },
             {
               "kind": "field",
@@ -2070,6 +2111,18 @@
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "fieldName": "instructionsLabel",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -2094,6 +2147,19 @@
                 "module": "src/listbox.class.ts"
               },
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "fieldName": "reorderable",
+              "inheritedFrom": {
+                "name": "Listbox",
+                "module": "src/listbox.class.ts"
+              }
             },
             {
               "name": "required",
@@ -9087,6 +9153,32 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "attribute": "instructions-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when a body row is moved, from the text of\nits row header, or its first Cell when it has no row header, and where it\nis in its Table Body, from 1. \"Paint moved to position 2 of 3\" and so on\nin English when unset.",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -9095,6 +9187,47 @@
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "attribute": "multiple",
               "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "reorderLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "attribute": "reorder-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "reorderRowLabel",
+              "type": {
+                "text": "(row: string) => string"
+              },
+              "description": "Names each body row's handle, from the text of its row header, or its\nfirst Cell when it has no row header. \"Reorder\" and the text in English\nwhen unset.",
               "inheritedFrom": {
                 "name": "Table",
                 "module": "src/table.class.ts"
@@ -9319,6 +9452,18 @@
               "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "fieldName": "instructionsLabel",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -9326,6 +9471,31 @@
               "default": "false",
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "fieldName": "multiple",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "reorder-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "fieldName": "reorderLabel",
+              "inheritedFrom": {
+                "name": "Table",
+                "module": "src/table.class.ts"
+              }
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "fieldName": "reorderable",
               "inheritedFrom": {
                 "name": "Table",
                 "module": "src/table.class.ts"
@@ -19207,6 +19377,24 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the grid to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the active item…\" in English when unset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when a row is moved, from its text and where\nit is, from 1. \"Driveway moved to position 2 of 3\" and so on in English\nwhen unset."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -19218,6 +19406,17 @@
             },
             {
               "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move rows, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "selectable",
               "type": {
                 "text": "boolean"
@@ -19225,6 +19424,17 @@
               "default": "false",
               "description": "Whether a row can be selected.",
               "attribute": "selectable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the rows in or near view, for a Grid List with thousands.\nGive `::part(grid)` a block size so it scrolls. Rows are taken to be the\nsame height as each other.",
+              "attribute": "virtual",
               "reflects": true
             },
             {
@@ -19309,6 +19519,14 @@
               "required": true
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the grid to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the active item…\" in English when unset.",
+              "fieldName": "instructionsLabel"
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -19318,6 +19536,15 @@
               "fieldName": "multiple"
             },
             {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move rows, by dragging them or with the keyboard.",
+              "fieldName": "reorderable"
+            },
+            {
               "name": "selectable",
               "type": {
                 "text": "boolean"
@@ -19325,6 +19552,15 @@
               "default": "false",
               "description": "Whether a row can be selected.",
               "fieldName": "selectable"
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the rows in or near view, for a Grid List with thousands.\nGive `::part(grid)` a block size so it scrolls. Rows are taken to be the\nsame height as each other.",
+              "fieldName": "virtual"
             }
           ],
           "superclass": {
@@ -19457,6 +19693,13 @@
               }
             },
             {
+              "name": "move",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Grid List. It's already where it was moved to."
+            },
+            {
               "name": "private-selected-change",
               "type": {
                 "text": "Event"
@@ -19505,6 +19748,18 @@
             {
               "description": "While it's disabled.",
               "name": "disabled"
+            },
+            {
+              "description": "While a row is dragged over it and would be dropped after it.",
+              "name": "drop-after"
+            },
+            {
+              "description": "While a row is dragged over it and would be dropped before it.",
+              "name": "drop-before"
+            },
+            {
+              "description": "While it's dragged.",
+              "name": "grabbed"
             },
             {
               "description": "While its Grid List is selectable.",
@@ -20994,6 +21249,732 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/lightbox.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Lightbox",
+          "cssParts": [
+            {
+              "name": "toolbar",
+              "description": "The counter and the zoom and close buttons"
+            },
+            {
+              "name": "counter",
+              "description": "Which image this is of how many, such as \"2 of 5\""
+            },
+            {
+              "name": "zoom-out",
+              "description": "The button that zooms out"
+            },
+            {
+              "name": "zoom-in",
+              "description": "The button that zooms in"
+            },
+            {
+              "name": "close",
+              "description": "The button that closes it"
+            },
+            {
+              "name": "stage",
+              "description": "The scroll snap container the images are swiped across, zoomed and panned in"
+            },
+            {
+              "name": "previous",
+              "description": "The button to the previous image"
+            },
+            {
+              "name": "next",
+              "description": "The button to the next image"
+            },
+            {
+              "name": "slide",
+              "description": "Each image's frame, one after another, which the stage snaps to"
+            },
+            {
+              "name": "image",
+              "description": "What's in a frame, scaled and moved as the current image is zoomed and panned"
+            },
+            {
+              "name": "dialog",
+              "description": "The native dialog. A modal one's backdrop is its ::backdrop",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "name": "label",
+              "description": "The label",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "zoom-out-icon",
+              "description": "An icon to show in the zoom out button in place of its text, such as an SVG. The button is still named by its zoom-out-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "zoom-in-icon",
+              "description": "An icon to show in the zoom in button in place of its text, such as an SVG. The button is still named by its zoom-in-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "close-icon",
+              "description": "An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "previous-icon",
+              "description": "An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "next-icon",
+              "description": "An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "",
+              "description": "The images",
+              "type": {
+                "text": "Element"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "name": "label",
+              "description": "Its heading, in place of `label`",
+              "type": {
+                "text": "Element | string"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...Dialog.shadowRootOptions, slotAssignment: 'manual', }"
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The close button's text and so its accessible name, which it stays when\nan icon is slotted into `close-icon`. \"Close\" in English when unset.",
+              "attribute": "close-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The current image's, from 0.",
+              "attribute": "index",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Previous and Next, swiping and the arrow keys wrap from one end to the\nother.",
+              "attribute": "loop",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "maxZoom",
+              "type": {
+                "text": "number"
+              },
+              "default": "4",
+              "description": "How far in it can zoom, as a multiple of the image's size when it fits. 1\nturns zooming off.",
+              "attribute": "max-zoom",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next image\" in English when unset.",
+              "attribute": "next-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The previous button's text and so its accessible name, which it stays\nwhen an icon is slotted into `previous-icon`. \"Previous image\" in English\nwhen unset.",
+              "attribute": "previous-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "slideLabel",
+              "type": {
+                "text": "(index: number, total: number) => string"
+              },
+              "description": "Names the current image, and is the counter's text, from its index and\nhow many images there are. \"1 of 3\" and so on in English when unset."
+            },
+            {
+              "kind": "field",
+              "name": "zoom",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "How far in it's zoomed, from 1, where the image fits, to `max-zoom`.",
+              "attribute": "zoom"
+            },
+            {
+              "kind": "field",
+              "name": "zoomInLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The zoom in button's text and so its accessible name, which it stays when\nan icon is slotted into `zoom-in-icon`. \"Zoom in\" in English when unset.",
+              "attribute": "zoom-in-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "zoomOutLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The zoom out button's text and so its accessible name, which it stays\nwhen an icon is slotted into `zoom-out-icon`. \"Zoom out\" in English when\nunset.",
+              "attribute": "zoom-out-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "slides",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true,
+              "description": "Its images, in order."
+            },
+            {
+              "kind": "method",
+              "name": "focusContent",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderContent",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "closedby",
+              "type": {
+                "text": "'any' | 'closerequest' | 'none' | undefined"
+              },
+              "description": "Passed to the `<dialog>`. \"any\" closes it on a click outside it where the\nbrowser supports that. Browsers that don't ignore it.",
+              "attribute": "closedby",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "kind": "field",
+              "name": "modal",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens it as a modal when `open` is set, as `showModal()` does, for a modal\nopened declaratively. Not on a native `<dialog>`, where `open` always opens\na non-modal one. `show()` and `showModal()` open it as they say whatever\nit is, and a change while it's open waits for it to open again.",
+              "attribute": "modal",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "open",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Whether it's open. Setting it opens it non-modally, as `open` does on a `<dialog>`, unless `modal` is set."
+            },
+            {
+              "kind": "field",
+              "name": "returnValue",
+              "type": {
+                "text": "string"
+              },
+              "description": "The `<dialog>`'s, so `close(returnValue)` and a `<form method=\"dialog\">`\nset it the way they do natively.",
+              "default": "''",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "returnValue",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Closes it, setting `returnValue` to the value given, as a native dialog's `close()` does."
+            },
+            {
+              "kind": "method",
+              "name": "requestClose",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "returnValue",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Asks it to close, as a native dialog's `requestClose()` does: \"cancel\" first, then a close that sets `returnValue` to the value given, unless \"cancel\" is canceled."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Opens it non-modally, as a native dialog's `show()` does, whether or not `modal` is set. The rest of the page stays interactive."
+            },
+            {
+              "kind": "method",
+              "name": "showModal",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Opens it as a modal, as a native dialog's `showModal()` does, whether or not `modal` is set."
+            }
+          ],
+          "events": [
+            {
+              "name": "zoomchange",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user zooms in or out: on each button press, key press and wheel step, and when a pinch is let go of. Setting `zoom` doesn't dispatch it."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves to another image. Setting `index` doesn't dispatch it."
+            },
+            {
+              "name": "cancel",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When something asks it to close: Escape, a click outside with `closedby=\"any\"`, or `requestClose()`. Cancel it to keep it open, as a native dialog's."
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
+            },
+            {
+              "name": "close",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "When it closes, as a native dialog's does."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The close button's text and so its accessible name, which it stays when\nan icon is slotted into `close-icon`. \"Close\" in English when unset.",
+              "fieldName": "closeLabel"
+            },
+            {
+              "name": "index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The current image's, from 0.",
+              "fieldName": "index"
+            },
+            {
+              "name": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Previous and Next, swiping and the arrow keys wrap from one end to the\nother.",
+              "fieldName": "loop"
+            },
+            {
+              "name": "max-zoom",
+              "type": {
+                "text": "number"
+              },
+              "default": "4",
+              "description": "How far in it can zoom, as a multiple of the image's size when it fits. 1\nturns zooming off.",
+              "fieldName": "maxZoom"
+            },
+            {
+              "name": "next-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The next button's text and so its accessible name, which it stays when an\nicon is slotted into `next-icon`. \"Next image\" in English when unset.",
+              "fieldName": "nextLabel"
+            },
+            {
+              "name": "previous-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The previous button's text and so its accessible name, which it stays\nwhen an icon is slotted into `previous-icon`. \"Previous image\" in English\nwhen unset.",
+              "fieldName": "previousLabel"
+            },
+            {
+              "name": "zoom",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "How far in it's zoomed, from 1, where the image fits, to `max-zoom`.",
+              "fieldName": "zoom"
+            },
+            {
+              "name": "zoom-in-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The zoom in button's text and so its accessible name, which it stays when\nan icon is slotted into `zoom-in-icon`. \"Zoom in\" in English when unset.",
+              "fieldName": "zoomInLabel"
+            },
+            {
+              "name": "zoom-out-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The zoom out button's text and so its accessible name, which it stays\nwhen an icon is slotted into `zoom-out-icon`. \"Zoom out\" in English when\nunset.",
+              "fieldName": "zoomOutLabel"
+            },
+            {
+              "name": "closedby",
+              "type": {
+                "text": "'any' | 'closerequest' | 'none' | undefined"
+              },
+              "description": "Passed to the `<dialog>`. \"any\" closes it on a click outside it where the\nbrowser supports that. Browsers that don't ignore it.",
+              "fieldName": "closedby",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLabel",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "label",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Names it. It's the accessible name, and the visible label where there is one."
+            },
+            {
+              "name": "modal",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens it as a modal when `open` is set, as `showModal()` does, for a modal\nopened declaratively. Not on a native `<dialog>`, where `open` always opens\na non-modal one. `show()` and `showModal()` open it as they say whatever\nit is, and a change while it's open waits for it to open again.",
+              "fieldName": "modal",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "open",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              },
+              "description": "Whether it's open. Setting it opens it non-modally, as `open` does on a `<dialog>`, unless `modal` is set."
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While a pointer pans or pinches the image, until it's let go of.",
+              "name": "dragging"
+            },
+            {
+              "description": "While its first image shows.",
+              "name": "first"
+            },
+            {
+              "description": "While its last image shows.",
+              "name": "last"
+            },
+            {
+              "description": "While it's zoomed in as far as `max-zoom` lets it, which is always when `max-zoom` is 1.",
+              "name": "max-zoom"
+            },
+            {
+              "description": "While it's zoomed in past 1.",
+              "name": "zoomed"
+            },
+            {
+              "description": "While it's open.",
+              "name": "open",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/dialog.class.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "Dialog",
+            "module": "/src/dialog.class.js"
+          },
+          "tagName": "slab-lightbox",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "Lightbox",
+            "module": "src/lightbox.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/lightbox.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/lightbox.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/lightbox.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-lightbox",
+          "declaration": {
+            "module": "src/lightbox.class.ts",
+            "name": "Lightbox"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/lightbox.class.ts",
+            "name": "Lightbox"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/listbox.class.ts",
       "declarations": [
         {
@@ -21106,6 +22087,24 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when an Option is moved, from its text and\nwhere it is among its siblings, from 1. \"Apple moved to position 2 of 3\"\nand so on in English when unset."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -21125,6 +22124,17 @@
               "attribute": "name",
               "reflects": true,
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -21480,6 +22490,14 @@
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the listbox to screenreaders while it's `reorderable`, with the\nkeys that move an Option. \"To move the active item…\" in English when\nunset.",
+              "fieldName": "instructionsLabel"
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -21496,6 +22514,15 @@
               "default": "''",
               "fieldName": "name",
               "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Options, by dragging them or with the keyboard.",
+              "fieldName": "reorderable"
             },
             {
               "name": "required",
@@ -21872,6 +22899,413 @@
           "declaration": {
             "module": "src/marquee.class.ts",
             "name": "Marquee"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/media-controls.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "MediaControls",
+          "cssParts": [
+            {
+              "name": "controls",
+              "description": "The controls, after the media"
+            },
+            {
+              "name": "play-button",
+              "description": "The button that plays and pauses the media"
+            },
+            {
+              "name": "seek",
+              "description": "The slider that seeks, from the start of the media to its end. It has `--media-controls-played` and `--media-controls-buffered`, how much has played and loaded as percentages."
+            },
+            {
+              "name": "time",
+              "description": "The time, then the duration when it's known"
+            },
+            {
+              "name": "current-time",
+              "description": "How far into the media it is"
+            },
+            {
+              "name": "duration",
+              "description": "How long the media is. It's left out while that's not known, and for a live stream, which doesn't end."
+            },
+            {
+              "name": "mute-button",
+              "description": "The button that mutes and unmutes the media"
+            },
+            {
+              "name": "volume",
+              "description": "The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage. It's hidden where the browser doesn't let a page set the volume, as on iPhone and iPad."
+            },
+            {
+              "name": "captions-button",
+              "description": "The button that shows and hides captions. It's left out while the media has no captions or subtitles track."
+            },
+            {
+              "name": "fullscreen-button",
+              "description": "The button that makes it full screen. It's left out for audio, and where the browser can't make an element full screen."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The \\`<video>\\` or \\`<audio>\\` the controls are for",
+              "type": {
+                "text": "HTMLMediaElement"
+              }
+            },
+            {
+              "name": "play-icon",
+              "description": "An icon to show in the play button while the media is paused, in place of its text, such as an SVG. The button is still named by its play-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "pause-icon",
+              "description": "An icon to show in the play button while the media plays, in place of its text, such as an SVG. The button is still named by its pause-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "unmute-icon",
+              "description": "An icon to show in the mute button while the media is muted, in place of its text, such as an SVG. The button is still named by its unmute-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "mute-icon",
+              "description": "An icon to show in the mute button while the media isn't muted, in place of its text, such as an SVG. The button is still named by its mute-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "captions-icon",
+              "description": "An icon to show in the captions button, in place of its text, such as an SVG. The button is still named by its captions-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "exit-fullscreen-icon",
+              "description": "An icon to show in the full screen button while it's full screen, in place of its text, such as an SVG. The button is still named by its exit-fullscreen-label.",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "fullscreen-icon",
+              "description": "An icon to show in the full screen button, in place of its text, such as an SVG. The button is still named by its fullscreen-label.",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "captionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The captions button's text, and its name when an icon is slotted into\n`captions-icon`. \"Captions\" in English when unset. It's a toggle button,\npressed while captions show.",
+              "attribute": "captions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "exitFullscreenLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The full screen button's text while it's full screen, and its name when\nan icon is slotted into `exit-fullscreen-icon`. \"Exit full screen\" in\nEnglish when unset.",
+              "attribute": "exit-fullscreen-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "fullscreenLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The full screen button's text, and its name when an icon is slotted into\n`fullscreen-icon`. \"Full screen\" in English when unset.",
+              "attribute": "fullscreen-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the group of controls. \"Media controls\" in English when unset.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "muteLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The mute button's text while it's not muted, and its name when an icon\nis slotted into `mute-icon`. \"Mute\" in English when unset.",
+              "attribute": "mute-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The play button's text while it's playing, and its name when an icon is\nslotted into `pause-icon`. \"Pause\" in English when unset.",
+              "attribute": "pause-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "playLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The play button's text while it's paused, and its name when an icon is\nslotted into `play-icon`. \"Play\" in English when unset.",
+              "attribute": "play-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "seekLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the seek slider. \"Seek\" in English when unset.",
+              "attribute": "seek-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "unmuteLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The mute button's text while it's muted, and its name when an icon is\nslotted into `unmute-icon`. \"Unmute\" in English when unset.",
+              "attribute": "unmute-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "volumeLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the volume slider. \"Volume\" in English when unset.",
+              "attribute": "volume-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "media",
+              "type": {
+                "text": "HTMLMediaElement | null"
+              },
+              "description": "The `<video>` or `<audio>` slotted into it, or `null` when there's none.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "captions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The captions button's text, and its name when an icon is slotted into\n`captions-icon`. \"Captions\" in English when unset. It's a toggle button,\npressed while captions show.",
+              "fieldName": "captionsLabel"
+            },
+            {
+              "name": "exit-fullscreen-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The full screen button's text while it's full screen, and its name when\nan icon is slotted into `exit-fullscreen-icon`. \"Exit full screen\" in\nEnglish when unset.",
+              "fieldName": "exitFullscreenLabel"
+            },
+            {
+              "name": "fullscreen-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The full screen button's text, and its name when an icon is slotted into\n`fullscreen-icon`. \"Full screen\" in English when unset.",
+              "fieldName": "fullscreenLabel"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the group of controls. \"Media controls\" in English when unset.",
+              "fieldName": "label"
+            },
+            {
+              "name": "mute-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The mute button's text while it's not muted, and its name when an icon\nis slotted into `mute-icon`. \"Mute\" in English when unset.",
+              "fieldName": "muteLabel"
+            },
+            {
+              "name": "pause-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The play button's text while it's playing, and its name when an icon is\nslotted into `pause-icon`. \"Pause\" in English when unset.",
+              "fieldName": "pauseLabel"
+            },
+            {
+              "name": "play-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The play button's text while it's paused, and its name when an icon is\nslotted into `play-icon`. \"Play\" in English when unset.",
+              "fieldName": "playLabel"
+            },
+            {
+              "name": "seek-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the seek slider. \"Seek\" in English when unset.",
+              "fieldName": "seekLabel"
+            },
+            {
+              "name": "unmute-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The mute button's text while it's muted, and its name when an icon is\nslotted into `unmute-icon`. \"Unmute\" in English when unset.",
+              "fieldName": "unmuteLabel"
+            },
+            {
+              "name": "volume-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the volume slider. \"Volume\" in English when unset.",
+              "fieldName": "volumeLabel"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While its media's captions show.",
+              "name": "captions"
+            },
+            {
+              "description": "While its media has ended, as a native `<video>`'s `ended` says.",
+              "name": "ended"
+            },
+            {
+              "description": "While it's full screen.",
+              "name": "fullscreen"
+            },
+            {
+              "description": "While its media is muted, as a native `<video>` matches `:muted`.",
+              "name": "muted"
+            },
+            {
+              "description": "While its media is paused, as a native `<video>` matches `:paused`. It is without media, too.",
+              "name": "paused"
+            },
+            {
+              "description": "While its media is playing, as a native `<video>` matches `:playing`.",
+              "name": "playing"
+            },
+            {
+              "description": "While its media is playing but waiting for data to go on, as a native `<video>` matches `:buffering`.",
+              "name": "waiting"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-media-controls",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "MediaControls",
+            "module": "src/media-controls.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/media-controls.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/media-controls.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/media-controls.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-media-controls",
+          "declaration": {
+            "module": "src/media-controls.class.ts",
+            "name": "MediaControls"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/media-controls.class.ts",
+            "name": "MediaControls"
           }
         }
       ]
@@ -23151,6 +24585,734 @@
           "declaration": {
             "module": "src/meter.class.ts",
             "name": "Meter"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/month-field.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "MonthField",
+          "cssParts": [
+            {
+              "name": "container",
+              "description": "The label, the controls and the description"
+            },
+            {
+              "name": "label",
+              "description": "The label"
+            },
+            {
+              "name": "fields",
+              "description": "Both controls and their labels"
+            },
+            {
+              "name": "field",
+              "description": "A control and its label"
+            },
+            {
+              "name": "input",
+              "description": "The month select and the year input"
+            },
+            {
+              "name": "input-label",
+              "description": "The month select's label and the year input's"
+            },
+            {
+              "name": "month",
+              "description": "The month select"
+            },
+            {
+              "name": "month-field",
+              "description": "The month select and its label"
+            },
+            {
+              "name": "month-label",
+              "description": "The month select's label"
+            },
+            {
+              "name": "year",
+              "description": "The year input"
+            },
+            {
+              "name": "year-field",
+              "description": "The year input and its label"
+            },
+            {
+              "name": "year-label",
+              "description": "The year input's label"
+            },
+            {
+              "name": "description",
+              "description": "Text about the field, and its validity message when it has one"
+            },
+            {
+              "name": "validity-message",
+              "description": "The validity message, which says why the value is invalid"
+            }
+          ],
+          "slots": [
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the group. Each control is named by it and its own label.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the browser may fill it with, as a native month input's\n`autocomplete` says. \"cc-exp\" fills the month and year of a card's\nexpiry, and \"bday\" those of a birthday.",
+              "attribute": "autocomplete",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-label",
+              "reflects": true,
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest month allowed, as \"yyyy-mm\".",
+              "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest month allowed, as \"yyyy-mm\". Also where `step` counts from.",
+              "attribute": "min",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "monthLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The month select's label, read after `label`. \"Month\" in English when\nunset.",
+              "attribute": "month-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name",
+              "reflects": true,
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "readonly",
+              "reflects": true,
+              "description": "Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required",
+              "reflects": true,
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "In months, or \"any\". Counted from `min` when there is one, and from\nJanuary 1970 when there isn't.",
+              "attribute": "step",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A \"yyyy-mm\" string. Like a native input, the attribute is the default\nvalue and the property is the current one, so the attribute doesn't\nchange as the field is edited.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "yearLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The year input's label, read after `label`. \"Year\" in English when unset.",
+              "attribute": "year-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value it starts with, and goes back to when its form resets. It's the `value` attribute, as a native input's `defaultValue` is, so setting it sets the attribute, and `value` with it."
+            },
+            {
+              "kind": "field",
+              "name": "customValidity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "custom-validity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form it belongs to, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong, as the validity message says it: the message given to\n`setCustomValidity()` or `setValidity()`, or else its own. Empty while\nit's valid.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Its `ValidityState`, as a native control's."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether its validity is checked when its form submits. It isn't while it's disabled or read-only."
+            },
+            {
+              "kind": "field",
+              "name": "valueAsDate",
+              "type": {
+                "text": "Date | null"
+              },
+              "description": "`value` as a `Date` at midnight UTC on the first of the month, or `null`\nwhen empty, as on a native month input.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "valueAsNumber",
+              "type": {
+                "text": "number"
+              },
+              "description": "`value` as the number of months since January 1970, or `NaN` when empty,\nas on a native month input.",
+              "default": "NaN"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. Dispatches \"invalid\" when it isn't, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isDisabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Called by the browser when an ancestor `<fieldset>` is disabled or enabled. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called by the browser when its form resets. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "description": "Called by the browser when it restores the value, such as after the back button. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. When it isn't, dispatches \"invalid\" and shows the validity message, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "resetValidityFeedback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Clears the validity feedback without changing `validity`."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "setValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "flags",
+                  "optional": true,
+                  "type": {
+                    "text": "ValidityStateFlags"
+                  }
+                },
+                {
+                  "name": "message",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`."
+            },
+            {
+              "kind": "method",
+              "name": "stepDown",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "count",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Steps `value` back by `step` times `count` months, as a native month\ninput's `stepDown()` does: kept to `min` and snapped to a step. Like a\nnative input's, it dispatches no events, and throws when `step` is \"any\"."
+            },
+            {
+              "kind": "method",
+              "name": "stepUp",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "count",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Steps `value` on by `step` times `count` months, as a native month\ninput's `stepUp()` does: kept to `max` and snapped to a step. Like a\nnative input's, it dispatches no events, and throws when `step` is \"any\"."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the group. Each control is named by it and its own label.",
+              "fieldName": "label",
+              "required": true
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the browser may fill it with, as a native month input's\n`autocomplete` says. \"cc-exp\" fills the month and year of a card's\nexpiry, and \"bday\" those of a birthday.",
+              "fieldName": "autocomplete"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLabel",
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest month allowed, as \"yyyy-mm\".",
+              "fieldName": "max"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest month allowed, as \"yyyy-mm\". Also where `step` counts from.",
+              "fieldName": "min"
+            },
+            {
+              "name": "month-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The month select's label, read after `label`. \"Month\" in English when\nunset.",
+              "fieldName": "monthLabel"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "readonly",
+              "description": "Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "In months, or \"any\". Counted from `min` when there is one, and from\nJanuary 1970 when there isn't.",
+              "fieldName": "step"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A \"yyyy-mm\" string. Like a native input, the attribute is the default\nvalue and the property is the current one, so the attribute doesn't\nchange as the field is edited.",
+              "fieldName": "value"
+            },
+            {
+              "name": "year-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The year input's label, read after `label`. \"Year\" in English when unset.",
+              "fieldName": "yearLabel"
+            },
+            {
+              "name": "custom-validity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "customValidity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.",
+              "name": "error"
+            },
+            {
+              "description": "While it's read-only.",
+              "name": "readonly"
+            },
+            {
+              "description": "While it's required, for styles such as an asterisk.",
+              "name": "required"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-month-field",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "MonthField",
+            "module": "src/month-field.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/month-field.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/month-field.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/month-field.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-month-field",
+          "declaration": {
+            "module": "src/month-field.class.ts",
+            "name": "MonthField"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/month-field.class.ts",
+            "name": "MonthField"
           }
         }
       ]
@@ -24901,6 +27063,13 @@
               }
             },
             {
+              "name": "move",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Listbox. It's already where it was moved to."
+            },
+            {
               "name": "private-selected-change",
               "type": {
                 "text": "Event"
@@ -24964,6 +27133,18 @@
             {
               "description": "While it's disabled.",
               "name": "disabled"
+            },
+            {
+              "description": "While an Option is dragged over it and would be dropped after it.",
+              "name": "drop-after"
+            },
+            {
+              "description": "While an Option is dragged over it and would be dropped before it.",
+              "name": "drop-before"
+            },
+            {
+              "description": "While it's dragged.",
+              "name": "grabbed"
             },
             {
               "description": "While it's selected.",
@@ -34547,6 +36728,24 @@
             },
             {
               "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "attribute": "instructions-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "MovedAnnouncement"
+              },
+              "description": "What screenreaders are told when a body row is moved, from the text of\nits row header, or its first Cell when it has no row header, and where it\nis in its Table Body, from 1. \"Paint moved to position 2 of 3\" and so on\nin English when unset."
+            },
+            {
+              "kind": "field",
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -34555,6 +36754,35 @@
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "attribute": "multiple",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "attribute": "reorder-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderRowLabel",
+              "type": {
+                "text": "(row: string) => string"
+              },
+              "description": "Names each body row's handle, from the text of its row header, or its\nfirst Cell when it has no row header. \"Reorder\" and the text in English\nwhen unset."
             },
             {
               "kind": "field",
@@ -34691,6 +36919,14 @@
               "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes each handle to screenreaders while it's `reorderable`, with the\nkeys that move a row. \"To move the row…\" in English when unset.",
+              "fieldName": "instructionsLabel"
+            },
+            {
               "name": "multiple",
               "type": {
                 "text": "boolean"
@@ -34698,6 +36934,23 @@
               "default": "false",
               "description": "Whether more than one row can be selected, with a check box in the head\nrow that selects every row. Rows are selectable when it's set, without\n`selectable`.",
               "fieldName": "multiple"
+            },
+            {
+              "name": "reorder-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the column of handles while it's `reorderable`. \"Reorder\" in\nEnglish when unset.",
+              "fieldName": "reorderLabel"
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move body rows, by dragging a handle at the start of each\nor with the keyboard.",
+              "fieldName": "reorderable"
             },
             {
               "name": "select-all-label",
@@ -35300,6 +37553,18 @@
           "name": "TableRow",
           "cssParts": [
             {
+              "name": "handle-label",
+              "description": "Names the column of handles, visually hidden, in a head row"
+            },
+            {
+              "name": "handle-cell",
+              "description": "Holds the handle, first in the row, while its Table is reorderable. In a head row it's a Column Header, and in a foot row it's empty"
+            },
+            {
+              "name": "handle",
+              "description": "The button that moves a body row, while its Table is reorderable"
+            },
+            {
               "name": "selection-label",
               "description": "Names the column of check boxes, visually hidden, when its Table is selectable but not multiple"
             },
@@ -35318,6 +37583,13 @@
               "description": "The row's Cells, or its Column Headers",
               "type": {
                 "text": "TableCell | TableColumnHeader"
+              }
+            },
+            {
+              "name": "handle",
+              "description": "Shown in a body row's handle while its Table is reorderable, such as a grip icon",
+              "type": {
+                "text": "Element | string"
               }
             }
           ],
@@ -35424,6 +37696,13 @@
               }
             },
             {
+              "name": "move",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to."
+            },
+            {
               "name": "private-selected-change",
               "type": {
                 "text": "Event"
@@ -35527,8 +37806,20 @@
               "name": "disabled"
             },
             {
+              "description": "While a row is dragged over it and would be dropped after it.",
+              "name": "drop-after"
+            },
+            {
+              "description": "While a row is dragged over it and would be dropped before it.",
+              "name": "drop-before"
+            },
+            {
               "description": "While it's expanded, showing its children.",
               "name": "expanded"
+            },
+            {
+              "description": "While it's dragged.",
+              "name": "grabbed"
             },
             {
               "description": "While it has children, or is `expandable`.",
@@ -42720,6 +45011,891 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/tree-select.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "TreeSelect",
+          "cssParts": [
+            {
+              "name": "label",
+              "description": "The label"
+            },
+            {
+              "name": "combobox",
+              "description": "What opens the Tree and shows what's selected"
+            },
+            {
+              "name": "value",
+              "description": "The selected Tree Items' labels, or the placeholder when there are none"
+            },
+            {
+              "name": "popover",
+              "description": "What the Tree opens in"
+            },
+            {
+              "name": "description",
+              "description": "Text about the Tree Select, and its validity message when it has one"
+            },
+            {
+              "name": "validity-message",
+              "description": "The validity message, which says why the value is invalid"
+            },
+            {
+              "name": "tree",
+              "description": "The Tree Items",
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "",
+              "type": {
+                "text": "TreeItem"
+              },
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names it. It's the accessible name, and the visible label where there is\none.",
+              "attribute": "label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-label",
+              "reflects": true,
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name",
+              "reflects": true,
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "open",
+              "reflects": true,
+              "description": "Whether it's open. Set it to open or close it."
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Shown in place of a value when no Tree Item is selected.",
+              "attribute": "placeholder",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "PopupPlacement"
+              },
+              "default": "'bottom'",
+              "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "attribute": "align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "attribute": "offset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required",
+              "reflects": true,
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value of the first selected and enabled Tree Item. Setting it selects\nthe Tree Item with that value, and only that one. Not reflected, to match\na native control.",
+              "default": "''",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value it selects when none of its Tree Items has `selected`, and goes\nback to when its form resets. It's the `value` attribute, so setting it\nsets the attribute, and `value` with it.",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "customValidity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "custom-validity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form it belongs to, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong, as the validity message says it: the message given to\n`setCustomValidity()` or `setValidity()`, or else the browser's own.\nEmpty while it's valid.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Its `ValidityState`, as a native control's."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether its validity is checked when its form submits. It isn't while it's disabled or read-only."
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "type": {
+                "text": "string[]"
+              },
+              "description": "The value of every selected and enabled Tree Item, at every depth, in the\norder they appear. Setting it selects the Tree Items with those values,\nand only those, including ones that are added later, such as children\nloaded when their parent expands.",
+              "default": "[]"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. Dispatches \"invalid\" when it isn't, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              },
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isDisabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Called by the browser when an ancestor `<fieldset>` is disabled or enabled. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called by the browser when its form resets. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "description": "Called by the browser when it restores the value, such as after the back button. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes it."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. When it isn't, dispatches \"invalid\" and shows the validity message, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "resetValidityFeedback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Clears the validity feedback without changing `validity`."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "setValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "flags",
+                  "optional": true,
+                  "type": {
+                    "text": "ValidityStateFlags"
+                  }
+                },
+                {
+                  "name": "message",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens it."
+            },
+            {
+              "kind": "method",
+              "name": "showPicker",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens it, as `show()` does. As a native select's, it throws without a user\ngesture, or while it's disabled."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "force",
+                  "optional": true,
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Opens it when it's closed, and closes it when it's open, as a native popover's `togglePopover()` does. `true` only opens it and `false` only closes it. Returns whether it's open."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "instructionsLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the tree to screenreaders while it's `reorderable`, with the\nkeys that move a Tree Item. \"To move the active item…\" in English when\nunset.",
+              "attribute": "instructions-label",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "Announcement"
+              },
+              "description": "What screenreaders are told when a Tree Item is moved, from its label, its\nparent's, or `null` at the top, and where it is among its siblings, from\n1. \"Roof moved to position 1 of 2 in Framing\" and so on in English when\nunset.",
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "multiple",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              },
+              "description": "Lets more than one be selected at a time."
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Tree Items, by dragging them or with the keyboard.",
+              "attribute": "reorderable",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the Tree Items in or near view, for a tree with thousands.\nGive `::part(tree)` a block size so it scrolls. Tree Items are taken to be\nthe same height as each other, and their `::part(group)` to add no height\nof its own.",
+              "attribute": "virtual",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "TreeItem[]"
+              },
+              "description": "Every Tree Item, at every depth, in order.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectedItem",
+              "type": {
+                "text": "TreeItem | null"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              },
+              "description": "The first selected Tree Item, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "selectedItems",
+              "type": {
+                "text": "TreeItem[]"
+              },
+              "description": "Every selected Tree Item, at every depth, in order.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "activeItem",
+              "privacy": "protected",
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. A Tree Item's own \"toggle\", as it expands or collapses, bubbles up through it too, so check that `target` is the Tree Select."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
+            },
+            {
+              "name": "beforetoggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              },
+              "description": "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names it. It's the accessible name, and the visible label where there is\none.",
+              "fieldName": "label",
+              "required": true,
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLabel",
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "open",
+              "description": "Whether it's open. Set it to open or close it."
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Shown in place of a value when no Tree Item is selected.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "PopupPlacement"
+              },
+              "default": "'bottom'",
+              "description": "The side of the combobox it opens on, when there's room. It flips when\nthere isn't.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "PopupAlign"
+              },
+              "default": "'center'",
+              "description": "How it lines up with the combobox: by their start edges, their centers, or\ntheir end edges. Above or below the combobox, \"start\" is the left in a\nleft-to-right page and the right in a right-to-left one. Beside it, it's\nthe top.",
+              "fieldName": "align"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "How many pixels farther from the combobox it sits, on top of any margin on\n`::part(popover)`.",
+              "fieldName": "offset"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value of the first selected and enabled Tree Item. Setting it selects\nthe Tree Item with that value, and only that one. Not reflected, to match\na native control.",
+              "default": "''",
+              "fieldName": "value"
+            },
+            {
+              "name": "custom-validity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "customValidity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            },
+            {
+              "name": "instructions-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Describes the tree to screenreaders while it's `reorderable`, with the\nkeys that move a Tree Item. \"To move the active item…\" in English when\nunset.",
+              "fieldName": "instructionsLabel",
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "multiple",
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              },
+              "description": "Lets more than one be selected at a time."
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the user move Tree Items, by dragging them or with the keyboard.",
+              "fieldName": "reorderable",
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lays out only the Tree Items in or near view, for a tree with thousands.\nGive `::part(tree)` a block size so it scrolls. Tree Items are taken to be\nthe same height as each other, and their `::part(group)` to add no height\nof its own.",
+              "fieldName": "virtual",
+              "inheritedFrom": {
+                "name": "Tree",
+                "module": "src/tree.class.ts"
+              }
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.",
+              "name": "error"
+            },
+            {
+              "description": "While it's open.",
+              "name": "open"
+            },
+            {
+              "description": "While nothing is selected and its placeholder shows, as `:placeholder-shown` matches a native input's.",
+              "name": "placeholder-shown"
+            },
+            {
+              "description": "While it's required, for styles such as an asterisk.",
+              "name": "required"
+            }
+          ],
+          "superclass": {
+            "name": "Tree",
+            "module": "/src/tree.class.js"
+          },
+          "tagName": "slab-tree-select",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "TreeSelect",
+            "module": "src/tree-select.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tree-select.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/tree-select.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tree-select.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-tree-select",
+          "declaration": {
+            "module": "src/tree-select.class.ts",
+            "name": "TreeSelect"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/tree-select.class.ts",
+            "name": "TreeSelect"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/tree.class.ts",
       "declarations": [
         {
@@ -42828,6 +46004,11 @@
               },
               "description": "Every selected Tree Item, at every depth, in order.",
               "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "activeItem",
+              "privacy": "protected"
             },
             {
               "kind": "method",
@@ -43050,6 +46231,16 @@
             },
             {
               "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "What a Tree Select submits for it: its label, or its text when it has no\nlabel, when not set. The same as an Option's.",
+              "default": "''",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
               "name": "items",
               "type": {
                 "text": "TreeItem[]"
@@ -43125,6 +46316,12 @@
               "type": {
                 "text": "Event"
               }
+            },
+            {
+              "name": "private-value-change",
+              "type": {
+                "text": "Event"
+              }
             }
           ],
           "attributes": [
@@ -43180,6 +46377,15 @@
               "default": "false",
               "description": "Like Option's, the attribute is the default state and the property is the\ncurrent one. Style `:state(selected)` rather than `[selected]`.",
               "fieldName": "selected"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "What a Tree Select submits for it: its label, or its text when it has no\nlabel, when not set. The same as an Option's.",
+              "default": "''",
+              "fieldName": "value"
             }
           ],
           "cssStates": [
@@ -43313,6 +46519,716 @@
           "declaration": {
             "module": "src/tree.class.ts",
             "name": "Tree"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/week-field.class.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "WeekField",
+          "cssParts": [
+            {
+              "name": "container",
+              "description": "The label, the controls and the description"
+            },
+            {
+              "name": "label",
+              "description": "The label"
+            },
+            {
+              "name": "fields",
+              "description": "Both controls and their labels"
+            },
+            {
+              "name": "field",
+              "description": "A control and its label"
+            },
+            {
+              "name": "input",
+              "description": "The year input and the week select"
+            },
+            {
+              "name": "input-label",
+              "description": "The year input's label and the week select's"
+            },
+            {
+              "name": "week",
+              "description": "The week select"
+            },
+            {
+              "name": "week-field",
+              "description": "The week select and its label"
+            },
+            {
+              "name": "week-label",
+              "description": "The week select's label"
+            },
+            {
+              "name": "year",
+              "description": "The year input"
+            },
+            {
+              "name": "year-field",
+              "description": "The year input and its label"
+            },
+            {
+              "name": "year-label",
+              "description": "The year input's label"
+            },
+            {
+              "name": "description",
+              "description": "Text about the field, and its validity message when it has one"
+            },
+            {
+              "name": "validity-message",
+              "description": "The validity message, which says why the value is invalid"
+            }
+          ],
+          "slots": [
+            {
+              "name": "description",
+              "description": "Text that describes it, such as a hint or what the validity message means. It's its accessible description.",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "validity-message",
+              "description": "Shown in place of the validity message's text while it's invalid and the message shows, for wording of your own, a translation, or a link. It's part of its accessible description, and `validationMessage` stays the browser's or `setCustomValidity()`'s.",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the group. Each control is named by it and its own label.",
+              "attribute": "label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true,
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-label",
+              "reflects": true,
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest week allowed, as \"yyyy-Www\".",
+              "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest week allowed, as \"yyyy-Www\". Also where `step` counts from.",
+              "attribute": "min",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name",
+              "reflects": true,
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "readonly",
+              "reflects": true,
+              "description": "Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required",
+              "reflects": true,
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "In weeks, or \"any\". Counted from `min` when there is one, and from the\nfirst week of 1970 when there isn't.",
+              "attribute": "step",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A \"yyyy-Www\" string. Like a native input, the attribute is the default\nvalue and the property is the current one, so the attribute doesn't\nchange as the field is edited.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "weekLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The week select's label, read after `label`. \"Week\" in English when\nunset.",
+              "attribute": "week-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "yearLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The year input's label, read after `label`. \"Year\" in English when unset.",
+              "attribute": "year-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value it starts with, and goes back to when its form resets. It's the `value` attribute, as a native input's `defaultValue` is, so setting it sets the attribute, and `value` with it."
+            },
+            {
+              "kind": "field",
+              "name": "customValidity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "custom-validity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form it belongs to, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong, as the validity message says it: the message given to\n`setCustomValidity()` or `setValidity()`, or else its own. Empty while\nit's valid.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Its `ValidityState`, as a native control's."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether its validity is checked when its form submits. It isn't while it's disabled or read-only."
+            },
+            {
+              "kind": "field",
+              "name": "valueAsDate",
+              "type": {
+                "text": "Date | null"
+              },
+              "description": "`value` as a `Date` at midnight UTC on the Monday the week starts, or\n`null` when empty, as on a native week input.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "valueAsNumber",
+              "type": {
+                "text": "number"
+              },
+              "description": "`value` as the milliseconds from 1970 to midnight UTC on the Monday the\nweek starts, or `NaN` when empty, as on a native week input.",
+              "default": "NaN"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. Dispatches \"invalid\" when it isn't, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses it, or the part of it that takes focus."
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isDisabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Called by the browser when an ancestor `<fieldset>` is disabled or enabled. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called by the browser when its form resets. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "description": "Called by the browser when it restores the value, such as after the back button. Not for calling yourself."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether its value is valid. When it isn't, dispatches \"invalid\" and shows the validity message, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "resetValidityFeedback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Clears the validity feedback without changing `validity`."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Makes it invalid with a message of your own, or valid again with an empty one, as a native control's does."
+            },
+            {
+              "kind": "method",
+              "name": "setValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "flags",
+                  "optional": true,
+                  "type": {
+                    "text": "ValidityStateFlags"
+                  }
+                },
+                {
+                  "name": "message",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets its validity and message, as `ElementInternals.setValidity()` does, for checks of your own beyond `setCustomValidity()`."
+            },
+            {
+              "kind": "method",
+              "name": "stepDown",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "count",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Steps `value` back by `step` times `count` weeks, as a native week\ninput's `stepDown()` does: kept to `min` and snapped to a step. Like a\nnative input's, it dispatches no events, and throws when `step` is \"any\"."
+            },
+            {
+              "kind": "method",
+              "name": "stepUp",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "count",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Steps `value` on by `step` times `count` weeks, as a native week input's\n`stepUp()` does: kept to `max` and snapped to a step. Like a native\ninput's, it dispatches no events, and throws when `step` is \"any\"."
+            },
+            {
+              "kind": "method",
+              "name": "finalizeStyles",
+              "privacy": "protected",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "CSSResultOrNative[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "subclassStyles",
+                  "default": "[]",
+                  "type": {
+                    "text": "CSSResultGroup"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "As the user changes its value, as a native control's does. Setting it from code doesn't dispatch it."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When a check finds its value invalid, as a native control's does. Cancel it to leave the validity message unshown, after a blur, a submit or `reportValidity()`, and focus where it is."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the group. Each control is named by it and its own label.",
+              "fieldName": "label",
+              "required": true
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLabel",
+              "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest week allowed, as \"yyyy-Www\".",
+              "fieldName": "max"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest week allowed, as \"yyyy-Www\". Also where `step` counts from.",
+              "fieldName": "min"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "description": "The name its value is submitted under, as a native control's `name`."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "readonly",
+              "description": "Lets the user select the value but not change it, as `readonly` does a native input. The value is still submitted."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "Makes it invalid while it has no value, as `required` does a native control."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "In weeks, or \"any\". Counted from `min` when there is one, and from the\nfirst week of 1970 when there isn't.",
+              "fieldName": "step"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A \"yyyy-Www\" string. Like a native input, the attribute is the default\nvalue and the property is the current one, so the attribute doesn't\nchange as the field is edited.",
+              "fieldName": "value"
+            },
+            {
+              "name": "week-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The week select's label, read after `label`. \"Week\" in English when\nunset.",
+              "fieldName": "weekLabel"
+            },
+            {
+              "name": "year-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The year input's label, read after `label`. \"Year\" in English when unset.",
+              "fieldName": "yearLabel"
+            },
+            {
+              "name": "custom-validity",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "customValidity",
+              "description": "Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid."
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "While it's disabled.",
+              "name": "disabled"
+            },
+            {
+              "description": "While it's invalid and its validity message shows, which is once its validity is reported, as when its form is submitted.",
+              "name": "error"
+            },
+            {
+              "description": "While it's read-only.",
+              "name": "readonly"
+            },
+            {
+              "description": "While it's required, for styles such as an asterisk.",
+              "name": "required"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "slab-week-field",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "WeekField",
+            "module": "src/week-field.class.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/week-field.styles.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/week-field.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/week-field.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "slab-week-field",
+          "declaration": {
+            "module": "src/week-field.class.ts",
+            "name": "WeekField"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "module": "src/week-field.class.ts",
+            "name": "WeekField"
           }
         }
       ]

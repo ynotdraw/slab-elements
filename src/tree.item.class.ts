@@ -32,6 +32,7 @@ import styles from './tree.item.styles.js';
  * @attr {boolean} [expanded=false] - Whether its children are shown, when it has any.
  * @attr {string} [label] - Names the Tree Item in place of its text, and is what typeahead matches against.
  * @attr {boolean} [selected=false] - Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`.
+ * @attr {string} [value=''] - What a Tree Select submits for it: its label, or its text when it has no label, when not set. The same as an Option's.
  *
  * @slot {Element | string} - The label, plus anything else a design puts in a Tree Item
  * @slot {TreeItem} [item] - Its children. A nested Tree Item puts itself here.
@@ -98,6 +99,21 @@ export default class TreeItem extends LitElement {
    */
   @property({ type: Boolean })
   selected = false;
+
+  /**
+   * What a Tree Select submits for it: its label, or its text when it has no
+   * label, when not set. The same as an Option's.
+   *
+   * @default ''
+   */
+  @property()
+  get value(): string {
+    return this.#value ?? this.text;
+  }
+
+  set value(value: string | null | undefined) {
+    this.#value = value ?? undefined;
+  }
 
   /** @internal Which version of Slab this is, for debugging. Not public API. */
   @property({ reflect: true })
@@ -332,6 +348,12 @@ export default class TreeItem extends LitElement {
     if (changes.has('label')) {
       this.#updateLabel();
     }
+
+    // A change to `label` can change the value too, when there isn't one. For
+    // a Tree Select, which submits it.
+    if (changes.has('value') || changes.has('label')) {
+      this.dispatchEvent(new Event('private-value-change', { bubbles: true }));
+    }
   }
 
   // Functional styles go in here rather than in `styles`, so a subclass that
@@ -352,6 +374,8 @@ export default class TreeItem extends LitElement {
   #isHidden = false;
 
   #rendering: Rendering = 'rendered';
+
+  #value?: string;
 
   #onItemSlotChange = () => {
     this.#updateExpanded();

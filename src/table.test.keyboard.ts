@@ -261,6 +261,76 @@ test(
   },
 );
 
+const getOrder = (page: import('@playwright/test').Page) => {
+  return page.locator('slab-table-body').evaluate((body) => {
+    return [...body.children]
+      .map((row) => row.textContent.trim().replaceAll(/\s+/g, ' '))
+      .join(', ');
+  });
+};
+
+test(
+  'moves the body row focus is in via Control or Command with Shift and Up or Down when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" reorderable selectable>
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header sortable>Name</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>Patio</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>
+                Steps
+                <input aria-label="Note" />
+              </slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const handle = page.getByRole('button', { name: 'Reorder Driveway' });
+    const row = page.getByRole('row', { name: /Driveway/ });
+
+    await handle.focus();
+
+    await expect(row).toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowDown'),
+      [{ type: 'move', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(await getOrder(page)).toBe('Patio, Driveway, Steps');
+    await expect(handle).toBeFocused();
+
+    // From the row's check box too.
+    await page.getByRole('checkbox', { name: 'Select Driveway' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    expect(await getOrder(page)).toBe('Driveway, Patio, Steps');
+
+    // Not past the start, not from a control that edits text, and not from
+    // the head row.
+    await handle.focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+
+    await page.getByRole('textbox', { name: 'Note' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+
+    await page.getByRole('button', { name: 'Name' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder(page)).toBe('Driveway, Patio, Steps');
+  },
+);
+
 test(
   'expands and collapses a row on Enter and Space on its toggle button',
   { tag: '@keyboard' },

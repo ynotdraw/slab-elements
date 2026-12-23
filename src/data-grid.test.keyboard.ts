@@ -878,6 +878,65 @@ test(
 );
 
 test(
+  'moves focus to a row handle as a cell, and moves the row focus is in via Control or Command with Shift and Up or Down when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours" reorderable>
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header>Name</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell>Patio</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const getOrder = () =>
+      page.locator('slab-table-body').evaluate((body) => {
+        return [...body.children]
+          .map((row) => row.textContent.trim())
+          .join(', ');
+      });
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+
+    await expect(
+      page.getByRole('button', { name: 'Reorder Driveway' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+
+    const cell = page.getByRole('gridcell', { name: 'Driveway', exact: true });
+    await expect(cell).toBeFocused();
+
+    await expect(page.getByRole('row', { name: /Driveway/ })).toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowDown'),
+      [{ type: 'move', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(await getOrder()).toBe('Patio, Driveway');
+    await expect(cell).toBeFocused();
+
+    // The arrow keys still move between cells.
+    await page.keyboard.press('ArrowUp');
+
+    await expect(
+      page.getByRole('gridcell', { name: 'Patio', exact: true }),
+    ).toBeFocused();
+  },
+);
+
+test(
   'expands a row on Right and collapses it on Left from its row header, and moves to its parent row on Left',
   { tag: '@keyboard' },
   async ({ render, page }) => {

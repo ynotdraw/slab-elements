@@ -18,6 +18,14 @@ export default [
     [part~='selection-cell'] {
       display: table-cell;
     }
+
+    /*
+      Functional, not visual. The handle's Cell, in a reorderable Table, is
+      one of the row's columns.
+    */
+    [part~='handle-cell'] {
+      display: table-cell;
+    }
   `,
   css`
     /*
@@ -54,5 +62,11 @@ export default [
       select-all check box to give it one.
     */
     ${visuallyHidden("[part~='selection-label']")}
+  `,
+  css`
+    /*
+      Functional, not visual. A Column Header needs a name.
+    */
+    ${visuallyHidden("[part~='handle-label']")}
   `,
 ];

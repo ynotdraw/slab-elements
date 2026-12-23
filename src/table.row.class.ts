@@ -10,6 +10,7 @@ import { property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import slab from './library/version.js';
 import { type Rendering } from './library/virtualizer.js';
+import { type DropPosition } from './library/reorder.js';
 import TableCell from './table.cell.class.js';
 import styles from './table.row.styles.js';
 
@@ -30,6 +31,22 @@ export type TableRowSelection =
       disabled: boolean;
       indeterminate: boolean;
       label: string;
+    };
+
+/**
+ * What its Table has a row put first while the Table is `reorderable`: a
+ * handle in a body row, a named header in a head row, and an empty Cell in a
+ * foot row, so the columns line up. Not public API, for the same reason as
+ * `TableRowSelection`.
+ */
+export type TableRowReorder =
+  | { kind: 'cell'; role: 'cell' | 'gridcell' }
+  | { kind: 'header'; label: string }
+  | {
+      kind: 'row';
+      instructions: string;
+      label: (row: string) => string;
+      role: 'cell' | 'gridcell';
     };
 
 /**
@@ -61,8 +78,18 @@ export interface TableRowTree {
  * when the Table is `multiple`, and the foot row with an empty Cell, so the
  * columns line up. A selected row has `aria-selected="true"`.
  *
- * Its Table sets `:state(selectable)` on each body row while it's selectable.
- * The row sets `:state(disabled)` and `:state(selected)` itself.
+ * In a `reorderable` Table, each row starts with one more column: a Cell
+ * holding a handle, a `<button>` named "Reorder" and its row header's text,
+ * that moves the row, in a body row, a Column Header named "Reorder" in a
+ * head row, and an empty Cell in a foot row. What goes in the handle is
+ * yours, such as a grip icon, through the `handle` slot. A disabled row's
+ * handle is disabled.
+ *
+ * Its Table sets `:state(selectable)` on each body row while it's selectable,
+ * and, while it's `reorderable`, `:state(grabbed)` on a row while it's
+ * dragged and `:state(drop-before)` or `:state(drop-after)` on the row it
+ * would be dropped beside. The row sets `:state(disabled)` and
+ * `:state(selected)` itself.
  *
  * A body row with a `level` of 2 or more is a child of the nearest row above
  * it with a lower one, as in a file browser, and is hidden while that row is
@@ -85,18 +112,26 @@ export interface TableRowTree {
  * @attr {boolean} [selected=false] - Like Option's, the attribute is the default state and the property is the current one. Style `:state(selected)` rather than `[selected]`.
  *
  * @slot {TableCell | TableColumnHeader} - The row's Cells, or its Column Headers
+ * @slot {Element | string} [handle] - Shown in a body row's handle while its Table is reorderable, such as a grip icon
  *
  * @csspart checkbox - The check box, a native `<input type="checkbox">`: the row's own in a body row, or the head row's, which selects every row, when its Table is `multiple`
+ * @csspart handle - The button that moves a body row, while its Table is reorderable
+ * @csspart handle-cell - Holds the handle, first in the row, while its Table is reorderable. In a head row it's a Column Header, and in a foot row it's empty
+ * @csspart handle-label - Names the column of handles, visually hidden, in a head row
  * @csspart selection-cell - Holds the check box, before the row's Cells, while its Table is selectable. In a head row it's a Column Header, and in a foot row it's empty
  * @csspart selection-label - Names the column of check boxes, visually hidden, when its Table is selectable but not multiple
  *
  * @cssstate busy - While it's `busy`, loading its children.
  * @cssstate disabled - While it's disabled.
+ * @cssstate drop-after - While a row is dragged over it and would be dropped after it.
+ * @cssstate drop-before - While a row is dragged over it and would be dropped before it.
  * @cssstate expanded - While it's expanded, showing its children.
+ * @cssstate grabbed - While it's dragged.
  * @cssstate parent - While it has children, or is `expandable`.
  * @cssstate selectable - While its Table is selectable, on a body row.
  * @cssstate selected - While it's selected.
  *
+ * @fires {Event} move - When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to.
  * @fires {ToggleEvent} toggle - When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here.
  *
  * @prop {boolean} selectable - Set by its Table, on a body row.
@@ -183,8 +218,19 @@ export default class TableRow extends LitElement {
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
   }
 
+  // Private because it's only meant for its Table, which focuses it when the
+  // row's dragged by it.
+  get privateHandle(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>('[part~="handle"]');
+  }
+
   // Private because it's only meant for a Data Grid, which moves focus to it
   // as one of the row's cells.
+  get privateHandleCell(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>('[part~="handle-cell"]');
+  }
+
+  // Private for the same reason.
   get privateSelectionCell(): HTMLElement | null {
     return this.renderRoot.querySelector<HTMLElement>(
       '[part~="selection-cell"]',
@@ -203,12 +249,52 @@ export default class TableRow extends LitElement {
     return this.#internals.states.has('private-unrendered');
   }
 
+  // Private because it's only meant for its Table, which tells screenreaders
+  // where the row is moved to by this name: its row header's text, or its
+  // first Cell's when it has no row header.
+  get privateText(): string {
+    return this.#name;
+  }
+
+  // Private because it's only meant to be called by its Table, which moves
+  // it.
+  privateDispatchMove() {
+    this.dispatchEvent(new Event('move', { bubbles: true, composed: true }));
+  }
+
+  // Private for the same reason. Where a dragged row would be dropped.
+  privateSetDropTarget(position: DropPosition | null) {
+    this.#setState('drop-after', position === 'after');
+    this.#setState('drop-before', position === 'before');
+  }
+
+  // Private for the same reason. Whether it's being dragged.
+  privateSetGrabbed(isGrabbed: boolean) {
+    this.#setState('grabbed', isGrabbed);
+  }
+
   // Private because it's only meant to be called by the Virtualizer of a
   // `virtual` Table. Whether it's laid out, which `virtual` reserves for the
   // body rows in or near view.
   privateSetRendering(rendering: Rendering) {
     this.#setState('private-unrendered', rendering === 'unrendered');
     this.#setState('private-offscreen', rendering === 'offscreen');
+  }
+
+  // Private because it's only meant to be called by its Table, which decides
+  // what goes first in the row.
+  privateSetReorder(reorder?: TableRowReorder) {
+    const isSame =
+      JSON.stringify(reorder) === JSON.stringify(this.#reorder) &&
+      // Functions aren't in JSON.
+      (reorder?.kind !== 'row' ||
+        this.#reorder?.kind !== 'row' ||
+        reorder.label === this.#reorder.label);
+
+    if (!isSame) {
+      this.#reorder = reorder;
+      this.requestUpdate();
+    }
   }
 
   // Private because it's only meant to be called by its Table, which decides
@@ -244,7 +330,7 @@ export default class TableRow extends LitElement {
   }
 
   override render() {
-    return html`${this.#renderSelection()}<slot>
+    return html`${this.#renderReorder()}${this.#renderSelection()}<slot>
         <!--
         The row's Cells, or its Column Headers
         @type {TableCell | TableColumnHeader}
@@ -323,10 +409,12 @@ export default class TableRow extends LitElement {
   #internals = this.attachInternals();
 
   #observer = new MutationObserver(() => {
-    if (this.#selection?.kind === 'row') {
+    if (this.#selection?.kind === 'row' || this.#reorder?.kind === 'row') {
       this.requestUpdate();
     }
   });
+
+  #reorder?: TableRowReorder;
 
   #selection?: TableRowSelection;
 
@@ -377,6 +465,54 @@ export default class TableRow extends LitElement {
     event.stopPropagation();
     this.expanded = !this.expanded;
   };
+
+  #renderReorder() {
+    const reorder = this.#reorder;
+
+    if (!reorder) {
+      return nothing;
+    }
+
+    if (reorder.kind === 'cell') {
+      return html`<div part="handle-cell" role=${reorder.role}>
+        <!-- @ignore -->
+      </div>`;
+    }
+
+    if (reorder.kind === 'header') {
+      return html`<div part="handle-cell" role="columnheader">
+        <!-- @ignore -->
+        <span part="handle-label">
+          <!-- Names the column of handles, visually hidden, in a head row -->
+          ${reorder.label}
+        </span>
+      </div>`;
+    }
+
+    // Its Table listens for the handle's keys and pointer, since it's what
+    // moves the rows.
+    return html`<div part="handle-cell" role=${reorder.role}>
+      <!--
+        Holds the handle, first in the row, while its Table is reorderable. In a head row it's a Column Header, and in a foot row it's empty
+      -->
+      <button
+        aria-describedby="reorder-instructions"
+        aria-label=${reorder.label(this.#name).trim()}
+        part="handle"
+        type="button"
+        ?disabled=${this.disabled}
+      >
+        <!-- The button that moves a body row, while its Table is reorderable -->
+        <slot name="handle">
+          <!--
+            Shown in a body row's handle while its Table is reorderable, such as a grip icon
+            @type {Element | string}
+          -->
+        </slot>
+      </button>
+      <span hidden id="reorder-instructions">${reorder.instructions}</span>
+    </div>`;
+  }
 
   #renderSelection() {
     const selection = this.#selection;

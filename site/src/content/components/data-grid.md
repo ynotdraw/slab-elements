@@ -17,11 +17,11 @@ tags:
   ]
 summary: 'A Table you move through cell by cell with the arrow keys, whose cells can hold buttons, check boxes and text fields. Columns sort and rows can be selected, as in Table.'
 example: |
-  <slab-styled-data-grid aria-label="Pours" multiple>
+  <slab-styled-data-grid aria-label="Pours" multiple reorderable>
     <slab-styled-table-head>
       <slab-styled-table-row>
-        <slab-styled-table-column-header sortable sort="ascending">Slab</slab-styled-table-column-header>
-        <slab-styled-table-column-header sortable>Yards</slab-styled-table-column-header>
+        <slab-styled-table-column-header>Slab</slab-styled-table-column-header>
+        <slab-styled-table-column-header>Yards</slab-styled-table-column-header>
         <slab-styled-table-column-header>Inspected</slab-styled-table-column-header>
         <slab-styled-table-column-header resizable>Notes</slab-styled-table-column-header>
       </slab-styled-table-row>
@@ -160,6 +160,10 @@ Rows nest as in a [Table](/components/table/#nesting-rows), with a `level` on ea
 
 The toggle button is only for a pointer here. It's out of the Tab order and hidden from the accessibility tree, since the row says whether it's expanded, and the row header, or the first Cell when there's none, takes focus itself. There, Right expands a collapsed row and Left collapses an expanded one, swapped when it's right to left. Left on a row that isn't expanded, when the row header is its first cell, moves to its parent row. Otherwise Right and Left move between cells as usual, and Up and Down pass over the rows of a collapsed row. When the row with the cell Tab comes back to is collapsed away, Tab comes back to the row it's in.
 
+## Moving rows
+
+As in a Table, `reorderable` starts each row with a handle that drags it, as in the example above. The handle's cell is a cell like any other, which takes focus on the handle, and Control or Command with Shift and Up or Down moves the row focus is in, from any of its cells. See [Table](/components/table/#moving-rows) for the rest.
+
 ## Long grids
 
 As in a Table, `virtual` lays out only the body rows in or near view, for a Data Grid with thousands. The arrow keys, Page Up and Page Down, and Control or Command with Home and End move to any row, and the Data Grid scrolls to it and renders it first. The row with the cell Tab comes back to stays in the accessibility tree when it's scrolled away from, so Tab still reaches the Data Grid. Give it a block size, since it scrolls. See [Table](/components/table/#long-tables) for the rest.
@@ -170,19 +174,20 @@ To load rows as they're scrolled to, listen for "loadmore" and set `busy` while 
 
 ## Keyboard
 
-| Key                               | What it does                                                                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tab                               | Moves focus into the Data Grid, to the cell focus was last in, and out of it again.                                                                |
-| Right, Left                       | Moves to the next or previous cell in the row. From a control in a cell, moves between the cell and its controls. Swapped when it's right to left. |
-| Right                             | On a collapsed row's row header, expands it.                                                                                                       |
-| Left                              | On an expanded row's row header, collapses it. On a row header that's its row's first cell, otherwise, moves to the parent row.                    |
-| Down, Up                          | Moves to the cell below or above.                                                                                                                  |
-| Home, End                         | Moves to the first or last cell in the row.                                                                                                        |
-| Control or Command with Home, End | Moves to the first cell of the first row, or the last cell of the last row.                                                                        |
-| Page Down, Page Up                | Moves down or up by as many rows as fit in the window.                                                                                             |
-| Enter, F2                         | On a cell with controls, moves focus to its first control.                                                                                         |
-| Escape, F2                        | On a control in a cell, moves focus back to the cell.                                                                                              |
-| Shift with Space                  | Selects or unselects the row, when the Data Grid is selectable.                                                                                    |
-| Control or Command with A         | Selects every row, or none when they all are, when the Data Grid is `multiple`.                                                                    |
-| Enter, Space                      | On a sortable Column Header, sorts its column. On a check box, checks or unchecks it.                                                              |
-| Arrow keys, Home, End             | On a Column Header's resizer, resizes its column, as in a [Table](/components/table/#keyboard).                                                    |
+| Key                                        | What it does                                                                                                                                       |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tab                                        | Moves focus into the Data Grid, to the cell focus was last in, and out of it again.                                                                |
+| Right, Left                                | Moves to the next or previous cell in the row. From a control in a cell, moves between the cell and its controls. Swapped when it's right to left. |
+| Right                                      | On a collapsed row's row header, expands it.                                                                                                       |
+| Left                                       | On an expanded row's row header, collapses it. On a row header that's its row's first cell, otherwise, moves to the parent row.                    |
+| Down, Up                                   | Moves to the cell below or above.                                                                                                                  |
+| Home, End                                  | Moves to the first or last cell in the row.                                                                                                        |
+| Control or Command with Home, End          | Moves to the first cell of the first row, or the last cell of the last row.                                                                        |
+| Page Down, Page Up                         | Moves down or up by as many rows as fit in the window.                                                                                             |
+| Enter, F2                                  | On a cell with controls, moves focus to its first control.                                                                                         |
+| Escape, F2                                 | On a control in a cell, moves focus back to the cell.                                                                                              |
+| Shift with Space                           | Selects or unselects the row, when the Data Grid is selectable.                                                                                    |
+| Control or Command with A                  | Selects every row, or none when they all are, when the Data Grid is `multiple`.                                                                    |
+| Control or Command with Shift and Down, Up | Moves the row focus is in past the next or previous one, when the Data Grid is `reorderable`.                                                      |
+| Enter, Space                               | On a sortable Column Header, sorts its column. On a check box, checks or unchecks it.                                                              |
+| Arrow keys, Home, End                      | On a Column Header's resizer, resizes its column, as in a [Table](/components/table/#keyboard).                                                    |

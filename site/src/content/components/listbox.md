@@ -8,7 +8,7 @@ apg:
 tags: [slab-listbox, slab-option, slab-option-group]
 summary: 'A list of Options to pick one or more from, right on the page instead of in a popup.'
 example: |
-  <slab-styled-listbox label="Crew" multiple>
+  <slab-styled-listbox label="Crew" multiple reorderable>
     <slab-styled-option value="ana" selected>Ana, finisher</slab-styled-option>
     <slab-styled-option value="ben">Ben, pump operator</slab-styled-option>
     <slab-styled-option value="chen">Chen, form setter</slab-styled-option>
@@ -256,14 +256,178 @@ export class CityList extends Component {
 
 </slab-tabs>
 
+## Moving Options
+
+Set `reorderable` and the user can move Options, as in the example above. Drag one and drop it on another: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged Option back, and a press that doesn't move still selects. Touch doesn't drag, so a Listbox can still be scrolled by touch, and every move can be made with the keyboard: hold Control or Command and Shift, and press Up or Down to move the active Option past the one beside it. Options move among those in the same Option Group, or among those in none, never into or out of one.
+
+Moving an Option doesn't change which are selected, so there's no "change", though `values` follows the new order. The listbox is described with the keys while it's `reorderable`, from `instructions-label`, and screenreaders hear where an Option lands, such as "Speed moved to position 1 of 3", from `movedLabel`. Word them with `reorderInstructions` and `reorderMoved` in `registerStrings()`.
+
+Listbox moves the Option in the DOM itself, and the Option dispatches "move", which bubbles. In a framework that renders the Options from data, update the data on "move" and key each Option. While an Option is dragged, it has `:state(grabbed)`, and the one it would land by has `:state(drop-before)` or `:state(drop-after)`.
+
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+export function Priorities() {
+  function onMove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-option'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+
+  return (
+    <slab-listbox label="Priorities" onmove={onMove} reorderable>
+      <slab-option id="cost">Cost</slab-option>
+      <slab-option id="speed">Speed</slab-option>
+      <slab-option id="finish">Finish</slab-option>
+    </slab-listbox>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+#onMove(event: Event) {
+  const item = event.target as HTMLElementTagNameMap['slab-option'];
+  const siblings = [...(item.parentElement?.children ?? [])].filter((child) =>
+    child.matches('slab-option'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+render() {
+  return html`
+    <slab-listbox label="Priorities" reorderable @move=${this.#onMove}>
+      <slab-option id="cost">Cost</slab-option>
+      <slab-option id="speed">Speed</slab-option>
+      <slab-option id="finish">Finish</slab-option>
+    </slab-listbox>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-option'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+</script>
+
+<template>
+  <slab-listbox label="Priorities" reorderable @move="onMove">
+    <slab-option id="cost">Cost</slab-option>
+    <slab-option id="speed">Speed</slab-option>
+    <slab-option id="finish">Finish</slab-option>
+  </slab-listbox>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  function onmove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-option'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+</script>
+
+<slab-listbox label="Priorities" {onmove} reorderable>
+  <slab-option id="cost">Cost</slab-option>
+  <slab-option id="speed">Speed</slab-option>
+  <slab-option id="finish">Finish</slab-option>
+</slab-listbox>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-option'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+<template>
+  <slab-listbox label="Priorities" reorderable {{on "move" onMove}}>
+    <slab-option id="cost">Cost</slab-option>
+    <slab-option id="speed">Speed</slab-option>
+    <slab-option id="finish">Finish</slab-option>
+  </slab-listbox>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
+```html
+<slab-listbox label="Priorities" reorderable>
+  <slab-option id="cost">Cost</slab-option>
+  <slab-option id="speed">Speed</slab-option>
+  <slab-option id="finish">Finish</slab-option>
+</slab-listbox>
+
+<script type="module">
+  document.querySelector('slab-listbox').addEventListener('move', (event) => {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-option'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  });
+</script>
+```
+
+</slab-tabs-panel>
+</slab-tabs>
+
 ## Keyboard
 
-| Key          | What it does                                                              |
-| ------------ | ------------------------------------------------------------------------- |
-| Up, Down     | Moves the active Option, stopping at each end and skipping disabled ones. |
-| Home, End    | Moves to the first or last Option.                                        |
-| A character  | Moves to the next Option whose label starts with what's typed.            |
-| Enter, Space | Selects the active Option, or toggles it when `multiple` is set.          |
+| Key                                        | What it does                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| Up, Down                                   | Moves the active Option, stopping at each end and skipping disabled ones.  |
+| Home, End                                  | Moves to the first or last Option.                                         |
+| A character                                | Moves to the next Option whose label starts with what's typed.             |
+| Enter, Space                               | Selects the active Option, or toggles it when `multiple` is set.           |
+| Control or Command with Shift and Down, Up | Moves the active Option past the next or previous one, when `reorderable`. |
 
 With `multiple`, Shift with Up or Down moves and toggles, Shift with Space
 selects from the last selected Option to the active one, Control or Command

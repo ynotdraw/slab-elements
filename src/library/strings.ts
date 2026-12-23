@@ -90,9 +90,32 @@ export interface Strings {
     key: string,
     platform: 'apple' | 'other' | 'windows',
   ) => string;
+  lightboxClose: string;
+  lightboxNext: string;
+  lightboxPrevious: string;
+  lightboxSlide: (index: number, total: number) => string;
+  lightboxZoomIn: string;
+  lightboxZoomOut: string;
   marqueeStart: string;
   marqueeStop: string;
+  mediaControls: string;
+  mediaControlsCaptions: string;
+  mediaControlsExitFullscreen: string;
+  mediaControlsFullscreen: string;
+  mediaControlsMute: string;
+  mediaControlsPause: string;
+  mediaControlsPlay: string;
+  mediaControlsSeek: string;
+  mediaControlsTime: (time: string, duration: string) => string;
+  mediaControlsUnmute: string;
+  mediaControlsVolume: string;
   messageLogLatest: string;
+  monthFieldBadInput: string;
+  monthFieldMonth: string;
+  monthFieldRangeOverflow: (max: string) => string;
+  monthFieldRangeUnderflow: (min: string) => string;
+  monthFieldStepMismatch: (lower: string, upper?: string) => string;
+  monthFieldYear: string;
   numberBadInput: string;
   pagination: string;
   paginationNext: string;
@@ -103,6 +126,8 @@ export interface Strings {
   qrCode: (value: string) => string;
   rangeSliderMaximum: string;
   rangeSliderMinimum: string;
+  reorderInstructions: string;
+  reorderMoved: (label: string, position: number, total: number) => string;
   searchFieldClear: string;
   signaturePadClear: string;
   signaturePadEmpty: string;
@@ -135,6 +160,9 @@ export interface Strings {
   stepsComplete: string;
   tableColumnWidth: (width: number) => string;
   tableOfContents: string;
+  tableReorder: string;
+  tableReorderInstructions: string;
+  tableReorderRow: (row: string) => string;
   tableResizeColumn: (column: string) => string;
   tableSelectAll: string;
   tableSelectRow: (row: string) => string;
@@ -163,6 +191,14 @@ export interface Strings {
     position: number,
     total: number,
   ) => string;
+  weekFieldBadInput: string;
+  weekFieldOption: (week: number, range?: string) => string;
+  weekFieldRangeOverflow: (max: string) => string;
+  weekFieldRangeUnderflow: (min: string) => string;
+  weekFieldStepMismatch: (lower: string, upper?: string) => string;
+  weekFieldValue: (week: number, year: number) => string;
+  weekFieldWeek: string;
+  weekFieldYear: string;
   wizardBack: string;
   wizardNext: string;
   wizardSubmit: string;
@@ -354,13 +390,46 @@ export const keyboardShortcutStrings = {
   },
 } satisfies Partial<Strings>;
 
+export const lightboxStrings = {
+  lightboxClose: 'Close',
+  lightboxNext: 'Next image',
+  lightboxPrevious: 'Previous image',
+  lightboxSlide: (index, total) => `${index + 1} of ${total}`,
+  lightboxZoomIn: 'Zoom in',
+  lightboxZoomOut: 'Zoom out',
+} satisfies Partial<Strings>;
+
 export const marqueeStrings = {
   marqueeStart: 'Start scrolling',
   marqueeStop: 'Stop scrolling',
 } satisfies Partial<Strings>;
 
+export const mediaControlsStrings = {
+  mediaControls: 'Media controls',
+  mediaControlsCaptions: 'Captions',
+  mediaControlsExitFullscreen: 'Exit full screen',
+  mediaControlsFullscreen: 'Full screen',
+  mediaControlsMute: 'Mute',
+  mediaControlsPause: 'Pause',
+  mediaControlsPlay: 'Play',
+  mediaControlsSeek: 'Seek',
+  mediaControlsTime: (time, duration) => `${time} of ${duration}`,
+  mediaControlsUnmute: 'Unmute',
+  mediaControlsVolume: 'Volume',
+} satisfies Partial<Strings>;
+
 export const messageLogStrings = {
   messageLogLatest: 'Jump to latest',
+} satisfies Partial<Strings>;
+
+export const monthFieldStrings = {
+  monthFieldBadInput: 'Enter a month and a year.',
+  monthFieldMonth: 'Month',
+  monthFieldRangeOverflow: (max) => `Choose ${max} or earlier.`,
+  monthFieldRangeUnderflow: (min) => `Choose ${min} or later.`,
+  monthFieldStepMismatch: (lower, upper) =>
+    upper === undefined ? `Choose ${lower}.` : `Choose ${lower} or ${upper}.`,
+  monthFieldYear: 'Year',
 } satisfies Partial<Strings>;
 
 export const numberStrings = {
@@ -389,6 +458,15 @@ export const qrCodeStrings = {
 export const rangeSliderStrings = {
   rangeSliderMaximum: 'Maximum',
   rangeSliderMinimum: 'Minimum',
+} satisfies Partial<Strings>;
+
+// Shared by the collections whose items move with Control or Command and
+// Shift and the up and down arrow keys: Grid List, Listbox and Table.
+export const reorderStrings = {
+  reorderInstructions:
+    'To move the active item, hold Control or Command and Shift, and press the up or down arrow key.',
+  reorderMoved: (label, position, total) =>
+    `${label} moved to position ${position} of ${total}`,
 } satisfies Partial<Strings>;
 
 export const searchFieldStrings = {
@@ -427,6 +505,10 @@ export const stepsStrings = {
 } satisfies Partial<Strings>;
 
 export const tableStrings = {
+  tableReorder: 'Reorder',
+  tableReorderInstructions:
+    'To move the row, hold Control or Command and Shift, and press the up or down arrow key.',
+  tableReorderRow: (row) => `Reorder ${row}`,
   tableSelectAll: 'Select all',
   tableSelectRow: (row) => `Select ${row}`,
   tableSelection: 'Selection',
@@ -480,6 +562,19 @@ export const treeStrings = {
     parent === null
       ? `${label} moved to position ${position} of ${total}`
       : `${label} moved to position ${position} of ${total} in ${parent}`,
+} satisfies Partial<Strings>;
+
+export const weekFieldStrings = {
+  weekFieldBadInput: 'Enter a year and a week.',
+  weekFieldOption: (week, range) =>
+    range === undefined ? `Week ${week}` : `Week ${week}, ${range}`,
+  weekFieldRangeOverflow: (max) => `Choose ${max} or earlier.`,
+  weekFieldRangeUnderflow: (min) => `Choose ${min} or later.`,
+  weekFieldStepMismatch: (lower, upper) =>
+    upper === undefined ? `Choose ${lower}.` : `Choose ${lower} or ${upper}.`,
+  weekFieldValue: (week, year) => `week ${week} of ${year}`,
+  weekFieldWeek: 'Week',
+  weekFieldYear: 'Year',
 } satisfies Partial<Strings>;
 
 export const wizardStrings = {

@@ -73,4 +73,72 @@ export default css`
       appearance: auto;
     }
   }
+
+  /* In a reorderable Table: faded while it's dragged, and a line of ember
+  on the side the dragged one would land. */
+  :host(:state(grabbed)) {
+    opacity: 0.5;
+  }
+
+  :host(:state(drop-before)) {
+    box-shadow: inset 0 2px 0 var(--ember);
+  }
+
+  :host(:state(drop-after)) {
+    box-shadow: inset 0 -2px 0 var(--ember);
+  }
+
+  [part~='handle-cell'] {
+    inline-size: 1px;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem 0;
+    vertical-align: middle;
+  }
+
+  /* In a Data Grid, where the handle's cell in a head row takes focus. */
+  [part~='handle-cell']:focus-visible {
+    outline: 3px solid var(--ember);
+    outline-offset: -3px;
+  }
+
+  [part~='handle'] {
+    align-items: center;
+    background: none;
+    border: none;
+    color: var(--ash);
+    cursor: grab;
+    display: flex;
+    font: inherit;
+    font-size: 1.25rem;
+    justify-content: center;
+    line-height: 1;
+    margin: 0;
+    min-block-size: 2rem;
+    min-inline-size: 1.5rem;
+    padding: 0;
+
+    /* Six dots, in two columns. */
+    &::before {
+      content: '⠿' / '';
+    }
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ember);
+      outline-offset: 2px;
+    }
+  }
+
+  :host(:state(grabbed)) [part~='handle'] {
+    color: var(--ember-deep);
+    cursor: grabbing;
+  }
 `;

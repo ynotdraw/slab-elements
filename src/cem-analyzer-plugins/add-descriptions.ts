@@ -414,7 +414,15 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   },
   'slab-grid-list-item': {
     cssStates: {
+      'drop-after':
+        'While a row is dragged over it and would be dropped after it.',
+      'drop-before':
+        'While a row is dragged over it and would be dropped before it.',
+      grabbed: "While it's dragged.",
       selectable: 'While its Grid List is selectable.',
+    },
+    events: {
+      move: "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Grid List. It's already where it was moved to.",
     },
   },
   'slab-hover-card': {
@@ -448,6 +456,24 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'When its keys are pressed, before its control is clicked or focused. Cancel it to do something else.',
     },
   },
+  'slab-lightbox': {
+    cssStates: {
+      dragging:
+        "While a pointer pans or pinches the image, until it's let go of.",
+      first: 'While its first image shows.',
+      last: 'While its last image shows.',
+      'max-zoom':
+        "While it's zoomed in as far as `max-zoom` lets it, which is always when `max-zoom` is 1.",
+      zoomed: "While it's zoomed in past 1.",
+    },
+    events: {
+      change:
+        "When the user moves to another image. Setting `index` doesn't dispatch it.",
+      zoomchange:
+        "When the user zooms in or out: on each button press, key press and wheel step, and when a pinch is let go of. Setting `zoom` doesn't dispatch it.",
+    },
+    members: { slides: 'Its images, in order.' },
+  },
   'slab-listbox': {
     members: {
       defaultValue:
@@ -476,6 +502,27 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
   },
   'slab-menubar': {
     members: { menus: 'Its Menus, in order.' },
+  },
+  'slab-media-controls': {
+    // The sliders are void elements, which can't hold a comment.
+    cssParts: {
+      seek: 'The slider that seeks, from the start of the media to its end. It has `--media-controls-played` and `--media-controls-buffered`, how much has played and loaded as percentages.',
+      volume:
+        "The volume slider. It's at 0 while the media is muted. It has `--media-controls-volume`, the volume as a percentage. It's hidden where the browser doesn't let a page set the volume, as on iPhone and iPad.",
+    },
+    cssStates: {
+      captions: "While its media's captions show.",
+      ended: "While its media has ended, as a native `<video>`'s `ended` says.",
+      fullscreen: "While it's full screen.",
+      muted:
+        'While its media is muted, as a native `<video>` matches `:muted`.',
+      paused:
+        'While its media is paused, as a native `<video>` matches `:paused`. It is without media, too.',
+      playing:
+        'While its media is playing, as a native `<video>` matches `:playing`.',
+      waiting:
+        'While its media is playing but waiting for data to go on, as a native `<video>` matches `:buffering`.',
+    },
   },
   'slab-message-log': {
     cssStates: {
@@ -518,6 +565,18 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
         'When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Navigation Tree hears it.',
     },
     members: { items: 'Its children.' },
+  },
+  'slab-option': {
+    cssStates: {
+      'drop-after':
+        'While an Option is dragged over it and would be dropped after it.',
+      'drop-before':
+        'While an Option is dragged over it and would be dropped before it.',
+      grabbed: "While it's dragged.",
+    },
+    events: {
+      move: "When the user moves it, by dragging it or with the keyboard, in a `reorderable` Listbox. It's already where it was moved to.",
+    },
   },
   'slab-number': {
     members: {
@@ -687,11 +746,17 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     },
     cssStates: {
       busy: "While it's `busy`, loading its children.",
+      'drop-after':
+        'While a row is dragged over it and would be dropped after it.',
+      'drop-before':
+        'While a row is dragged over it and would be dropped before it.',
       expanded: "While it's expanded, showing its children.",
+      grabbed: "While it's dragged.",
       parent: 'While it has children, or is `expandable`.',
       selectable: 'While its Table is selectable, on a body row.',
     },
     events: {
+      move: "When the user moves it, by dragging its handle or with the keyboard, in a `reorderable` Table or Data Grid. It's already where it was moved to.",
       toggle:
         "When it expands or collapses, as a `ToggleEvent` with `oldState` and `newState`, as a native `<details>` does. It bubbles, so its Table hears it. Load the children of one that's `expandable` here.",
     },
@@ -879,6 +944,16 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     slots: {
       loading:
         "Shown where its children go while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+    },
+  },
+  'slab-tree-select': {
+    cssStates: {
+      'placeholder-shown':
+        "While nothing is selected and its placeholder shows, as `:placeholder-shown` matches a native input's.",
+    },
+    events: {
+      toggle:
+        "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does. A Tree Item's own \"toggle\", as it expands or collapses, bubbles up through it too, so check that `target` is the Tree Select.",
     },
   },
   'slab-wizard': {

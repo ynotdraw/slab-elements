@@ -79,6 +79,10 @@ interface Position {
  * or none when they all are, when it's `multiple`. Each dispatches "change",
  * as a click on a check box does.
  *
+ * With `reorderable`, as in a Table, each row starts with a handle that drags
+ * it, and Control or Command with Shift and Up or Down moves the row focus is
+ * in. The handle's cell takes focus on the handle.
+ *
  * Name it with `aria-labelledby`, pointing at a heading or caption near it, or
  * with `aria-label`.
  *
@@ -87,7 +91,10 @@ interface Position {
  * stop stays in the accessibility tree once it's scrolled away from.
  *
  * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
+ * @attr {string} [instructions-label] - Describes each handle to screenreaders while it's `reorderable`, with the keys that move a row. "To move the row…" in English when unset.
  * @attr {boolean} [multiple=false] - Whether more than one row can be selected, with a check box in the head row that selects every row. Rows are selectable when it's set, without `selectable`.
+ * @attr {string} [reorder-label] - Names the column of handles while it's `reorderable`. "Reorder" in English when unset.
+ * @attr {boolean} [reorderable=false] - Lets the user move body rows, by dragging a handle at the start of each or with the keyboard.
  * @attr {string} [select-all-label] - Names the head row's check box when `multiple`. "Select all" in English when unset.
  * @attr {boolean} [selectable=false] - Whether a row can be selected, with a check box at its start.
  * @attr {string} [selection-label] - Names the column of check boxes when the Table is `selectable` but not `multiple`, and so has no select-all check box. "Selection" in English when unset.
@@ -109,6 +116,8 @@ interface Position {
  * @readonly
  * @prop {TableColumnHeader[]} columnHeaders - Its Column Headers, in order.
  *
+ * @prop {MovedAnnouncement} movedLabel - What screenreaders are told when a body row is moved, from the text of its row header, or its first Cell when it has no row header, and where it is in its Table Body, from 1. "Paint moved to position 2 of 3" and so on in English when unset.
+ * @prop {(row: string) => string} reorderRowLabel - Names each body row's handle, from the text of its row header, or its first Cell when it has no row header. "Reorder" and the text in English when unset.
  * @prop {(row: string) => string} selectRowLabel - Names each body row's check box, from the text of its row header, or its first Cell when it has no row header. "Select" and the text in English when unset.
  *
  * @readonly
@@ -408,17 +417,20 @@ export default class DataGrid extends Table {
     }
   };
 
-  // The cells of a row, in order: the check box's, while it's selectable, and
-  // then its Column Headers or Cells.
+  // The cells of a row, in order: the handle's, while it's reorderable, the
+  // check box's, while it's selectable, and then its Column Headers or Cells.
   #cellsOf(row: TableRow): HTMLElement[] {
     const cells = [...row.children].filter(
       (child): child is HTMLElement =>
         child instanceof TableCell || child instanceof TableColumnHeader,
     );
 
+    const handleCell = row.privateHandleCell;
     const selectionCell = row.privateSelectionCell;
 
-    return selectionCell ? [selectionCell, ...cells] : cells;
+    return [handleCell, selectionCell, ...cells].filter(
+      (cell): cell is HTMLElement => cell !== null,
+    );
   }
 
   #composedContains(ancestor: Element, element: Element) {
@@ -617,7 +629,7 @@ export default class DataGrid extends Table {
         current instanceof TableCell || current instanceof TableColumnHeader
           ? current.parentElement
           : root instanceof ShadowRoot &&
-              current.matches('[part~="selection-cell"]')
+              current.matches('[part~="handle-cell"], [part~="selection-cell"]')
             ? root.host
             : null;
 

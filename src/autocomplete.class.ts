@@ -66,9 +66,11 @@ const announceDelay = 500;
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
+ * @attr {string} [instructions-label] - Describes the listbox to screenreaders while it's `reorderable`, with the keys that move an Option. "To move the active item…" in English when unset.
  * @attr {boolean} [multiple=false] - Lets more than one be selected at a time.
  * @attr {string} [name=''] - The name its value is submitted under, as a native control's `name`.
  * @attr {string} [placeholder] - Shown in the input while it's empty, as a native input's `placeholder`. It's a hint, not a label.
+ * @attr {boolean} [reorderable=false] - Lets the user move Options, by dragging them or with the keyboard.
  * @attr {boolean} [required=false] - Makes it invalid while it has no value, as `required` does a native control.
  * @attr {string} [value=''] - The value of the first selected and enabled Option. Setting it selects the Option with that value, and only that one. Not reflected, to match a native control.
  * @attr {boolean} [virtual=false] - Lays out only the Options in or near view, for a Listbox with thousands. Give `::part(listbox)` a block size so it scrolls. Options are taken to be the same height as each other.
@@ -108,6 +110,8 @@ const announceDelay = 500;
  *
  * @readonly
  * @prop {NodeList} labels - The `<label>` elements associated with it, as a native control's `labels`: each `<label for>` that names its `id`, and a `<label>` around it.
+ *
+ * @prop {MovedAnnouncement} movedLabel - What screenreaders are told when an Option is moved, from its text and where it is among its siblings, from 1. "Apple moved to position 2 of 3" and so on in English when unset.
  *
  * @readonly
  * @prop {Option[]} options - Its Options, in order.
