@@ -219,3 +219,103 @@ test(
     await expect(focusable).toBeFocused();
   },
 );
+
+const getOrder = (page: import('@playwright/test').Page) => {
+  return page.locator('slab-listbox').evaluate((element) => {
+    return [...element.querySelectorAll('slab-option')]
+      .map((option) => option.textContent.trim())
+      .join(', ');
+  });
+};
+
+// A point on an Option, `fraction` of the way down it.
+const getPoint = (
+  page: import('@playwright/test').Page,
+  name: string,
+  fraction: number,
+) => {
+  return page
+    .getByRole('option', { name, exact: true })
+    .evaluate((option, fraction) => {
+      const { height, left, top, width } = option.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height * fraction };
+    }, fraction);
+};
+
+const drag = async (
+  page: import('@playwright/test').Page,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+) => {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+};
+
+const hasState = (locator: import('@playwright/test').Locator, state: string) =>
+  locator.evaluate(
+    (element, state) => element.matches(`:state(${state})`),
+    state,
+  );
+
+test(
+  'moves an option before or after another when it is dragged there when `reorderable`, without selecting it',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label" reorderable>
+          <slab-option>One</slab-option>
+          <slab-option>Two</slab-option>
+          <slab-option disabled>Three</slab-option>
+        </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+    const one = page.getByRole('option', { name: 'One' });
+    const two = page.getByRole('option', { name: 'Two' });
+
+    await drag(
+      page,
+      await getPoint(page, 'One', 0.5),
+      await getPoint(page, 'Two', 0.8),
+    );
+
+    expect(await hasState(one, 'grabbed')).toBe(true);
+    expect(await hasState(two, 'drop-after')).toBe(true);
+    await expect(page.getByRole('listbox')).toBeFocused();
+
+    await expect(one).toDispatchEvents(
+      () => page.mouse.up(),
+      [{ type: 'move', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(await getOrder(page)).toBe('Two, One, Three');
+    await expect(host).toHaveJSProperty('value', '');
+
+    // Next to a disabled one, but not by one.
+    await drag(
+      page,
+      await getPoint(page, 'Three', 0.5),
+      await getPoint(page, 'Two', 0.2),
+    );
+
+    await expect(host).not.toDispatchEvents(
+      () => page.mouse.up(),
+      [{ type: 'move' }],
+    );
+
+    await drag(
+      page,
+      await getPoint(page, 'One', 0.5),
+      await getPoint(page, 'Three', 0.8),
+    );
+
+    await page.mouse.up();
+    expect(await getOrder(page)).toBe('Two, Three, One');
+
+    // A press that doesn't move still selects.
+    await one.click();
+    await expect(host).toHaveJSProperty('value', 'One');
+  },
+);

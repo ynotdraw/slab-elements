@@ -651,6 +651,229 @@ Columns are laid out as a native table's are, so a column can't be narrower than
 
 A resizable Column Header names itself from its text with `aria-label`, so a screenreader doesn't read the resizer's value as part of the column's name. Give it an `aria-label` of your own, and it keeps yours.
 
+## Moving rows
+
+Set `reorderable` and each row starts with one more column. The [Data Grid's example](/components/data-grid/) shows it. In a body row it holds a handle, a `<button>` named "Reorder" and the row header's text, or the first Cell's when there's no row header. Drag the handle and drop the row on another in its Table Body: on its top half to go before it, and on its bottom half to go after it. Escape puts a dragged row back. Touch doesn't drag, so the page can still be scrolled by touch, and every move can be made with the keyboard: with focus anywhere in a body row, such as on its handle or its check box, hold Control or Command and Shift, and press Up or Down to move the row past the one beside it. A control that edits text keeps those keys. A disabled row's handle is disabled.
+
+What goes in the handle is yours, such as a grip icon, through each row's `handle` slot, or draw one on `::part(handle)` as the styled Table does. The head row's column is named "Reorder", visually hidden, from `reorder-label`, and the foot row's is empty. Name the handles with `reorderRowLabel`, describe them with `instructions-label`, and word what screenreaders hear when a row lands, such as "Driveway moved to position 2 of 3", with `movedLabel`, or `tableReorder`, `tableReorderRow`, `tableReorderInstructions` and `reorderMoved` in `registerStrings()`.
+
+Table moves the row in the DOM itself, and the row dispatches "move", which bubbles. Sorting puts the rows in an order of its own, so a `reorderable` Table rarely has `sortable` Column Headers. While a row is dragged, it has `:state(grabbed)`, and the one it would land by has `:state(drop-before)` or `:state(drop-after)`.
+
+<slab-tabs class="frameworks-tabs" label="Framework">
+<slab-tabs-tab panel="React">React</slab-tabs-tab>
+<slab-tabs-tab panel="Lit">Lit</slab-tabs-tab>
+<slab-tabs-tab panel="Vue">Vue</slab-tabs-tab>
+<slab-tabs-tab panel="Svelte">Svelte</slab-tabs-tab>
+<slab-tabs-tab panel="Ember">Ember</slab-tabs-tab>
+<slab-tabs-tab panel="HTML">HTML</slab-tabs-tab>
+
+<slab-tabs-panel name="React">
+
+```jsx
+export function Pours() {
+  function onMove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-table-row'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+
+  return (
+    <slab-table aria-label="Pours" onmove={onMove} reorderable>
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header>Slab</slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      <slab-table-body>
+        <slab-table-row id="footings">
+          <slab-table-cell>Footings</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row id="driveway">
+          <slab-table-cell>Driveway</slab-table-cell>
+        </slab-table-row>
+      </slab-table-body>
+    </slab-table>
+  );
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Lit">
+
+```ts
+#onMove(event: Event) {
+  const item = event.target as HTMLElementTagNameMap['slab-table-row'];
+  const siblings = [...(item.parentElement?.children ?? [])].filter((child) =>
+    child.matches('slab-table-row'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+render() {
+  return html`
+    <slab-table aria-label="Pours" reorderable @move=${this.#onMove}>
+      <slab-table-head>
+        <slab-table-row>
+          <slab-table-column-header>Slab</slab-table-column-header>
+        </slab-table-row>
+      </slab-table-head>
+      <slab-table-body>
+        <slab-table-row id="footings">
+          <slab-table-cell>Footings</slab-table-cell>
+        </slab-table-row>
+        <slab-table-row id="driveway">
+          <slab-table-cell>Driveway</slab-table-cell>
+        </slab-table-row>
+      </slab-table-body>
+    </slab-table>
+  `;
+}
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Vue">
+
+```vue
+<script setup>
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-table-row'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+</script>
+
+<template>
+  <slab-table aria-label="Pours" reorderable @move="onMove">
+    <slab-table-head>
+      <slab-table-row>
+        <slab-table-column-header>Slab</slab-table-column-header>
+      </slab-table-row>
+    </slab-table-head>
+    <slab-table-body>
+      <slab-table-row id="footings">
+        <slab-table-cell>Footings</slab-table-cell>
+      </slab-table-row>
+      <slab-table-row id="driveway">
+        <slab-table-cell>Driveway</slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Svelte">
+
+```svelte
+<script>
+  function onmove(event) {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-table-row'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  }
+</script>
+
+<slab-table aria-label="Pours" {onmove} reorderable>
+  <slab-table-head>
+    <slab-table-row>
+      <slab-table-column-header>Slab</slab-table-column-header>
+    </slab-table-row>
+  </slab-table-head>
+  <slab-table-body>
+    <slab-table-row id="footings">
+      <slab-table-cell>Footings</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row id="driveway">
+      <slab-table-cell>Driveway</slab-table-cell>
+    </slab-table-row>
+  </slab-table-body>
+</slab-table>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="Ember">
+
+```gjs
+import { on } from '@ember/modifier';
+
+function onMove(event) {
+  const item = event.target;
+  const siblings = [...item.parentElement.children].filter((child) =>
+    child.matches('slab-table-row'),
+  );
+
+  save({ id: item.id, index: siblings.indexOf(item) });
+}
+
+<template>
+  <slab-table aria-label="Pours" reorderable {{on "move" onMove}}>
+    <slab-table-head>
+      <slab-table-row>
+        <slab-table-column-header>Slab</slab-table-column-header>
+      </slab-table-row>
+    </slab-table-head>
+    <slab-table-body>
+      <slab-table-row id="footings">
+        <slab-table-cell>Footings</slab-table-cell>
+      </slab-table-row>
+      <slab-table-row id="driveway">
+        <slab-table-cell>Driveway</slab-table-cell>
+      </slab-table-row>
+    </slab-table-body>
+  </slab-table>
+</template>
+```
+
+</slab-tabs-panel>
+
+<slab-tabs-panel name="HTML">
+
+```html
+<slab-table aria-label="Pours" reorderable>
+  <slab-table-head>
+    <slab-table-row>
+      <slab-table-column-header>Slab</slab-table-column-header>
+    </slab-table-row>
+  </slab-table-head>
+  <slab-table-body>
+    <slab-table-row id="footings">
+      <slab-table-cell>Footings</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row id="driveway">
+      <slab-table-cell>Driveway</slab-table-cell>
+    </slab-table-row>
+  </slab-table-body>
+</slab-table>
+
+<script type="module">
+  document.querySelector('slab-table').addEventListener('move', (event) => {
+    const item = event.target;
+    const siblings = [...item.parentElement.children].filter((child) =>
+      child.matches('slab-table-row'),
+    );
+
+    save({ id: item.id, index: siblings.indexOf(item) });
+  });
+</script>
+```
+
+</slab-tabs-panel>
+</slab-tabs>
+
 ## Long tables
 
 For thousands of rows, set `virtual`. Only the body rows in or near view are laid out, and spacers take the room of the rest, so the scrollbar is the size it would be with all of them. The rows are still all there, so selection, sorting and `selectedRows` reach every one. The Table gets `aria-rowcount` and each row `aria-rowindex`, so a screenreader still says "row 4,002 of 5,001". A row with focus in it stays in the accessibility tree, and keeps focus, when it's scrolled away from.
@@ -686,11 +909,12 @@ A `virtual` Table scrolls, so give it a block size. What scrolls is `::part(scro
 
 ## Keyboard
 
-| Key          | What it does                                                                                        |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| Tab          | Moves through the check boxes, sortable Column Headers, resizers and what's in the Cells, in order. |
-| Enter, Space | On a sortable Column Header, sorts its column.                                                      |
-| Space        | On a row's check box, selects or unselects the row. On the head row's, selects every row or none.   |
-| Right, Left  | On a resizer, makes its column 10 pixels wider or narrower. Swapped when it's right to left.        |
-| Up, Down     | On a resizer, makes its column 10 pixels wider or narrower.                                         |
-| Home, End    | On a resizer, makes its column `min-width` or `max-width`.                                          |
+| Key                                        | What it does                                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Tab                                        | Moves through the check boxes, sortable Column Headers, resizers and what's in the Cells, in order. |
+| Enter, Space                               | On a sortable Column Header, sorts its column.                                                      |
+| Space                                      | On a row's check box, selects or unselects the row. On the head row's, selects every row or none.   |
+| Right, Left                                | On a resizer, makes its column 10 pixels wider or narrower. Swapped when it's right to left.        |
+| Up, Down                                   | On a resizer, makes its column 10 pixels wider or narrower.                                         |
+| Home, End                                  | On a resizer, makes its column `min-width` or `max-width`.                                          |
+| Control or Command with Shift and Down, Up | In a body row, moves the row past the next or previous one, when `reorderable`.                     |

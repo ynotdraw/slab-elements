@@ -774,3 +774,83 @@ test(
     await expect(row).toBeInViewport();
   },
 );
+
+const getOrder = (page: import('@playwright/test').Page) => {
+  return page
+    .locator('slab-grid-list')
+    .evaluate<string, void, GridList>((element) => {
+      return element.items.map(({ text }) => text).join(', ');
+    });
+};
+
+test(
+  'moves the focused row via Control or Command with Shift and Up or Down when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-grid-list label="Label" reorderable>
+          <slab-grid-list-item>One</slab-grid-list-item>
+          <slab-grid-list-item>Two</slab-grid-list-item>
+          <slab-grid-list-item label="Three">
+            Three
+            <button type="button">Edit</button>
+            <input aria-label="Note" />
+          </slab-grid-list-item>
+        </slab-grid-list>`,
+    );
+
+    const one = page.getByRole('row', { name: 'One' });
+
+    await page.keyboard.press('Tab');
+
+    await expect(one).toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowDown'),
+      [{ type: 'move', bubbles: true, cancelable: false, composed: true }],
+    );
+
+    expect(await getOrder(page)).toBe('Two, One, Three');
+    await expect(one).toBeFocused();
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+    expect(await getOrder(page)).toBe('Two, Three, One');
+
+    // Nowhere past the end, and the page doesn't scroll.
+    await expect(one).not.toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowDown'),
+      [{ type: 'move' }],
+    );
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    expect(await getOrder(page)).toBe('Two, One, Three');
+    await expect(one).toBeFocused();
+
+    // From a control in a row, other than one that edits text.
+    await page.getByRole('button', { name: 'Edit' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    expect(await getOrder(page)).toBe('Two, Three, One');
+
+    await page.getByRole('textbox', { name: 'Note' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    expect(await getOrder(page)).toBe('Two, Three, One');
+  },
+);
+
+test(
+  'does not move rows with the keyboard when not `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-grid-list label="Label">
+          <slab-grid-list-item>One</slab-grid-list-item>
+          <slab-grid-list-item>Two</slab-grid-list-item>
+        </slab-grid-list>`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder(page)).toBe('One, Two');
+  },
+);

@@ -601,3 +601,41 @@ test(
     await expect(page.getByRole('group', { name: 'Group' })).toBeVisible();
   },
 );
+
+test(
+  'describes the listbox with the keys that move an option when `reorderable`',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-listbox label="Label" reorderable>
+          <span slot="description">Description</span>
+          <slab-option>One</slab-option>
+          <slab-option>Two</slab-option>
+        </slab-listbox>
+      `,
+    );
+
+    await expect(page).toBeAccessible('slab-listbox');
+
+    await expect(page.getByRole('listbox')).toHaveAccessibleDescription(
+      'Description To move the active item, hold Control or Command and Shift, and press the up or down arrow key.',
+    );
+
+    await page.locator('slab-listbox').evaluate((element: Listbox) => {
+      element.instructionsLabel = 'Instructions';
+    });
+
+    await expect(page.getByRole('listbox')).toHaveAccessibleDescription(
+      'Description Instructions',
+    );
+
+    await page.locator('slab-listbox').evaluate((element: Listbox) => {
+      element.reorderable = false;
+    });
+
+    await expect(page.getByRole('listbox')).toHaveAccessibleDescription(
+      'Description',
+    );
+  },
+);

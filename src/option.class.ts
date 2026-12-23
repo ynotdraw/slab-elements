@@ -9,6 +9,7 @@ import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
 import styles from './option.styles.js';
 import { type Rendering } from './library/virtualizer.js';
+import { type DropPosition } from './library/reorder.js';
 
 /**
  * An Option with no visual styles. The host is the option, so style it
@@ -30,7 +31,12 @@ import { type Rendering } from './library/virtualizer.js';
  *
  * @cssstate active - While it's the active one, which the keyboard moves through while focus stays on its container.
  * @cssstate disabled - While it's disabled.
+ * @cssstate drop-after - While an Option is dragged over it and would be dropped after it.
+ * @cssstate drop-before - While an Option is dragged over it and would be dropped before it.
+ * @cssstate grabbed - While it's dragged.
  * @cssstate selected - While it's selected.
+ *
+ * @fires {Event} move - When the user moves it, by dragging it or with the keyboard, in a `reorderable` Listbox. It's already where it was moved to.
  *
  * @prop {boolean} defaultSelected - Whether it starts selected, and is selected again when its form resets. It's the `selected` attribute, as a native option's `defaultSelected` is, so setting it sets the attribute, and `selected` with it.
  *
@@ -112,10 +118,28 @@ export default class Option extends LitElement {
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
   }
 
+  // Private because it's only meant to be called by a `reorderable` Listbox,
+  // which moves it.
+  privateDispatchMove() {
+    this.dispatchEvent(new Event('move', { bubbles: true, composed: true }));
+  }
+
   // Private because it's only meant to be called by OptionsController, which
   // keeps one active Option at a time for a Listbox, Select or Combobox.
   privateSetActive(isActive: boolean) {
     this.#setState('active', isActive);
+  }
+
+  // Private because it's only meant to be called by a `reorderable` Listbox,
+  // which knows where a dragged Option would be dropped.
+  privateSetDropTarget(position: DropPosition | null) {
+    this.#setState('drop-after', position === 'after');
+    this.#setState('drop-before', position === 'before');
+  }
+
+  // Private for the same reason. Whether it's being dragged.
+  privateSetGrabbed(isGrabbed: boolean) {
+    this.#setState('grabbed', isGrabbed);
   }
 
   // Private for the same reason. An Option reads as disabled while its Listbox

@@ -215,3 +215,50 @@ test(
     expect(await row.boundingBox()).toMatchObject({ height: 1, width: 1 });
   },
 );
+
+test(
+  'is accessible when `reorderable`, and describes the grid with its keys',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-grid-list label="Label" reorderable>
+          <slab-grid-list-item>One</slab-grid-list-item>
+          <slab-grid-list-item>Two</slab-grid-list-item>
+        </slab-grid-list>
+      `,
+    );
+
+    await expect(page).toBeAccessible('slab-grid-list');
+
+    await expect(page.locator('slab-grid-list')).toMatchAriaSnapshot(`
+      - grid "Label":
+        - row "One":
+          - gridcell "One"
+        - row "Two":
+          - gridcell "Two"
+    `);
+
+    await expect(page.getByRole('grid')).toHaveAccessibleDescription(
+      'To move the active item, hold Control or Command and Shift, and press the up or down arrow key.',
+    );
+
+    await page
+      .locator('slab-grid-list')
+      .evaluate((element: HTMLElement & { instructionsLabel: string }) => {
+        element.instructionsLabel = 'Instructions';
+      });
+
+    await expect(page.getByRole('grid')).toHaveAccessibleDescription(
+      'Instructions',
+    );
+
+    await page
+      .locator('slab-grid-list')
+      .evaluate((element: HTMLElement & { reorderable: boolean }) => {
+        element.reorderable = false;
+      });
+
+    await expect(page.getByRole('grid')).toHaveAccessibleDescription('');
+  },
+);

@@ -126,6 +126,8 @@ export interface Strings {
   qrCode: (value: string) => string;
   rangeSliderMaximum: string;
   rangeSliderMinimum: string;
+  reorderInstructions: string;
+  reorderMoved: (label: string, position: number, total: number) => string;
   searchFieldClear: string;
   signaturePadClear: string;
   signaturePadEmpty: string;
@@ -158,6 +160,9 @@ export interface Strings {
   stepsComplete: string;
   tableColumnWidth: (width: number) => string;
   tableOfContents: string;
+  tableReorder: string;
+  tableReorderInstructions: string;
+  tableReorderRow: (row: string) => string;
   tableResizeColumn: (column: string) => string;
   tableSelectAll: string;
   tableSelectRow: (row: string) => string;
@@ -454,6 +459,15 @@ export const rangeSliderStrings = {
   rangeSliderMinimum: 'Minimum',
 } satisfies Partial<Strings>;
 
+// Shared by the collections whose items move with Control or Command and
+// Shift and the up and down arrow keys: Grid List, Listbox and Table.
+export const reorderStrings = {
+  reorderInstructions:
+    'To move the active item, hold Control or Command and Shift, and press the up or down arrow key.',
+  reorderMoved: (label, position, total) =>
+    `${label} moved to position ${position} of ${total}`,
+} satisfies Partial<Strings>;
+
 export const searchFieldStrings = {
   searchFieldClear: 'Clear search',
 } satisfies Partial<Strings>;
@@ -490,6 +504,10 @@ export const stepsStrings = {
 } satisfies Partial<Strings>;
 
 export const tableStrings = {
+  tableReorder: 'Reorder',
+  tableReorderInstructions:
+    'To move the row, hold Control or Command and Shift, and press the up or down arrow key.',
+  tableReorderRow: (row) => `Reorder ${row}`,
   tableSelectAll: 'Select all',
   tableSelectRow: (row) => `Select ${row}`,
   tableSelection: 'Selection',
