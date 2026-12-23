@@ -70,8 +70,8 @@ function setAttribute(element: Element, name: string, value: string | null) {
  * Command and Shift and press Up or Down to move the focused row past the one
  * beside it. The row is moved in the DOM, dispatches "move", and
  * screenreaders are told where it is now, such as "Driveway moved to position
- * 2 of 3". Change what they're told with `movedLabel`. A touch drags a row once
- * it's pressed and held for half a second, so a swipe still scrolls.
+ * 2 of 3". Change what they're told with `movedLabel`. Touch doesn't drag, so
+ * a Grid List can still be scrolled by touch.
  *
  * Put controls in it that take focus themselves, such as `<button>`s, links
  * and Slab's own Checkbox. Each row takes them out of the page's Tab order, so
@@ -297,7 +297,6 @@ export default class GridList extends LitElement {
       this.#virtualizer.scrollIntoView(item);
     },
     siblingsOf: () => this.items,
-    touch: 'hold',
   });
 
   #slotElementRef = createRef<HTMLSlotElement>();

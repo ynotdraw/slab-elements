@@ -65,8 +65,8 @@ import StringsController, { reorderStrings } from './library/strings.js';
  * same Option Group, or among those in none. The Option is moved in the DOM,
  * dispatches "move", and screenreaders are told where it is now, such as
  * "Apple moved to position 2 of 3". Change what they're told with
- * `movedLabel`. A touch drags an Option once it's pressed and held for
- * half a second, so a swipe still scrolls. Moving an Option doesn't change which are selected, so it dispatches
+ * `movedLabel`. Touch doesn't drag, so a Listbox can still be scrolled by
+ * touch. Moving an Option doesn't change which are selected, so it dispatches
  * no "change", but `values` follows the order they're in.
  *
  * To load Options as they're scrolled to, add more when it dispatches
@@ -760,7 +760,6 @@ export default class Listbox extends LitElement {
           each.parentElement === option.parentElement &&
           this.isOptionShown(each),
       ),
-    touch: 'hold',
   });
 
   #slotElementRef = createRef<HTMLSlotElement>();
