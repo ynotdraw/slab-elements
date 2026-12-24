@@ -218,6 +218,7 @@ export default class Switch extends LitElement {
 
   formResetCallback(): void {
     this.checked = this.hasAttribute('checked');
+    this.resetValidityFeedback();
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {

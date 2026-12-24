@@ -335,6 +335,7 @@ export default class Select extends LitElement {
     // Back to the initial `value` when no Option says it's selected, as
     // Listbox does with its own.
     this.#options.reset(this.getAttribute('value'));
+    this.resetValidityFeedback();
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {

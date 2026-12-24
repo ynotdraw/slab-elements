@@ -909,3 +909,28 @@ test(
     });
   },
 );
+
+test(
+  'stops showing that it is invalid when its form resets',
+  { tag: '@forms' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<form>
+          <slab-rating label="Label" required></slab-rating>
+        </form>`,
+    );
+
+    const host = page.locator('slab-rating');
+
+    const isShowingError = () =>
+      host.evaluate((element) => element.matches(':state(error)'));
+
+    await callMethod(host, 'reportValidity');
+    await expect.poll(isShowingError).toBe(true);
+
+    await callMethod(page.locator('form'), 'reset');
+    await expect.poll(isShowingError).toBe(false);
+    await expect(host).toHaveJSProperty('validity.valid', false);
+  },
+);

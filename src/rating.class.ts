@@ -267,6 +267,7 @@ export default class Rating extends LitElement {
 
   formResetCallback(): void {
     this.value = this.getAttribute('value') ?? '';
+    this.resetValidityFeedback();
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {

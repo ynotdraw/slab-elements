@@ -229,6 +229,7 @@ export default class RadioGroup extends LitElement {
 
     this.#deriveValue();
     this.#makeOneTabbable();
+    this.resetValidityFeedback();
   }
 
   override render() {
