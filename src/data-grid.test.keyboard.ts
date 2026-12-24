@@ -1166,3 +1166,50 @@ test(
     ).toBeFocused();
   },
 );
+
+test(
+  'reaches a control that moves its own focus from its cell, and leaves it its arrow keys',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-data-grid label="Label">
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>
+                <slab-select label="Select">
+                  <slab-option label="A" value="a"></slab-option>
+                </slab-select>
+              </slab-table-cell>
+              <slab-table-cell>Two</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>
+        <button>After</button>
+      `,
+    );
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('gridcell').first()).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('combobox')).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('slab-select')).toHaveJSProperty('open', true);
+
+    // Closes the Select, then leaves it.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('slab-select')).toHaveJSProperty('open', false);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('gridcell').first()).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button')).toBeFocused();
+
+    // Back to the control, once.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('combobox')).toBeFocused();
+  },
+);
