@@ -1,5 +1,144 @@
 # slab-elements
 
+## 1.6.0
+
+### Minor Changes
+
+- [#326](https://github.com/ynotdraw/slab-elements/pull/326) [`aaa8861`](https://github.com/ynotdraw/slab-elements/commit/aaa88616336b7c001554fe270acb73994cb66a7c) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds `announce()`, from `slab-elements/announce.js`, to have screenreaders read a message that nothing on the page shows, such as "Saved" after an autosave or how many results a search found. It's what Slab's own elements announce with. It calls the browser's `ariaNotify()` where there is one, and uses live regions where there isn't, so you don't need one of your own.
+
+  Its options are `ariaNotify()`'s: `priority: 'high'` interrupts what's being read, so keep it for errors. Pass the element a message is about as `source`, and it's read in that element's language. Inside an open modal dialog, where the rest of the page is inert, the message is read from the dialog, with or without a `source`.
+
+  ```js
+  import { announce } from 'slab-elements/announce.js';
+
+  announce('Saved');
+  announce('Could not save', { priority: 'high' });
+  ```
+
+- [#327](https://github.com/ynotdraw/slab-elements/pull/327) [`e6e778b`](https://github.com/ynotdraw/slab-elements/commit/e6e778bc2bda7d267680925cfd5cb5636505f2e1) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds `virtual` to Grid List, as Listbox, Table and Tree have. Only the rows in or near view are laid out, for a Grid List with thousands, and the keys, typeahead and selection still reach every row. The grid gets `aria-rowcount` and each row `aria-rowindex`, and the row Tab reaches is kept while it's scrolled away from. Give `::part(grid)` a block size so it scrolls. Rows are taken to be the same height as each other.
+
+  A virtual Listbox, Combobox, Table, Data Grid, Tree or Grid List that scrolls to its selected or active row as it's laid out no longer scrolls the page to it too.
+
+- [#328](https://github.com/ynotdraw/slab-elements/pull/328) [`72d2520`](https://github.com/ynotdraw/slab-elements/commit/72d25204843078e1932c99b224cfe17cac60a758) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Keyboard Shortcut, `<slab-keyboard-shortcut>`: keys that press a button, follow a link, open a `<summary>`, choose an Option or focus a field from anywhere on the page, as `accesskey` does. Put it inside what it presses or point at it with `for`, and write `keys` the way `aria-keyshortcuts` is written, such as `Control+Shift+P`, with `Mod` for Command on Apple devices and Control elsewhere.
+
+  It shows the keys the platform's way, ⌘K on a Mac and Ctrl+K elsewhere, and gives its control them as `aria-keyshortcuts`. A key without Control, Alt or Meta doesn't run while someone's typing, and only shortcuts inside an open modal run. It sends a cancelable "shortcut" first, so you can do something else.
+
+  Command Palette now sends "run" from an Option when it's chosen, by a click, Enter or a Keyboard Shortcut in the Option, so a "run" handler reads the command from `event.target.value`. A shortcut runs its Option whether the palette is open or not. Open, the palette closes with the Option's `value` as `returnValue`, as before. Closed, it stays closed and sends only "run", so use "run" rather than "close" to run commands once your Options have shortcuts.
+
+- [#329](https://github.com/ynotdraw/slab-elements/pull/329) [`357d205`](https://github.com/ynotdraw/slab-elements/commit/357d20556ce4fefea977f531575cd9a3cf3bcb4d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Lightbox, `<slab-lightbox>`: a full-screen image viewer built on Dialog. Each child is an image. Open it with `showModal()`, after setting `index` to the image to start on. It shows one image at a time, with Previous and Next, a counter, and zoom and close buttons, and `loop` wraps from one end to the other.
+
+  Swipe, scroll or press the arrow keys to move between images, which snap into place with CSS scroll snap. Zoom with the buttons, the + and - keys, a double tap or double click, a pinch, or Ctrl and the wheel, up to `max-zoom`, and pan what's zoomed by dragging, the wheel or the arrow keys. It dispatches "change" when the user moves to another image and "zoomchange" when they zoom. Name the buttons with `previous-label`, `next-label`, `zoom-in-label`, `zoom-out-label` and `close-label`, or slot icons into `previous-icon`, `next-icon`, `zoom-in-icon`, `zoom-out-icon` and `close-icon`.
+
+- [#323](https://github.com/ynotdraw/slab-elements/pull/323) [`6edf498`](https://github.com/ynotdraw/slab-elements/commit/6edf498472e4ac45a66789cb35c0cc6d6bfde3fb) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Media Controls, `<slab-media-controls>`: controls you can style for the `<video>` or `<audio>` you slot into it. A play button, a seek slider, the time and duration, a mute button, a volume slider, a captions button that shows when the media has captions, and a full screen button for video. Each is a native button or range input, in a group that `label` names, and they follow the media however it changes, from them or from your code. Clicking a video plays or pauses it, and the seek slider's arrow keys move five seconds.
+
+  Give the media element `controls` and the browser's own show until Media Controls is defined. Each button's text has an attribute, such as `play-label`, and a slot for an icon in its place, such as `play-icon`. Style it with `:state(playing)`, `:state(muted)`, `:state(captions)`, `:state(fullscreen)` and the like, and fill the sliders with `--media-controls-played`, `--media-controls-buffered` and `--media-controls-volume`.
+
+- [#313](https://github.com/ynotdraw/slab-elements/pull/313) [`bb51b45`](https://github.com/ynotdraw/slab-elements/commit/bb51b450009669a7e9d00ec9f3ecd157b6c49942) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Message Log, `<slab-message-log>`: a chat or assistant conversation, built on the `log` role, that stays scrolled to the newest message and announces each one you add. Each child is a message, oldest first. It stays at the end as messages are added or grow, such as a reply streamed in a word at a time, as long as the user is there. Once they scroll up, it stays where they left it, and a button appears that takes them back to the newest message, as does `scrollToEnd()`. It matches `:state(at-end)` while it's at the end.
+
+  Set `busy` while a reply is still arriving, so a screenreader reads it once it's whole. Name the button with `latest-label`, or slot an icon into `latest-icon`. In Safari, where VoiceOver doesn't read what's slotted into a live region, it announces new messages itself.
+
+- [#330](https://github.com/ynotdraw/slab-elements/pull/330) [`1ae6cea`](https://github.com/ynotdraw/slab-elements/commit/1ae6ceacaef88a76e40d80878e60984d44d6b730) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Month Field, `<slab-month-field>`, and Week Field, `<slab-week-field>`: a month or an ISO week of a year, with the value, attributes and validity of a native `<input type="month">` or `<input type="week">`, in every browser. Desktop Firefox and Safari show those inputs as plain text boxes, so each is made of a native `<select>` and a native number input instead.
+
+  The value is a "yyyy-mm" or "yyyy-Www" string, and `min`, `max`, `step`, `valueAsDate`, `valueAsNumber`, `stepUp()` and `stepDown()` work as they do on the native input. Month Field names its months in the reader's language and puts the year first where the language does, and `autocomplete="cc-exp"` fills a card's expiry. Week Field shows the days each week runs, such as "Week 52, Dec 21 – 27". While only one of the two controls is filled in, the field is `badInput`. Rename the controls' labels with `month-label`, `week-label` and `year-label`.
+
+- [#315](https://github.com/ynotdraw/slab-elements/pull/315) [`4f911e8`](https://github.com/ynotdraw/slab-elements/commit/4f911e86ea6f673a3ced714efa32a19a78a0844d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Navigation Tree, `<slab-navigation-tree>` and `<slab-navigation-tree-item>`: a sidebar's navigation of nested links that expand and collapse. It's a `<nav>` of nested lists, the APG's disclosure navigation rather than a `[role=tree]`, so the links are links, the buttons are buttons with `aria-expanded`, and Tab goes through them. Up, Down, Home, End, Left and Right are shortcuts on top of Tab.
+
+  Give an item an `href` and it's a link, with a button beside it when it has items of its own. Without one, its label is the button. Mark the item for the page the user is on `current`: its link gets `aria-current="page"`, and the items it's in expand and match `:state(current-ancestor)`. Items dispatch "toggle" as they expand and collapse, and an icon slotted into `toggle-icon` replaces the marker.
+
+- [#324](https://github.com/ynotdraw/slab-elements/pull/324) [`162732c`](https://github.com/ynotdraw/slab-elements/commit/162732c2dd24591cf13e1fdf9a741e99179518bf) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Table and Data Grid rows can nest, like the folders and files of a file browser. Give a body row that's in another a `level`, 2 for a child of a top-level row and so on, and keep the rows flat in the markup, each parent followed by its children. A row with children gets a toggle button at the start of its row header, or its first Cell, and its children are hidden until it's `expanded`. Rows dispatch "toggle", a `ToggleEvent`, as they expand and collapse. Make a row `expandable` to give it a toggle button before its children are loaded, add them on "toggle", and set `busy` on it while they load, as on a Tree Item.
+
+  A Data Grid whose rows nest is a treegrid: its rows have `aria-level`, `aria-posinset`, `aria-setsize` and `aria-expanded`, and Right and Left on a row header expand and collapse its row, or move to its parent. Name the toggle button with `toggle-label`, slot an icon into a Cell's `toggle-icon`, and style `::part(indent)`, `::part(toggle)` and `::part(toggle-placeholder)`, plus rows on `:state(parent)`, `:state(expanded)` and `:state(busy)`.
+
+- [#332](https://github.com/ynotdraw/slab-elements/pull/332) [`935124d`](https://github.com/ynotdraw/slab-elements/commit/935124d0aaa2f05feccd1432fb5e1f4ed2a0ca45) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Grid List, Listbox, Table and Data Grid take `reorderable`, as Tree does, so the user can put their rows or Options in order. Drag one with a mouse or pen and drop it before or after another, or hold Control or Command and Shift and press Up or Down. The item is moved in the DOM and dispatches "move", and screenreaders are told where it landed.
+
+  - Grid List rows drag by anywhere but a control in them.
+  - Listbox Options move among those in the same Option Group. Moving one doesn't change what's selected.
+  - Table and Data Grid rows get a handle column, a `<button>` at the start of each body row, with a `handle` slot for a grip icon. Name it with `reorder-label` and `reorderRowLabel`.
+  - Each has `instructions-label` and `movedLabel` to word what screenreaders hear, and the moved item and its neighbours get `:state(grabbed)`, `:state(drop-before)` and `:state(drop-after)` while dragging.
+
+- [#314](https://github.com/ynotdraw/slab-elements/pull/314) [`c223aaf`](https://github.com/ynotdraw/slab-elements/commit/c223aaf41210615fad91cb82f081d7a7af5502b4) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Table of Contents, `<slab-table-of-contents>`: an "On this page" list of the links slotted into it, in an `<ol>` in a `<nav>`. Links to lower-level headings, such as an `<h3>` after an `<h2>`, are nested under the link before them, so the list follows the page's outline.
+
+  As the page scrolls, the link to the section being read gets `aria-current="true"` and its item `::part(current)`, and it dispatches "currentchange", with `current` set to that link. It takes `scroll-padding-top` and `scroll-margin-top` into account, follows sections in a scroller of their own, and once the page is scrolled to its end, marks the section the URL points to. Name it with `label`, "On this page" when unset.
+
+  Its list sets `scroll-target-group: auto`, so where CSS scroll spying is supported, which is Chromium today, the current link also matches `:target-current`. That's a progressive enhancement. `aria-current` is set in every browser, so style that for the same look everywhere.
+
+- [#316](https://github.com/ynotdraw/slab-elements/pull/316) [`1f4388a`](https://github.com/ynotdraw/slab-elements/commit/1f4388a49b3e6c692acd3b120e043a17d545abfb) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Token Field, `<slab-token-field>`: a textarea whose text holds tokens, such as @mentions and /commands. Typing a trigger, "@" unless `triggers` says otherwise, at the start of a word opens a listbox of its Options, filtered by what's typed after it, and Enter, Tab or a click puts the Option in the text as a token. A token is whole: Backspace and Delete remove all of it, the arrow keys step over it, and undo brings it back. `value` is the text, tokens and all, and `tokens` lists each token's text, start and value. With `token-name`, each token's value is submitted as its own entry. Listen for "search", with `query` and `trigger`, to load Options from a server, and set `busy` while they load. Style the box through `::part(field)` and each token through `::part(token)`, which is drawn behind its text.
+
+- [#331](https://github.com/ynotdraw/slab-elements/pull/331) [`1c3bb3c`](https://github.com/ynotdraw/slab-elements/commit/1c3bb3cd0e906b32bf9fd1ae1c29ceb164bc3c2f) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Transfer List, `<slab-transfer-list>`: two Listboxes with Add, Add all, Remove and Remove all buttons between them, for choosing some of a long list by moving them from one side to the other. Put a Listbox in its `source` slot and one in its `target` slot. The Options in `target` are its `values`, submitted under its `name` one entry each, as a `<select multiple>`'s are, and it has `required`, validity and form reset like any Slab form control. An Option keeps its place wherever it moves, double-clicking moves one, and screenreaders are told what moved and where. An Autocomplete works in either slot, and Add all and Remove all then move only what its filter shows.
+
+  Listbox and Autocomplete no longer throw in development when they have no Options, so one can start empty or be emptied.
+
+- [#333](https://github.com/ynotdraw/slab-elements/pull/333) [`83c75cc`](https://github.com/ynotdraw/slab-elements/commit/83c75ccd37e53ad19267b13a2e9b2ad8ba96689f) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Tree Select, `<slab-tree-select>`: a Select whose popup is a Tree, for choices that nest, such as a category, a folder or a place. It uses Tree's Tree Items, and only those without children can be selected: one with children expands or collapses when it's clicked or chosen. It opens on the first selected Tree Item with its parents expanded, and submits, resets, restores and validates the way a native `<select>` does, with `multiple`, `required`, `placeholder`, `show()`, `hide()`, `toggle()` and `showPicker()` as on Select. A `value` set before its Tree Item exists, such as a child that loads when its parent expands, selects it once it's added.
+
+  Tree Items have a `value`, their label or text when it isn't set, which a Tree Select submits.
+
+- [#325](https://github.com/ynotdraw/slab-elements/pull/325) [`0fea34a`](https://github.com/ynotdraw/slab-elements/commit/0fea34a997f27bc8a21a53c07c79d8d6d591bdf0) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Adds Wizard, `<slab-wizard>` and `<slab-wizard-panel>`: a task of several steps, such as a checkout or a sign-up, one panel at a time, with Back and Next buttons. Next checks every field in the current panel first, Slab's and native ones alike, and stays put while one is invalid, showing each one's message and focusing the first. Moving dispatches "change" and moves focus to the new panel, a group named by its `label`. `step` is the current panel, from 1, and `next()`, `previous()`, `checkValidity()` and `reportValidity()` are there for buttons of your own.
+
+  Put a Steps in its `steps` slot to show where the user is, and the Wizard keeps it on its step. In a `navigable` Steps, a Step's button moves the Wizard too, forward only once every panel along the way is valid.
+
+  In a `<form>`, Next reads "Submit" on the last step and submits the form, after checking every field in it, and Enter in a field moves to the next step until then. The Wizard sets `noValidate` on its form while it's in it, so a hidden panel's required field doesn't stop an earlier step, and checks the fields itself. Name the buttons with `back-label`, `next-label` and `submit-label`, or slot icons into `back-icon`, `next-icon` and `submit-icon`.
+
+### Patch Changes
+
+- [#348](https://github.com/ynotdraw/slab-elements/pull/348) [`5ad4d36`](https://github.com/ynotdraw/slab-elements/commit/5ad4d36b3dccf04cde5df64137301cafbf26c230) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes Calendar and the date pickers throwing "Invalid time value" for a `value`, `min` or `max` with a month or day that doesn't exist, such as "2026-13-45". It's ignored, as February 30th already was. Removing the `value` of a Calendar with `range` no longer throws either.
+
+- [#349](https://github.com/ynotdraw/slab-elements/pull/349) [`9978543`](https://github.com/ynotdraw/slab-elements/commit/997854381abe9945b2b7011678c68c73b5128e0e) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes elements that threw when a framework set a value to `null` or `undefined`, or when the attribute was removed. It's taken as empty now: `value` in Color Area, Color Picker, Color Slider, Color Swatch Picker, Color Wheel, Pin Input and Tags Input, `swatches` in Color Picker and Color Swatch Picker, and `formatOptions` in Number.
+
+- [#359](https://github.com/ynotdraw/slab-elements/pull/359) [`d58848a`](https://github.com/ynotdraw/slab-elements/commit/d58848a8bd908a56ed74dde2f6c6027abeb9b408) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fields submit and reset their form the way native ones do.
+
+  - Enter in a field submits the form with its first submit button, so the "submit" event has a `submitter` and that button's `name` and `value` are submitted. Nothing happens while that button is disabled.
+  - Resetting a form clears a date, time or number that was only partly typed, in Date Field, Time Field, Date Time Field, Date Range Field, their pickers and Number Field.
+  - A date or time that was only partly typed makes those fields invalid with `badInput`, as it does a native one, instead of being left out of what's submitted without a word.
+  - Number Field no longer keeps, and submits, a `value` that isn't a number.
+
+- [#360](https://github.com/ynotdraw/slab-elements/pull/360) [`a3d2fd6`](https://github.com/ynotdraw/slab-elements/commit/a3d2fd684180e329108838f9206acb5ea7c208a6) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Grid List and Data Grid reach every Slab control in a row with the arrow keys, and keep it out of the Tab order. Select, Tree Select, Radio Group, Rating, Toggle Group, Listbox, Calendar and other components that move their own focus were skipped, or were Tab stops of their own.
+
+- [#358](https://github.com/ynotdraw/slab-elements/pull/358) [`2622c4a`](https://github.com/ynotdraw/slab-elements/commit/2622c4a41dc0ea4a22eb2760c494b917fb6312e3) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Setting a value or position before the items it names are there now works. `values` on Checkbox Group, and `value` and `values` on Toggle Group, apply to the ones added later, as they do in Radio Group and Listbox. `index` on Carousel and Tour is kept until there are slides or steps.
+
+  A Carousel that's first rendered while it's hidden, such as in a Tabs Panel, shows its current slide once it's shown.
+
+- [#350](https://github.com/ynotdraw/slab-elements/pull/350) [`5f3a5fd`](https://github.com/ynotdraw/slab-elements/commit/5f3a5fd5a9616959ff3c098266913c53d5ddad16) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Leaves arrow keys, Home and End pressed with Alt, Control or Command to the browser in Radio Group, Pin Input, Color Swatch Picker, Color Picker's swatches, and the tags of Tags Input and Combobox. They're the browser's own shortcuts, such as Alt and Left for Back, which these took for moving between their items.
+
+- [#345](https://github.com/ynotdraw/slab-elements/pull/345) [`3e14713`](https://github.com/ynotdraw/slab-elements/commit/3e147130813708a9cac73a74fdc03207b3e0e8ee) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes what elements lost when they were moved to another place in the page, as sorting or a framework's portal does. A Carousel stays on its slide and keeps rotating, an open Toast is still dismissed after its `duration`, and an open Navigation Menu Item still closes on a click outside it.
+
+  A Toast that's dismissed or removed right after `show()`, before it's appeared, now stays hidden.
+
+- [#355](https://github.com/ynotdraw/slab-elements/pull/355) [`1814f46`](https://github.com/ynotdraw/slab-elements/commit/1814f464875fad23df5a5b002470b0f6c6c0a691) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Closing a Disclosure, Tree Item, Navigation Tree Item or anything else that dispatches a bubbling "toggle" no longer closes the Disclosure it's inside, or has the Popover it's inside dispatch a "toggle" of its own. A file input dismissed inside a Dialog no longer has the Dialog dispatch "cancel" either.
+
+- [#362](https://github.com/ynotdraw/slab-elements/pull/362) [`8c9158c`](https://github.com/ynotdraw/slab-elements/commit/8c9158c4a92e63c593119c32ec1b8e7fdc3bfba1) Thanks [@ynotdraw](https://github.com/ynotdraw)! - - Calendar is in the page's language when it's in a shadow root.
+  - Feed leaves Page Up, Page Down, Control+Home and Control+End to a control in it that edits text.
+  - Format Bytes no longer throws when `format-options` has a `minimumFractionDigits` above 1.
+  - Marquee's copies of a form control no longer submit with the form, uncheck the original radio button or keep the form from submitting.
+  - Range Slider and Angle Slider take a `step` as small as 0.0000001.
+
+- [#347](https://github.com/ynotdraw/slab-elements/pull/347) [`a1a6fc8`](https://github.com/ynotdraw/slab-elements/commit/a1a6fc8d641d0d36ab62eb797f8e3417e01d5b16) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes Radio Group and Checkbox Group still submitting a Radio's or Checkbox's value after it was removed. Its value goes with it now, as a native radio's or checkbox's does, and `required` is checked again.
+
+- [#346](https://github.com/ynotdraw/slab-elements/pull/346) [`8d9efd6`](https://github.com/ynotdraw/slab-elements/commit/8d9efd63b454c415015d103da1d1ad4083cc21c1) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes popups that were removed, or moved to another place in the page, while open. The browser closes them as they go, but `open` stayed true, so setting it again did nothing. `open` is now false in Combobox, Date Picker, Date Range Picker, Date Time Picker, Hover Card, Popover, Select, Tooltip and Tour. A Tooltip or Hover Card that's moved also keeps describing its anchor to screenreaders.
+
+  Popover, Hover Card and Tour also return focus to where it was when they close inside a shadow root, as they do outside one.
+
+- [#344](https://github.com/ynotdraw/slab-elements/pull/344) [`e96cde9`](https://github.com/ynotdraw/slab-elements/commit/e96cde998c81038c141ec448d69ce6eb2962b160) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Resetting a form clears the error showing on its Checkboxes, Checkbox Groups, Listboxes, Radio Groups, Ratings, Selects and Switches, as it already did on the other form controls and as a native control stops matching `:user-invalid`.
+
+- [#357](https://github.com/ynotdraw/slab-elements/pull/357) [`caec433`](https://github.com/ynotdraw/slab-elements/commit/caec43391f3f8c3a205c9b054d9848390a866cbe) Thanks [@ynotdraw](https://github.com/ynotdraw)! - What the user chose is back when the browser restores a page, such as after the back button. Checkbox Group, Radio Group, and a Checkbox without a `value` forgot it. A Checkbox, Switch, Listbox, Select or Rating that was cleared, or had something else chosen, came back as it was by default.
+
+  A Radio Group whose `value` names none of its Radios can be reached with the keyboard again.
+
+- [#352](https://github.com/ynotdraw/slab-elements/pull/352) [`9587f0c`](https://github.com/ynotdraw/slab-elements/commit/9587f0c82a8b7bc3522d5e6562a35d0d4d925634) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes a second finger, or a palm, taking over a drag that another finger started, which made the value jump and then stopped following the first finger. A drag now keeps to the finger that started it in Angle Slider, Color Area, Color Picker, Color Slider, Color Wheel, Image Compare, Range Slider, Scroll Area, Signature Pad, Splitter and a resizable Table column.
+
+- [#356](https://github.com/ynotdraw/slab-elements/pull/356) [`fe32d87`](https://github.com/ynotdraw/slab-elements/commit/fe32d872fe5dbfdc693001845b8fad0617e3a9f5) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Signature Pad keeps its signature when it's hidden, such as by the next step of a Wizard. It submitted a blank image instead. One given a signature while it's hidden submits that too.
+
+- [#353](https://github.com/ynotdraw/slab-elements/pull/353) [`e043554`](https://github.com/ynotdraw/slab-elements/commit/e04355424a938f98b51235b3324a3fa7b34b326a) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes Sortable List not letting any item be dragged after one was removed while it was being dragged.
+
+- [#361](https://github.com/ynotdraw/slab-elements/pull/361) [`939eb5f`](https://github.com/ynotdraw/slab-elements/commit/939eb5fdff95c5067760a8ad66479be43bfe41b6) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Names keep up with what they come from:
+
+  - Select, Combobox and Listbox show and submit an Option's new text when it changes, and a Tree Item is named by its new text.
+  - A Field's `<label>` is for its new control when the control is replaced.
+  - A Table row's check box and reorder button are named by its Cell when the Cell's definition loads after the row's.
+
+- [#351](https://github.com/ynotdraw/slab-elements/pull/351) [`83cd263`](https://github.com/ynotdraw/slab-elements/commit/83cd263bc06026c2f77ce5cfd73c958c65079bb7) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Fixes the arrow keys, Home and End leaving a Slab field in a Toolbar, such as a Text Field or Number, instead of moving its caret or changing its value. They're the field's own there, as they already were for a native `<input>`.
+
+- [#363](https://github.com/ynotdraw/slab-elements/pull/363) [`9474c5d`](https://github.com/ynotdraw/slab-elements/commit/9474c5d31f90491e7b6551bbe1e9c6fb0501579e) Thanks [@ynotdraw](https://github.com/ynotdraw)! - A Toggle Group in a Toolbar no longer keeps the arrow keys to itself or adds a Tab stop. The arrow keys move through its buttons and on to the Toolbar's other controls, and Toolbar's `items` has its buttons in place of the group.
+
 ## 1.5.0
 
 ### Minor Changes
