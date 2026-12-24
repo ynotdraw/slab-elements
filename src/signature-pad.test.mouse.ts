@@ -266,5 +266,7 @@ test(
 
     expect(strokes).toHaveLength(1);
     expect(strokes[0]).toHaveLength(2);
+    expect(strokes[0]?.[0]?.x).toBeCloseTo(20, 0);
+    expect(strokes[0]?.[1]?.x).toBeCloseTo(180, 0);
   },
 );
