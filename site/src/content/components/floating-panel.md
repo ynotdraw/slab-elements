@@ -36,7 +36,8 @@ non-modally, so the page behind it stays usable: there's no backdrop, no focus
 trap, and nothing is made inert. Open it with `show()` or `open`, close it with
 `close()` or a `<form method="dialog">`, and listen for "toggle" and "close",
 as on a `<dialog>`. Escape closes it while focus is in it, unless `closedby` is
-"none".
+"none". That takes a browser that supports `closedby`, which Safari does from
+27.3, so give it a button that closes it too.
 
 ```js
 document.querySelector('slab-floating-panel').show();
@@ -303,7 +304,7 @@ usually better as a [Dialog](../dialog/) or an
 | Arrow keys         | On the move handle, moves it 10 pixels. On the resize handle, resizes it 10 pixels from its bottom end corner. |
 | Shift + arrow keys | The same, 50 pixels at a time.                                                                                 |
 | Tab                | Moves through the move handle, what's in it, and the resize handle, and on to the page.                        |
-| Escape             | While focus is in it, closes it, unless `closedby` is "none".                                                  |
+| Escape             | While focus is in it, closes it, unless `closedby` is "none". Safari needs 27.3 or later.                      |
 
 Focus moves into it when it opens, to what's `autofocus` or the first thing
 that takes focus, and goes back to where it was when it closes.

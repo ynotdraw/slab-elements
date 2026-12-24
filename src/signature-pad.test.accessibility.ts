@@ -37,7 +37,7 @@ test('label', { tag: '@accessibility' }, async ({ render, page }) => {
 
   await expect(page.locator('slab-signature-pad')).toMatchAriaSnapshot(`
     - text: Label
-    - application "Label"
+    - application /^Label/
     - button "Clear signature" [disabled]
   `);
 
@@ -137,7 +137,7 @@ test(
     // There's nothing to clear in a signature that can't be changed.
     await expect(page.locator('slab-signature-pad')).toMatchAriaSnapshot(`
       - text: Label
-      - application "Label"
+      - application /^Label/
     `);
 
     await expect(page).toBeAccessible('slab-signature-pad');
@@ -179,5 +179,62 @@ test(
 
     await expect(pad).toHaveAttribute('aria-invalid', 'true');
     await expect(pad).toHaveAccessibleDescription('Empty Message');
+  },
+);
+
+// Safari's VoiceOver doesn't read an application's description.
+test(
+  'says whether it is signed and its description in its name in WebKit',
+  { tag: '@accessibility' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-signature-pad label="Label">
+          <div slot="description">Description</div>
+        </slab-signature-pad>`,
+    );
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+    });
+
+    await setProperty(page.locator('slab-signature-pad'), 'strokes', [
+      [{ x: 1, y: 1 }],
+    ]);
+
+    await expect(page.getByRole('application')).toHaveAccessibleName(
+      'Label Signed Description',
+    );
+  },
+);
+
+test(
+  'is named only by its label outside WebKit',
+  { tag: '@accessibility' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-signature-pad label="Label">
+          <div slot="description">Description</div>
+        </slab-signature-pad>`,
+    );
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+      });
+    });
+
+    await setProperty(page.locator('slab-signature-pad'), 'strokes', [
+      [{ x: 1, y: 1 }],
+    ]);
+
+    await expect(page.getByRole('application')).toHaveAccessibleName('Label');
   },
 );

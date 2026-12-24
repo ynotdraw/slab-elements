@@ -54,7 +54,8 @@ they say.
 
 As with a `<dialog>`, Escape only closes a non-modal one with `closedby`. Set
 `closedby="closerequest"` for Escape, or `closedby="any"` for a click outside
-it too. Style one or the other with `::part(dialog):modal` and
+it too. Safari supports `closedby` from 27.3, and before then Escape leaves a
+non-modal one open. Style one or the other with `::part(dialog):modal` and
 `::part(dialog):not(:modal)`.
 
 ## Keyboard

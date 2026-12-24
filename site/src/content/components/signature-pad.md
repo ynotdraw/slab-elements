@@ -211,7 +211,7 @@ export class Signature extends Component {
 
 Signing depends on the path the pointer takes, which [WCAG exempts](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) from working with a keyboard alone. Someone who can't draw still needs a way to sign, so put another beside the pad, such as a field to type their name in, and accept either.
 
-The pad itself still takes focus, so a screenreader finds it, and so a form can focus it when it's required and empty. It's an application named by `label`, the only role that says "draw here", and its description says whether it's signed, "Empty" or "Signed", which `empty-label` and `signed-label`, or `signaturePadEmpty` and `signaturePadSigned` in `registerStrings()`, word. Its Clear button is named by `clear-label`, "Clear signature", and takes an icon in its place in the `clear-icon` slot. It's disabled while there's nothing to clear, and once it clears the pad, focus moves to the pad.
+The pad itself still takes focus, so a screenreader finds it, and so a form can focus it when it's required and empty. It's an application named by `label`, the only role that says "draw here", and its description says whether it's signed, "Empty" or "Signed", which `empty-label` and `signed-label`, or `signaturePadEmpty` and `signaturePadSigned` in `registerStrings()`, word. In Safari its name has that and the description in it too, since VoiceOver doesn't read an application's description there. Its Clear button is named by `clear-label`, "Clear signature", and takes an icon in its place in the `clear-icon` slot. It's disabled while there's nothing to clear, and once it clears the pad, focus moves to the pad.
 
 ## Keyboard
 

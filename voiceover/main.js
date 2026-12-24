@@ -76,15 +76,6 @@ const natives = {
       <path d="M1 1h3v3H1zM5 5h2v2H5z" />
     </svg>
     <p>Scan for this page on your phone</p>`,
-  'native-application': `<span id="na-l">Name</span><span hidden id="na-h">Empty</span><span id="na-d">Sign above the line.</span>
-    <div aria-describedby="na-h na-d" aria-labelledby="na-l" role="application" tabindex="0">A</div>
-    <div aria-describedby="na-h na-d" aria-labelledby="na-l" role="img" tabindex="0">B</div>
-    <div aria-describedby="na-h na-d" aria-labelledby="na-l" role="group" tabindex="0">C</div>
-    <div aria-describedby="na-h na-d" aria-labelledby="na-l na-h" role="application" tabindex="0">D</div>
-    <div aria-describedby="na-h na-d" aria-labelledby="na-l" id="na-notify" role="application" tabindex="0">E</div>
-    <div aria-describedby="na-h na-d" aria-labelledby="na-l" id="na-notify-late" role="application" tabindex="0">F</div>
-    <canvas aria-describedby="na-h na-d" aria-labelledby="na-l" role="img" tabindex="0"></canvas>
-    <div aria-describedby="na-h na-d" aria-labelledby="na-l" role="application" aria-roledescription="signature pad" tabindex="0">H</div>`,
   'native-toggle': `<button aria-pressed="false" class="styled-button" id="native-toggle" type="button">Grid lines</button>`,
 };
 
@@ -124,13 +115,6 @@ listen();
 for (const toast of container.querySelectorAll('slab-styled-toast')) {
   toast.duration = 30_000;
 }
-
-container.querySelector('#na-notify')?.addEventListener('focus', () => {
-  document.ariaNotify('Announced at once');
-});
-container.querySelector('#na-notify-late')?.addEventListener('focus', () => {
-  setTimeout(() => document.ariaNotify('Announced late'), 500);
-});
 
 const toggle = container.querySelector('#native-toggle');
 

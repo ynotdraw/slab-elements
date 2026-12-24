@@ -18,13 +18,7 @@ Last updated December 24, 2026.
 
 ## Likely Slab's to fix
 
-| Component      | Step                          | What VoiceOver does                                                                  |
-| -------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
-| Carousel       | Enter on the next button      | Says nothing about the new slide, though the slides are a live region.               |
-| Lightbox       | Right Arrow to the next image | Says nothing about the new image, though it's in a live region.                      |
-| Data Grid      | Shift+Space to select a row   | Says nothing. Grid List says the row was added to the selection.                     |
-| Floating Panel | Escape                        | Says nothing as it closes. Dialog, Drawer and Tour read the button focus returns to. |
-| Signature Pad  | Tab                           | Reads its name, but not its description or that nothing is drawn yet.                |
+None right now.
 
 ## Heard in some runs and not others
 

@@ -346,3 +346,107 @@ test(
     expect(count?.trim()).toBe('1 of 2');
   },
 );
+
+// Safari's VoiceOver doesn't announce images that scroll in a live region. A
+// stand-in for `ariaNotify()` too, since not every browser has one, and a real
+// one can't be listened to.
+test(
+  'announces the image the user moves to in WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Photos" modal open>
+          <img alt="One" />
+          <img alt="Two" />
+          <div></div>
+        </slab-lightbox>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      Object.defineProperty(Element.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    const next = page.getByRole('button', { name: 'Next image' });
+
+    await next.click();
+    await next.click();
+    expect(await announcements()).toStrictEqual(['2 of 3, Two', '3 of 3']);
+
+    // Once it's there, scrolled back, as a swipe does.
+    await expect(page.getByTestId('current')).toBeInViewport({ ratio: 0.9 });
+
+    await page.getByTestId('stage').evaluate((element) => {
+      element.dispatchEvent(new WheelEvent('wheel'));
+      element.scrollTo({ behavior: 'instant', left: 0 });
+    });
+
+    await expect
+      .poll(announcements)
+      .toStrictEqual(['2 of 3, Two', '3 of 3', '1 of 3, One']);
+  },
+);
+
+test(
+  'leaves announcing images to its live region outside WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Photos" modal open>
+          <img alt="One" />
+          <img alt="Two" />
+        </slab-lightbox>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+      });
+
+      Object.defineProperty(Element.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    await page.getByRole('button', { name: 'Next image' }).click();
+    await expect(page.locator('slab-lightbox')).toHaveJSProperty('index', 1);
+    expect(await announcements()).toStrictEqual([]);
+  },
+);

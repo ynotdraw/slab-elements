@@ -2474,42 +2474,5 @@
         "known": "Home moves VoiceOver to the top of the page, as it does on Slider (2026-12-04)."
       }
     ]
-  },
-  "native-application": {
-    "title": "Experiment",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "A"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "B"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "C"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "D"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "E"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "F"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "G"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "H"
-      }
-    ]
   }
 }
