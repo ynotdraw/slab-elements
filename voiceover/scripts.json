@@ -344,7 +344,8 @@
       {
         "keys": ["Right"],
         "expect": ["3.5"],
-        "listen": "3.5."
+        "listen": "3.5.",
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -1811,7 +1812,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Site gate code", "secure"],
-        "listen": "Site gate code, secure text field, required, and the description."
+        "listen": "Site gate code, secure text field, required, and the description.",
+        "known": "Heard in some runs, not others: only Safari's hint about its autofill menu is read, over the field (2026-12-24)."
       },
       {
         "keys": ["Type:slump"],

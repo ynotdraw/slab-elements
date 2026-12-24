@@ -28,14 +28,15 @@ Last updated December 24, 2026.
 
 ## Heard in some runs and not others
 
-| Component                     | Step                              | What VoiceOver does when it misses                           |
-| ----------------------------- | --------------------------------- | ------------------------------------------------------------ |
-| Combobox, Select, Tree Select | Opening the list or tree          | Says it opened, but not its first or selected item.          |
-| Menu, Menubar                 | Opening a menu or a submenu       | Says it opened, but not its first item.                      |
-| Grid List                     | Right Arrow to a button in a row  | Reads only VoiceOver's hint for a button, not its name.      |
-| Calendar                      | Right and Down Arrow between days | Says nothing as the active day moves.                        |
-| Color Area, Image Compare     | Arrow keys                        | Says nothing as the value changes. Other sliders say theirs. |
-| Token Field                   | Enter to add a token              | Reads the field again, but not that the token was added.     |
+| Component                               | Step                              | What VoiceOver does when it misses                                       |
+| --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------ |
+| Combobox, Select, Tree Select           | Opening the list or tree          | Says it opened, but not its first or selected item.                      |
+| Menu, Menubar                           | Opening a menu or a submenu       | Says it opened, but not its first item.                                  |
+| Grid List                               | Right Arrow to a button in a row  | Reads only VoiceOver's hint for a button, not its name.                  |
+| Calendar                                | Right and Down Arrow between days | Says nothing as the active day moves.                                    |
+| Color Area, Image Compare, Range Slider | Arrow keys                        | Says nothing as the value changes. Other sliders say theirs.             |
+| Token Field                             | Enter to add a token              | Reads the field again, but not that the token was added.                 |
+| Password Field                          | Tab                               | Reads only Safari's hint about its autofill menu, over the field's name. |
 
 A miss that comes and goes can be VoiceOver's timing, or a real race in how
 Slab announces a change. These need someone to listen.
