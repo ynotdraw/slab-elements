@@ -135,15 +135,29 @@ export default class Toast extends LitElement {
     if (this.hasUpdated) {
       this.#raise();
     }
+
+    // Moved in the page while open, which stopped its countdown.
+    if (this.isOpen) {
+      Toast.track(this);
+      this.#startTimer();
+    }
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.#clearTimer();
+
+    // Neither "focusout" nor "pointerleave" says so once it's gone.
+    this.#isFocusWithin = false;
+    this.#isPointerOver = false;
+
     Toast.untrack(this);
   }
 
   dismiss(): void {
+    // Nor does one that's on its way to being shown.
+    this.#isShowing = false;
+
     if (!this.isOpen) {
       return;
     }
@@ -214,11 +228,18 @@ export default class Toast extends LitElement {
     // Raised above anything shown in the top layer since, such as a modal
     // dialog, while it's still empty.
     this.#raise();
+    this.#isShowing = true;
 
     // A frame between the region changing and its content arriving, so the
     // two aren't seen as one change and the content is announced as new.
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
+    // Dismissed or removed in the meantime.
+    if (!this.#isShowing || !this.isConnected) {
+      return;
+    }
+
+    this.#isShowing = false;
     this.isOpen = true;
 
     Toast.track(this);
@@ -333,6 +354,9 @@ export default class Toast extends LitElement {
   #isFocusWithin = false;
 
   #isPointerOver = false;
+
+  // Whether `show()` was called and it isn't open yet.
+  #isShowing = false;
 
   #regionElementRef = createRef<HTMLDivElement>();
 

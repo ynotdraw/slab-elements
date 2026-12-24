@@ -94,6 +94,16 @@ export default class NavigationMenuItem extends LitElement {
     this.#triggerElementRef.value?.click();
   }
 
+  override connectedCallback() {
+    super.connectedCallback();
+
+    // Moved in the page while open, so it listens for a click outside it
+    // again.
+    if (this.hasUpdated) {
+      this.requestUpdate('open');
+    }
+  }
+
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.#stopListening();

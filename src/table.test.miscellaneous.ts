@@ -1660,6 +1660,68 @@ test(
 );
 
 test(
+  'keeps nested rows collapsed when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files"
+          ><slab-table-body>
+            <slab-table-row
+              ><slab-table-cell>Documents</slab-table-cell></slab-table-row
+            >
+            <slab-table-row level="2"
+              ><slab-table-cell>Taxes.pdf</slab-table-cell></slab-table-row
+            >
+          </slab-table-body></slab-table
+        >`,
+    );
+
+    const host = page.locator('slab-table');
+
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(page.getByRole('button', { name: 'Expand' })).toBeVisible();
+    await expect(page.getByText('Taxes.pdf')).toBeHidden();
+  },
+);
+
+test(
+  'renders its rows in view when virtual and moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files" virtual style="block-size: 20rem"
+          ><slab-table-body>
+            <slab-table-row
+              ><slab-table-cell>Notes.txt</slab-table-cell></slab-table-row
+            >
+          </slab-table-body></slab-table
+        >`,
+    );
+
+    const host = page.locator('slab-table');
+
+    await expect(page.getByText('Notes.txt')).toBeVisible();
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(page.getByText('Notes.txt')).toBeVisible();
+  },
+);
+
+test(
   'counts only the rows that are shown in aria-rowindex and aria-rowcount while virtual',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

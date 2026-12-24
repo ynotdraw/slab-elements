@@ -400,3 +400,32 @@ test(
     await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
   },
 );
+
+test(
+  'sets up the form it is moved into',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<form>
+            <slab-wizard label="Label"
+              ><slab-wizard-panel label="One"
+                >One</slab-wizard-panel
+              ></slab-wizard
+            >
+          </form>
+          <form></form>`,
+    );
+
+    const forms = page.locator('form');
+
+    await expect(forms.nth(0)).toHaveJSProperty('noValidate', true);
+
+    await page.locator('slab-wizard').evaluate((element) => {
+      document.querySelectorAll('form').item(1).append(element);
+    });
+
+    await expect(forms.nth(0)).toHaveJSProperty('noValidate', false);
+    await expect(forms.nth(1)).toHaveJSProperty('noValidate', true);
+  },
+);
