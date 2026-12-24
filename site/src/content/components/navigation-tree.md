@@ -2,6 +2,9 @@
 title: Navigation Tree
 group: Navigation
 element: '<nav> + <a> + <button aria-expanded>'
+apg:
+  name: 'Disclosure Navigation Menu'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/'
 tags: [slab-navigation-tree, slab-navigation-tree-item]
 summary: "A sidebar's navigation: nested links that expand and collapse, with the current page marked. It's the APG's disclosure navigation, not a tree."
 example: |

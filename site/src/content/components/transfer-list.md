@@ -2,6 +2,9 @@
 title: Transfer List
 group: Selection
 element: '[role=group]'
+apg:
+  name: 'Listboxes with Rearrangeable Options'
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/'
 tags: [slab-transfer-list]
 summary: 'Two Listboxes with buttons between them, for choosing some of a long list by moving them from one side to the other.'
 example: |

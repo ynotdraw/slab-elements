@@ -4,7 +4,7 @@
 
 > A sidebar's navigation: nested links that expand and collapse, with the current page marked. It's the APG's disclosure navigation, not a tree.
 
-`<slab-navigation-tree>` · Navigation · built on `<nav> + <a> + <button aria-expanded>`
+`<slab-navigation-tree>` · Navigation · built on `<nav> + <a> + <button aria-expanded>` · APG pattern: [Disclosure Navigation Menu](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)
 
 Docs: https://slab-elements.dev/components/navigation-tree/
 
