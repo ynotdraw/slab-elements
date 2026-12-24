@@ -497,3 +497,51 @@ test(
     expect(await getLists(page)).toStrictEqual([['One'], ['Two']]);
   },
 );
+
+test(
+  'can drag another item once one is removed mid-drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-sortable-list label="Label"
+          ><slab-sortable-list-item label="One">One</slab-sortable-list-item
+          ><slab-sortable-list-item label="Two">Two</slab-sortable-list-item
+          ><slab-sortable-list-item label="Three"
+            >Three</slab-sortable-list-item
+          ></slab-sortable-list
+        >`,
+    );
+
+    const first = await getCenter(
+      page.getByRole('button', { name: 'Reorder One' }),
+    );
+
+    await page.mouse.move(first.x, first.y);
+    await page.mouse.down();
+
+    await page
+      .locator('slab-sortable-list-item')
+      .first()
+      .evaluate((item) => {
+        item.remove();
+      });
+
+    await page.mouse.up();
+
+    const second = await getCenter(
+      page.getByRole('button', { name: 'Reorder Two' }),
+    );
+
+    const third = await getCenter(
+      page.getByRole('button', { name: 'Reorder Three' }),
+    );
+
+    await page.mouse.move(second.x, second.y);
+    await page.mouse.down();
+    await page.mouse.move(third.x, third.y + 20, { steps: 5 });
+    await page.mouse.up();
+
+    await expect.poll(() => getOrder(page)).toStrictEqual(['Three', 'Two']);
+  },
+);
