@@ -32,10 +32,11 @@ export function clamp(value: number, low: number, high: number) {
 }
 
 // "#rgb", "#rgba", "#rrggbb" and "#rrggbbaa", in either case, as the hue,
-// saturation and brightness they are.
-export function parse(value: string): Color | undefined {
+// saturation and brightness they are. Nothing isn't a color either, as when a
+// framework sets `undefined` or an attribute's removed.
+export function parse(value: string | null | undefined): Color | undefined {
   const digits = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
-    .exec(value.trim())
+    .exec(value?.trim() ?? '')
     ?.at(1);
 
   if (!digits) {
@@ -102,7 +103,10 @@ export function toHex(color: Color, hasAlpha: boolean) {
 // and its saturation as well for black, which has neither. So dragging to
 // black and back, or setting a gray and then a saturation, picks up where it
 // was.
-export function colorOf(value: string, current: Color): Color | undefined {
+export function colorOf(
+  value: string | null | undefined,
+  current: Color,
+): Color | undefined {
   const color = parse(value);
 
   if (!color) {

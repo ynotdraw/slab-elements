@@ -716,7 +716,11 @@ export default class ColorPicker extends LitElement {
 
   // Each as `value` would be, without the ones that aren't colors.
   get #swatches() {
-    return this.swatches.split(/\s+/).flatMap((swatch) => {
+    // Nothing is no swatches, as when a framework sets `undefined` or the
+    // attribute's removed.
+    const swatches = (this.swatches as string | null | undefined) ?? '';
+
+    return swatches.split(/\s+/).flatMap((swatch) => {
       const color = parse(swatch);
       return color ? [toHex(color, this.alpha)] : [];
     });

@@ -593,3 +593,25 @@ test(
     ).toBe('1');
   },
 );
+
+test(
+  'shows its `value` as it is when `formatOptions` is `null` or `undefined`',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () =>
+        html`<slab-number
+          .formatOptions=${{ style: 'percent' } as const}
+          label="Label"
+          value="0.5"
+        ></slab-number>`,
+    );
+
+    const host = page.locator('slab-number');
+
+    await setProperty(host, 'formatOptions', null);
+    await expect(page.getByRole('spinbutton')).toHaveValue('0.5');
+    await setProperty(host, 'formatOptions', undefined);
+    await expect(page.getByRole('spinbutton')).toHaveValue('0.5');
+  },
+);

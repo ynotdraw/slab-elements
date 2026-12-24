@@ -355,3 +355,25 @@ test(
     await expect(host).toHaveJSProperty('value', '13');
   },
 );
+
+test(
+  'takes a `value` of `null` or `undefined` as empty',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () =>
+        html`<slab-pin-input
+          label="Label"
+          .value=${null as unknown as string}
+        ></slab-pin-input>`,
+    );
+
+    const host = page.locator('slab-pin-input');
+
+    await expect(host).toHaveJSProperty('value', '');
+    await setProperty(host, 'value', null);
+    await expect(host).toHaveJSProperty('value', '');
+    await setProperty(host, 'value', undefined);
+    await expect(host).toHaveJSProperty('value', '');
+  },
+);
