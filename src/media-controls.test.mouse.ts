@@ -431,3 +431,40 @@ test(
     await expect.poll(() => states(page)).toStrictEqual(['paused']);
   },
 );
+
+test(
+  'goes in and out of full screen in a shadow root',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(() => html`<div></div>`);
+
+    // Rendered into the shadow root once it's defined.
+    await page.evaluate(async (path) => {
+      await import(path);
+
+      const root = document.querySelector('div')?.attachShadow({
+        mode: 'open',
+      });
+
+      const controls = document.createElement('slab-media-controls');
+
+      controls.append(document.createElement('video'));
+      root?.append(controls);
+    }, '/src/media-controls.ts');
+
+    await page.getByRole('button', { name: 'Full screen' }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Exit full screen' }),
+    ).toBeVisible();
+
+    await expect.poll(() => states(page)).toContain('fullscreen');
+    await page.getByRole('button', { name: 'Exit full screen' }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Full screen' }),
+    ).toBeVisible();
+
+    await expect.poll(() => states(page)).not.toContain('fullscreen');
+  },
+);
