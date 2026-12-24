@@ -872,6 +872,10 @@ export default class TokenField extends LitElement {
     target: () => this.#textareaElementRef.value,
   });
 
+  // The token being put in, while its text is, so it's in `tokens` and the
+  // form's data by the time "input" is dispatched.
+  #chosenToken?: TokenFieldToken;
+
   // Where a search was closed by Escape, so typing on after it doesn't open
   // it again. Cleared when focus leaves.
   #dismissedAt?: number;
@@ -1075,6 +1079,7 @@ export default class TokenField extends LitElement {
     const isSpaced = /^\s/u.test(textarea.value.slice(end));
 
     this.#search = undefined;
+    this.#chosenToken = { start: search.start, text, value: option.value };
 
     this.#userEdit(
       textarea,
@@ -1082,6 +1087,8 @@ export default class TokenField extends LitElement {
       search.start,
       end,
     );
+
+    this.#chosenToken = undefined;
 
     // Past the space that's already there, so typing goes on after it.
     if (isSpaced) {
@@ -1091,7 +1098,7 @@ export default class TokenField extends LitElement {
       );
     }
 
-    this.#addToken({ start: search.start, text, value: option.value });
+    announce(this.addedLabel(text), { source: this });
   }
 
   // Brings the tokens in step with an edit to the textarea's text, which has
@@ -1143,29 +1150,40 @@ export default class TokenField extends LitElement {
     });
 
     // Undo and redo put back the text of tokens an edit took away, so they
-    // put back the tokens too.
+    // put back the tokens too. They may put back only some of a token's text:
+    // redoing a choice leaves the "@" that was typed for it.
     const isHistory =
       inputType === 'historyUndo' || inputType === 'historyRedo';
 
     const restored = isHistory
       ? this.#removedTokens.filter((token) => {
           return (
-            token.start >= prefix &&
-            token.start + token.text.length <= newEnd &&
+            token.start < newEnd &&
+            token.start + token.text.length > prefix &&
             next.slice(token.start, token.start + token.text.length) ===
               token.text
           );
         })
       : [];
 
+    // Only the last one taken away from each place, so one that's chosen,
+    // undone and chosen again isn't put back twice.
     this.#removedTokens = [
-      ...this.#removedTokens.filter((token) => !restored.includes(token)),
+      ...this.#removedTokens.filter(
+        (token) =>
+          !restored.includes(token) &&
+          removed.every(
+            ({ start, text }) => start !== token.start || text !== token.text,
+          ),
+      ),
       ...removed,
     ];
 
-    this.#tokens = [...tokens, ...restored].toSorted(
-      (a, b) => a.start - b.start,
-    );
+    this.#tokens = [
+      ...tokens,
+      ...restored,
+      ...(this.#chosenToken ? [this.#chosenToken] : []),
+    ].toSorted((a, b) => a.start - b.start);
 
     this.value = next;
   }
