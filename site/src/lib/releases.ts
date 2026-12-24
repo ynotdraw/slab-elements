@@ -248,6 +248,19 @@ export const announcements: Announcement[] = [
                 'date-time-picker',
               ],
             },
+            {
+              text: "A value that a framework sets to `null` or `undefined`, or whose attribute is removed, is taken as empty instead of throwing. That's `value` in the color components, Pin Input and Tags Input, `swatches` in Color Picker and Color Swatch Picker, and `formatOptions` in Number.",
+              components: [
+                'color-area',
+                'color-picker',
+                'color-slider',
+                'color-swatch-picker',
+                'color-wheel',
+                'pin-input',
+                'tags-input',
+                'number',
+              ],
+            },
           ],
         },
         {
