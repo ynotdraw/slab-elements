@@ -662,7 +662,7 @@ const getCenter = (locator: import('@playwright/test').Locator) => {
 // A point on a row, `fraction` of the way down it.
 const getPoint = (
   page: import('@playwright/test').Page,
-  name: string,
+  name: string | RegExp,
   fraction: number,
 ) => {
   return page.getByRole('row', { name }).evaluate((row, fraction) => {
@@ -746,6 +746,74 @@ test(
     }
 
     expect(await getOrder(page)).toBe('Patio, Driveway, Steps');
+  },
+);
+
+test(
+  'moves a nested body row with the rows in it, among the rows beside it, when it is dragged by its handle when `reorderable`',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files" reorderable>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Alpha</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row expanded>
+              <slab-table-cell row-header>Docs</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Readme</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Guide</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell row-header>Zeta</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const getAnnouncements = await listenForAnnouncements(page);
+
+    // After an expanded row is after the rows in it too, and is shown there.
+    let from = await getCenter(
+      page.getByRole('button', { name: 'Reorder Alpha' }),
+    );
+
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+
+    let to = await getPoint(page, /Guide/, 0.9);
+    await page.mouse.move(to.x, to.y, { steps: 5 });
+
+    expect(
+      await page
+        .getByRole('row', { name: /Guide/ })
+        .evaluate((element) => element.matches(':state(drop-after)')),
+    ).toBe(true);
+
+    await page.mouse.up();
+
+    expect(await getOrder(page)).toBe('Docs, Readme, Guide, Alpha, Zeta');
+
+    await expect
+      .poll(getAnnouncements)
+      .toStrictEqual(['Alpha moved to position 2 of 3']);
+
+    // With the rows in it.
+    from = await getCenter(page.getByRole('button', { name: 'Reorder Docs' }));
+
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+
+    to = await getPoint(page, /Zeta/, 0.9);
+    await page.mouse.move(to.x, to.y, { steps: 5 });
+    await page.mouse.up();
+
+    expect(await getOrder(page)).toBe('Alpha, Zeta, Docs, Readme, Guide');
   },
 );
 

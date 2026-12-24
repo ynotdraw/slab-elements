@@ -332,6 +332,71 @@ test(
 );
 
 test(
+  'moves a nested body row with the rows in it, among the rows beside it, via Control or Command with Shift and Up or Down when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Files" reorderable>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Alpha</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell row-header>Docs</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Readme</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Guide</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell row-header>Zeta</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    // Past a collapsed row and the rows in it, rather than in among them.
+    await page.getByRole('button', { name: 'Reorder Alpha' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder(page)).toBe('Docs, Readme, Guide, Alpha, Zeta');
+    await expect(page.getByText('Readme')).toBeHidden();
+
+    // With the rows in it, either way.
+    await page.getByRole('button', { name: 'Reorder Docs' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder(page)).toBe('Alpha, Docs, Readme, Guide, Zeta');
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+
+    expect(await getOrder(page)).toBe('Docs, Readme, Guide, Alpha, Zeta');
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder(page)).toBe('Alpha, Docs, Readme, Guide, Zeta');
+
+    // Among the rows in the same row, and not out of it.
+    await page.getByRole('button', { name: 'Expand' }).click();
+    await page.getByRole('button', { name: 'Reorder Readme' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder(page)).toBe('Alpha, Docs, Guide, Readme, Zeta');
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder(page)).toBe('Alpha, Docs, Guide, Readme, Zeta');
+
+    await expect(
+      page.getByRole('button', { name: 'Reorder Readme' }),
+    ).toBeFocused();
+  },
+);
+
+test(
   'expands and collapses a row on Enter and Space on its toggle button',
   { tag: '@keyboard' },
   async ({ render, page }) => {
