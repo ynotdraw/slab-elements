@@ -34,6 +34,10 @@ const panStep = 50;
 const editable =
   "input, select, textarea, [contenteditable]:not([contenteditable='false'])";
 
+// What a press is left to, rather than zooming on the second, when it's
+// slotted into an image, such as a link in a caption.
+const pressable = `a[href], audio[controls], button, summary, video[controls], ${editable}`;
+
 interface Point {
   x: number;
   y: number;
@@ -341,7 +345,7 @@ export default class Lightbox extends Dialog {
         tabindex="0"
         @dragstart=${this.#onDragStart}
         @keydown=${this.#onUserScroll}
-        @lostpointercapture=${this.#onPointerEnd}
+        @lostpointercapture=${this.#onLostPointerCapture}
         @pointercancel=${this.#onPointerEnd}
         @pointerdown=${this.#onPointerDown}
         @pointermove=${this.#onPointerMove}
@@ -602,6 +606,14 @@ export default class Lightbox extends Dialog {
     }
   };
 
+  // Only the stage's own. A touch is captured by what it starts on, which loses
+  // it to the stage once it's a drag.
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.target === event.currentTarget) {
+      this.#onPointerEnd(event);
+    }
+  };
+
   #onNextClick = () => {
     this.#step(1);
   };
@@ -615,7 +627,11 @@ export default class Lightbox extends Dialog {
       return;
     }
 
-    stage.setPointerCapture(event.pointerId);
+    // A first pointer, so any still here went up where the stage couldn't hear
+    // it.
+    if (event.isPrimary) {
+      this.#pointers.clear();
+    }
 
     const point = { x: event.clientX, y: event.clientY };
     this.#pointers.set(event.pointerId, point);
@@ -633,6 +649,10 @@ export default class Lightbox extends Dialog {
       const [first, second] = [...this.#pointers.values()] as [Point, Point];
 
       this.isDragging = true;
+
+      for (const pointerId of this.#pointers.keys()) {
+        stage.setPointerCapture(pointerId);
+      }
 
       this.#gesture = {
         distance: Math.hypot(second.x - first.x, second.y - first.y),
@@ -672,7 +692,12 @@ export default class Lightbox extends Dialog {
 
     this.#gesture = undefined;
 
-    if (gesture.kind === 'tap' && event.type === 'pointerup') {
+    // A press on a link or button in the image is only that.
+    const isPressable = event
+      .composedPath()
+      .some((target) => target instanceof Element && target.matches(pressable));
+
+    if (gesture.kind === 'tap' && event.type === 'pointerup' && !isPressable) {
       this.#onTap({ x: event.clientX, y: event.clientY }, event.timeStamp);
     }
 
@@ -715,6 +740,12 @@ export default class Lightbox extends Dialog {
       // Not zoomed, a drag is the browser's, to scroll between images.
       gesture.kind = this.zoom > 1 ? 'pan' : 'done';
       this.isDragging = gesture.kind === 'pan';
+
+      // Only once it's a drag, since a captured pointer's click goes to the
+      // stage rather than to a link or button in the image.
+      if (this.isDragging) {
+        this.#stageElementRef.value?.setPointerCapture(event.pointerId);
+      }
     }
 
     if (gesture.kind === 'pan') {

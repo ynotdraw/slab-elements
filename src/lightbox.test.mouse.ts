@@ -704,3 +704,36 @@ test(
     expect(prevented).toStrictEqual([false, true]);
   },
 );
+
+test(
+  'leaves clicks to a link or button in an image',
+  { tag: '@mouse' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Photos">
+          <figure>
+            <button type="button">Buy</button>
+            <figcaption>By <a href="#ada">Ada</a></figcaption>
+          </figure>
+        </slab-lightbox>`,
+    );
+
+    const host = page.locator('slab-lightbox');
+    const button = page.getByRole('button', { name: 'Buy' });
+
+    await callMethod(host, 'showModal');
+
+    await expect(button).toDispatchEvents(
+      () => button.click(),
+      [{ type: 'click' }],
+    );
+
+    // Nor is a second press a double click to zoom.
+    await button.dblclick();
+    await expect(host).toHaveJSProperty('zoom', 1);
+
+    await page.getByRole('link', { name: 'Ada' }).click();
+    await expect(page).toHaveURL(/#ada$/);
+  },
+);
