@@ -486,3 +486,44 @@ test(
     ).toStrictEqual([]);
   },
 );
+
+test(
+  'is still dismissed after its `duration` when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ callMethod, render, page }) => {
+    await render(() => html`<slab-toast duration="500">Saved</slab-toast>`);
+
+    const host = page.locator('slab-toast');
+
+    await callMethod(host, 'show');
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', true);
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);
+
+test(
+  'stays hidden when it is dismissed before it shows',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => html`<slab-toast>Saved</slab-toast>`);
+
+    const host = page.locator('slab-toast');
+
+    const isOpen = await host.evaluate(async (element: Toast) => {
+      const shown = element.show();
+      element.dismiss();
+      await shown;
+
+      return element.open;
+    });
+
+    expect(isOpen).toBe(false);
+  },
+);

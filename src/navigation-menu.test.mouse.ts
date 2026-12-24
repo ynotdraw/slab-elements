@@ -105,3 +105,31 @@ test(
     await expect(services).toHaveAttribute('aria-expanded', 'false');
   },
 );
+
+test(
+  'closes on a click outside it after it is moved while open',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-navigation-menu label="Label">
+            <slab-navigation-menu-item label="Products" open
+              ><a href="/">Boards</a></slab-navigation-menu-item
+            >
+          </slab-navigation-menu>
+          <p>Outside</p>`,
+    );
+
+    const host = page.locator('slab-navigation-menu');
+    const item = page.locator('slab-navigation-menu-item');
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await page.getByText('Outside').click();
+    await expect(item).toHaveJSProperty('open', false);
+  },
+);

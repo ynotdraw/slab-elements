@@ -153,6 +153,12 @@ export default class Wizard extends LitElement {
         capture: true,
       });
     }
+
+    // Moved in the page, maybe to another form, which needs setting up as the
+    // last one was.
+    if (this.hasUpdated) {
+      this.requestUpdate();
+    }
   }
 
   override disconnectedCallback() {

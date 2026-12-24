@@ -288,6 +288,12 @@ export default class Table extends LitElement {
     // read both. But Playwright's role queries and ARIA snapshots, and Axe,
     // only read attributes, which would leave the ARIA untested.
     this.setAttribute('role', 'table');
+
+    // Moved along with its rows, each of which left the tree they make, and
+    // its place in view, as it went.
+    if (this.hasUpdated) {
+      this.requestUpdate();
+    }
   }
 
   override disconnectedCallback() {

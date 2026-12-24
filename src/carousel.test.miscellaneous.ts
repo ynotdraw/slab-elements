@@ -647,3 +647,41 @@ test(
     expect(count).toBe(0);
   },
 );
+
+test(
+  'stays on its slide, and keeps rotating, when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-carousel
+          autoplay
+          interval="200"
+          label="Label"
+          loop
+          style="display: block; inline-size: 200px"
+        >
+          <div style="inline-size: 200px">One</div>
+          <div style="inline-size: 200px">Two</div>
+          <div style="inline-size: 200px">Three</div>
+        </slab-carousel>`,
+    );
+
+    const host = page.locator('slab-carousel');
+
+    // Long enough to be moved before it goes on.
+    await host.evaluate((element: Carousel) => {
+      element.index = 1;
+      element.interval = 1000;
+    });
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(page.getByText('Two')).toBeInViewport({ ratio: 1 });
+    await expect(host).toHaveJSProperty('index', 2);
+  },
+);

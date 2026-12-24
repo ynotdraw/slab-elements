@@ -175,6 +175,17 @@ export default class Carousel extends LitElement {
     return [...this.children].filter((child) => !child.slot);
   }
 
+  override connectedCallback() {
+    super.connectedCallback();
+
+    // Moved in the page, which puts its slides back to the first and stops
+    // them rotating.
+    if (this.hasUpdated) {
+      this.#hasScrolled = false;
+      this.requestUpdate('index');
+    }
+  }
+
   override disconnectedCallback() {
     super.disconnectedCallback();
     clearTimeout(this.#rotationTimeout);
