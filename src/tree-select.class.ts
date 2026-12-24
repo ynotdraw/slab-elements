@@ -368,6 +368,8 @@ export default class TreeSelect extends Tree {
     if (value !== null && !this.#isSelectionDeclared) {
       this.values = [value];
     }
+
+    this.resetValidityFeedback();
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {
@@ -911,6 +913,7 @@ export default class TreeSelect extends Tree {
     }
   };
 
+  // Dispatched again from the host, where a consumer can cancel an opening,
   // as on a native popover.
   #onPopoverBeforeToggle = (event: ToggleEvent) => {
     // Chromium lets the popover's own "beforetoggle" out of the shadow root,
@@ -930,6 +933,8 @@ export default class TreeSelect extends Tree {
     }
   };
 
+  // After the Tree's own click, which has selected the Tree Item by now.
+  // Choosing one closes it, even one that was already selected, as with a
   // native `<select>`. Not a branch, which a click expands or collapses.
   #onPopoverClick = (event: MouseEvent) => {
     const item = event
@@ -941,12 +946,10 @@ export default class TreeSelect extends Tree {
     }
   };
 
-  // Dispatched again from the host, where a consumer can cancel an opening,
   #onPopoverMouseDown = (event: MouseEvent) => {
     event.preventDefault();
   };
 
-  // Choosing one closes it, even one that was already selected, as with a
   #onPopoverToggle = (event: ToggleEvent) => {
     // Chromium lets the popover's own "toggle" out of the shadow root, where
     // Firefox and WebKit don't. The host dispatches its own instead.
@@ -957,7 +960,6 @@ export default class TreeSelect extends Tree {
     this.open = this.#isPopoverOpen;
   };
 
-  // After the Tree's own click, which has selected the Tree Item by now.
   #sync = () => {
     this.#updateFormValue();
     this.#updateValidity();
