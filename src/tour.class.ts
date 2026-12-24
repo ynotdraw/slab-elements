@@ -173,6 +173,15 @@ export default class Tour extends LitElement {
     });
   }
 
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+
+    // The browser closes its popover as it leaves the page, and doesn't say so.
+    if (this.hasUpdated) {
+      this.open = false;
+    }
+  }
+
   hide(): void {
     this.open = false;
   }
@@ -457,9 +466,12 @@ export default class Tour extends LitElement {
   }
 
   // `contains()` rather than `:focus-within`, which doesn't match while the
-  // window itself isn't focused.
+  // window itself isn't focused. From its own root rather than the document,
+  // whose `activeElement` is the host of any shadow root it's in.
   #isFocusInside() {
-    return this.contains(document.activeElement);
+    const { activeElement } = this.getRootNode() as Document | ShadowRoot;
+
+    return this.contains(activeElement);
   }
 
   #setState(state: string, isActive: boolean) {

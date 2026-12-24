@@ -670,3 +670,35 @@ test(
     expect(results).toStrictEqual([true, true]);
   },
 );
+
+test(
+  'closes when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tooltip open
+          ><button slot="anchor" type="button">Anchor</button>
+          <div>Content</div></slab-tooltip
+        >`,
+    );
+
+    const host = page.locator('slab-tooltip');
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', false);
+
+    // Its anchor still has what it got from it.
+    await expect(page.getByRole('button')).toHaveAttribute(
+      'aria-describedby',
+      /./,
+    );
+  },
+);

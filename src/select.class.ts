@@ -321,6 +321,15 @@ export default class Select extends LitElement {
     return isValid;
   }
 
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+
+    // The browser closes its popover as it leaves the page, and doesn't say so.
+    if (this.hasUpdated) {
+      this.open = false;
+    }
+  }
+
   override focus(options?: FocusOptions) {
     this.#comboboxElementRef.value?.focus(options);
   }

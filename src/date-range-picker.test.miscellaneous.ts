@@ -560,3 +560,29 @@ test(
     expect(isGlobal).toBe(true);
   },
 );
+
+test(
+  'closes when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-range-picker
+          label="Label"
+          open
+        ></slab-date-range-picker>`,
+    );
+
+    const host = page.locator('slab-date-range-picker');
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);

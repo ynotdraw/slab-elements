@@ -624,3 +624,58 @@ test(
     await expect(page.getByText('Étape 2 sur 2')).toBeVisible();
   },
 );
+
+test(
+  'closes when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tour label="Tour" open
+          ><slab-tour-step>One</slab-tour-step></slab-tour
+        >`,
+    );
+
+    const host = page.locator('slab-tour');
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);
+
+test(
+  'returns focus when it closes inside a shadow root',
+  { tag: '@miscellaneous' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<div id="root">
+          <button>Anchor</button
+          ><slab-tour label="Tour"
+            ><slab-tour-step><button>Inside</button></slab-tour-step></slab-tour
+          >
+        </div>`,
+    );
+
+    await page.locator('#root').evaluate((element) => {
+      const children = [...element.childNodes];
+      element.attachShadow({ mode: 'open' }).append(...children);
+    });
+
+    const host = page.locator('slab-tour');
+    const anchor = page.getByRole('button', { name: 'Anchor' });
+
+    await anchor.focus();
+    await callMethod(host, 'show');
+    await page.getByRole('button', { name: 'Inside' }).focus();
+    await callMethod(host, 'hide');
+    await expect(anchor).toBeFocused();
+  },
+);

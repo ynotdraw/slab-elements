@@ -118,6 +118,16 @@ export default class Popover extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
+  override disconnectedCallback() {
+    // The browser closes its popover as it leaves the page, and doesn't say so.
+    // Before its refs are cleared, which find the anchor.
+    if (this.hasUpdated) {
+      this.#sync(false);
+    }
+
+    super.disconnectedCallback();
+  }
+
   hide(): void {
     if (this.#isPopoverOpen) {
       this.#popoverElementRef.value?.hidePopover();
@@ -293,7 +303,11 @@ export default class Popover extends LitElement {
     //
     // `contains()` rather than `:focus-within`, which doesn't match while the
     // window itself isn't focused.
-    if (event.newState === 'closed' && this.contains(document.activeElement)) {
+    // From its own root rather than the document, whose `activeElement` is the
+    // host of any shadow root it's in.
+    const { activeElement } = this.getRootNode() as Document | ShadowRoot;
+
+    if (event.newState === 'closed' && this.contains(activeElement)) {
       this.#anchor?.focus();
     }
 

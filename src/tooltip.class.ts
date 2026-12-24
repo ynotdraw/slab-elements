@@ -129,6 +129,11 @@ export default class Tooltip extends LitElement {
     document.addEventListener('keydown', this.#onDocumentKeyDown, {
       capture: true,
     });
+
+    // Moved in the page, which took away what its anchor had.
+    if (this.hasUpdated) {
+      this.#describe(this.#anchor);
+    }
   }
 
   override disconnectedCallback() {
@@ -140,6 +145,12 @@ export default class Tooltip extends LitElement {
 
     clearTimeout(this.#timeoutId);
     this.#describe(null);
+
+    // The browser closes its popover as it leaves the page, and doesn't say
+    // so.
+    if (this.hasUpdated) {
+      this.open = false;
+    }
   }
 
   override firstUpdated() {

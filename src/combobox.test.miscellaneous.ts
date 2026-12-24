@@ -1101,3 +1101,28 @@ test(
     ).toBe(false);
   },
 );
+
+test(
+  'closes when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label" open
+          ><slab-option value="one">One</slab-option></slab-combobox
+        >`,
+    );
+
+    const host = page.locator('slab-combobox');
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);
