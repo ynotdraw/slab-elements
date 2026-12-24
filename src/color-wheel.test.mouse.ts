@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type ColorWheel from './color-wheel.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so the wheel is as small as its content: nothing. A
 // test that presses or drags it gives it a size first: 200 pixels across, with
@@ -188,5 +190,44 @@ test(
 
     await page.getByText('Around', { exact: true }).click();
     await expect(focusable).toBeFocused();
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-color-wheel {
+              display: block;
+              inline-size: 200px;
+              margin: 20px;
+            }
+          </style>
+          <slab-color-wheel label="Label" value="#ff0000"></slab-color-wheel>`,
+    );
+
+    const host = page.locator('slab-color-wheel');
+    const target = page.locator('[data-test="wheel"]');
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 100, y + 20);
+    await page.mouse.down();
+
+    const value = await host.evaluate((element: ColorWheel) => element.value);
+
+    await secondFinger(target, x + 100, y + 180);
+    await expect(host).toHaveJSProperty('value', value);
+
+    await expect(host).toDispatchEvents(async () => {
+      await page.mouse.move(x + 180, y + 100);
+      await page.mouse.up();
+    }, [{ type: 'input' }, { type: 'change' }]);
+
+    await expect(host).not.toHaveJSProperty('value', value);
   },
 );

@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type ColorPicker from './color-picker.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so the area and the sliders are as small as their
 // content: nothing. A test that presses or drags them gives them a size first.
@@ -442,5 +444,51 @@ test(
 
     await page.getByText('Around', { exact: true }).click();
     await expect(focusable).toBeFocused();
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-color-picker {
+              display: block;
+              inline-size: 200px;
+              margin: 20px;
+            }
+            slab-color-picker::part(hue),
+            slab-color-picker::part(area) {
+              block-size: 20px;
+            }
+          </style>
+          <slab-color-picker
+            label="Label"
+            value="#ff0000"
+          ></slab-color-picker>`,
+    );
+
+    const host = page.locator('slab-color-picker');
+    const target = page.locator('[data-test="hue"]');
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 20, y + 5);
+    await page.mouse.down();
+
+    const value = await host.evaluate((element: ColorPicker) => element.value);
+
+    await secondFinger(target, x + 180, y + 5);
+    await expect(host).toHaveJSProperty('value', value);
+
+    await expect(host).toDispatchEvents(async () => {
+      await page.mouse.move(x + 100, y + 5);
+      await page.mouse.up();
+    }, [{ type: 'input' }, { type: 'change' }]);
+
+    await expect(host).not.toHaveJSProperty('value', value);
   },
 );

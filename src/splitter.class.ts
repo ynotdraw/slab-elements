@@ -12,6 +12,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import slab from './library/version.js';
 import assertSlot from './library/assert-slot.js';
+import isDragging from './library/is-dragging.js';
 import required from './library/required.js';
 import styles from './splitter.styles.js';
 
@@ -235,7 +236,7 @@ export default class Splitter extends LitElement {
 
   // Where a drag started, in pixels along the splitter, and the value it
   // started from.
-  #drag?: { position: number; value: number };
+  #drag?: { pointerId: number; position: number; value: number };
 
   #inputElementRef = createRef<HTMLInputElement>();
 
@@ -354,8 +355,12 @@ export default class Splitter extends LitElement {
 
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
-  #onLostPointerCapture = () => {
-    const isChanged = this.#drag?.value !== this.value;
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#drag?.pointerId) {
+      return;
+    }
+
+    const isChanged = this.#drag.value !== this.value;
 
     this.#drag = undefined;
     this.#setState('dragging', false);
@@ -368,7 +373,12 @@ export default class Splitter extends LitElement {
   };
 
   #onPointerDown = (event: PointerEvent) => {
-    if (this.disabled || event.button !== 0) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      this.disabled ||
+      event.button !== 0 ||
+      isDragging(this.#separatorElementRef.value, this.#drag?.pointerId)
+    ) {
       return;
     }
 
@@ -382,7 +392,12 @@ export default class Splitter extends LitElement {
     this.#inputElementRef.value?.focus({ preventScroll: true });
     this.#isFocusingByPointer = false;
 
-    this.#drag = { position: this.#positionOf(event), value: this.value };
+    this.#drag = {
+      pointerId: event.pointerId,
+      position: this.#positionOf(event),
+      value: this.value,
+    };
+
     this.#setState('dragging', true);
   };
 
@@ -390,7 +405,11 @@ export default class Splitter extends LitElement {
     const container = this.#containerElementRef.value;
     const separator = event.currentTarget;
 
-    if (!this.#drag || !container || !(separator instanceof HTMLElement)) {
+    if (
+      event.pointerId !== this.#drag?.pointerId ||
+      !container ||
+      !(separator instanceof HTMLElement)
+    ) {
       return;
     }
 

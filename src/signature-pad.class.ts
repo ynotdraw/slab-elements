@@ -12,6 +12,7 @@ import slab from './library/version.js';
 import afterReflection from './library/after-reflection.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import browserValidationMessage from './library/browser-validation-message.js';
+import isDragging from './library/is-dragging.js';
 import isFormCheckingValidity from './library/is-form-checking-validity.js';
 import handleLabelClicks from './library/label-click.js';
 import required from './library/required.js';
@@ -651,6 +652,9 @@ export default class SignaturePad extends LitElement {
   // The stroke being drawn, which is also the last of `#strokes`.
   #stroke?: SignaturePadStroke;
 
+  // The pointer drawing it, so another finger, or a palm, doesn't draw too.
+  #strokePointerId?: number;
+
   #strokes: SignaturePadStroke[] = [];
 
   // Before the first update there's no canvas in the shadow root, so a
@@ -694,8 +698,13 @@ export default class SignaturePad extends LitElement {
 
   // After "pointerup" and "pointercancel" both, so a stroke the browser takes
   // over still ends.
-  #onLostPointerCapture = () => {
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#strokePointerId) {
+      return;
+    }
+
     this.#stroke = undefined;
+    this.#strokePointerId = undefined;
     this.#setState('drawing', false);
     this.requestUpdate();
 
@@ -706,7 +715,12 @@ export default class SignaturePad extends LitElement {
   #onPointerDown = (event: PointerEvent) => {
     const pad = event.currentTarget as HTMLElement;
 
-    if (this.#isDisabled || this.readonly || event.button !== 0) {
+    if (
+      this.#isDisabled ||
+      this.readonly ||
+      event.button !== 0 ||
+      isDragging(pad, this.#strokePointerId)
+    ) {
       return;
     }
 
@@ -716,6 +730,7 @@ export default class SignaturePad extends LitElement {
     pad.setPointerCapture(event.pointerId);
 
     this.#stroke = [this.#pointOf(event, pad)];
+    this.#strokePointerId = event.pointerId;
     this.#strokes = [...this.#strokes, this.#stroke];
     this.#setState('drawing', true);
     this.#draw();
@@ -725,7 +740,7 @@ export default class SignaturePad extends LitElement {
     const pad = event.currentTarget as HTMLElement;
     const stroke = this.#stroke;
 
-    if (!stroke) {
+    if (!stroke || event.pointerId !== this.#strokePointerId) {
       return;
     }
 

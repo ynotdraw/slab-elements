@@ -21,6 +21,7 @@ import {
   type Color,
 } from './library/color.js';
 import CustomValidity from './library/custom-validity.js';
+import isDragging from './library/is-dragging.js';
 import handleLabelClicks from './library/label-click.js';
 import required from './library/required.js';
 import styles from './color-wheel.styles.js';
@@ -426,6 +427,9 @@ export default class ColorWheel extends LitElement {
     isDisabled: () => this.#isDisabled,
   });
 
+  // The pointer dragging the thumb, when one is.
+  #dragPointerId?: number;
+
   // The color before the pointer went down, to tell whether the drag changed
   // anything.
   #dragStart: Color = black;
@@ -433,8 +437,6 @@ export default class ColorWheel extends LitElement {
   #inputElementRef = createRef<HTMLInputElement>();
 
   #internals: ElementInternals;
-
-  #isDragging = false;
 
   get #isDisabled() {
     return this.disabled || this.isFormDisabled;
@@ -481,11 +483,15 @@ export default class ColorWheel extends LitElement {
 
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
-  #onLostPointerCapture = () => {
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#dragPointerId) {
+      return;
+    }
+
     const start = this.#dragStart;
     const isChanged = start.hue !== this.#color.hue;
 
-    this.#isDragging = false;
+    this.#dragPointerId = undefined;
     this.#setState('dragging', false);
 
     if (isChanged) {
@@ -498,7 +504,12 @@ export default class ColorWheel extends LitElement {
   #onPointerDown = (event: PointerEvent) => {
     const wheel = event.currentTarget as HTMLElement;
 
-    if (this.#isDisabled || event.button !== 0) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      this.#isDisabled ||
+      event.button !== 0 ||
+      isDragging(wheel, this.#dragPointerId)
+    ) {
       return;
     }
 
@@ -508,7 +519,7 @@ export default class ColorWheel extends LitElement {
     event.preventDefault();
 
     this.#dragStart = this.#color;
-    this.#isDragging = true;
+    this.#dragPointerId = event.pointerId;
     this.#setState('dragging', true);
 
     wheel.setPointerCapture(event.pointerId);
@@ -519,7 +530,7 @@ export default class ColorWheel extends LitElement {
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (this.#isDragging) {
+    if (event.pointerId === this.#dragPointerId) {
       this.#moveTo(event, event.currentTarget as HTMLElement);
     }
   };

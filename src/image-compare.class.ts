@@ -12,6 +12,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import slab from './library/version.js';
 import assertSlot from './library/assert-slot.js';
 import { localeOf } from './library/format.js';
+import isDragging from './library/is-dragging.js';
 import StringsController, { imageCompareStrings } from './library/strings.js';
 import styles from './image-compare.styles.js';
 
@@ -215,7 +216,7 @@ export default class ImageCompare extends LitElement {
 
   // The value a drag started from, so letting go reports "change" only when
   // the drag moved the divider.
-  #dragStartValue?: number;
+  #drag?: { pointerId: number; value: number };
 
   #inputElementRef = createRef<HTMLInputElement>();
 
@@ -324,10 +325,14 @@ export default class ImageCompare extends LitElement {
 
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll the page, still ends.
-  #onLostPointerCapture = () => {
-    const isChanged = this.#dragStartValue !== this.value;
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#drag?.pointerId) {
+      return;
+    }
 
-    this.#dragStartValue = undefined;
+    const isChanged = this.#drag.value !== this.value;
+
+    this.#drag = undefined;
     this.#setState('dragging', false);
 
     if (isChanged) {
@@ -338,7 +343,14 @@ export default class ImageCompare extends LitElement {
   };
 
   #onPointerDown = (event: PointerEvent) => {
-    if (this.disabled || event.button !== 0) {
+    const divider = event.currentTarget as HTMLElement;
+
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      this.disabled ||
+      event.button !== 0 ||
+      isDragging(divider, this.#drag?.pointerId)
+    ) {
       return;
     }
 
@@ -347,18 +359,18 @@ export default class ImageCompare extends LitElement {
     // where the pointer leaves off.
     event.preventDefault();
 
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    divider.setPointerCapture(event.pointerId);
     this.#isFocusingByPointer = true;
     this.#inputElementRef.value?.focus({ preventScroll: true });
     this.#isFocusingByPointer = false;
 
-    this.#dragStartValue = this.value;
+    this.#drag = { pointerId: event.pointerId, value: this.value };
     this.#setState('dragging', true);
     this.#moveToPointer(event);
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (this.#dragStartValue !== undefined) {
+    if (event.pointerId === this.#drag?.pointerId) {
       this.#moveToPointer(event);
     }
   };

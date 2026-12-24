@@ -1,6 +1,7 @@
 import { html } from 'lit';
 import { type Page, expect, test } from './playwright/test.js';
 import type SignaturePad from './signature-pad.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so the pad is as small as its content: nothing. Each
 // test that draws on it gives it a size first, 200 by 100 pixels.
@@ -219,5 +220,51 @@ test(
     expect(
       await host.evaluate((element) => element.matches(':state(empty)')),
     ).toBe(true);
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-signature-pad {
+              display: block;
+              inline-size: 200px;
+              margin: 20px;
+            }
+            slab-signature-pad::part(pad) {
+              block-size: 100px;
+              inline-size: 200px;
+            }
+          </style>
+          <slab-signature-pad label="Label"></slab-signature-pad>`,
+    );
+
+    const host = page.locator('slab-signature-pad');
+    const target = page.locator('[part="pad"]');
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 20, y + 50);
+    await page.mouse.down();
+
+    await secondFinger(target, x + 20, y + 90);
+
+    await expect(host).toDispatchEvents(async () => {
+      await page.mouse.move(x + 180, y + 50);
+      await page.mouse.up();
+    }, [{ type: 'input' }, { type: 'change' }]);
+
+    // One stroke, from where the mouse went down to where it was let go of.
+    const strokes = await host.evaluate(
+      (element: SignaturePad) => element.strokes,
+    );
+
+    expect(strokes).toHaveLength(1);
+    expect(strokes[0]).toHaveLength(2);
   },
 );

@@ -11,6 +11,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import slab from './library/version.js';
+import isDragging from './library/is-dragging.js';
 import StringsController, { imageCropStrings } from './library/strings.js';
 import styles from './image-crop.styles.js';
 
@@ -656,7 +657,7 @@ export default class ImageCrop extends LitElement {
     if (
       this.disabled ||
       event.button !== 0 ||
-      this.#drag ||
+      isDragging(container, this.#drag?.pointerId) ||
       !target ||
       !image
     ) {

@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type RangeSlider from './range-slider.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so the track and the thumbs are as small as their
 // content: nothing. A test that presses or drags them gives them a size first.
@@ -568,5 +570,53 @@ test(
 
     await page.getByText('Around', { exact: true }).click();
     await expect(focusable).toBeFocused();
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-range-slider {
+              display: block;
+              inline-size: 200px;
+              margin: 20px;
+            }
+            slab-range-slider::part(track) {
+              block-size: 10px;
+            }
+          </style>
+          <slab-range-slider
+            label="Label"
+            start-value="20"
+            end-value="80"
+          ></slab-range-slider>`,
+    );
+
+    const host = page.locator('slab-range-slider');
+    const target = page.locator('[data-test="track"]');
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 20, y + 5);
+    await page.mouse.down();
+
+    const value = await host.evaluate(
+      (element: RangeSlider) => element.startValue,
+    );
+
+    await secondFinger(target, x + 60, y + 5);
+    await expect(host).toHaveJSProperty('startValue', value);
+
+    await expect(host).toDispatchEvents(async () => {
+      await page.mouse.move(x + 80, y + 5);
+      await page.mouse.up();
+    }, [{ type: 'input' }, { type: 'change' }]);
+
+    await expect(host).not.toHaveJSProperty('startValue', value);
   },
 );

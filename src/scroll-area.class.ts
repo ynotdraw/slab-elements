@@ -8,6 +8,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
+import isDragging from './library/is-dragging.js';
 import required from './library/required.js';
 import styles from './scroll-area.styles.js';
 
@@ -270,7 +271,14 @@ export default class ScrollArea extends LitElement {
   // Where a drag of a thumb started, along its scrollbar in pixels, and where
   // the viewport was scrolled to then. `ratio` is how far the viewport
   // scrolls for each pixel the thumb moves.
-  #drag?: { axis: Axis; position: number; ratio: number; scroll: number };
+  #drag?: {
+    axis: Axis;
+    pointerId: number;
+    position: number;
+    ratio: number;
+    scroll: number;
+    scrollbar: HTMLElement;
+  };
 
   #horizontalScrollbarElementRef = createRef<HTMLDivElement>();
 
@@ -299,7 +307,11 @@ export default class ScrollArea extends LitElement {
     return getComputedStyle(this).direction === 'rtl';
   }
 
-  #onLostPointerCapture = () => {
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#drag?.pointerId) {
+      return;
+    }
+
     this.#drag = undefined;
     this.#setState('dragging', false);
   };
@@ -334,7 +346,11 @@ export default class ScrollArea extends LitElement {
       return;
     }
 
-    if (event.button !== 0) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      event.button !== 0 ||
+      isDragging(this.#drag?.scrollbar, this.#drag?.pointerId)
+    ) {
       return;
     }
 
@@ -372,9 +388,11 @@ export default class ScrollArea extends LitElement {
 
     this.#drag = {
       axis,
+      pointerId: event.pointerId,
       position,
       ratio,
       scroll: isX ? viewport.scrollLeft : viewport.scrollTop,
+      scrollbar,
     };
 
     this.#setState('dragging', true);
@@ -383,7 +401,7 @@ export default class ScrollArea extends LitElement {
   #onScrollbarPointerMove = (event: PointerEvent) => {
     const viewport = this.#viewportElementRef.value;
 
-    if (!this.#drag || !viewport) {
+    if (event.pointerId !== this.#drag?.pointerId || !viewport) {
       return;
     }
 
