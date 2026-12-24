@@ -298,9 +298,11 @@ test(
 
           const box = element.getBoundingClientRect();
 
-          // A dispatched pointer can't be captured.
+          // A dispatched pointer can't be captured, so the first finger, which
+          // is the one that starts a drag, is said to be.
           if (container) {
             container.setPointerCapture = Boolean;
+            container.hasPointerCapture = (id) => id === 11;
           }
 
           selection?.dispatchEvent(
