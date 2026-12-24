@@ -352,15 +352,21 @@ test(
 
     await page.getByRole('button', { name: 'Slide 3' }).click();
 
-    await expect(page.getByText('Three')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('Three', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+
     await expect(host).toHaveJSProperty('index', 2);
 
     // Scrolled the other way, which is backward in right-to-left.
-    await page.getByText('Three').hover();
+    await page.getByText('Three', { exact: true }).hover();
     await page.mouse.wheel(300, 0);
 
     await expect(host).toHaveJSProperty('index', 1);
-    await expect(page.getByText('Two')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('Two', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
   },
 );
 
