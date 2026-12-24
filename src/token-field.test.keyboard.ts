@@ -580,3 +580,38 @@ test(
     }
   },
 );
+
+test(
+  'puts a token back once when it is chosen again after being undone',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-token-field label="Label"
+          ><slab-option value="u1">Ann</slab-option></slab-token-field
+        >`,
+    );
+
+    const host = page.locator('slab-token-field');
+    const tokens = [{ start: 0, text: '@Ann', value: 'u1' }];
+
+    await page.getByRole('textbox').pressSequentially('@an');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(host).toHaveJSProperty('value', '@an');
+
+    // Typed again, so the search for it opens again. Undoing selects what it
+    // puts back in some browsers.
+    await page.keyboard.press('End');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type('n');
+    await page.keyboard.press('Enter');
+    await expect(host).toHaveJSProperty('tokens', tokens);
+
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(host).toHaveJSProperty('tokens', []);
+
+    await page.keyboard.press('ControlOrMeta+Shift+z');
+    await expect(host).toHaveJSProperty('tokens', tokens);
+  },
+);
