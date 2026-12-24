@@ -601,7 +601,7 @@ test(
     await render(
       () =>
         html`<slab-number
-          format-options='{"style":"percent"}'
+          .formatOptions=${{ style: 'percent' } as const}
           label="Label"
           value="0.5"
         ></slab-number>`,
