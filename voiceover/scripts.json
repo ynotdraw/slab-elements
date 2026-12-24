@@ -1296,7 +1296,8 @@
       {
         "keys": ["Enter"],
         "expect": ["Job name", "edit text"],
-        "listen": "The input, Job name, with its value selected."
+        "listen": "The input, Job name, with its value selected.",
+        "known": "Heard in some runs, not others: only the first word of the value is read, not the field's name (2026-12-24)."
       },
       {
         "keys": ["Type:Lot 9", "Enter"],
@@ -2006,6 +2007,7 @@
       {
         "keys": [
           "Down",
+          "VO+Right",
           "VO+Right",
           "VO+Right",
           "VO+Right",

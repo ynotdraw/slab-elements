@@ -37,6 +37,7 @@ Last updated December 24, 2026.
 | Color Area, Image Compare, Range Slider | Arrow keys                        | Says nothing as the value changes. Other sliders say theirs.             |
 | Token Field                             | Enter to add a token              | Reads the field again, but not that the token was added.                 |
 | Password Field                          | Tab                               | Reads only Safari's hint about its autofill menu, over the field's name. |
+| Editable                                | Enter to edit                     | Reads only the first word of the value, not the field's name.            |
 
 A miss that comes and goes can be VoiceOver's timing, or a real race in how
 Slab announces a change. These need someone to listen.
