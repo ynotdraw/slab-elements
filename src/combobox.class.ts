@@ -1222,9 +1222,11 @@ export default class Combobox extends LitElement {
       return;
     }
 
+    // Not with a modifier, as Alt and Left are the browser's Back.
     if (
       this.multiple &&
       event.key === this.#tags.backKey &&
+      !(event.altKey || event.ctrlKey || event.metaKey) &&
       isAtStart &&
       this.#tags.focusLast()
     ) {

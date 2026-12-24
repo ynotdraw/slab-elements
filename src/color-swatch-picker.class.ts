@@ -425,6 +425,11 @@ export default class ColorSwatchPicker extends LitElement {
   };
 
   #onKeydown = (event: KeyboardEvent) => {
+    // Those are the browser's own shortcuts, such as Alt and Left for Back.
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
     const swatch = this.#rovingTabindex.next(
       event,
       event.target as HTMLElement,

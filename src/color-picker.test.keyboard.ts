@@ -525,3 +525,37 @@ test(
     await expect(hue).toHaveAttribute('part', 'hue-thumb');
   },
 );
+
+test(
+  'leaves Alt with an arrow to the browser on its swatches',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-color-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+          value="#00ff00"
+        ></slab-color-picker>`,
+    );
+
+    await page.evaluate(() => {
+      document.addEventListener('keydown', (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented);
+      });
+    });
+
+    await page.getByRole('option').nth(1).focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-prevented',
+      'false',
+    );
+
+    await expect(page.locator('slab-color-picker')).toHaveJSProperty(
+      'value',
+      '#00ff00',
+    );
+  },
+);
