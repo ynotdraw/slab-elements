@@ -254,7 +254,7 @@ export default class RadioGroup extends LitElement {
         @keydown=${this.#onKeydown}
       >
         <!-- The Radios -->
-        <slot ${assertSlot([Radio])}>
+        <slot ${assertSlot([Radio])} @slotchange=${this.#onSlotChange}>
           <!-- @type {Radio} -->
         </slot>
       </div>
@@ -491,6 +491,9 @@ export default class RadioGroup extends LitElement {
   // setter and undo what the Radios said.
   #isSettingValue = false;
 
+  // The Radio `value` came from, to tell when it's removed.
+  #lastChecked?: Radio;
+
   // Wrapping at each end, the way native radios do. Either pair of arrows
   // moves, and there's no Home or End.
   #rovingTabindex = new RovingTabindex<Radio>({
@@ -633,6 +636,15 @@ export default class RadioGroup extends LitElement {
     }
   };
 
+  // The Radio its value came from may have been removed, and the value goes with
+  // it. Not when no Radio was ever checked for it, since one may be on its way.
+  #onSlotChange = () => {
+    if (this.#lastChecked && this.#lastChecked.parentElement !== this) {
+      this.#deriveValue();
+      this.#makeOneTabbable();
+    }
+  };
+
   #onValueChange = (event: Event) => {
     if (!this.#isOwn(event)) {
       return;
@@ -650,7 +662,8 @@ export default class RadioGroup extends LitElement {
   // Set from the Radios rather than through `value`, whose setter is for the
   // consumer and would check and uncheck them right back.
   #deriveValue() {
-    this.#value = this.#checked?.value ?? '';
+    this.#lastChecked = this.#checked;
+    this.#value = this.#lastChecked?.value ?? '';
 
     this.#updateFormValue();
     this.#updateValidity();

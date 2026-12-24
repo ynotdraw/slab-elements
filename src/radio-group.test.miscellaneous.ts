@@ -781,3 +781,39 @@ test(
     await expect(host).toHaveJSProperty('value', '');
   },
 );
+
+test(
+  'has no value once its checked Radio is removed',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<form>
+          <slab-radio-group label="Label" name="name" required>
+            <slab-radio-group-radio
+              label="One"
+              value="one"
+            ></slab-radio-group-radio>
+            <slab-radio-group-radio
+              label="Two"
+              value="two"
+              checked
+            ></slab-radio-group-radio>
+          </slab-radio-group>
+        </form>`,
+    );
+
+    const host = page.locator('slab-radio-group');
+    const radio = page.locator('slab-radio-group-radio');
+
+    await expect(host).toHaveJSProperty('value', 'two');
+
+    await radio.nth(1).evaluate((element) => {
+      element.remove();
+    });
+
+    await expect(host).toHaveJSProperty('value', '');
+    await expect(host).toHaveJSProperty('validity.valueMissing', true);
+    await expect(radio).toHaveJSProperty('tabIndex', 0);
+  },
+);

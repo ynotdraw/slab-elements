@@ -264,7 +264,7 @@ export default class CheckboxGroup extends LitElement {
         @focusout=${this.#onFocusOut}
       >
         <!-- The Checkboxes -->
-        <slot ${assertSlot([Checkbox])}>
+        <slot ${assertSlot([Checkbox])} @slotchange=${this.#onSlotChange}>
           <!-- @type {Checkbox} -->
         </slot>
       </div>
@@ -583,6 +583,21 @@ export default class CheckboxGroup extends LitElement {
       this.isBlurring = true;
       this.reportValidity();
       this.isBlurring = false;
+    }
+  };
+
+  // A Checkbox that's been removed takes its value with it.
+  #onSlotChange = () => {
+    const removed = [...this.#checked].filter((checkbox) => {
+      return checkbox.parentElement !== this;
+    });
+
+    if (removed.length > 0) {
+      for (const checkbox of removed) {
+        this.#checked.delete(checkbox);
+      }
+
+      this.#deriveValue();
     }
   };
 
