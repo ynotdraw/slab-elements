@@ -86,6 +86,9 @@ import browserValidationMessage from './library/browser-validation-message.js';
  *
  * @method formResetCallback - Called by the browser when its form resets. Not for calling yourself.
  *
+ * @method formStateRestoreCallback - Called by the browser when it restores the value, such as after the back button. Not for calling yourself.
+ * @param {string | File | FormData | null} state
+ *
  * @method reportValidity - Whether its value is valid. When it isn't, dispatches "invalid" and shows the validity message, as a native control's does.
  * @returns boolean
  *
