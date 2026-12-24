@@ -4,7 +4,7 @@
 
 > Two Listboxes with buttons between them, for choosing some of a long list by moving them from one side to the other.
 
-`<slab-transfer-list>` · Selection · built on `[role=group]`
+`<slab-transfer-list>` · Selection · built on `[role=group]` · APG pattern: [Listboxes with Rearrangeable Options](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/)
 
 Docs: https://slab-elements.dev/components/transfer-list/
 

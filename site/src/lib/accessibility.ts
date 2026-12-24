@@ -43,8 +43,12 @@ export const sections: Section[] = [
         text: "`show()` opens them non-modal, as it does a native `<dialog>`. The APG's pattern only covers modal dialogs, which is what `showModal()` and `modal` give you.",
       },
       {
-        title: 'Navigation Menu',
-        text: "It isn't a menu, on purpose. The APG saves menus for app-style commands, so this follows its disclosure navigation example instead: links, plus buttons that show more links.",
+        title: 'Navigation Menu and Navigation Tree',
+        text: "They aren't a menu or a tree, on purpose. The APG saves those for app-style commands and choices, so both follow its disclosure navigation example instead: links, plus buttons that show more links. Tab moves through them, as through any links.",
+      },
+      {
+        title: 'Nested Table rows',
+        text: "A Table stays a table when its rows nest, since ARIA only lets a treegrid's rows say their level and position. Each parent's toggle button says whether it's expanded. For rows that are announced as a tree, use a Data Grid, which becomes a treegrid when its rows nest.",
       },
     ],
   },
