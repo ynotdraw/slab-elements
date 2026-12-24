@@ -155,7 +155,7 @@ export default class Toolbar extends LitElement {
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
-      this.#isEditingText(event.target)
+      this.#isEditingText(event.composedPath().at(0) ?? null)
     ) {
       return;
     }
