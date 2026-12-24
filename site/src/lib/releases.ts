@@ -224,6 +224,69 @@ export const announcements: Announcement[] = [
           title: 'Forms',
           fixes: [
             {
+              text: "Enter in a field submits the form with its first submit button, so `submitter` and the button's own `name` and `value` are there, and nothing happens while that button is disabled.",
+              components: [
+                'text-field',
+                'search-field',
+                'password-field',
+                'number',
+                'pin-input',
+                'tags-input',
+                'combobox',
+                'checkbox',
+                'radio-group',
+                'rating',
+                'date-field',
+                'date-picker',
+                'date-range-field',
+                'date-range-picker',
+                'date-time-field',
+                'date-time-picker',
+                'time-field',
+              ],
+            },
+            {
+              text: "A date or time that's only partly typed makes its field invalid with `badInput`, as natively, where it used to be submitted as empty.",
+              components: [
+                'date-field',
+                'date-picker',
+                'date-range-field',
+                'date-range-picker',
+                'date-time-field',
+                'date-time-picker',
+                'time-field',
+              ],
+            },
+            {
+              text: "Resetting a form clears a date, time or number that's only partly typed.",
+              components: [
+                'date-field',
+                'date-picker',
+                'date-range-field',
+                'date-range-picker',
+                'date-time-field',
+                'date-time-picker',
+                'time-field',
+                'number',
+              ],
+            },
+            {
+              text: 'What the user chose is back when the browser restores a page, such as after the back button.',
+              components: [
+                'checkbox',
+                'checkbox-group',
+                'radio-group',
+                'switch',
+                'listbox',
+                'select',
+                'rating',
+              ],
+            },
+            {
+              text: "Signature Pad keeps and submits its signature while it's hidden, such as by the next step of a form, where it used to submit a blank image.",
+              components: ['signature-pad'],
+            },
+            {
               text: "Resetting a form clears the error that's showing, as a native control stops matching `:user-invalid`.",
               components: [
                 'checkbox',
@@ -264,8 +327,66 @@ export const announcements: Announcement[] = [
           ],
         },
         {
+          title: 'Values and names',
+          fixes: [
+            {
+              text: "A value or position set before the items it names are there applies once they're added.",
+              components: [
+                'checkbox-group',
+                'toggle-group',
+                'carousel',
+                'tour',
+              ],
+            },
+            {
+              text: 'An Option or Tree Item whose text changes is shown, submitted and named by its new text.',
+              components: ['select', 'combobox', 'listbox', 'tree'],
+            },
+            {
+              text: "A Field's label is for its new control when the control is replaced, and a Table row's check box is named by its row even when the Cells load later.",
+              components: ['field', 'table', 'data-grid'],
+            },
+            {
+              text: "Number drops a `value` that isn't a number, where it used to submit it.",
+              components: ['number'],
+            },
+            {
+              text: "Calendar follows the page's language from inside a shadow root.",
+              components: ['calendar'],
+            },
+            {
+              text: '`format-options` can have a `minimumFractionDigits` above 1 without throwing.',
+              components: ['format-bytes'],
+            },
+            {
+              text: 'A `step` as small as 0.0000001 works, where every value was rounded to 0.',
+              components: ['range-slider', 'angle-slider'],
+            },
+            {
+              text: "Marquee's copies of a form control are no longer submitted, and don't uncheck the original radio button.",
+              components: ['marquee'],
+            },
+          ],
+        },
+        {
           title: 'Keyboard',
           fixes: [
+            {
+              text: "The arrow keys reach every Slab control in a row, such as a Select or Rating, and it's no longer a Tab stop of its own.",
+              components: ['grid-list', 'data-grid'],
+            },
+            {
+              text: "A Toggle Group in a Toolbar no longer keeps the arrow keys to itself. They move through its buttons and on to the Toolbar's other controls.",
+              components: ['toolbar', 'toggle-group'],
+            },
+            {
+              text: 'A Radio Group whose `value` names none of its Radios can be reached with Tab.',
+              components: ['radio-group'],
+            },
+            {
+              text: "Page Up, Page Down, Control+Home and Control+End stay in a text field that's in an article.",
+              components: ['feed'],
+            },
             {
               text: 'Arrow keys, Home and End with Alt, Control or Command are left to the browser, such as Alt and Left to go back.',
               components: [
@@ -313,8 +434,25 @@ export const announcements: Announcement[] = [
           ],
         },
         {
-          title: 'Moved and removed elements',
+          title: 'One inside another',
           fixes: [
+            {
+              text: "Collapsing a Tree Item, Disclosure or the like doesn't close the Disclosure it's in, or have the Popover it's in dispatch \"toggle\".",
+              components: ['disclosure', 'accordion', 'popover'],
+            },
+            {
+              text: "Dismissing a file input's picker doesn't have the Dialog it's in dispatch \"cancel\".",
+              components: ['dialog'],
+            },
+          ],
+        },
+        {
+          title: 'Moved, hidden and removed elements',
+          fixes: [
+            {
+              text: 'A Carousel first shown after it was hidden, such as in a Tabs Panel, is on its current slide.',
+              components: ['carousel'],
+            },
             {
               text: "A popup that's removed or moved while it's open has `open` set to `false`, so it opens again the next time.",
               components: [
