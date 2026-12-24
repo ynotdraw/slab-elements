@@ -366,12 +366,19 @@ export default class TransferList extends LitElement {
     for (const [option, side] of this.#initialSides) {
       const listbox = this.#listbox(side);
 
-      if (listbox && !listbox.contains(option)) {
+      // Only an Option that's still in it. One that's been removed from the
+      // page stays removed.
+      if (
+        listbox &&
+        !listbox.contains(option) &&
+        (this.source?.contains(option) || this.target?.contains(option))
+      ) {
         this.#place(option, listbox);
       }
     }
 
     this.requestUpdate();
+    this.resetValidityFeedback();
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {
