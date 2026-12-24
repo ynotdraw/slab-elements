@@ -854,3 +854,62 @@ test(
     expect(await getOrder(page)).toBe('One, Two');
   },
 );
+
+test(
+  'reaches controls that move their own focus with the arrow keys and not Tab',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-grid-list label="Label">
+          <slab-grid-list-item label="One">
+            <slab-select label="Select">
+              <slab-option label="A" value="a"></slab-option>
+            </slab-select>
+            <slab-radio-group label="Radio Group" name="radio">
+              <slab-radio-group-radio
+                label="B"
+                value="b"
+              ></slab-radio-group-radio>
+              <slab-radio-group-radio
+                label="C"
+                value="c"
+              ></slab-radio-group-radio>
+            </slab-radio-group>
+            <slab-checkbox-group label="Checkbox Group">
+              <slab-checkbox label="D" value="d"></slab-checkbox>
+              <slab-checkbox label="E" value="e"></slab-checkbox>
+            </slab-checkbox-group>
+          </slab-grid-list-item>
+        </slab-grid-list>
+        <button>After</button>
+      `,
+    );
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('row')).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('combobox')).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('radio', { name: 'B' })).toBeFocused();
+
+    // The Radio Group's own arrow keys.
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('radio', { name: 'C' })).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('row')).toBeFocused();
+
+    // Each Checkbox is reached on its own.
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('checkbox', { name: 'E' })).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('checkbox', { name: 'D' })).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+  },
+);

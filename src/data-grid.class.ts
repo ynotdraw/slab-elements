@@ -5,23 +5,9 @@ import TableColumnHeader from './table.column-header.class.js';
 import TableFoot from './table.foot.class.js';
 import TableHead from './table.head.class.js';
 import TableRow from './table.row.class.js';
-
-// What can take focus in a cell. A custom element whose focus goes to its
-// shadow root, such as Checkbox, counts once it's defined.
-const focusableSelector = [
-  'a[href]',
-  'area[href]',
-  'audio[controls]',
-  'button',
-  'iframe',
-  'input:not([type="hidden"])',
-  'select',
-  'summary',
-  'textarea',
-  'video[controls]',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[tabindex]',
-].join(', ');
+import focusableElements, {
+  movesOwnFocus,
+} from './library/focusable-elements.js';
 
 // Controls whose arrow keys, Home and End move a caret or change a value, so
 // they're theirs.
@@ -35,7 +21,10 @@ function clamped<T>(list: T[], index: number): T {
 
 // Only when it changes, so as not to churn attributes.
 function setTabIndex(element: HTMLElement, tabIndex: number) {
-  if (element.getAttribute('tabindex') !== String(tabIndex)) {
+  // A Tab stop of its own, in it, is the one Tab reaches.
+  if (tabIndex === 0 && movesOwnFocus(element)) {
+    element.removeAttribute('tabindex');
+  } else if (element.getAttribute('tabindex') !== String(tabIndex)) {
     element.tabIndex = tabIndex;
   }
 }
@@ -466,11 +455,8 @@ export default class DataGrid extends Table {
     }
 
     return roots.flatMap((root) =>
-      [...root.querySelectorAll('*')].filter(
-        (element): element is HTMLElement =>
-          element instanceof HTMLElement &&
-          (element.matches(focusableSelector) ||
-            element.shadowRoot?.delegatesFocus === true) &&
+      focusableElements(root).filter(
+        (element) =>
           // The cells of a Table in it, which may have been a Data Grid's
           // before that Table's definition loaded.
           !(element instanceof TableCell) &&
@@ -538,10 +524,12 @@ export default class DataGrid extends Table {
   }
 
   // Whether a control keeps its arrow keys, because it edits text, itself or
-  // in its shadow root, as a Text Field does.
+  // in its shadow root, as a Text Field does, or moves focus or changes its
+  // value with them, as a Radio Group and a Select do.
   #isEditing(control: HTMLElement) {
     return (
       control.matches(editingSelector) ||
+      movesOwnFocus(control) ||
       Boolean(control.shadowRoot?.querySelector(editingSelector))
     );
   }

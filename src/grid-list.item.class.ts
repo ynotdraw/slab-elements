@@ -7,26 +7,10 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import slab from './library/version.js';
+import focusableElements from './library/focusable-elements.js';
 import { type DropPosition } from './library/reorder.js';
 import { type Rendering } from './library/virtualizer.js';
 import styles from './grid-list.item.styles.js';
-
-// What can take focus in a row. A custom element whose focus goes to its
-// shadow root, such as Checkbox, counts once it's defined.
-const focusableSelector = [
-  'a[href]',
-  'area[href]',
-  'audio[controls]',
-  'button',
-  'iframe',
-  'input:not([type="hidden"])',
-  'select',
-  'summary',
-  'textarea',
-  'video[controls]',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[tabindex]',
-].join(', ');
 
 /**
  * A Grid List Item with no visual styles: one row of its Grid List, a
@@ -112,7 +96,9 @@ export default class GridListItem extends LitElement {
    * @readonly
    */
   get controls(): HTMLElement[] {
-    return this.#focusables.filter((element) => !element.matches(':disabled'));
+    return focusableElements(this).filter(
+      (element) => !element.matches(':disabled'),
+    );
   }
 
   /**
@@ -247,21 +233,11 @@ export default class GridListItem extends LitElement {
 
   #observer = new MutationObserver(this.#removeControlsFromTabOrder.bind(this));
 
-  // Every element in the row that can take focus, disabled or not.
-  get #focusables(): HTMLElement[] {
-    return [...this.querySelectorAll('*')].filter(
-      (element): element is HTMLElement =>
-        element instanceof HTMLElement &&
-        (element.matches(focusableSelector) ||
-          element.shadowRoot?.delegatesFocus === true),
-    );
-  }
-
   // Tab leaves the Grid List rather than stopping at each control in it, as
   // the APG's grid has it. A custom element whose focus goes to its shadow
   // root is only known to once it's defined, so it's looked at again then.
   #removeControlsFromTabOrder() {
-    for (const element of this.#focusables) {
+    for (const element of focusableElements(this)) {
       if (element.getAttribute('tabindex') !== '-1') {
         element.tabIndex = -1;
       }
