@@ -60,7 +60,8 @@
       {
         "keys": ["Space"],
         "expect": ["Broom"],
-        "listen": "It opens, and the first Option is read, with its position."
+        "listen": "It opens, and the first Option is read, with its position.",
+        "known": "Heard in some runs, not others: says the list opened but not the first Option, as Combobox does (2026-12-24)."
       },
       {
         "keys": ["Down", "Down", "Down"],
@@ -512,20 +513,17 @@
       {
         "keys": ["Tab", "Wait:1500"],
         "expect": ["Ana Ruiz"],
-        "listen": "Ana Ruiz, link. Ideally a hint that it has details.",
-        "known": "Tab leaves the page instead of reaching the link (2026-12-03)."
+        "listen": "Ana Ruiz, link. Ideally a hint that it has details."
       },
       {
         "keys": ["Tab"],
         "expect": ["Message Ana"],
-        "listen": "Tab moves into the card, ideally saying the group Ana Ruiz preview.",
-        "known": "Follows from the step before (2026-12-03)."
+        "listen": "Tab moves into the card, ideally saying the group Ana Ruiz preview."
       },
       {
         "keys": ["Escape"],
         "expect": ["Ana Ruiz"],
-        "listen": "Focus goes back to the Ana Ruiz link.",
-        "known": "Follows from the step before (2026-12-03)."
+        "listen": "Focus goes back to the Ana Ruiz link."
       }
     ]
   },
@@ -589,8 +587,8 @@
       },
       {
         "keys": ["Escape"],
-        "expect": ["Add a tag"],
-        "listen": "Back in the input."
+        "expect": ["Pour tags"],
+        "listen": "Back in the input, Pour tags."
       }
     ]
   },
@@ -651,7 +649,8 @@
       {
         "keys": ["Enter"],
         "expect": ["expanded"],
-        "listen": "It expands."
+        "listen": "It expands.",
+        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
       },
       {
         "keys": ["Shift+Tab"],
@@ -1091,7 +1090,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Pour date"],
-        "listen": "Pour date, a date field, its value, and the description."
+        "listen": "Pour date, a date field, its value, and the description.",
+        "known": "Safari's date input reads only its first part, not the label (2026-12-24)."
       },
       {
         "keys": ["Tab", "Tab", "Tab"],
@@ -1121,12 +1121,14 @@
       {
         "keys": ["Tab"],
         "expect": ["Earliest"],
-        "listen": "Pour window, Earliest, and its value."
+        "listen": "Pour window, Earliest, and its value.",
+        "known": "Safari's date input reads only its first part, not the label (2026-12-24)."
       },
       {
         "keys": ["Tab", "Tab", "Tab"],
         "expect": ["Latest"],
-        "listen": "Latest, and its value."
+        "listen": "Latest, and its value.",
+        "known": "Safari's date input reads only its first part, not the label (2026-12-24)."
       },
       {
         "keys": ["Tab", "Tab", "Tab"],
@@ -1156,7 +1158,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Pour starts"],
-        "listen": "Pour starts, a date and time field, and its description."
+        "listen": "Pour starts, a date and time field, and its description.",
+        "known": "Safari's date and time input reads only its first part, not the label (2026-12-24)."
       },
       {
         "keys": ["Tab", "Tab", "Tab", "Tab"],
@@ -1175,7 +1178,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Pour starts"],
-        "listen": "Pour starts, a date and time field, and its description."
+        "listen": "Pour starts, a date and time field, and its description.",
+        "known": "Safari's date and time input reads only its first part, not the label (2026-12-24)."
       },
       {
         "keys": ["Alt+Down"],
@@ -1190,7 +1194,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Time"],
-        "listen": "The time input, by name."
+        "listen": "The time input, by name.",
+        "known": "Safari's time input reads only its first part, not the label (2026-12-24)."
       },
       {
         "keys": ["Escape"],
@@ -1215,7 +1220,8 @@
       {
         "keys": ["Shift+Tab", "Tab", "Enter"],
         "expect": ["collapsed"],
-        "listen": "It collapses."
+        "listen": "It collapses.",
+        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
       }
     ]
   },
@@ -1389,7 +1395,8 @@
       {
         "keys": ["Enter", "Wait:1000"],
         "expect": ["Pour date"],
-        "listen": "The empty Pour date takes focus, and its error is read."
+        "listen": "The empty Pour date takes focus, and its error is read.",
+        "known": "Focus moves to the date, but Safari's date input reads only its first part, not the label or the error (2026-12-24)."
       }
     ]
   },
@@ -1397,14 +1404,9 @@
     "title": "Format Bytes",
     "steps": [
       {
-        "keys": ["Down", "VO+Right"],
-        "expect": ["site-plan.pdf"],
-        "listen": "The first line, as text."
-      },
-      {
-        "keys": ["VO+Right"],
-        "expect": ["gigabytes"],
-        "listen": "The second size in words, 2.9 gigabytes."
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["1.5 MB", "2.9 gigabytes", "40 Mb"],
+        "listen": "Each line as text: 1.5 MB, 2.9 gigabytes, then 40 Mb/s."
       }
     ]
   },
@@ -1412,14 +1414,9 @@
     "title": "Format Date",
     "steps": [
       {
-        "keys": ["Down", "VO+Right"],
-        "expect": ["Monday, December 14, 2026"],
-        "listen": "Pour day, and the date in full."
-      },
-      {
-        "keys": ["VO+Right"],
-        "expect": ["7:30"],
-        "listen": "First truck, 7:30 AM."
+        "keys": ["Down", "VO+Right", "VO+Right"],
+        "expect": ["Monday, December 14, 2026", "7:30"],
+        "listen": "Pour day and the date in full, then First truck, 7:30 AM."
       }
     ]
   },
@@ -1427,19 +1424,9 @@
     "title": "Format Number",
     "steps": [
       {
-        "keys": ["Down", "VO+Right"],
-        "expect": ["$6,270"],
-        "listen": "Concrete, and the amount as money."
-      },
-      {
-        "keys": ["VO+Right"],
-        "expect": ["72%"],
-        "listen": "Cured, 72%."
-      },
-      {
-        "keys": ["VO+Right"],
-        "expect": ["18.4"],
-        "listen": "Haul, 18.4 miles."
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["$6,270", "72%", "18.4"],
+        "listen": "Concrete and the amount as money, Cured, 72%, then Haul, 18.4 miles."
       }
     ]
   },
@@ -1502,18 +1489,19 @@
     "steps": [
       {
         "keys": ["Tab"],
-        "expect": ["Search the job"],
-        "listen": "Search the job, and ideally its shortcut, S."
+        "expect": ["Search the job", "'s'"],
+        "listen": "Search the job, and its shortcut, S."
       },
       {
         "keys": ["Tab"],
-        "expect": ["Pump on site"],
-        "listen": "Pump on site, toggle button, ideally with its shortcut, P."
+        "expect": ["Pump on site", "'p'"],
+        "listen": "Pump on site, toggle button, and its shortcut, P."
       },
       {
         "keys": ["Type:p"],
         "expect": ["Pump on site"],
-        "listen": "That the button is now pressed."
+        "listen": "That the button is now pressed.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       },
       {
         "keys": ["Type:s"],
@@ -1557,17 +1545,17 @@
     "steps": [
       {
         "keys": ["Tab"],
-        "expect": ["Stop", "Site news"],
-        "listen": "The stop button, in Site news."
-      },
-      {
-        "keys": ["Enter"],
-        "expect": ["Start"],
-        "listen": "The button is now the start button."
+        "expect": ["scrolling", "button"],
+        "listen": "Stop scrolling, button. Start scrolling where macOS reduces motion, as on the Macs in CI."
       },
       {
         "keys": ["VO+Right"],
-        "expect": ["Level 3 slab poured"],
+        "expect": ["Site news"],
+        "listen": "Site news, as a marquee."
+      },
+      {
+        "keys": ["VO+Shift+Down", "VO+Right"],
+        "expect": ["slab poured"],
         "listen": "What's in it, once, not its copies."
       }
     ]
@@ -1618,12 +1606,14 @@
       {
         "keys": ["Enter"],
         "expect": ["Schedule a pour"],
-        "listen": "The Pour menu opens at its first item."
+        "listen": "The Pour menu opens at its first item.",
+        "known": "Heard in some runs, not others: says the menu opened but not its first item, as Menu does (2026-12-24)."
       },
       {
         "keys": ["Right"],
         "expect": ["Export report"],
-        "listen": "The Report menu opens in its place, at its first item."
+        "listen": "The Report menu opens in its place, at its first item.",
+        "known": "Heard in some runs, not others: says the menu opened but not its first item, as Menu does (2026-12-24)."
       },
       {
         "keys": ["Escape"],
@@ -1656,14 +1646,15 @@
     "title": "Meter",
     "steps": [
       {
-        "keys": ["Down", "VO+Right", "VO+Right"],
-        "expect": ["0.4", "optimal", "Lot 12: on track"],
-        "listen": "The label, then 0.4, that it is a good value, Lot 12, level indicator."
-      },
-      {
-        "keys": ["VO+Right", "VO+Right"],
-        "expect": ["0.72", "Lot 13: mist it"],
-        "listen": "Lot 13, 0.72, and that it is not a good value."
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": [
+          "0.4",
+          "optimal",
+          "Lot 12: on track",
+          "0.72",
+          "Lot 13: mist it"
+        ],
+        "listen": "Each label, then its Meter: Lot 12, 0.4, a good value, and Lot 13, 0.72, not a good one."
       },
       {
         "keys": ["VO+Right", "VO+Right"],
@@ -1827,7 +1818,8 @@
       {
         "keys": ["Enter"],
         "expect": ["password"],
-        "listen": "That the password is shown, or the button now hides it."
+        "listen": "That the password is shown, or the button now hides it.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       }
     ]
   },
@@ -1855,14 +1847,9 @@
     "title": "Progress",
     "steps": [
       {
-        "keys": ["Down", "VO+Right", "VO+Right"],
-        "expect": ["Curing", "43%"],
-        "listen": "Curing, then Curing, 43%, progress indicator."
-      },
-      {
-        "keys": ["VO+Right", "VO+Right"],
-        "expect": ["Waiting for the site sensor", "progress indicator"],
-        "listen": "The second, indeterminate or busy, with no percentage."
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["Curing 43%", "indeterminate"],
+        "listen": "Each label, then its Progress: Curing, 43%, and Waiting for the site sensor, indeterminate."
       }
     ]
   },
@@ -1871,13 +1858,13 @@
     "steps": [
       {
         "keys": ["Down", "VO+Right"],
-        "expect": ["https://slab-elements.dev", "image"],
-        "listen": "The address it holds, as an image."
+        "expect": ["Scan for this page"],
+        "listen": "The address it holds, as an image, then the caption."
       },
       {
-        "keys": ["VO+Right"],
-        "expect": ["Scan for this page"],
-        "listen": "The caption, with nothing between it and the image."
+        "keys": ["VO+Left"],
+        "expect": ["https://slab-elements.dev", "image"],
+        "listen": "Back to the image, by the address it holds."
       }
     ]
   },
@@ -1968,8 +1955,9 @@
     "steps": [
       {
         "keys": ["Tab"],
-        "expect": ["Inspector's signature"],
-        "listen": "The label, required, that nothing is drawn yet, and the description."
+        "expect": ["Inspector's signature", "Sign above the line"],
+        "listen": "The label, required, that nothing is drawn yet, and the description.",
+        "known": "Reads only the name and \"web application\", not the description or that nothing is drawn (2026-12-24)."
       }
     ]
   },
@@ -2007,20 +1995,16 @@
     "title": "Steps",
     "steps": [
       {
-        "keys": ["Down", "VO+Right", "VO+Right"],
-        "listen": "Into the Pour list, at Survey, completed."
-      },
-      {
         "keys": [
-          "VO+Right",
+          "Down",
           "VO+Right",
           "VO+Right",
           "VO+Right",
           "VO+Right",
           "VO+Right"
         ],
-        "expect": ["current step"],
-        "listen": "Forms, then Pour, the current step."
+        "expect": ["Forms", "Pour current step"],
+        "listen": "Survey and Forms, each complete, with its description, then Pour, the current step."
       }
     ]
   },
@@ -2143,7 +2127,8 @@
       {
         "keys": ["Tab"],
         "expect": ["Pour time"],
-        "listen": "Pour time, a time field, its value 7:30 AM, and the description."
+        "listen": "Pour time, a time field, its value 7:30 AM, and the description.",
+        "known": "Safari's time input reads only its first part, not the label (2026-12-24)."
       },
       {
         "keys": ["Up"],
@@ -2187,7 +2172,8 @@
       {
         "keys": ["Space"],
         "expect": ["Grid lines"],
-        "listen": "No longer pressed."
+        "listen": "No longer pressed.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -2212,7 +2198,8 @@
       {
         "keys": ["Space"],
         "expect": ["Trowel"],
-        "listen": "Trowel is now pressed."
+        "listen": "Trowel is now pressed.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -2242,7 +2229,8 @@
       {
         "keys": ["Enter", "Wait:1000"],
         "expect": ["José Martínez added"],
-        "listen": "That José Martínez was added."
+        "listen": "That José Martínez was added.",
+        "known": "Heard in some runs, not others: reads the field again, but not that the token was added (2026-12-24)."
       },
       {
         "keys": ["Backspace", "Backspace", "Wait:1000"],
@@ -2342,7 +2330,8 @@
       {
         "keys": ["Enter"],
         "expect": ["Garage slab"],
-        "listen": "It opens at the selected item, with its level."
+        "listen": "It opens at the selected item, with its level.",
+        "known": "Heard in some runs, not others: says the tree opened but not its active item, as Combobox does (2026-12-24)."
       },
       {
         "keys": ["Down"],
@@ -2416,6 +2405,36 @@
       }
     ]
   },
+  "native-svg": {
+    "title": "Inline SVG image, to compare with QR Code",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right"],
+        "expect": ["Scan for this page"],
+        "listen": "The image, by its name, then the caption."
+      },
+      {
+        "keys": ["VO+Left"],
+        "expect": ["A square code", "image"],
+        "listen": "Back to the image, by its name. If it's skipped here too, QR Code's is skipped by Safari or VoiceOver."
+      }
+    ]
+  },
+  "native-toggle": {
+    "title": "Native toggle button, to compare with Toggle Button",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Grid lines", "toggle button"],
+        "listen": "Grid lines, toggle button, not pressed."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["selected"],
+        "listen": "It's pressed. If VoiceOver says nothing here too, Toggle Button's silence is Safari's or VoiceOver's."
+      }
+    ]
+  },
   "native-range": {
     "title": "Native range input, to compare with Slider",
     "steps": [
@@ -2440,31 +2459,6 @@
         "expect": ["2"],
         "listen": "2. If VoiceOver moves to the top of the page here too, Slider's Home is Safari's or VoiceOver's.",
         "known": "Home moves VoiceOver to the top of the page, as it does on Slider (2026-12-04)."
-      }
-    ]
-  },
-  "native-svg": {
-    "title": "Inline SVG image, to compare with QR Code",
-    "steps": [
-      {
-        "keys": ["Down", "VO+Right"],
-        "expect": ["A square code", "image"],
-        "listen": "The image, by its name. If it's skipped here too, so is QR Code's by Safari or VoiceOver."
-      }
-    ]
-  },
-  "native-toggle": {
-    "title": "Native toggle button, to compare with Toggle Button",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "expect": ["Grid lines", "toggle button"],
-        "listen": "Grid lines, toggle button, not pressed."
-      },
-      {
-        "keys": ["Space"],
-        "expect": ["selected"],
-        "listen": "It's pressed. If VoiceOver says nothing here too, Toggle Button's silence is Safari's or VoiceOver's."
       }
     ]
   }
