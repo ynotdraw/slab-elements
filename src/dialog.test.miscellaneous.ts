@@ -462,6 +462,40 @@ test(
 );
 
 test(
+  'dispatches no "cancel" of its own for one from inside it',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-dialog label="Label" open>
+          <input type="file" />
+        </slab-dialog>`,
+    );
+
+    const host = page.locator('slab-dialog');
+
+    // As a file input does when its picker is dismissed.
+    const count = await host.evaluate((element) => {
+      let count = 0;
+
+      element.addEventListener('cancel', ({ target }) => {
+        if (target === element) {
+          count++;
+        }
+      });
+
+      element
+        .querySelector('input')
+        ?.dispatchEvent(new Event('cancel', { bubbles: true }));
+
+      return count;
+    });
+
+    expect(count).toBe(0);
+  },
+);
+
+test(
   "matches `:state(open)` while it's open",
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

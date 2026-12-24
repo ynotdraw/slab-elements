@@ -226,6 +226,36 @@ test(
 );
 
 test(
+  'stays open when a Disclosure inside it closes',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-disclosure label="Outer" open>
+          <slab-disclosure label="Inner" open>Content</slab-disclosure>
+        </slab-disclosure>`,
+    );
+
+    const outer = page.locator('slab-disclosure').first();
+    const inner = page.locator('slab-disclosure').nth(1);
+
+    await expect(outer).toDispatchEvents(async () => {
+      await inner.getByText('Inner').click();
+    }, [
+      {
+        type: 'toggle',
+        bubbles: true,
+        cancelable: false,
+        composed: true,
+      },
+    ]);
+
+    await expect(inner).toHaveJSProperty('open', false);
+    await expect(outer).toHaveJSProperty('open', true);
+  },
+);
+
+test(
   "matches `:state(open)` while it's open",
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

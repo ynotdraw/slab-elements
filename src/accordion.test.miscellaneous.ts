@@ -299,6 +299,39 @@ test(
 );
 
 test(
+  'keeps a Disclosure open when a Tree Item inside it collapses',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-accordion>
+          <slab-disclosure label="Disclosure" open>
+            <slab-tree label="Tree">
+              <slab-tree-item expanded label="One">
+                <slab-tree-item label="Two"></slab-tree-item>
+              </slab-tree-item>
+            </slab-tree>
+          </slab-disclosure>
+        </slab-accordion>`,
+    );
+
+    const item = page.locator('slab-tree-item').first();
+
+    await setProperty(item, 'expanded', false);
+
+    // Long enough for the "toggle" to have been heard.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    );
+
+    await expect(page.locator('slab-disclosure')).toHaveJSProperty(
+      'open',
+      true,
+    );
+  },
+);
+
+test(
   'does nothing when `exclusive` and none is open',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

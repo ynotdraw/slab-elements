@@ -622,6 +622,45 @@ test(
 );
 
 test(
+  'dispatches no "toggle" of its own when a Disclosure inside it toggles',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-popover label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-disclosure label="Disclosure" open>Content</slab-disclosure>
+        </slab-popover>`,
+    );
+
+    const host = page.locator('slab-popover');
+    const disclosure = page.locator('slab-disclosure');
+
+    await expect(page.getByText('Content')).toBeVisible();
+
+    const targets = await host.evaluateHandle((element) => {
+      const targets: string[] = [];
+
+      element.addEventListener('toggle', ({ target }) => {
+        targets.push((target as Element).localName);
+      });
+
+      return targets;
+    });
+
+    await disclosure.getByText('Disclosure').click();
+    await expect(disclosure).toHaveJSProperty('open', false);
+
+    // The Disclosure's still gets out, as it would from any other element.
+    await expect
+      .poll(() => targets.jsonValue())
+      .toStrictEqual(['slab-disclosure']);
+
+    await expect(host).toHaveJSProperty('open', true);
+  },
+);
+
+test(
   'returns focus when it closes inside a shadow root',
   { tag: '@miscellaneous' },
   async ({ callMethod, render, page }) => {

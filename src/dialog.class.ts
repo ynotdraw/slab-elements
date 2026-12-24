@@ -362,6 +362,11 @@ export default class Dialog extends LitElement {
   // host's cancels the dialog's, so the platform's way of keeping a dialog open
   // on Escape still works.
   #onDialogCancel(event: Event) {
+    // A file input's "cancel" bubbles to here when its picker is dismissed.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
     const isAllowed = this.dispatchEvent(
       new Event('cancel', { cancelable: true }),
     );

@@ -315,6 +315,12 @@ export default class Popover extends LitElement {
   };
 
   #onPopoverToggle = (event: ToggleEvent) => {
+    // A Disclosure or a Tree Item inside it dispatches its own, which bubbles
+    // to here on its way up, and is about that one.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
     event.stopPropagation();
 
     // From the popover rather than `newState`. "toggle" is queued, so by the
