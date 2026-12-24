@@ -190,3 +190,31 @@ test(
     await expect(buttons.nth(0)).toBeFocused();
   },
 );
+
+test(
+  "leaves the arrow keys to a Slab field's input",
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-toolbar label="Label"
+          ><slab-text-field
+            hide-label
+            label="Font"
+            value="Arial"
+          ></slab-text-field
+          ><button type="button">Bold</button></slab-toolbar
+        >`,
+    );
+
+    const input = page.getByRole('textbox');
+
+    await input.focus();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('-');
+
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('A-rial');
+  },
+);
