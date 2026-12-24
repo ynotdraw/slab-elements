@@ -177,7 +177,7 @@ test(
     await render(
       () =>
         html`<slab-format-bytes
-          format-options='{ "minimumFractionDigits": 2 }'
+          .formatOptions=${{ minimumFractionDigits: 2 }}
           lang="en-US"
           value="1500000"
         ></slab-format-bytes>`,
