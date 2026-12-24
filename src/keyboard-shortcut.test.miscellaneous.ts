@@ -344,3 +344,23 @@ test(
     expect(keys).toBe('Control+S');
   },
 );
+
+test(
+  'takes a `keys` of `null` or `undefined` as empty',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () =>
+        html`<slab-keyboard-shortcut
+          keys="Control+P"
+        ></slab-keyboard-shortcut>`,
+    );
+
+    const host = page.locator('slab-keyboard-shortcut');
+
+    await setProperty(host, 'keys', null);
+    await expect(host.locator('[part="key"]')).toHaveCount(0);
+    await setProperty(host, 'keys', undefined);
+    await expect(host.locator('[part="key"]')).toHaveCount(0);
+  },
+);

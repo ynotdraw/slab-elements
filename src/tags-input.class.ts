@@ -847,9 +847,12 @@ export default class TagsInput extends LitElement {
   }
 }
 
-// Each piece of `text` between delimiters, trimmed, leaving out the empty
+// Each piece of `value` between delimiters, trimmed, leaving out the empty
 // ones and repeats.
-function split(text: string, delimiter: string) {
+// Nothing is no tags, as when a framework sets `undefined` or an attribute's
+// removed.
+function split(value: string | null | undefined, delimiter: string) {
+  const text = value ?? '';
   const pieces = delimiter === '' ? [text] : text.split(delimiter);
 
   return [...new Set(pieces.map((piece) => piece.trim()).filter(Boolean))];

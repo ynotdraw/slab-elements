@@ -235,3 +235,47 @@ test(
 // Safari on iOS can scroll the page while a thumb is dragged, despite
 // `touch-action: none`, unless "touchstart" is canceled. A plain event stands
 // in for a touch, since not every browser here has `TouchEvent`.
+
+test(
+  'takes a `value` of `null` or `undefined` as empty',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () =>
+        html`<slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000"
+          value="#ff0000"
+        ></slab-color-swatch-picker>`,
+    );
+
+    const host = page.locator('slab-color-swatch-picker');
+
+    await setProperty(host, 'value', null);
+    await expect(host).toHaveJSProperty('value', '#000000');
+    await setProperty(host, 'value', undefined);
+    await expect(host).toHaveJSProperty('value', '#000000');
+  },
+);
+
+test(
+  'takes a `swatches` of `null` or `undefined` as empty',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () =>
+        html`<slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000"
+          value="#ff0000"
+        ></slab-color-swatch-picker>`,
+    );
+
+    const host = page.locator('slab-color-swatch-picker');
+
+    await setProperty(host, 'swatches', null);
+    await expect(page.getByRole('option')).toHaveCount(0);
+    await setProperty(host, 'swatches', undefined);
+    await expect(page.getByRole('option')).toHaveCount(0);
+  },
+);

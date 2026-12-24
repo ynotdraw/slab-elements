@@ -329,7 +329,9 @@ export default class TokenField extends LitElement {
   set value(value: string) {
     const old = this.#value;
 
-    this.#value = value;
+    // Nothing is an empty value, as when a framework sets `undefined` or the
+    // attribute's removed.
+    this.#value = value ?? '';
     this.#tokens = this.#tokens.filter((token) => this.#isInPlace(token));
     this.requestUpdate('value', old);
   }

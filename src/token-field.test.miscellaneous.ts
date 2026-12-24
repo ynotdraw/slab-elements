@@ -600,3 +600,21 @@ test('is extensible', { tag: '@miscellaneous' }, async ({ render, page }) => {
 
   await expect(page.locator('slab-token-field')).toBeExtensible();
 });
+
+test(
+  'takes a `value` of `null` or `undefined` as empty',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () =>
+        html`<slab-token-field label="Label" value="one"></slab-token-field>`,
+    );
+
+    const host = page.locator('slab-token-field');
+
+    await setProperty(host, 'value', null);
+    await expect(host).toHaveJSProperty('value', '');
+    await setProperty(host, 'value', undefined);
+    await expect(host).toHaveJSProperty('value', '');
+  },
+);
