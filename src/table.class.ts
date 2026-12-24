@@ -481,7 +481,6 @@ export default class Table extends LitElement {
     this.requestUpdate();
   });
 
-  // What `privateRows` gives.
   #reorder = new ReorderController<TableRow>(this, {
     // Its nested rows go with it: those right after it with a deeper level.
     descendantsOf: (row) => {
@@ -538,6 +537,7 @@ export default class Table extends LitElement {
 
   #reorderStrings = new StringsController(this, reorderStrings);
 
+  // What `privateRows` gives.
   #rowsCache: TableRow[] = [];
 
   #scrollerElementRef = createRef<HTMLDivElement>();
@@ -810,19 +810,23 @@ export default class Table extends LitElement {
     this.#rowsCache = ordered;
 
     // Rows in a collapsed row aren't counted, as they aren't shown.
-    const shown = ordered.filter((row) => !row.privateTree?.isHidden);
+    let shownCount = 0;
 
     for (const row of ordered) {
+      const isHidden = row.privateTree?.isHidden === true;
+
+      if (!isHidden) {
+        shownCount++;
+      }
+
       setAttribute(
         row,
         'aria-rowindex',
-        this.virtual && !row.privateTree?.isHidden
-          ? shown.indexOf(row) + 1
-          : null,
+        this.virtual && !isHidden ? shownCount : null,
       );
     }
 
-    setAttribute(this, 'aria-rowcount', this.virtual ? shown.length : null);
+    setAttribute(this, 'aria-rowcount', this.virtual ? shownCount : null);
   }
 
   // What goes before each row's Cells: a check box in each body row, the
