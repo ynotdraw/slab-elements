@@ -466,3 +466,46 @@ test(
     await expect(page.locator('[part~="unavailable"]')).toHaveCount(0);
   },
 );
+
+test(
+  'ignores a `value`, `min` or `max` with a month or day that does not exist',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await page.clock.setFixedTime('2026-12-01T12:00:00');
+
+    await render(
+      () =>
+        html`<slab-calendar
+          label="Label"
+          value="2026-13-45"
+          min="2026-00-10"
+          max="2026-14-01"
+        ></slab-calendar>`,
+    );
+
+    await expect(page.getByRole('gridcell', { selected: true })).toHaveCount(0);
+
+    await expect(page.locator('[data-date="2026-12-15"]')).toBeVisible();
+  },
+);
+
+test(
+  'has no range when its `value` is removed',
+  { tag: '@miscellaneous' },
+  async ({ removeAttribute, render, page }) => {
+    await render(
+      () =>
+        html`<slab-calendar
+          label="Label"
+          range
+          value="2026-12-01/2026-12-03"
+        ></slab-calendar>`,
+    );
+
+    const host = page.locator('slab-calendar');
+
+    await expect(page.getByRole('gridcell', { selected: true })).toHaveCount(3);
+    await removeAttribute(host, 'value');
+    await expect(page.getByRole('gridcell', { selected: true })).toHaveCount(0);
+  },
+);
