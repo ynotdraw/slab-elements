@@ -509,3 +509,74 @@ test(
     ).toStrictEqual([0, 6]);
   },
 );
+
+test(
+  'has a chosen token by the time it dispatches "input"',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<form>
+          <slab-token-field label="Label" name="text" token-name="id">
+            <slab-option value="u1">Ann</slab-option>
+          </slab-token-field>
+        </form>`,
+    );
+
+    await page.getByRole('textbox').pressSequentially('@an');
+
+    // Awaited, so it's listening before the key's pressed.
+    const heard = await page
+      .locator('slab-token-field')
+      .evaluateHandle((element) => {
+        const heard: unknown[] = [];
+
+        element.addEventListener('input', () => {
+          const form = element.closest('form');
+
+          heard.push(
+            'tokens' in element && element.tokens,
+            form && new FormData(form).getAll('id'),
+          );
+        });
+
+        return heard;
+      });
+
+    await page.keyboard.press('Enter');
+
+    await expect
+      .poll(() => heard.jsonValue())
+      .toStrictEqual([[{ start: 0, text: '@Ann', value: 'u1' }], ['u1']]);
+  },
+);
+
+test(
+  'puts a chosen token back when its choice is redone',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-token-field label="Label">
+          <slab-option value="u1">Ann</slab-option>
+        </slab-token-field>`,
+    );
+
+    const host = page.locator('slab-token-field');
+    const tokens = [{ start: 3, text: '@Ann', value: 'u1' }];
+
+    await page.getByRole('textbox').pressSequentially('Hi @an');
+    await page.keyboard.press('Enter');
+    await expect(host).toHaveJSProperty('tokens', tokens);
+
+    // More than once, so it's only ever put back the once.
+    for (let index = 0; index < 2; index++) {
+      await page.keyboard.press('ControlOrMeta+z');
+      await expect(host).toHaveJSProperty('tokens', []);
+
+      await page.keyboard.press('ControlOrMeta+Shift+z');
+      await expect(host).toHaveJSProperty('value', 'Hi @Ann ');
+      await expect(host).toHaveJSProperty('tokens', tokens);
+    }
+  },
+);
