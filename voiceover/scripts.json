@@ -970,9 +970,9 @@
         "listen": "The next swatch, selected."
       },
       {
-        "keys": ["Home"],
-        "expect": ["#f4f1ea"],
-        "listen": "The first swatch, selected."
+        "keys": ["Left"],
+        "expect": ["#6b6b6b", "selected"],
+        "listen": "Back to the swatch before, selected."
       }
     ]
   },
@@ -1095,7 +1095,7 @@
       },
       {
         "keys": ["Tab", "Tab", "Tab"],
-        "expect": ["calendar"],
+        "expect": ["Choose date"],
         "listen": "The calendar's button. Safari stops at the month, day and year first."
       },
       {
@@ -1110,7 +1110,7 @@
       },
       {
         "keys": ["Enter"],
-        "expect": ["calendar"],
+        "expect": ["Choose date"],
         "listen": "It closes and focus is back on the button."
       }
     ]
@@ -1130,7 +1130,7 @@
       },
       {
         "keys": ["Tab", "Tab", "Tab"],
-        "expect": ["calendar"],
+        "expect": ["Choose dates"],
         "listen": "The calendar's button."
       },
       {
@@ -1194,7 +1194,7 @@
       },
       {
         "keys": ["Escape"],
-        "expect": ["button"],
+        "expect": ["Choose date and time"],
         "listen": "It closes and focus is on the picker's button."
       }
     ]
@@ -1229,22 +1229,22 @@
       },
       {
         "keys": ["Space"],
-        "expect": ["Footings"],
-        "listen": "That Footings is picked up, and what to do next."
+        "expect": ["Footings picked up"],
+        "listen": "That Footings is picked up, over Pouring, the next zone."
       },
       {
         "keys": ["Right"],
-        "expect": ["Pouring"],
-        "listen": "That it is over Pouring."
+        "expect": ["over Cured"],
+        "listen": "That it is over Cured, 3 of 3."
       },
       {
         "keys": ["Space"],
-        "expect": ["Pouring"],
-        "listen": "That it was dropped in Pouring."
+        "expect": ["Cured"],
+        "listen": "That it was dropped in Cured, and the handle where it is now."
       },
       {
         "keys": ["Space", "Escape"],
-        "expect": ["Footings"],
+        "expect": ["canceled"],
         "listen": "Picked up again, then that the move was canceled."
       }
     ]
@@ -1402,7 +1402,7 @@
         "listen": "The first line, as text."
       },
       {
-        "keys": ["VO+Right", "VO+Right", "VO+Right"],
+        "keys": ["VO+Right"],
         "expect": ["gigabytes"],
         "listen": "The second size in words, 2.9 gigabytes."
       }
@@ -1412,9 +1412,14 @@
     "title": "Format Date",
     "steps": [
       {
-        "keys": ["Down", "VO+Right", "VO+Right"],
+        "keys": ["Down", "VO+Right"],
         "expect": ["Monday, December 14, 2026"],
-        "listen": "Pour day, then the date in full."
+        "listen": "Pour day, and the date in full."
+      },
+      {
+        "keys": ["VO+Right"],
+        "expect": ["7:30"],
+        "listen": "First truck, 7:30 AM."
       }
     ]
   },
@@ -1422,14 +1427,19 @@
     "title": "Format Number",
     "steps": [
       {
-        "keys": ["Down", "VO+Right", "VO+Right"],
+        "keys": ["Down", "VO+Right"],
         "expect": ["$6,270"],
-        "listen": "Concrete, then the amount as money."
+        "listen": "Concrete, and the amount as money."
       },
       {
-        "keys": ["VO+Right", "VO+Right"],
+        "keys": ["VO+Right"],
         "expect": ["72%"],
-        "listen": "Cured, then 72%."
+        "listen": "Cured, 72%."
+      },
+      {
+        "keys": ["VO+Right"],
+        "expect": ["18.4"],
+        "listen": "Haul, 18.4 miles."
       }
     ]
   },
@@ -1443,7 +1453,7 @@
       },
       {
         "keys": ["VO+Right", "VO+Right", "VO+Right", "VO+Right"],
-        "expect": ["mason"],
+        "expect": ["risol Peña, cement"],
         "listen": "Marisol Peña, cement mason. Ideally the marked parts do not break the words up."
       }
     ]
@@ -1646,18 +1656,19 @@
     "title": "Meter",
     "steps": [
       {
-        "keys": ["Down", "VO+Right"],
-        "expect": ["Lot 12: on track", "40"],
-        "listen": "Lot 12: on track, 40%, level indicator."
+        "keys": ["Down", "VO+Right", "VO+Right"],
+        "expect": ["0.4", "optimal", "Lot 12: on track"],
+        "listen": "The label, then 0.4, that it is a good value, Lot 12, level indicator."
       },
       {
-        "keys": ["VO+Right"],
-        "expect": ["Lot 13: mist it", "72"],
-        "listen": "Lot 13, 72%. A label may be a stop of its own."
+        "keys": ["VO+Right", "VO+Right"],
+        "expect": ["0.72", "Lot 13: mist it"],
+        "listen": "Lot 13, 0.72, and that it is not a good value."
       },
       {
-        "keys": ["VO+Right"],
-        "listen": "Lot 14, 94%."
+        "keys": ["VO+Right", "VO+Right"],
+        "expect": ["0.94", "Lot 14: cover it now"],
+        "listen": "Lot 14, 0.94, and that it is a bad value."
       }
     ]
   },
@@ -1844,13 +1855,13 @@
     "title": "Progress",
     "steps": [
       {
-        "keys": ["Down", "VO+Right"],
-        "expect": ["Curing", "43"],
-        "listen": "Curing, 43%, progress indicator."
+        "keys": ["Down", "VO+Right", "VO+Right"],
+        "expect": ["Curing", "43%"],
+        "listen": "Curing, then Curing, 43%, progress indicator."
       },
       {
         "keys": ["VO+Right", "VO+Right"],
-        "expect": ["Waiting for the site sensor"],
+        "expect": ["Waiting for the site sensor", "progress indicator"],
         "listen": "The second, indeterminate or busy, with no percentage."
       }
     ]
@@ -1909,9 +1920,9 @@
     "title": "Relative Time",
     "steps": [
       {
-        "keys": ["Down", "VO+Right", "VO+Right"],
-        "expect": ["ago"],
-        "listen": "Footings poured, then how long ago."
+        "keys": ["Down", "VO+Right"],
+        "expect": ["Footings poured", "ago"],
+        "listen": "Footings poured, and how long ago."
       }
     ]
   },
@@ -2105,7 +2116,7 @@
         "listen": "Left empty, it is now invalid, and its error is read."
       },
       {
-        "keys": ["Type:Lot 9"],
+        "keys": ["Type:Lot"],
         "expect": ["Lot"],
         "listen": "What was typed."
       }
@@ -2310,11 +2321,11 @@
       },
       {
         "keys": ["Enter", "Wait:1000"],
-        "expect": ["added"],
-        "listen": "That one was added."
+        "expect": ["moved to On the crew"],
+        "listen": "That Ana moved to On the crew."
       },
       {
-        "keys": ["Tab", "Tab", "Tab"],
+        "keys": ["Tab", "Tab", "Tab", "Tab"],
         "expect": ["On the crew"],
         "listen": "Past the buttons to the On the crew list."
       }
@@ -2390,6 +2401,21 @@
       }
     ]
   },
+  "native-details": {
+    "title": "Native details element, to compare with Disclosure and Accordion",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Why keep it wet?", "collapsed"],
+        "listen": "The summary, collapsed."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["expanded"],
+        "listen": "It expands. If VoiceOver says nothing here too, Disclosure's silence is Safari's or VoiceOver's."
+      }
+    ]
+  },
   "native-range": {
     "title": "Native range input, to compare with Slider",
     "steps": [
@@ -2414,6 +2440,31 @@
         "expect": ["2"],
         "listen": "2. If VoiceOver moves to the top of the page here too, Slider's Home is Safari's or VoiceOver's.",
         "known": "Home moves VoiceOver to the top of the page, as it does on Slider (2026-12-04)."
+      }
+    ]
+  },
+  "native-svg": {
+    "title": "Inline SVG image, to compare with QR Code",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right"],
+        "expect": ["A square code", "image"],
+        "listen": "The image, by its name. If it's skipped here too, so is QR Code's by Safari or VoiceOver."
+      }
+    ]
+  },
+  "native-toggle": {
+    "title": "Native toggle button, to compare with Toggle Button",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Grid lines", "toggle button"],
+        "listen": "Grid lines, toggle button, not pressed."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["selected"],
+        "listen": "It's pressed. If VoiceOver says nothing here too, Toggle Button's silence is Safari's or VoiceOver's."
       }
     ]
   }
