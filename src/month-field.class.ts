@@ -34,6 +34,7 @@ import {
 import required from './library/required.js';
 import styles from './month-field.styles.js';
 import afterReflection from './library/after-reflection.js';
+import submitForm from './library/submit-form.js';
 
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -916,7 +917,7 @@ export default class MonthField extends LitElement {
 
   #onYearKeydown(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
   }
 

@@ -320,3 +320,29 @@ test(
     await expect(page.locator('slab-number')).toHaveJSProperty('value', '1');
   },
 );
+
+test(
+  'clears text that is not a number when its form is reset',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <form>
+          <slab-number label="Label"></slab-number>
+        </form>
+      `,
+    );
+
+    const host = page.locator('slab-number');
+
+    await page.locator('[data-test="input"]').focus();
+    await page.keyboard.type('1e');
+    await expect(host).toHaveJSProperty('validity.badInput', true);
+
+    await page.locator('form').evaluate((form: HTMLFormElement) => {
+      form.reset();
+    });
+
+    await expect(host).toHaveJSProperty('validity.badInput', false);
+  },
+);

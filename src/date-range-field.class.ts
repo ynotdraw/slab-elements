@@ -22,6 +22,7 @@ import {
 import required from './library/required.js';
 import styles from './date-range-field.styles.js';
 import afterReflection from './library/after-reflection.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A date range field with no visual styles: two native `<input type="date">`s,
@@ -305,6 +306,17 @@ export default class DateRangeField extends LitElement {
   }
 
   formResetCallback(): void {
+    // Whatever was typed goes, even text that isn't a date, which leaves an
+    // input's value empty and so the same as before.
+    for (const { value: input } of [
+      this.#startElementRef,
+      this.#endElementRef,
+    ]) {
+      if (input) {
+        input.value = '';
+      }
+    }
+
     this.startValue = this.getAttribute('start-value') ?? '';
     this.endValue = this.getAttribute('end-value') ?? '';
     this.resetValidityFeedback();
@@ -660,6 +672,10 @@ export default class DateRangeField extends LitElement {
   }
 
   #onInputBlur(event: FocusEvent) {
+    // The input doesn't dispatch "input" when it's only partly filled in, so
+    // this is the first the host hears of it.
+    this.#updateValidity();
+
     // Moving from one input to the other is still inside the field, so it's
     // only reported once focus leaves both, the way a single input's would be.
     if (
@@ -703,7 +719,10 @@ export default class DateRangeField extends LitElement {
 
   #onInputKeydown(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      // As on blur, so a partly filled in input keeps the form from
+      // submitting, as a native one does.
+      this.#updateValidity();
+      submitForm(this.form);
     }
   }
 

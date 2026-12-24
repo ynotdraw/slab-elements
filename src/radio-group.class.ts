@@ -21,6 +21,7 @@ import Radio from './radio-group.radio.class.js';
 import styles from './radio-group.styles.js';
 import afterReflection from './library/after-reflection.js';
 import browserValidationMessage from './library/browser-validation-message.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A group of Radios with no visual styles, with one label, one value, and one
@@ -617,7 +618,7 @@ export default class RadioGroup extends LitElement {
     }
 
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
 
       return;
     }

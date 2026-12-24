@@ -38,6 +38,7 @@ import browserValidationMessage from './library/browser-validation-message.js';
 import isComposing from './library/is-composing.js';
 import Virtualizer from './library/virtualizer.js';
 import LoadMoreController from './library/load-more.js';
+import submitForm from './library/submit-form.js';
 
 // How long typing has to pause before the number of results is announced.
 const announceDelay = 500;
@@ -1125,7 +1126,7 @@ export default class Combobox extends LitElement {
     // changes the value.
     if (this.readonly) {
       if (event.key === 'Enter') {
-        this.form?.requestSubmit();
+        submitForm(this.form);
       }
 
       return;
@@ -1171,7 +1172,7 @@ export default class Combobox extends LitElement {
 
       if (!this.open && !isAdding) {
         this.#commit();
-        this.form?.requestSubmit();
+        submitForm(this.form);
 
         return;
       }

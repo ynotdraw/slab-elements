@@ -23,6 +23,7 @@ import styles from './pin-input.styles.js';
 import afterReflection from './library/after-reflection.js';
 import browserValidationMessage from './library/browser-validation-message.js';
 import isComposing from './library/is-composing.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A PIN or one-time code field with no visual styles: a row of native inputs,
@@ -836,7 +837,7 @@ export default class PinInput extends LitElement {
         break;
       }
       case 'Enter': {
-        this.form?.requestSubmit();
+        submitForm(this.form);
         break;
       }
       case 'Home': {

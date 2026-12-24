@@ -21,6 +21,7 @@ import {
 import required from './library/required.js';
 import styles from './date-field.styles.js';
 import afterReflection from './library/after-reflection.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A date field with no visual styles, around a native `<input type="date">`,
@@ -279,6 +280,12 @@ export default class DateField extends LitElement {
   }
 
   formResetCallback(): void {
+    // Whatever was typed goes, even text that isn't a date, which leaves the
+    // input's value empty and so the same as before.
+    if (this.#inputElementRef.value) {
+      this.#inputElementRef.value.value = '';
+    }
+
     this.value = this.getAttribute('value') ?? '';
     this.resetValidityFeedback();
   }
@@ -572,6 +579,10 @@ export default class DateField extends LitElement {
   }
 
   #onInputBlur() {
+    // The input doesn't dispatch "input" when it's only partly filled in, so
+    // this is the first the host hears of it.
+    this.#updateValidity();
+
     this.isBlurring = true;
     this.reportValidity();
     this.isBlurring = false;
@@ -604,7 +615,10 @@ export default class DateField extends LitElement {
 
   #onInputKeydown(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      // As on blur, so a partly filled in input keeps the form from
+      // submitting, as a native one does.
+      this.#updateValidity();
+      submitForm(this.form);
     }
   }
 
