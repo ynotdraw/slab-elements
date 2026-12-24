@@ -222,7 +222,8 @@ export default class Switch extends LitElement {
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {
-    this.checked = state === this.value;
+    // It's only ever given the state `#updateFormValue()` set, or nothing.
+    this.checked = Boolean(state);
   }
 
   override render() {
@@ -523,7 +524,12 @@ export default class Switch extends LitElement {
   }
 
   #updateFormValue() {
-    this.#internals.setFormValue(this.checked ? this.value : null);
+    // The state is what the browser restores. It's kept while it's off too, or
+    // one that's on by default would come back on.
+    this.#internals.setFormValue(
+      this.checked ? this.value : null,
+      this.checked ? this.value || 'on' : '',
+    );
   }
 
   #updateValidity() {

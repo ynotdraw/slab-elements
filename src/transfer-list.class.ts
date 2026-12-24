@@ -300,10 +300,15 @@ export default class TransferList extends LitElement {
   set values(values: string[]) {
     const { source, target } = this;
 
-    // Before the Listboxes are slotted, there's nothing to move yet.
+    // Before the Listboxes are slotted, there's nothing to move yet. It's done
+    // once they are.
     if (!source || !target) {
+      this.#pendingValues = values;
+
       return;
     }
+
+    this.#pendingValues = undefined;
 
     this.#remember();
 
@@ -765,6 +770,10 @@ export default class TransferList extends LitElement {
     this.requestUpdate();
   });
 
+  // What `values` was set to before there were Listboxes to move Options
+  // between.
+  #pendingValues?: string[];
+
   // Each Option's place among all of them, in the order they were first
   // found, so a moved Option goes back between the ones it started between.
   #ranks = new WeakMap<Option, number>();
@@ -856,6 +865,12 @@ export default class TransferList extends LitElement {
   };
 
   #onSlotChange = () => {
+    // Set before there were Listboxes, such as when the browser restores the
+    // page.
+    if (this.#pendingValues) {
+      this.values = this.#pendingValues;
+    }
+
     // A Listbox defined after the Transfer List upgrades in place, which
     // isn't a change to the slot, so it's waited for. Until then it isn't a
     // Listbox, and its Options can't be found.
@@ -987,7 +1002,7 @@ export default class TransferList extends LitElement {
     // Options with no value count toward it, but have nothing to submit.
     const values = this.values.filter((value) => value !== '');
 
-    if (this.name === '' || this.#isDisabled || values.length === 0) {
+    if (this.name === '' || this.#isDisabled) {
       this.#internals.setFormValue(null);
 
       return;

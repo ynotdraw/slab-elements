@@ -2,6 +2,7 @@ import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import type Form from './form.js';
 import type Checkbox from './checkbox.js';
+import restoreState from './playwright/restore-state.js';
 
 test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
   await render(
@@ -1077,6 +1078,40 @@ test(
       await expect(validityMessage).toBeHidden();
       await expect(host).not.toBeFocused();
     });
+  },
+);
+
+test(
+  'is restored unchecked when it is checked by default',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-checkbox
+          checked
+          label="Label"
+          name="name"
+          value="value"
+        ></slab-checkbox>`,
+    );
+
+    const host = page.locator('slab-checkbox');
+
+    await restoreState(host, { checked: false });
+    await expect(host).toHaveJSProperty('checked', false);
+  },
+);
+
+test(
+  'is restored checked when it has no `value`',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(() => html`<slab-checkbox label="Label"></slab-checkbox>`);
+
+    const host = page.locator('slab-checkbox');
+
+    await restoreState(host, { checked: true });
+    await expect(host).toHaveJSProperty('checked', true);
   },
 );
 

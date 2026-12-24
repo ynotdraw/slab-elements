@@ -309,6 +309,7 @@ export default class TreeSelect extends Tree {
 
   set values(values: string[]) {
     this.#pendingValues = values;
+    this.#isRestored = false;
     this.#selectValues(values);
   }
 
@@ -383,13 +384,15 @@ export default class TreeSelect extends Tree {
 
   formStateRestoreCallback(state: string | File | FormData | null): void {
     if (typeof state === 'string') {
-      this.values = [state];
+      this.#restore([state]);
     } else if (state instanceof FormData) {
-      this.values = state
-        .getAll(this.name)
-        .filter((value): value is string => typeof value === 'string');
+      this.#restore(
+        state
+          .getAll(this.name)
+          .filter((value): value is string => typeof value === 'string'),
+      );
     } else {
-      this.values = [];
+      this.#restore([]);
     }
   }
 
@@ -760,6 +763,9 @@ export default class TreeSelect extends Tree {
 
   #isOpenOnComboboxPointerDown = false;
 
+  // Whether `#pendingValues` came from the browser rather than from `values`.
+  #isRestored = false;
+
   // What `values` was last set to, until the user selects something, so Tree
   // Items added later with those values are selected too.
   #pendingValues?: string[];
@@ -924,7 +930,10 @@ export default class TreeSelect extends Tree {
   };
 
   #onItemConnected = () => {
-    if (this.#pendingValues && !this.#isSelectionDeclared) {
+    if (
+      this.#pendingValues &&
+      (this.#isRestored || !this.#isSelectionDeclared)
+    ) {
       this.#selectValues(this.#pendingValues);
     }
   };
@@ -976,6 +985,7 @@ export default class TreeSelect extends Tree {
     this.open = this.#isPopoverOpen;
   };
 
+  // The browser restores values before its Tree Items can be found, and what
   #sync = () => {
     this.#updateFormValue();
     this.#updateValidity();
@@ -987,6 +997,12 @@ export default class TreeSelect extends Tree {
     if (!this.#isDisabled) {
       this.focus();
     }
+  }
+
+  // the user had chosen wins over the ones that say they're selected.
+  #restore(values: string[]) {
+    this.values = values;
+    this.#isRestored = true;
   }
 
   // What Tab and Alt with the Up arrow do when open: select the active Tree
@@ -1036,7 +1052,7 @@ export default class TreeSelect extends Tree {
     // submit.
     const values = this.values.filter((value) => value !== '');
 
-    if (this.name === '' || this.#isDisabled || values.length === 0) {
+    if (this.name === '' || this.#isDisabled) {
       this.#internals.setFormValue(null);
 
       return;

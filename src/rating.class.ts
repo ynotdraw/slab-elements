@@ -677,7 +677,9 @@ export default class Rating extends LitElement {
     const isSubmittable =
       this.name !== '' && !this.#isDisabled && this.value !== '';
 
-    this.#internals.setFormValue(isSubmittable ? this.value : null);
+    // The state is what the browser restores. It's kept while there's no
+    // rating too, or a cleared one would come back as it was by default.
+    this.#internals.setFormValue(isSubmittable ? this.value : null, this.value);
   }
 
   #updateValidity() {

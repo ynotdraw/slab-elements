@@ -80,6 +80,7 @@ export default class OptionsController extends ItemsController<Option> {
     // Kept until the user selects something, so Options that are added or
     // defined later are selected by it too.
     this.#pendingValues = values;
+    this.#isRestored = false;
 
     // Left to `settle()` until the first update, so an Option that says it's
     // selected can win over the initial value.
@@ -125,6 +126,16 @@ export default class OptionsController extends ItemsController<Option> {
 
     this.#keepOneSelected();
     this.#config.onChange();
+  }
+
+  /**
+   * Sets `values` as the browser restores them, such as after the back button.
+   * It does so before the host first updates, and what the user had chosen
+   * wins over the Options that say they're selected.
+   */
+  restore(values: string[]) {
+    this.values = values;
+    this.#isRestored = true;
   }
 
   /**
@@ -179,12 +190,12 @@ export default class OptionsController extends ItemsController<Option> {
 
     if (this.#isSelecting) {
       // An Option that says it's selected wins over `values`, the same as one
-      // selected later would.
+      // selected later would, unless the browser restored them.
       const isDeclared = this.options.some((option) => {
         return option.hasAttribute('selected');
       });
 
-      if (this.#pendingValues && !isDeclared) {
+      if (this.#pendingValues && (this.#isRestored || !isDeclared)) {
         this.#selectValues(this.#pendingValues);
       }
 
@@ -222,6 +233,9 @@ export default class OptionsController extends ItemsController<Option> {
   #config: OptionsControllerConfig;
 
   #host: OptionsControllerHost;
+
+  // Whether `#pendingValues` came from the browser rather than from `values`.
+  #isRestored = false;
 
   // What `values` was last set to, until the user selects something.
   #pendingValues?: string[];

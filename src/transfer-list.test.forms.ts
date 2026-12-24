@@ -1,6 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import type TransferList from './transfer-list.js';
+import restoreState from './playwright/restore-state.js';
 
 test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
   await render(
@@ -672,6 +673,60 @@ test(
     await callMethod(page.locator('form'), 'reset');
     await expect.poll(isShowingError).toBe(false);
     await expect(host).toHaveJSProperty('validity.valid', false);
+  },
+);
+
+test(
+  'restores which Options were in `target`',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-transfer-list label="Label" name="name"
+          ><slab-listbox label="Source" slot="source"
+            ><slab-option value="one">One</slab-option></slab-listbox
+          ><slab-listbox label="Target" slot="target"
+            ><slab-option value="two">Two</slab-option></slab-listbox
+          ></slab-transfer-list
+        >`,
+    );
+
+    const host = page.locator('slab-transfer-list');
+
+    await restoreState(host, { values: ['one'] });
+    await expect(host).toHaveJSProperty('values', ['one']);
+  },
+);
+
+test(
+  'takes `values` set before it has its Listboxes',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-transfer-list label="First">
+          <slab-listbox label="Source" slot="source">
+            <slab-option value="one">One</slab-option>
+          </slab-listbox>
+          <slab-listbox label="Target" slot="target"></slab-listbox>
+        </slab-transfer-list>`,
+    );
+
+    // As a framework does, or a browser restoring the page.
+    await page.locator('slab-transfer-list').evaluate((element) => {
+      const late = document.createElement('slab-transfer-list');
+
+      late.dataset.test = 'late';
+      late.setAttribute('label', 'Late');
+      late.values = ['one'];
+      late.append(...element.children);
+      element.replaceWith(late);
+    });
+
+    await expect(page.locator('[data-test="late"]')).toHaveJSProperty(
+      'values',
+      ['one'],
+    );
   },
 );
 

@@ -2,6 +2,7 @@ import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import type Form from './form.js';
 import type Select from './select.js';
+import restoreState from './playwright/restore-state.js';
 
 test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
   await render(
@@ -1048,6 +1049,44 @@ test(
       await expect(validityMessage).toBeHidden();
       await expect(host).not.toBeFocused();
     });
+  },
+);
+
+test(
+  'restores what was selected over what is by default',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-select label="Label" name="name"
+          ><slab-option selected value="one">One</slab-option
+          ><slab-option value="two">Two</slab-option></slab-select
+        >`,
+    );
+
+    const host = page.locator('slab-select');
+
+    await restoreState(host, { values: ['two'] });
+    await expect(host).toHaveJSProperty('values', ['two']);
+  },
+);
+
+test(
+  'is restored cleared when an Option is selected by default',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-select label="Label" multiple name="name"
+          ><slab-option selected value="one">One</slab-option
+          ><slab-option value="two">Two</slab-option></slab-select
+        >`,
+    );
+
+    const host = page.locator('slab-select');
+
+    await restoreState(host, { values: [] });
+    await expect(host).toHaveJSProperty('values', []);
   },
 );
 
