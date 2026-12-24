@@ -644,3 +644,66 @@ test(
     await expect(host).toHaveJSProperty('willValidate', false);
   },
 );
+
+test(
+  'stops showing that it is invalid when its form resets',
+  { tag: '@forms' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<form>
+          <slab-transfer-list label="Label" required>
+            <slab-listbox label="Available" multiple slot="source">
+              <slab-option>One</slab-option>
+            </slab-listbox>
+            <slab-listbox label="Chosen" multiple slot="target"></slab-listbox>
+          </slab-transfer-list>
+        </form>`,
+    );
+
+    const host = page.locator('slab-transfer-list');
+
+    const isShowingError = () =>
+      host.evaluate((element) => element.matches(':state(error)'));
+
+    await callMethod(host, 'reportValidity');
+    await expect.poll(isShowingError).toBe(true);
+
+    await callMethod(page.locator('form'), 'reset');
+    await expect.poll(isShowingError).toBe(false);
+    await expect(host).toHaveJSProperty('validity.valid', false);
+  },
+);
+
+test(
+  'leaves out an Option that was removed when its form resets',
+  { tag: '@forms' },
+  async ({ callMethod, render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<form>
+          <slab-transfer-list label="Label">
+            <slab-listbox label="Available" multiple slot="source">
+              <slab-option value="one">One</slab-option>
+              <slab-option value="two">Two</slab-option>
+            </slab-listbox>
+            <slab-listbox label="Chosen" multiple slot="target"></slab-listbox>
+          </slab-transfer-list>
+        </form>`,
+    );
+
+    await setProperty(page.locator('slab-transfer-list'), 'values', ['two']);
+
+    await page
+      .locator('slab-option[value="one"]')
+      .evaluate((element) => element.remove());
+
+    await callMethod(page.locator('form'), 'reset');
+
+    await expect(page.locator('[slot="source"] slab-option')).toHaveText([
+      'Two',
+    ]);
+
+    await expect(page.locator('[slot="target"] slab-option')).toHaveCount(0);
+  },
+);
