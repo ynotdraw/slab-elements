@@ -263,6 +263,34 @@ test(
 );
 
 test(
+  'labels a control that replaces another',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-field>
+          <label>Label</label>
+          <input slot="control" />
+        </slab-field>
+      `,
+    );
+
+    await expect(page.getByLabel('Label')).toHaveJSProperty('tagName', 'INPUT');
+
+    await page.locator('slab-field').evaluate((element) => {
+      const textarea = document.createElement('textarea');
+      textarea.slot = 'control';
+      element.querySelector('input')?.replaceWith(textarea);
+    });
+
+    await expect(page.getByLabel('Label')).toHaveJSProperty(
+      'tagName',
+      'TEXTAREA',
+    );
+  },
+);
+
+test(
   'marks its control invalid while `error` is set',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

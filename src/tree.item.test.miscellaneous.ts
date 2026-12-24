@@ -93,6 +93,37 @@ test(
 );
 
 test(
+  'is named by its text after it changes',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-tree label="Label">
+          <slab-tree-item expanded>
+            One
+            <slab-tree-item>Two</slab-tree-item>
+          </slab-tree-item>
+        </slab-tree>
+      `,
+    );
+
+    await expect(page.getByRole('treeitem', { name: 'One' })).toBeVisible();
+
+    await page.locator('slab-tree > slab-tree-item').evaluate((element) => {
+      const text = [...element.childNodes].find(
+        (node): node is Text => node instanceof Text,
+      );
+
+      if (text) {
+        text.data = 'Uno';
+      }
+    });
+
+    await expect(page.getByRole('treeitem', { name: 'Uno' })).toBeVisible();
+  },
+);
+
+test(
   'hides its children while collapsed, whatever a design sets on its group',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

@@ -124,6 +124,10 @@ export default class Field extends LitElement {
   // `aria-describedby`, so it's only ever those that it takes away again.
   #described?: { control: Element; ids: string[] };
 
+  // The `for` Field gave the label, so it's only ever that one that it changes
+  // when the control does.
+  #for?: string;
+
   #internals: ElementInternals;
 
   // The control Field set `aria-invalid` on, so it's only ever that one it
@@ -199,7 +203,11 @@ export default class Field extends LitElement {
     const label = this.querySelector('label:not([slot])');
     const control = this.#control;
 
-    if (!label || !control || label.hasAttribute('for')) {
+    if (
+      !label ||
+      !control ||
+      (label.hasAttribute('for') && label.getAttribute('for') !== this.#for)
+    ) {
       return;
     }
 
@@ -207,6 +215,7 @@ export default class Field extends LitElement {
       control.id = uniqueId();
     }
 
+    this.#for = control.id;
     label.setAttribute('for', control.id);
   }
 

@@ -94,6 +94,16 @@ export default class OptionsController extends ItemsController<Option> {
 
     this.#host.addEventListener('private-selected-change', this.#onSelected);
     this.#host.addEventListener('private-value-change', this.#onValueChange);
+
+    this.#observer.observe(this.#host, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+  }
+
+  hostDisconnected() {
+    this.#observer.disconnect();
   }
 
   override hostUpdated() {
@@ -222,6 +232,16 @@ export default class OptionsController extends ItemsController<Option> {
   #config: OptionsControllerConfig;
 
   #host: OptionsControllerHost;
+
+  // An Option without a label is shown as its text, and without a value has it
+  // for one, so both are kept up with when the text changes. Options being
+  // added or removed is the host's own child list changing, which "slotchange"
+  // covers.
+  #observer = new MutationObserver((records) => {
+    if (records.some(({ target }) => target !== this.#host)) {
+      this.scheduleChange();
+    }
+  });
 
   // What `values` was last set to, until the user selects something.
   #pendingValues?: string[];
