@@ -699,6 +699,38 @@ test(
 );
 
 test(
+  'takes `values` set before it has its Listboxes',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-transfer-list label="First">
+          <slab-listbox label="Source" slot="source">
+            <slab-option value="one">One</slab-option>
+          </slab-listbox>
+          <slab-listbox label="Target" slot="target"></slab-listbox>
+        </slab-transfer-list>`,
+    );
+
+    // As a framework does, or a browser restoring the page.
+    await page.locator('slab-transfer-list').evaluate((element) => {
+      const late = document.createElement('slab-transfer-list');
+
+      late.dataset.test = 'late';
+      late.setAttribute('label', 'Late');
+      late.values = ['one'];
+      late.append(...element.children);
+      element.replaceWith(late);
+    });
+
+    await expect(page.locator('[data-test="late"]')).toHaveJSProperty(
+      'values',
+      ['one'],
+    );
+  },
+);
+
+test(
   'leaves out an Option that was removed when its form resets',
   { tag: '@forms' },
   async ({ callMethod, render, page, setProperty }) => {
