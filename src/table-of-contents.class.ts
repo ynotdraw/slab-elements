@@ -250,6 +250,9 @@ export default class TableOfContents extends LitElement {
 
       if (item.slot !== name) {
         item.slot = name;
+
+        // Which list item is `::part(current)` goes by the link's place.
+        this.requestUpdate();
       }
     }
 

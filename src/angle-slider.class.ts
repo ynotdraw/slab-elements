@@ -16,6 +16,7 @@ import AriaForwarding from './library/aria-forwarding.js';
 import CustomValidity from './library/custom-validity.js';
 import isDragging from './library/is-dragging.js';
 import handleLabelClicks from './library/label-click.js';
+import decimalPlaces from './library/decimal-places.js';
 import required from './library/required.js';
 import styles from './angle-slider.styles.js';
 
@@ -481,8 +482,7 @@ export default class AngleSlider extends LitElement {
   // How many decimal places `step` has, so a sum of steps such as 0.1 + 0.2
   // is rounded back onto the step rather than left at 0.30000000000000004.
   get #decimals() {
-    const [, fraction = ''] = String(this.#step).split('.', 2);
-    return fraction.length;
+    return decimalPlaces(this.#step);
   }
 
   get #isDisabled() {

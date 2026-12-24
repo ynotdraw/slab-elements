@@ -273,6 +273,25 @@ test(
 );
 
 test(
+  'leaves the arrow keys to a video with controls',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Media" open>
+          <video controls data-test="video"></video>
+          <div>Two</div>
+        </slab-lightbox>`,
+    );
+
+    await page.locator('[data-test="video"]').focus();
+    await page.keyboard.press('ArrowRight');
+
+    await expect(page.locator('slab-lightbox')).toHaveJSProperty('index', 0);
+  },
+);
+
+test(
   'can be tabbed through',
   { tag: '@keyboard' },
   async ({ render, page, callMethod }) => {

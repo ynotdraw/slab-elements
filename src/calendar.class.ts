@@ -12,6 +12,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
 import StringsController, { calendarStrings } from './library/strings.js';
 import announce from './library/announce.js';
+import { localeOf } from './library/format.js';
 import calendarMonths from './library/calendar-months.js';
 import styles from './calendar.styles.js';
 
@@ -550,11 +551,9 @@ export default class Calendar extends LitElement {
     return format.resolvedOptions().calendar;
   }
 
-  // For Intl, in the language of the nearest `lang`, or the browser's.
+  // For Intl.
   get #locale() {
-    return (
-      this.closest('[lang]:not([lang=""])')?.getAttribute('lang') ?? undefined
-    );
+    return localeOf(this);
   }
 
   get #months() {

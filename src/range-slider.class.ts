@@ -20,6 +20,7 @@ import isDragging from './library/is-dragging.js';
 import isWebKit from './library/is-webkit.js';
 import handleLabelClicks from './library/label-click.js';
 import StringsController, { rangeSliderStrings } from './library/strings.js';
+import decimalPlaces from './library/decimal-places.js';
 import required from './library/required.js';
 import styles from './range-slider.styles.js';
 
@@ -996,10 +997,6 @@ export default class RangeSlider extends LitElement {
       (this.#isRtl ? 1 - fraction : fraction) * (this.#max - this.min)
     );
   }
-}
-
-function decimalPlaces(value: number) {
-  return String(value).split('.', 2)[1]?.length ?? 0;
 }
 
 // The way a native method's `long` argument is converted: truncated, and 0

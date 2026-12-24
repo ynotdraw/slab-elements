@@ -232,3 +232,28 @@ test(
     await expect(page.getByRole('feed')).toBeFocused();
   },
 );
+
+test(
+  'leaves the keys to a control that edits text',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-feed label="Label">
+          <article><textarea></textarea></article>
+          <article>Two</article>
+        </slab-feed>
+        <button>After</button>
+      `,
+    );
+
+    const textbox = page.getByRole('textbox');
+
+    await textbox.focus();
+    await page.keyboard.press('Control+End');
+    await expect(textbox).toBeFocused();
+
+    await page.keyboard.press('PageDown');
+    await expect(textbox).toBeFocused();
+  },
+);

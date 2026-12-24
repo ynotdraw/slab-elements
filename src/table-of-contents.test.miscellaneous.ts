@@ -746,6 +746,48 @@ test(
 );
 
 test(
+  'moves the `current` part with its link when links swap places',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-table-of-contents>
+          <a href="#one">One</a>
+          <a href="#two">Two</a>
+        </slab-table-of-contents>
+        <h2 id="one">One</h2>
+        <h2 id="two" style="margin-block: 200vh">Two</h2>
+      `,
+    );
+
+    const current = page.locator('[part~="current"]');
+    const one = page.getByRole('link', { name: 'One' });
+
+    await page.evaluate(() => {
+      scrollTo(0, 60);
+    });
+
+    await expect(one).toHaveAttribute('aria-current', 'true');
+
+    await expect(page.locator('li').first()).toHaveAttribute(
+      'part',
+      'item current',
+    );
+
+    await one.evaluate((link) => {
+      link.parentElement?.append(link);
+    });
+
+    await expect(current).toHaveCount(1);
+
+    await expect(page.locator('li').last()).toHaveAttribute(
+      'part',
+      'item current',
+    );
+  },
+);
+
+test(
   'can be extended and registered under another tag name',
   { tag: '@miscellaneous' },
   async ({ page }) => {

@@ -169,3 +169,20 @@ test(
     await expect(data).not.toHaveAttribute('value');
   },
 );
+
+test(
+  'takes a `minimumFractionDigits` above its own maximum',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-format-bytes
+          format-options='{ "minimumFractionDigits": 2 }'
+          lang="en-US"
+          value="1500000"
+        ></slab-format-bytes>`,
+    );
+
+    await expect(page.locator('slab-format-bytes')).toHaveText('1.50 MB');
+  },
+);

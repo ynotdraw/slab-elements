@@ -330,8 +330,9 @@ export default class TokenField extends LitElement {
     const old = this.#value;
 
     // Nothing is an empty value, as when a framework sets `undefined` or the
-    // attribute's removed.
-    this.#value = value ?? '';
+    // attribute's removed. Line breaks are "\n", as in a native textarea's
+    // `value`.
+    this.#value = (value ?? '').replaceAll(/\r\n?/g, '\n');
     this.#tokens = this.#tokens.filter((token) => this.#isInPlace(token));
     this.requestUpdate('value', old);
   }

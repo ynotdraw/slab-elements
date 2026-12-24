@@ -38,6 +38,9 @@ const editable =
 // slotted into an image, such as a link in a caption.
 const pressable = `a[href], audio[controls], button, summary, video[controls], ${editable}`;
 
+// What the arrow keys are left to: a caret, or seeking.
+const ownsKeys = `audio[controls], video[controls], ${editable}`;
+
 interface Point {
   x: number;
   y: number;
@@ -571,7 +574,7 @@ export default class Lightbox extends Dialog {
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
-      (target instanceof Element && target.matches(editable))
+      (target instanceof Element && target.matches(ownsKeys))
     ) {
       return;
     }

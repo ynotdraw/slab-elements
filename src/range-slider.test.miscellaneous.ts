@@ -691,3 +691,24 @@ test(
     ]);
   },
 );
+
+test(
+  'has a `step` small enough to be written with an exponent',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-range-slider
+          label="Label"
+          max="0.000001"
+          min="0"
+          step="0.0000001"
+        ></slab-range-slider>`,
+    );
+
+    const host = page.locator('slab-range-slider');
+
+    await setProperty(host, 'startValue', 0.0000003);
+    await expect(host).toHaveJSProperty('startValue', 0.0000003);
+  },
+);
