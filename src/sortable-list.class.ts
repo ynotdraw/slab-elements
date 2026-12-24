@@ -469,6 +469,15 @@ export default class SortableList extends LitElement {
       }
     }
 
+    // One that's removed while it's grabbed never says it was let go of, which
+    // would leave no other to be grabbed.
+    const item = this.#grab?.item;
+
+    if (item && item.parentElement !== this) {
+      item.grabbed = false;
+      this.#grab = undefined;
+    }
+
     this.#sync();
   };
 
