@@ -167,6 +167,613 @@ export interface Announcement {
 
 export const announcements: Announcement[] = [
   {
+    version: '1.6.0',
+    summary:
+      'Twelve new components, from Token Field and Wizard to Media Controls and Lightbox, Table rows that nest, and lists the user can put in order.',
+    intro:
+      "1.6.0 brings twelve new components. Wizard walks through a form a step at a time, Transfer List moves Options from one list to another, and Tree Select picks from choices that nest. Token Field is a textarea with @mentions in it, and Message Log is a chat that stays at the newest message. Media Controls and Lightbox are for your videos and photos. Navigation Tree, Table of Contents and Keyboard Shortcut help people get around, and Month Field and Week Field bring two native inputs to every browser. Table and Data Grid rows nest now, like a file browser, and Grid List, Listbox, Table and Data Grid can be put in a new order. It's a minor release, so nothing needs changing.",
+    tldr: {
+      points: [
+        'Twelve new components, each headless, with its keyboard, ARIA and form support done.',
+        'Token Field is a real textarea. Type @ and pick a name, and the mention sits in the text as one piece that Backspace takes whole and undo brings back.',
+        "Wizard shows a form one step at a time. Next checks the step's fields before moving on, and the last step submits the form.",
+        'Transfer List and Tree Select submit what was chosen the way a native `<select>` does.',
+        'Media Controls puts controls you can style around your own `<video>` or `<audio>`, and Lightbox shows photos full screen, with swipe, zoom and pan.',
+        'Table and Data Grid rows nest with `level`, and expand and collapse. A Data Grid whose rows nest is a treegrid, so screenreaders say how deep each row is.',
+        'Grid List, Listbox, Table and Data Grid take `reorderable`, to drag rows or Options into order with a mouse or pen, or move them with the keyboard.',
+        '`announce()` has screenreaders read what nothing on the page shows, like "Saved" after an autosave. It\'s the same one Slab\'s own elements use.',
+        "Nothing to change. It's all additions and fixes.",
+      ],
+      additions: [
+        {
+          title: 'Rows that nest',
+          href: 'components/table/#nesting-rows',
+          text: 'Give a Table or Data Grid row a `level` and it\'s in the row above it. Parents get a toggle button, and an `expandable` row dispatches "toggle" as it opens, so its children can load then.',
+        },
+        {
+          title: 'Lists in any order',
+          href: 'components/grid-list/',
+          text: 'Set `reorderable` on Grid List, Listbox, Table or Data Grid. Drag with a mouse or pen, or hold Control or Command and Shift and press Up or Down. Touch still scrolls the list. "move" says when to save the new order.',
+        },
+        {
+          title: 'Announce your own changes',
+          href: 'get-started/#announce',
+          text: "`announce('Saved')`, from `slab-elements/announce.js`, has screenreaders read a message, with no live region of your own to keep. `priority: 'high'` interrupts, for errors.",
+        },
+        {
+          title: 'Thousands of rows in Grid List',
+          href: 'components/grid-list/',
+          text: 'Grid List takes `virtual`, as Listbox, Table and Tree do, and lays out only the rows near view. The keys, typeahead and selection still reach every row.',
+        },
+        {
+          title: 'Shortcuts for commands',
+          href: 'components/command-palette/',
+          text: 'Put a Keyboard Shortcut in a Command Palette\'s Option and its keys run that command, whether the palette is open or not. Options send "run" when they\'re chosen, so one handler covers a click, Enter and the shortcut.',
+        },
+        {
+          title: 'The pattern each one follows',
+          href: 'accessibility/#apg',
+          text: "Component pages link the ARIA Authoring Practices Guide's pattern they follow, where it has one, and the accessibility page says where Slab does something else, and why.",
+        },
+      ],
+      fixesTitle: 'Fixes',
+      fixesLede:
+        "I went through every component looking for bugs before this release. A line each, and the components it's in.",
+      fixes: [
+        {
+          title: 'Forms',
+          fixes: [
+            {
+              text: "Enter in a field submits the form with its first submit button, so `submitter` and the button's own `name` and `value` are there, and nothing happens while that button is disabled.",
+              components: [
+                'text-field',
+                'search-field',
+                'password-field',
+                'number',
+                'pin-input',
+                'tags-input',
+                'combobox',
+                'checkbox',
+                'radio-group',
+                'rating',
+                'date-field',
+                'date-picker',
+                'date-range-field',
+                'date-range-picker',
+                'date-time-field',
+                'date-time-picker',
+                'time-field',
+              ],
+            },
+            {
+              text: "A date or time that's only partly typed makes its field invalid with `badInput`, as natively, where it used to be submitted as empty.",
+              components: [
+                'date-field',
+                'date-picker',
+                'date-range-field',
+                'date-range-picker',
+                'date-time-field',
+                'date-time-picker',
+                'time-field',
+              ],
+            },
+            {
+              text: "Resetting a form clears a date, time or number that's only partly typed.",
+              components: [
+                'date-field',
+                'date-picker',
+                'date-range-field',
+                'date-range-picker',
+                'date-time-field',
+                'date-time-picker',
+                'time-field',
+                'number',
+              ],
+            },
+            {
+              text: 'What the user chose is back when the browser restores a page, such as after the back button.',
+              components: [
+                'checkbox',
+                'checkbox-group',
+                'radio-group',
+                'switch',
+                'listbox',
+                'select',
+                'rating',
+              ],
+            },
+            {
+              text: "Signature Pad keeps and submits its signature while it's hidden, such as by the next step of a form, where it used to submit a blank image.",
+              components: ['signature-pad'],
+            },
+            {
+              text: "Resetting a form clears the error that's showing, as a native control stops matching `:user-invalid`.",
+              components: [
+                'checkbox',
+                'checkbox-group',
+                'listbox',
+                'radio-group',
+                'rating',
+                'select',
+                'switch',
+              ],
+            },
+            {
+              text: "A Radio or Checkbox that's removed takes its value with it, and `required` is checked again.",
+              components: ['radio-group', 'checkbox-group'],
+            },
+            {
+              text: 'A `value`, `min` or `max` with a month or day that doesn\'t exist, such as "2026-13-45", is ignored instead of throwing. So is removing the `value` of a Calendar with `range`.',
+              components: [
+                'calendar',
+                'date-picker',
+                'date-range-picker',
+                'date-time-picker',
+              ],
+            },
+            {
+              text: "A value that a framework sets to `null` or `undefined`, or whose attribute is removed, is taken as empty instead of throwing. That's `value` in the color components, Pin Input and Tags Input, `swatches` in Color Picker and Color Swatch Picker, and `formatOptions` in Number.",
+              components: [
+                'color-area',
+                'color-picker',
+                'color-slider',
+                'color-swatch-picker',
+                'color-wheel',
+                'pin-input',
+                'tags-input',
+                'number',
+              ],
+            },
+          ],
+        },
+        {
+          title: 'Values and names',
+          fixes: [
+            {
+              text: "A value or position set before the items it names are there applies once they're added.",
+              components: [
+                'checkbox-group',
+                'toggle-group',
+                'carousel',
+                'tour',
+              ],
+            },
+            {
+              text: 'An Option or Tree Item whose text changes is shown, submitted and named by its new text.',
+              components: ['select', 'combobox', 'listbox', 'tree'],
+            },
+            {
+              text: "A Field's label is for its new control when the control is replaced, and a Table row's check box is named by its row even when the Cells load later.",
+              components: ['field', 'table', 'data-grid'],
+            },
+            {
+              text: "Number drops a `value` that isn't a number, where it used to submit it.",
+              components: ['number'],
+            },
+            {
+              text: "Calendar follows the page's language from inside a shadow root.",
+              components: ['calendar'],
+            },
+            {
+              text: '`format-options` can have a `minimumFractionDigits` above 1 without throwing.',
+              components: ['format-bytes'],
+            },
+            {
+              text: 'A `step` as small as 0.0000001 works, where every value was rounded to 0.',
+              components: ['range-slider', 'angle-slider'],
+            },
+            {
+              text: "Marquee's copies of a form control are no longer submitted, and don't uncheck the original radio button.",
+              components: ['marquee'],
+            },
+          ],
+        },
+        {
+          title: 'Keyboard',
+          fixes: [
+            {
+              text: "The arrow keys reach every Slab control in a row, such as a Select or Rating, and it's no longer a Tab stop of its own.",
+              components: ['grid-list', 'data-grid'],
+            },
+            {
+              text: "A Toggle Group in a Toolbar no longer keeps the arrow keys to itself. They move through its buttons and on to the Toolbar's other controls.",
+              components: ['toolbar', 'toggle-group'],
+            },
+            {
+              text: 'A Radio Group whose `value` names none of its Radios can be reached with Tab.',
+              components: ['radio-group'],
+            },
+            {
+              text: "Page Up, Page Down, Control+Home and Control+End stay in a text field that's in an article.",
+              components: ['feed'],
+            },
+            {
+              text: 'Arrow keys, Home and End with Alt, Control or Command are left to the browser, such as Alt and Left to go back.',
+              components: [
+                'radio-group',
+                'pin-input',
+                'color-swatch-picker',
+                'color-picker',
+                'tags-input',
+                'combobox',
+              ],
+            },
+            {
+              text: "The arrow keys, Home and End stay in a Slab field that's in a Toolbar, to move its caret or change its value.",
+              components: ['toolbar'],
+            },
+          ],
+        },
+        {
+          title: 'Dragging and scrolling',
+          fixes: [
+            {
+              text: "A drag keeps to the finger that started it. A second finger, or a palm, doesn't take it over.",
+              components: [
+                'angle-slider',
+                'color-area',
+                'color-picker',
+                'color-slider',
+                'color-wheel',
+                'image-compare',
+                'range-slider',
+                'scroll-area',
+                'signature-pad',
+                'splitter',
+                'table',
+              ],
+            },
+            {
+              text: "Items can still be dragged after one is removed while it's being dragged.",
+              components: ['sortable-list'],
+            },
+            {
+              text: "A `virtual` list that scrolls to its selected row as it's laid out no longer scrolls the page to it too.",
+              components: ['listbox', 'combobox', 'table', 'data-grid', 'tree'],
+            },
+          ],
+        },
+        {
+          title: 'One inside another',
+          fixes: [
+            {
+              text: "Collapsing a Tree Item, Disclosure or the like doesn't close the Disclosure it's in, or have the Popover it's in dispatch \"toggle\".",
+              components: ['disclosure', 'accordion', 'popover'],
+            },
+            {
+              text: "Dismissing a file input's picker doesn't have the Dialog it's in dispatch \"cancel\".",
+              components: ['dialog'],
+            },
+          ],
+        },
+        {
+          title: 'Moved, hidden and removed elements',
+          fixes: [
+            {
+              text: 'A Carousel first shown after it was hidden, such as in a Tabs Panel, is on its current slide.',
+              components: ['carousel'],
+            },
+            {
+              text: "A popup that's removed or moved while it's open has `open` set to `false`, so it opens again the next time.",
+              components: [
+                'combobox',
+                'date-picker',
+                'date-range-picker',
+                'date-time-picker',
+                'hover-card',
+                'popover',
+                'select',
+                'tooltip',
+                'tour',
+              ],
+            },
+            {
+              text: 'Closing inside a shadow root returns focus to where it was, as it does outside one.',
+              components: ['popover', 'hover-card', 'tour'],
+            },
+            {
+              text: "Moving one to another place in the page doesn't reset it. A Carousel stays on its slide and keeps rotating, an open Toast is still dismissed on time, and an open Navigation Menu Item still closes on a click outside it.",
+              components: ['carousel', 'toast', 'navigation-menu'],
+            },
+            {
+              text: "A Toast that's dismissed or removed right after `show()` stays hidden.",
+              components: ['toast'],
+            },
+          ],
+        },
+        {
+          title: 'Empty lists',
+          fixes: [
+            {
+              text: 'One with no Options no longer throws in development, so it can start empty or be emptied.',
+              components: ['listbox', 'autocomplete'],
+            },
+          ],
+        },
+      ],
+      checks: [],
+      spotlights: [
+        {
+          id: 'mentions',
+          title: 'Mentions in a textarea',
+          lede: "A textarea holds plain text, so putting an @mention in one meant swapping it for a `contenteditable` editor, and then getting undo, paste, spellcheck and the form's value back yourself. Token Field keeps the textarea. Type `@` and a listbox of its Options opens under what you're typing, filtered as you go. Enter puts one in the text as a token. A token is whole, so Backspace removes all of it, the arrow keys step over it, and undo brings it back. Screenreaders read it as its text, since it's in the textarea like the rest.",
+          before: {
+            label: '1.5: a contenteditable editor',
+            lang: 'html',
+            code: `<div
+  id="editor"
+  aria-label="Message"
+  contenteditable
+  role="textbox"
+></div>
+<input name="message" type="hidden" />
+
+<script type="module">
+  const editor = document.querySelector('#editor');
+  const message = document.querySelector('[name="message"]');
+
+  editor.addEventListener('input', () => {
+    message.value = editor.textContent;
+  });
+
+  // …and finding the @, the list and its keys,
+  // taking a mention out whole, undo, paste
+  // and required are yours to do.
+</script>`,
+          },
+          after: {
+            label: '1.6: a form control',
+            lang: 'html',
+            code: `<slab-token-field
+  label="Message"
+  name="message"
+  token-name="mentions"
+  required
+>
+  <slab-option value="u1">Ann Lee</slab-option>
+  <slab-option value="u2">Bo Chen</slab-option>
+</slab-token-field>
+
+<!-- "Thanks @Ann Lee!" submits
+     message=Thanks @Ann Lee! and mentions=u1 -->`,
+          },
+          examples: [
+            {
+              title: 'Save it, show it again',
+              text: "`value` is the text, and `tokens` lists each token's text, where it starts and the `value` of its Option. Save both, and set `value` and then `tokens` to show the message again.",
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `const field = document.querySelector('slab-token-field');
+
+const saved = JSON.stringify({
+  tokens: field.tokens,
+  value: field.value,
+});
+
+const { tokens, value } = JSON.parse(saved);
+
+field.value = value;
+field.tokens = tokens;`,
+              },
+            },
+            {
+              title: 'Style the tokens',
+              text: "Tokens are drawn behind the textarea's text, so give them a background or a shadow, not padding or a bolder weight, which would move the text out of line.",
+              code: {
+                label: 'index.css',
+                lang: 'css',
+                code: `slab-token-field::part(token) {
+  background-color: lavender;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px lavender;
+}`,
+              },
+            },
+          ],
+          href: 'components/token-field/',
+          more: 'Read about Token Field',
+        },
+        {
+          id: 'rows',
+          title: 'Rows that nest, and rows that move',
+          lede: "Showing folders and files in a Table meant buttons, indents and hiding rows yourself, and a screenreader user never heard how deep a row was. Now a row takes a `level`. The rows stay flat in the markup, each parent followed by its children, and the Table adds the toggle buttons and hides what's collapsed. In a Data Grid, each row also says its level and its place among its siblings. Add `reorderable` and the rows can be put in order too, and a row takes the rows in it along.",
+          before: {
+            label: '1.5: a button and hidden rows',
+            lang: 'html',
+            code: `<slab-table-row>
+  <slab-table-cell row-header>
+    <button id="photos" aria-expanded="false">Photos</button>
+  </slab-table-cell>
+</slab-table-row>
+<slab-table-row class="child" style="display: none">
+  <slab-table-cell row-header>Beach.jpg</slab-table-cell>
+</slab-table-row>
+
+<script type="module">
+  const button = document.querySelector('#photos');
+
+  button.addEventListener('click', () => {
+    const expanded = button.ariaExpanded === 'true';
+    button.ariaExpanded = String(!expanded);
+
+    for (const row of document.querySelectorAll('.child')) {
+      row.style.display = expanded ? 'none' : '';
+    }
+  });
+
+  // …and rows inside those rows, the arrow keys
+  // and each row's level are yours to do.
+</script>`,
+          },
+          after: {
+            label: '1.6: a level',
+            lang: 'html',
+            code: `<slab-table-row>
+  <slab-table-cell row-header>Photos</slab-table-cell>
+</slab-table-row>
+<slab-table-row level="2">
+  <slab-table-cell row-header>Beach.jpg</slab-table-cell>
+</slab-table-row>`,
+          },
+          examples: [
+            {
+              title: 'Files in a Data Grid',
+              wide: true,
+              text: 'On a name, Right and Left expand and collapse its row. Drag a row by its handle, or hold Control or Command and Shift and press Up or Down.',
+              example: `<slab-styled-data-grid aria-label="Files" reorderable>
+  <slab-styled-table-head>
+    <slab-styled-table-row>
+      <slab-styled-table-column-header>Name</slab-styled-table-column-header>
+      <slab-styled-table-column-header>Size</slab-styled-table-column-header>
+    </slab-styled-table-row>
+  </slab-styled-table-head>
+  <slab-styled-table-body>
+    <slab-styled-table-row expanded>
+      <slab-styled-table-cell row-header>Plans</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Footings.pdf</slab-styled-table-cell>
+      <slab-styled-table-cell>2.1 MB</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Garage.pdf</slab-styled-table-cell>
+      <slab-styled-table-cell>1.4 MB</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row>
+      <slab-styled-table-cell row-header>Photos</slab-styled-table-cell>
+      <slab-styled-table-cell>—</slab-styled-table-cell>
+    </slab-styled-table-row>
+    <slab-styled-table-row level="2">
+      <slab-styled-table-cell row-header>Rebar.jpg</slab-styled-table-cell>
+      <slab-styled-table-cell>3.8 MB</slab-styled-table-cell>
+    </slab-styled-table-row>
+  </slab-styled-table-body>
+</slab-styled-data-grid>`,
+              code: {
+                label: 'index.html',
+                lang: 'html',
+                code: `<slab-data-grid aria-label="Files" reorderable>
+  <slab-table-head>…</slab-table-head>
+  <slab-table-body>
+    <slab-table-row expanded>
+      <slab-table-cell row-header>Plans</slab-table-cell>
+      <slab-table-cell>—</slab-table-cell>
+    </slab-table-row>
+    <slab-table-row level="2">
+      <slab-table-cell row-header>Footings.pdf</slab-table-cell>
+      <slab-table-cell>2.1 MB</slab-table-cell>
+    </slab-table-row>
+    <!-- … -->
+  </slab-table-body>
+</slab-data-grid>`,
+              },
+            },
+            {
+              title: 'Options in order',
+              text: "Listbox and Grid List take `reorderable` too. Moving an Option doesn't change what's selected, and screenreaders hear where it landed.",
+              example: `<slab-styled-listbox label="Pour order" reorderable>
+  <slab-styled-option value="footings">Footings</slab-styled-option>
+  <slab-styled-option value="house">House slab</slab-styled-option>
+  <slab-styled-option value="garage">Garage</slab-styled-option>
+  <slab-styled-option value="driveway">Driveway</slab-styled-option>
+</slab-styled-listbox>`,
+            },
+            {
+              title: 'Save the order',
+              text: 'The item is moved in the DOM, and it dispatches "move". Read the new order from the page.',
+              wide: false,
+              code: {
+                label: 'index.js',
+                lang: 'js',
+                code: `const listbox = document.querySelector('slab-listbox');
+
+listbox.addEventListener('move', () => {
+  const order = [
+    ...listbox.querySelectorAll('slab-option'),
+  ].map((option) => option.value);
+
+  localStorage.setItem('order', JSON.stringify(order));
+});`,
+              },
+            },
+          ],
+          href: 'components/table/#nesting-rows',
+          more: 'Read about nesting rows',
+        },
+      ],
+    },
+    highlights: [
+      {
+        component: 'token-field',
+        title: 'Token Field',
+        wide: true,
+        text: 'A textarea whose text holds @mentions, /commands and other tokens, picked from a list that opens as you type.',
+      },
+      {
+        component: 'wizard',
+        title: 'Wizard',
+        wide: true,
+        text: "A form split into steps, with Back and Next. Next checks the step's fields first, and the last step submits the form.",
+      },
+      {
+        component: 'transfer-list',
+        title: 'Transfer List',
+        wide: true,
+        text: "Two Listboxes with buttons between them, for choosing some of a long list. What's in the second one is its value.",
+      },
+      {
+        component: 'tree-select',
+        title: 'Tree Select',
+        text: 'A Select whose popup is a Tree, for choices that nest, such as a category or a folder.',
+      },
+      {
+        component: 'keyboard-shortcut',
+        title: 'Keyboard Shortcut',
+        text: 'Keys that press a button or focus a field from anywhere on the page, shown as ⌘K on a Mac and Ctrl+K elsewhere.',
+      },
+      {
+        component: 'message-log',
+        title: 'Message Log',
+        text: "A chat that stays at the newest message until the user scrolls up, and has screenreaders read each one that's added.",
+      },
+      {
+        component: 'navigation-tree',
+        title: 'Navigation Tree',
+        text: "A sidebar's nested links, which expand and collapse, with the current page marked and its parents opened.",
+      },
+      {
+        component: 'media-controls',
+        title: 'Media Controls',
+        wide: true,
+        text: 'Play, seek, volume, captions and full screen controls you can style, around your own `<video>` or `<audio>`.',
+      },
+      {
+        component: 'lightbox',
+        title: 'Lightbox',
+        wide: true,
+        text: 'A full-screen image viewer. Swipe between images, and zoom with a pinch, a double tap, the wheel or the keyboard.',
+      },
+      {
+        component: 'table-of-contents',
+        title: 'Table of Contents',
+        wide: true,
+        text: 'An "On this page" list, nested by heading, that marks the section being read as the page scrolls.',
+      },
+      {
+        component: 'month-field',
+        title: 'Month Field',
+        text: 'A native month input in every browser, including desktop Firefox and Safari, which show theirs as a plain text box.',
+      },
+      {
+        component: 'week-field',
+        title: 'Week Field',
+        text: 'The same for a native week input, with the days each week runs, such as "Week 52, Dec 21 – 27".',
+      },
+    ],
+  },
+  {
     version: '1.5.0',
     summary:
       'Seven new components, from Signature Pad and QR Code to an Image Crop and a Floating Panel you move like a window, and two new showcase themes.',
