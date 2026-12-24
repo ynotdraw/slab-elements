@@ -651,6 +651,31 @@ test(
 );
 
 test(
+  'keeps `index` until its steps are added',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => html`<slab-tour index="1" label="Label"></slab-tour>`);
+
+    const host = page.locator('slab-tour');
+
+    await host.evaluate(async (element: Tour) => {
+      await element.updateComplete;
+
+      element.innerHTML = `
+        <slab-tour-step label="One">One</slab-tour-step>
+        <slab-tour-step label="Two">Two</slab-tour-step>
+      `;
+    });
+
+    await expect(page.locator('slab-tour-step').first()).toHaveAttribute(
+      'hidden',
+    );
+
+    await expect(host).toHaveJSProperty('index', 1);
+  },
+);
+
+test(
   'returns focus when it closes inside a shadow root',
   { tag: '@miscellaneous' },
   async ({ callMethod, render, page }) => {

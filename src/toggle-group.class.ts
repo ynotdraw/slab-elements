@@ -133,6 +133,8 @@ export default class ToggleGroup extends LitElement {
   }
 
   set values(values: string[]) {
+    this.#pendingValues = values;
+
     let isAnyPressed = false;
 
     for (const button of this.buttons) {
@@ -220,6 +222,10 @@ export default class ToggleGroup extends LitElement {
   // Wrapping at each end, as Toolbar does.
   #internals: ElementInternals;
 
+  // What `values` was last set to, until the user presses a button, so buttons
+  // added later with those values are pressed too.
+  #pendingValues: string[] = [];
+
   #rovingTabindex = new RovingTabindex<ToggleGroupButton>({
     hasHomeAndEnd: true,
     isNavigable: ({ disabled }) => !disabled,
@@ -239,6 +245,8 @@ export default class ToggleGroup extends LitElement {
       return;
     }
 
+    this.#pendingValues = [];
+
     if (!button.pressed && !this.multiple) {
       this.#releaseAllBut(button);
     }
@@ -251,6 +259,16 @@ export default class ToggleGroup extends LitElement {
       // One added to a disabled group.
       if (this.disabled && event.target instanceof ToggleGroupButton) {
         event.target.disabled = true;
+      }
+
+      // One that `value` or `values` named before it arrived.
+      if (
+        event.target instanceof ToggleGroupButton &&
+        event.target.value !== '' &&
+        this.#pendingValues.includes(event.target.value) &&
+        (this.multiple || this.pressedButtons.length === 0)
+      ) {
+        event.target.pressed = true;
       }
 
       this.#settle();

@@ -416,6 +416,48 @@ test(
 );
 
 test(
+  'checks the Checkboxes named by `values` that are added later',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-checkbox-group label="Label"
+          ><slab-checkbox label="zero" value="zero"></slab-checkbox
+        ></slab-checkbox-group>`,
+    );
+
+    const host = page.locator('slab-checkbox-group');
+
+    const add = (value: string) =>
+      host.evaluate((element, value) => {
+        const checkbox = document.createElement('slab-checkbox');
+
+        checkbox.setAttribute('label', value);
+        checkbox.setAttribute('value', value);
+        element.append(checkbox);
+      }, value);
+
+    await setProperty(host, 'values', ['one', 'three']);
+    await add('one');
+    await add('two');
+
+    await expect(page.getByRole('checkbox', { name: 'one' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'two' })).not.toBeChecked();
+    await expect(host).toHaveJSProperty('values', ['one']);
+
+    // The user's choice is the latest, so `values` no longer applies.
+    await page.getByRole('checkbox', { name: 'two' }).click();
+    await add('three');
+
+    await expect(
+      page.getByRole('checkbox', { name: 'three' }),
+    ).not.toBeChecked();
+
+    await expect(host).toHaveJSProperty('values', ['one', 'two']);
+  },
+);
+
+test(
   'leaves out the value of a Checkbox that is removed',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
