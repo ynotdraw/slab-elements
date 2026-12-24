@@ -184,12 +184,23 @@ export default class Carousel extends LitElement {
       this.#hasScrolled = false;
       this.requestUpdate('index');
     }
+
+    if (this.#slidesElementRef.value) {
+      this.#resizeObserver.observe(this.#slidesElementRef.value);
+    }
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.#resizeObserver.disconnect();
     clearTimeout(this.#rotationTimeout);
     clearTimeout(this.#settleTimeout);
+  }
+
+  override firstUpdated() {
+    if (this.#slidesElementRef.value) {
+      this.#resizeObserver.observe(this.#slidesElementRef.value);
+    }
   }
 
   override render() {
@@ -330,7 +341,7 @@ export default class Carousel extends LitElement {
     // doesn't scroll there in front of the user.
     if (changes.has('index') || changes.has('slideCount')) {
       this.#scrollTo(this.index, this.#hasScrolled ? undefined : 'instant');
-      this.#hasScrolled = true;
+      this.#hasScrolled = this.slideCount > 0;
     }
 
     // Any move resets the clock, so the slide moved to gets its whole
@@ -346,13 +357,21 @@ export default class Carousel extends LitElement {
     }
   }
 
-  // Kept to a slide that exists, however `index` was set.
+  // Kept to a slide that exists, however `index` was set. With no
+  // slides it's 0, and what it was set to waits for them.
   override willUpdate(changes: PropertyValues) {
     // Not under reduced motion, where the rotation button still starts it.
     if (changes.has('autoplay')) {
       this.isRotating =
         this.autoplay &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    if (this.slides.length > 0) {
+      this.index = this.#pendingIndex ?? this.index;
+      this.#pendingIndex = undefined;
+    } else if (changes.has('index')) {
+      this.#pendingIndex = this.index;
     }
 
     this.index = Math.min(
@@ -392,8 +411,26 @@ export default class Carousel extends LitElement {
 
   #internals = this.attachInternals();
 
+  // Whether the slides have no size, such as in a hidden container.
+  #isHidden = false;
+
   // The slides named by Carousel, so it's only ever those that it renames.
   #labeled = new Set<Element>();
+
+  // What `index` was set to before there were slides.
+  #pendingIndex?: number;
+
+  // Slides can't be scrolled while they have no size, so they're scrolled to
+  // the current one once they're shown.
+  #resizeObserver = new ResizeObserver(() => {
+    const isHidden = this.#slidesElementRef.value?.clientWidth === 0;
+
+    if (this.#isHidden && !isHidden) {
+      this.#scrollTo(this.index, 'instant');
+    }
+
+    this.#isHidden = isHidden;
+  });
 
   #rotationTimeout?: ReturnType<typeof setTimeout>;
 

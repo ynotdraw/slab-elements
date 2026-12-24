@@ -391,6 +391,47 @@ test(
 );
 
 test(
+  'presses the button named by `value` when it is added later',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-toggle-group label="Label"
+          ><slab-toggle-group-button value="zero"
+            >zero</slab-toggle-group-button
+          ></slab-toggle-group
+        >`,
+    );
+
+    const host = page.locator('slab-toggle-group');
+
+    const add = (value: string) =>
+      host.evaluate((element, value) => {
+        const button = document.createElement('slab-toggle-group-button');
+
+        button.setAttribute('value', value);
+        button.textContent = value;
+        element.append(button);
+      }, value);
+
+    await setProperty(host, 'value', 'two');
+    await add('one');
+    await add('two');
+
+    await expect(page.getByRole('button', { name: 'two' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await expect(host).toHaveJSProperty('value', 'two');
+
+    // Only one is pressed at a time.
+    await add('two');
+    await expect(host).toHaveJSProperty('values', ['two']);
+  },
+);
+
+test(
   "matches `:state(disabled)` while it's disabled",
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

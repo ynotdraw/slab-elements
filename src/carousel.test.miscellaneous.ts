@@ -649,6 +649,88 @@ test(
 );
 
 test(
+  'keeps `index` until its slides are added',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-carousel::part(slides) {
+              display: flex;
+              inline-size: 200px;
+              overflow: auto;
+            }
+            .slide {
+              flex: none;
+              inline-size: 200px;
+            }
+          </style>
+          <slab-carousel index="2" label="Label"></slab-carousel>`,
+    );
+
+    const host = page.locator('slab-carousel');
+
+    await host.evaluate(async (element: Carousel) => {
+      await element.updateComplete;
+
+      element.innerHTML = `
+        <div class="slide">One</div>
+        <div class="slide">Two</div>
+        <div class="slide">Three</div>
+      `;
+    });
+
+    await expect(page.getByText('Three')).toBeInViewport();
+    await expect(page.getByText('One')).not.toBeInViewport();
+    await expect(host).toHaveJSProperty('index', 2);
+  },
+);
+
+test(
+  'shows its current slide once it is no longer hidden',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-carousel::part(slides) {
+              display: flex;
+              inline-size: 200px;
+              overflow: auto;
+            }
+            .slide {
+              flex: none;
+              inline-size: 200px;
+            }
+          </style>
+          <slab-carousel index="2" label="Label" style="display: none">
+            <div class="slide">One</div>
+            <div class="slide">Two</div>
+            <div class="slide">Three</div>
+          </slab-carousel>`,
+    );
+
+    const host = page.locator('slab-carousel');
+
+    // Long enough for the slides to have been measured without a size.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+
+    await host.evaluate((element) => {
+      element.style.display = 'block';
+    });
+
+    await expect(page.getByText('Three')).toBeInViewport();
+    await expect(page.getByText('One')).not.toBeInViewport();
+    await expect(host).toHaveJSProperty('index', 2);
+  },
+);
+
+test(
   'stays on its slide, and keeps rotating, when it is moved',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

@@ -336,8 +336,16 @@ export default class Tour extends LitElement {
     this.#setState('anchored', this.open && Boolean(this.#anchor));
   }
 
-  // Kept to a step that exists, however `index` was set.
-  override willUpdate() {
+  // Kept to a step that exists, however `index` was set. With no
+  // steps it's 0, and what it was set to waits for them.
+  override willUpdate(changes: PropertyValues<this>) {
+    if (this.steps.length > 0) {
+      this.index = this.#pendingIndex ?? this.index;
+      this.#pendingIndex = undefined;
+    } else if (changes.has('index')) {
+      this.#pendingIndex = this.index;
+    }
+
     const last = Math.max(this.steps.length - 1, 0);
     this.index = Math.min(Math.max(Math.trunc(this.index) || 0, 0), last);
 
@@ -366,6 +374,9 @@ export default class Tour extends LitElement {
   #highlightElementRef = createRef<HTMLElement>();
 
   #internals: ElementInternals;
+
+  // What `index` was set to before there were steps.
+  #pendingIndex?: number;
 
   #popoverElementRef = createRef<HTMLElement>();
 

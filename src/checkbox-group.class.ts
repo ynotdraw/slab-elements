@@ -189,6 +189,7 @@ export default class CheckboxGroup extends LitElement {
 
   set values(values: string[]) {
     this.#values = values;
+    this.#pendingValues = values;
 
     for (const checkbox of this.#checkboxes) {
       // An empty value means "no value", so it never matches.
@@ -239,6 +240,8 @@ export default class CheckboxGroup extends LitElement {
   }
 
   formResetCallback(): void {
+    this.#pendingValues = [];
+
     for (const checkbox of this.#checkboxes) {
       checkbox.formResetCallback();
     }
@@ -423,6 +426,7 @@ export default class CheckboxGroup extends LitElement {
     this.#internals = this.attachInternals();
     handleLabelClicks(this);
 
+    this.addEventListener('change', this.#onChange);
     this.addEventListener('private-checked-change', this.#onCheckedChange);
     this.addEventListener('private-connected', this.#onConnectedOrValueChange);
     this.addEventListener('private-disabled-change', this.#onDisabledChange);
@@ -499,6 +503,10 @@ export default class CheckboxGroup extends LitElement {
 
   #invalidEvent?: Event;
 
+  // What `values` was last set to, until the user checks or unchecks one, so
+  // Checkboxes added later with those values are checked too.
+  #pendingValues: string[] = [];
+
   #values: string[] = [];
 
   // What a validation message is anchored to, so reporting validity takes
@@ -527,6 +535,11 @@ export default class CheckboxGroup extends LitElement {
     );
   }
 
+  // From a Checkbox, once the user has checked or unchecked it.
+  #onChange = () => {
+    this.#pendingValues = [];
+  };
+
   #onCheckedChange = (event: Event) => {
     if (!this.#isOwn(event) || !(event.target instanceof Checkbox)) {
       return;
@@ -546,8 +559,17 @@ export default class CheckboxGroup extends LitElement {
       return;
     }
 
-    // A Checkbox that arrives while the Group is showing it's invalid.
     if (event.target instanceof Checkbox) {
+      // One that `values` named before it arrived.
+      if (
+        event.type === 'private-connected' &&
+        event.target.value !== '' &&
+        this.#pendingValues.includes(event.target.value)
+      ) {
+        event.target.checked = true;
+      }
+
+      // One that arrives while the Group is showing it's invalid.
       event.target.privateSetGroupInvalid(this.#isShowValidationFeedback);
     }
 
