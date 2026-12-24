@@ -271,6 +271,41 @@ test(
 );
 
 test(
+  'leaves out a nested Tree Item that is removed',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<form>
+          <slab-tree-select label="Label" name="name" required>
+            <slab-tree-item value="fruit"
+              >Fruit<slab-tree-item value="apple" selected
+                >Apple</slab-tree-item
+              ></slab-tree-item
+            >
+          </slab-tree-select>
+        </form>`,
+    );
+
+    const host = page.locator('slab-tree-select');
+
+    await expect(host).toHaveJSProperty('value', 'apple');
+
+    await page.locator('[value="apple"]').evaluate((element) => {
+      element.remove();
+    });
+
+    await expect(host).toHaveJSProperty('validity.valueMissing', true);
+
+    const values = await page.locator('form').evaluate((form) => {
+      return new FormData(form as HTMLFormElement).getAll('name');
+    });
+
+    expect(values).toStrictEqual([]);
+  },
+);
+
+test(
   'selects by a `value` set before it renders',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

@@ -688,6 +688,13 @@ export default class TreeSelect extends Tree {
     // parent expanded, may be one `values` asked for.
     this.addEventListener('private-connected', this.#onItemConnected);
 
+    // One that's been removed takes its value with it. Watched for rather than
+    // left to "slotchange", which a nested one's parent keeps to itself.
+    new MutationObserver(this.#sync).observe(this, {
+      childList: true,
+      subtree: true,
+    });
+
     // On the host because the host is what's form-associated, which is also
     // why a consumer could remove this listener. Nothing better is available.
     this.addEventListener('invalid', (event) => {

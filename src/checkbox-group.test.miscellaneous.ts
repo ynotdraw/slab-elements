@@ -414,3 +414,30 @@ test(
     await expect(host).toHaveJSProperty('values', []);
   },
 );
+
+test(
+  'leaves out the value of a Checkbox that is removed',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-checkbox-group label="Label" name="name">
+          <slab-checkbox label="One" value="one" checked></slab-checkbox>
+          <slab-checkbox label="Two" value="two" checked></slab-checkbox>
+        </slab-checkbox-group>`,
+    );
+
+    const host = page.locator('slab-checkbox-group');
+
+    await expect(host).toHaveJSProperty('values', ['one', 'two']);
+
+    await page
+      .locator('slab-checkbox')
+      .nth(1)
+      .evaluate((element) => {
+        element.remove();
+      });
+
+    await expect(host).toHaveJSProperty('values', ['one']);
+  },
+);
