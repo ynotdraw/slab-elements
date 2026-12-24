@@ -650,7 +650,7 @@
         "keys": ["Enter"],
         "expect": ["expanded"],
         "listen": "It expands.",
-        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
+        "known": "Nothing is said as it changes (2026-12-24)."
       },
       {
         "keys": ["Shift+Tab"],
@@ -833,7 +833,8 @@
       {
         "keys": ["Enter", "Wait:1000"],
         "expect": ["Pour"],
-        "listen": "The new slide is announced."
+        "listen": "The new slide is announced.",
+        "known": "Nothing is said, though the slides are a live region (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -907,12 +908,14 @@
       {
         "keys": ["Right"],
         "expect": ["Saturation"],
-        "listen": "The new saturation."
+        "listen": "The new saturation.",
+        "known": "Nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["Up"],
         "expect": ["Brightness"],
-        "listen": "The new brightness."
+        "listen": "The new brightness.",
+        "known": "Nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -1075,7 +1078,8 @@
       {
         "keys": ["Shift+Space"],
         "expect": ["selected"],
-        "listen": "That the Garage row is now selected."
+        "listen": "That the Garage row is now selected.",
+        "known": "Nothing is said (2026-12-24)."
       },
       {
         "keys": ["Ctrl+Shift+Down", "Wait:1000"],
@@ -1221,7 +1225,7 @@
         "keys": ["Shift+Tab", "Tab", "Enter"],
         "expect": ["collapsed"],
         "listen": "It collapses.",
-        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
+        "known": "Nothing is said as it changes (2026-12-24)."
       }
     ]
   },
@@ -1370,7 +1374,8 @@
       {
         "keys": ["Escape"],
         "expect": ["Pour checklist"],
-        "listen": "It closes and focus is back on the button."
+        "listen": "It closes and focus is back on the button.",
+        "known": "Nothing is said as it closes (2026-12-24)."
       }
     ]
   },
@@ -1456,7 +1461,8 @@
       {
         "keys": ["Right"],
         "expect": ["55"],
-        "listen": "55%."
+        "listen": "55%.",
+        "known": "Nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["VO+Left"],
@@ -1501,7 +1507,7 @@
         "keys": ["Type:p"],
         "expect": ["Pump on site"],
         "listen": "That the button is now pressed.",
-        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+        "known": "Nothing is said as it changes (2026-12-24)."
       },
       {
         "keys": ["Type:s"],
@@ -1526,7 +1532,8 @@
       {
         "keys": ["Right", "Wait:1000"],
         "expect": ["2 of 3"],
-        "listen": "The next image, by its position or alternative text."
+        "listen": "The next image, by its position or alternative text.",
+        "known": "Nothing is said, though the image is in a live region (2026-12-24)."
       },
       {
         "keys": ["Shift+Tab"],
@@ -1819,7 +1826,7 @@
         "keys": ["Enter"],
         "expect": ["password"],
         "listen": "That the password is shown, or the button now hides it.",
-        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+        "known": "Nothing is said as it changes (2026-12-24)."
       }
     ]
   },
@@ -2173,7 +2180,7 @@
         "keys": ["Space"],
         "expect": ["Grid lines"],
         "listen": "No longer pressed.",
-        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+        "known": "Nothing is said as it changes (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -2199,7 +2206,7 @@
         "keys": ["Space"],
         "expect": ["Trowel"],
         "listen": "Trowel is now pressed.",
-        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+        "known": "Nothing is said as it changes (2026-12-24)."
       },
       {
         "keys": ["Tab"],
