@@ -249,8 +249,9 @@ export default class TableRow extends LitElement {
     return this.#internals.states.has('private-unrendered');
   }
 
-  // Private because it's only meant for its Table, which tells screenreaders
-  // where the row is moved to by this name: its row header's text, or its
+  // Private because it's only meant for its Table and Data Grid, which tell
+  // screenreaders where the row is moved to, and that it's selected, by this
+  // name: its row header's text, or its
   // first Cell's when it has no row header.
   get privateText(): string {
     return this.#name;

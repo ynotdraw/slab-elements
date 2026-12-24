@@ -10,6 +10,9 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import Dialog from './dialog.class.js';
+import announce from './library/announce.js';
+import isWebKit from './library/is-webkit.js';
+import spokenText from './library/spoken-text.js';
 import StringsController, { lightboxStrings } from './library/strings.js';
 import styles from './lightbox.styles.js';
 
@@ -800,6 +803,7 @@ export default class Lightbox extends Dialog {
 
     if (nearest !== this.index && this.#scrollingTo === undefined) {
       this.index = nearest;
+      this.#announceSlide();
 
       this.dispatchEvent(
         new Event('change', { bubbles: true, composed: true }),
@@ -852,6 +856,23 @@ export default class Lightbox extends Dialog {
   #onZoomOutClick = () => {
     this.#zoomOut();
   };
+
+  // Safari's VoiceOver doesn't announce the images scrolling in their live
+  // region, since nothing is added to it, so in WebKit the image is announced
+  // as the user moves to it. From the stage rather than the document, since
+  // everything outside a modal dialog is inert.
+  #announceSlide() {
+    const slide = this.slides.at(this.index);
+
+    if (slide && isWebKit()) {
+      announce(
+        [this.slideLabel(this.index, this.slideCount), spokenText(slide)]
+          .filter(Boolean)
+          .join(', '),
+        { source: this.#stageElementRef.value },
+      );
+    }
+  }
 
   // Each image is assigned to its own frame's slot, in order. The label and
   // the icons go to the slots their `slot` names, as they would without
@@ -909,6 +930,7 @@ export default class Lightbox extends Dialog {
     }
 
     this.index = index;
+    this.#announceSlide();
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 

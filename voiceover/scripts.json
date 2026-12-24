@@ -833,9 +833,8 @@
       },
       {
         "keys": ["Enter", "Wait:1000"],
-        "expect": ["Pour"],
-        "listen": "The new slide is announced.",
-        "known": "Nothing is said, though the slides are a live region (2026-12-24)."
+        "expect": ["2 of 4", "Pour"],
+        "listen": "The new slide, by its position and its content."
       },
       {
         "keys": ["Tab"],
@@ -1078,9 +1077,8 @@
       },
       {
         "keys": ["Shift+Space"],
-        "expect": ["selected"],
-        "listen": "That the Garage row is now selected.",
-        "known": "Nothing is said (2026-12-24)."
+        "expect": ["Garage", "selected"],
+        "listen": "That the Garage row is now selected."
       },
       {
         "keys": ["Ctrl+Shift+Down", "Wait:1000"],
@@ -1374,10 +1372,14 @@
         "listen": "The panel moves. Silence is likely."
       },
       {
-        "keys": ["Escape"],
+        "keys": ["Tab"],
+        "expect": ["Done"],
+        "listen": "Done, button."
+      },
+      {
+        "keys": ["Enter"],
         "expect": ["Pour checklist"],
-        "listen": "It closes and focus is back on the button.",
-        "known": "Nothing is said as it closes (2026-12-24)."
+        "listen": "It closes and focus is back on the button. Escape closes it too, from Safari 27.3."
       }
     ]
   },
@@ -1534,8 +1536,7 @@
       {
         "keys": ["Right", "Wait:1000"],
         "expect": ["2 of 3"],
-        "listen": "The next image, by its position or alternative text.",
-        "known": "Nothing is said, though the image is in a live region (2026-12-24)."
+        "listen": "The new image, by its position and its alternative text."
       },
       {
         "keys": ["Shift+Tab"],
@@ -1966,8 +1967,7 @@
       {
         "keys": ["Tab"],
         "expect": ["Inspector's signature", "Sign above the line"],
-        "listen": "The label, required, that nothing is drawn yet, and the description.",
-        "known": "Reads only the name and \"web application\", not the description or that nothing is drawn (2026-12-24)."
+        "listen": "The label, required, that nothing is drawn yet, and the description."
       }
     ]
   },
@@ -2472,6 +2472,43 @@
         "expect": ["2"],
         "listen": "2. If VoiceOver moves to the top of the page here too, Slider's Home is Safari's or VoiceOver's.",
         "known": "Home moves VoiceOver to the top of the page, as it does on Slider (2026-12-04)."
+      }
+    ]
+  },
+  "native-application": {
+    "title": "Experiment",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "A"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "B"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "C"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "D"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "E"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "F"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "G"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "H"
       }
     ]
   }
