@@ -51,7 +51,7 @@ A feed with no visual styles, following the APG feed pattern: a list of articles
 
 Each slotted element is an article. It's put in the tab sequence and given `aria-posinset` and `aria-setsize`, so a screenreader says where it is in the feed. It's a `[role=article]` unless it's an `<article>` or has a role of its own, and it's named by its first heading unless it has a name of its own.
 
-Page Down and Page Up move focus to the next and previous article, from anywhere in one, so a keyboard user can skip through the feed without tabbing through each article's links. Control+End and Control+Home move focus out of the feed, to what's after and before it.
+Page Down and Page Up move focus to the next and previous article, from anywhere in one, so a keyboard user can skip through the feed without tabbing through each article's links. Control+End and Control+Home move focus out of the feed, to what's after and before it. A control that edits text, such as a comment box, keeps all four.
 
 Loading is yours. Add articles to the end, or the start, and set `busy` while you do, so a screenreader waits until they're in. `total` is how many articles there are in all, when you know, or -1 when you don't, and the number of articles there are now when it's unset.
 

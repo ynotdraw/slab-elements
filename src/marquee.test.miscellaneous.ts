@@ -690,6 +690,34 @@ test(
 );
 
 test(
+  'submits a control once, not its copies',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <form>
+          <slab-marquee>
+            <input name="radio" type="radio" value="a" checked />
+            <input name="text" required value="b" />
+          </slab-marquee>
+        </form>
+      `,
+    );
+
+    await expect(page.locator('slab-marquee input')).not.toHaveCount(2);
+
+    const form = page.locator('form');
+
+    expect(
+      await form.evaluate((form: HTMLFormElement) => [...new FormData(form)]),
+    ).toStrictEqual([
+      ['radio', 'a'],
+      ['text', 'b'],
+    ]);
+  },
+);
+
+test(
   'starts out stopped when the user prefers reduced motion, even once moved',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

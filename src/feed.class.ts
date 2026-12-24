@@ -12,6 +12,11 @@ import required from './library/required.js';
 import uniqueId from './library/unique-id.js';
 import styles from './feed.styles.js';
 
+// Controls whose Home, End, Page Down and Page Up move a caret or change a
+// value, so they're theirs.
+const editingSelector =
+  'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="reset"], [type="submit"]), select, textarea, [contenteditable]:not([contenteditable="false"])';
+
 // What Control+Home and Control+End can move focus to, before and after the
 // feed. What Tab would land on, give or take what's in another shadow root.
 const focusableSelector =
@@ -31,7 +36,8 @@ const focusableSelector =
  * Page Down and Page Up move focus to the next and previous article, from
  * anywhere in one, so a keyboard user can skip through the feed without
  * tabbing through each article's links. Control+End and Control+Home move
- * focus out of the feed, to what's after and before it.
+ * focus out of the feed, to what's after and before it. A control that edits
+ * text, such as a comment box, keeps all four.
  *
  * Loading is yours. Add articles to the end, or the start, and set `busy`
  * while you do, so a screenreader waits until they're in. `total` is how many
@@ -128,9 +134,14 @@ export default class Feed extends LitElement {
       return article.contains(event.target as Node);
     });
 
+    // The element inside a custom element's shadow root, such as a Textarea's
+    // `<textarea>`, rather than the custom element.
+    const [origin] = event.composedPath();
+
     if (
       index === -1 ||
       event.defaultPrevented ||
+      (origin instanceof Element && origin.matches(editingSelector)) ||
       event.altKey ||
       event.metaKey ||
       event.shiftKey

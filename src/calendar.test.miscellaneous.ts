@@ -490,6 +490,28 @@ test(
 );
 
 test(
+  'takes its language from the page in a shadow root',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<div data-test="host" lang="fr"></div>
+          <slab-calendar month="2026-12"></slab-calendar>`,
+    );
+
+    await page.locator('[data-test="host"]').evaluate((element) => {
+      const calendar = document.createElement('slab-calendar');
+
+      calendar.setAttribute('month', '2026-12');
+      document.querySelector('slab-calendar')?.remove();
+      element.attachShadow({ mode: 'open' }).append(calendar);
+    });
+
+    await expect(page.getByRole('grid')).toHaveAccessibleName('décembre 2026');
+  },
+);
+
+test(
   'has no range when its `value` is removed',
   { tag: '@miscellaneous' },
   async ({ removeAttribute, render, page }) => {

@@ -595,6 +595,21 @@ test(
   },
 );
 
+test(
+  'has "\\n" for its line breaks, as a native textarea does',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () => html`<slab-token-field label="Label" multiline></slab-token-field>`,
+    );
+
+    const host = page.locator('slab-token-field');
+
+    await setProperty(host, 'value', 'One\r\nTwo\rThree');
+    await expect(host).toHaveJSProperty('value', 'One\nTwo\nThree');
+  },
+);
+
 test('is extensible', { tag: '@miscellaneous' }, async ({ render, page }) => {
   await render(() => html`<slab-token-field label="Label"></slab-token-field>`);
 

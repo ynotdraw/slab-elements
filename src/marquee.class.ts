@@ -386,10 +386,14 @@ export default class Marquee extends LitElement {
         for (const original of originals) {
           const clone = original.cloneNode(true);
 
-          // An ID is unique, and a copy's would be a second.
+          // An ID is unique, and a copy's would be a second. A copy of a form
+          // control isn't submitted without a name, uncheck the radio it's a
+          // copy of, or keep the form from submitting.
           if (clone instanceof Element) {
             for (const element of [clone, ...clone.querySelectorAll('*')]) {
               element.removeAttribute('id');
+              element.removeAttribute('name');
+              element.removeAttribute('required');
 
               if (element.matches(focusable)) {
                 element.setAttribute('tabindex', '-1');

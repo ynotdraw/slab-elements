@@ -83,7 +83,11 @@ export default class FormatBytes extends LitElement {
 
     const formatterFor = (unit: string | undefined) => {
       return new Intl.NumberFormat(locale, {
-        maximumFractionDigits: 1,
+        // A minimum above the maximum is an error.
+        maximumFractionDigits: Math.max(
+          1,
+          this.formatOptions?.minimumFractionDigits ?? 0,
+        ),
         ...this.formatOptions,
         style: 'unit',
         unit,
