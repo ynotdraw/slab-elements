@@ -240,6 +240,7 @@ export default class Checkbox extends LitElement {
   formResetCallback(): void {
     // `indeterminate` is left as it is, as a native checkbox's is.
     this.checked = this.hasAttribute('checked');
+    this.resetValidityFeedback();
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {

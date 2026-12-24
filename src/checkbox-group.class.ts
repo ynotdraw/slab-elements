@@ -242,6 +242,8 @@ export default class CheckboxGroup extends LitElement {
     for (const checkbox of this.#checkboxes) {
       checkbox.formResetCallback();
     }
+
+    this.resetValidityFeedback();
   }
 
   override render() {
