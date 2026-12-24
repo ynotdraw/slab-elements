@@ -3,9 +3,10 @@
 // (osascript), System Events for the keys, and VoiceOver's own AppleScript
 // support for what it said.
 //
-//   osascript -l JavaScript voiceover/run.js [component ...]
+//   osascript -l JavaScript voiceover/run.js [--shard=1/3] [component ...]
 //
-// With no components, it runs them all. The page server must be running
+// With no components, it runs them all. With a shard, it runs that share of
+// them, so CI can split them between Macs. The page server must be running
 // (see README.md) and VoiceOver must be on. Results go to voiceover/results/:
 // what was heard as Markdown and JSON, and a screenshot of each component as
 // its script ended.
@@ -30,6 +31,7 @@ const KEY_CODES = {
   End: 119,
   Enter: 36,
   Escape: 53,
+  F10: 109,
   F6: 97,
   Home: 115,
   Left: 123,
@@ -238,7 +240,21 @@ function run(argv) {
 
   const directory = here();
   const scripts = JSON.parse(readFile(`${directory}/scripts.json`));
-  const components = argv.length > 0 ? argv : Object.keys(scripts);
+  const named = argv.filter((argument) => !argument.startsWith('--shard='));
+
+  const [shard, shards] = (
+    argv.find((argument) => argument.startsWith('--shard=')) ?? '--shard=1/1'
+  )
+    .slice('--shard='.length)
+    .split('/')
+    .map(Number);
+
+  // Every third one, rather than the first third, so long scripts next to
+  // each other don't all land on one Mac.
+  const components = (named.length > 0 ? named : Object.keys(scripts)).filter(
+    (_, index) => index % shards === shard - 1,
+  );
+
   const unknown = components.filter((component) => !scripts[component]);
 
   if (unknown.length > 0) {

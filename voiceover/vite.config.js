@@ -11,6 +11,8 @@ export default {
     port: 6010,
     strictPort: true,
   },
+  // The examples' images and video.
+  publicDir: '../site/public',
   root: import.meta.dirname,
   server: {
     port: 6010,
