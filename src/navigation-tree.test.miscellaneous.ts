@@ -170,3 +170,98 @@ test(
     });
   },
 );
+
+test(
+  'keeps the name of the button beside a link the same as its text',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-navigation-tree label="Docs">
+          <slab-navigation-tree-item href="#one">
+            <span>One</span>
+            <slab-navigation-tree-item href="#two"
+              >Two</slab-navigation-tree-item
+            >
+          </slab-navigation-tree-item>
+        </slab-navigation-tree>`,
+    );
+
+    await expect(page.getByRole('button', { name: 'One' })).toBeVisible();
+
+    // Changed in place, as a framework changes it.
+    await page
+      .locator('slab-navigation-tree-item > span')
+      .evaluate((element) => {
+        if (element.firstChild) {
+          element.firstChild.nodeValue = 'Uno';
+        }
+      });
+
+    await expect(page.getByRole('button', { name: 'Uno' })).toBeVisible();
+  },
+);
+
+test(
+  'updates `:state(current-ancestor)` when the current item is removed',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-navigation-tree label="Docs">
+          <slab-navigation-tree-item>
+            One
+            <slab-navigation-tree-item current href="#two"
+              >Two</slab-navigation-tree-item
+            >
+          </slab-navigation-tree-item>
+        </slab-navigation-tree>`,
+    );
+
+    const parent = page.locator(
+      'slab-navigation-tree > slab-navigation-tree-item',
+    );
+
+    const isCurrentAncestor = () =>
+      parent.evaluate((element) => element.matches(':state(current-ancestor)'));
+
+    await expect.poll(isCurrentAncestor).toBe(true);
+
+    await page.locator('[current]').evaluate((element) => element.remove());
+
+    await expect.poll(isCurrentAncestor).toBe(false);
+  },
+);
+
+test(
+  'expands to the current item when its items are defined before it is',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => html`<div></div>`);
+
+    await page.evaluate(
+      async ([item, tree]) => {
+        await import(String(item));
+
+        document.body.innerHTML = `
+          <slab-navigation-tree label="Docs">
+            <slab-navigation-tree-item>
+              One
+              <slab-navigation-tree-item current href="#two">Two</slab-navigation-tree-item>
+            </slab-navigation-tree-item>
+          </slab-navigation-tree>
+        `;
+
+        // Longer than the items take to update.
+        await new Promise((resolve) => {
+          setTimeout(resolve, 50);
+        });
+
+        await import(String(tree));
+      },
+      ['/src/navigation-tree.item.ts', '/src/navigation-tree.ts'],
+    );
+
+    await expect(page.getByRole('link', { name: 'Two' })).toBeVisible();
+  },
+);
