@@ -327,6 +327,15 @@ export default class TreeSelect extends Tree {
     return isValid;
   }
 
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+
+    // The browser closes its popover as it leaves the page, and doesn't say so.
+    if (this.hasUpdated) {
+      this.open = false;
+    }
+  }
+
   /** @internal For Slab's own subclasses. Not public API. */
   protected override dispatchChange(): void {
     // The user chose something, so `values` from before no longer applies to

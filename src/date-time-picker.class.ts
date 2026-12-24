@@ -274,6 +274,15 @@ export default class DateTimePicker extends DateTimeField {
   @property({ attribute: 'week-start', reflect: true, type: Number })
   weekStart?: number;
 
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+
+    // The browser closes its popover as it leaves the page, and doesn't say so.
+    if (this.hasUpdated) {
+      this.open = false;
+    }
+  }
+
   override formDisabledCallback(isDisabled: boolean): void {
     super.formDisabledCallback(isDisabled);
 

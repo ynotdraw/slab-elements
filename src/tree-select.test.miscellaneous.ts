@@ -294,3 +294,28 @@ test(
     );
   },
 );
+
+test(
+  'closes when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree-select label="Label" open
+          ><slab-tree-item value="one">One</slab-tree-item></slab-tree-select
+        >`,
+    );
+
+    const host = page.locator('slab-tree-select');
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);

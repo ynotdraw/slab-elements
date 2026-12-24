@@ -146,6 +146,11 @@ export default class HoverCard extends LitElement {
     document.addEventListener('keydown', this.#onDocumentKeyDown, {
       capture: true,
     });
+
+    // Moved in the page, which took away what its anchor had.
+    if (this.hasUpdated) {
+      this.#detail(this.#anchor);
+    }
   }
 
   override disconnectedCallback() {
@@ -157,6 +162,12 @@ export default class HoverCard extends LitElement {
 
     clearTimeout(this.#timeoutId);
     this.#detail(null);
+
+    // The browser closes its popover as it leaves the page, and doesn't say
+    // so.
+    if (this.hasUpdated) {
+      this.open = false;
+    }
   }
 
   override firstUpdated() {
@@ -453,11 +464,15 @@ export default class HoverCard extends LitElement {
     }
 
     // Focus would be lost with the card otherwise. It goes back to the
-    // anchor, as it does from a native popover to its invoker.
+    // anchor, as it does from a native popover to its invoker. From its own
+    // root rather than the document, whose `activeElement` is the host of any
+    // shadow root it's in.
+    const { activeElement } = this.getRootNode() as Document | ShadowRoot;
+
     if (
-      document.activeElement instanceof Node &&
-      !this.#anchor?.contains(document.activeElement) &&
-      this.contains(document.activeElement) &&
+      activeElement &&
+      !this.#anchor?.contains(activeElement) &&
+      this.contains(activeElement) &&
       this.#anchor instanceof HTMLElement
     ) {
       this.#anchor.focus();

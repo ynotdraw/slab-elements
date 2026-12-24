@@ -589,3 +589,64 @@ test(
       .toBe(false);
   },
 );
+
+test(
+  'closes when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-popover open
+          ><button slot="anchor" type="button">Anchor</button>
+          <div>Content</div></slab-popover
+        >`,
+    );
+
+    const host = page.locator('slab-popover');
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', false);
+
+    await expect(page.getByRole('button')).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+  },
+);
+
+test(
+  'returns focus when it closes inside a shadow root',
+  { tag: '@miscellaneous' },
+  async ({ callMethod, render, page }) => {
+    await render(
+      () =>
+        html`<div id="root">
+          <slab-popover
+            ><button slot="anchor">Anchor</button
+            ><button>Inside</button></slab-popover
+          >
+        </div>`,
+    );
+
+    await page.locator('#root').evaluate((element) => {
+      const children = [...element.childNodes];
+      element.attachShadow({ mode: 'open' }).append(...children);
+    });
+
+    const host = page.locator('slab-popover');
+    const anchor = page.getByRole('button', { name: 'Anchor' });
+
+    await anchor.focus();
+    await callMethod(host, 'show');
+    await page.getByRole('button', { name: 'Inside' }).focus();
+    await callMethod(host, 'hide');
+    await expect(anchor).toBeFocused();
+  },
+);

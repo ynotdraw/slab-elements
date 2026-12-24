@@ -651,3 +651,29 @@ test(
     await expect(time).not.toHaveAttribute('step');
   },
 );
+
+test(
+  'closes when it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-time-picker
+          label="Label"
+          open
+        ></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);
