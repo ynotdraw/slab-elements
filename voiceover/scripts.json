@@ -587,8 +587,8 @@
       },
       {
         "keys": ["Escape"],
-        "expect": ["Pour tags"],
-        "listen": "Back in the input, Pour tags."
+        "expect": ["tag"],
+        "listen": "Back in the input: its name, Pour tags, or its placeholder, Add a tag."
       }
     ]
   },
@@ -650,7 +650,7 @@
         "keys": ["Enter"],
         "expect": ["expanded"],
         "listen": "It expands.",
-        "known": "Nothing is said as it changes (2026-12-24)."
+        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
       },
       {
         "keys": ["Shift+Tab"],
@@ -909,13 +909,13 @@
         "keys": ["Right"],
         "expect": ["Saturation"],
         "listen": "The new saturation.",
-        "known": "Nothing is said as the value changes (2026-12-24)."
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["Up"],
         "expect": ["Brightness"],
         "listen": "The new brightness.",
-        "known": "Nothing is said as the value changes (2026-12-24)."
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -1225,7 +1225,7 @@
         "keys": ["Shift+Tab", "Tab", "Enter"],
         "expect": ["collapsed"],
         "listen": "It collapses.",
-        "known": "Nothing is said as it changes (2026-12-24)."
+        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
       }
     ]
   },
@@ -1419,7 +1419,7 @@
     "title": "Format Date",
     "steps": [
       {
-        "keys": ["Down", "VO+Right", "VO+Right"],
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right"],
         "expect": ["Monday, December 14, 2026", "7:30"],
         "listen": "Pour day and the date in full, then First truck, 7:30 AM."
       }
@@ -1462,7 +1462,7 @@
         "keys": ["Right"],
         "expect": ["55"],
         "listen": "55%.",
-        "known": "Nothing is said as the value changes (2026-12-24)."
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["VO+Left"],
@@ -1507,7 +1507,7 @@
         "keys": ["Type:p"],
         "expect": ["Pump on site"],
         "listen": "That the button is now pressed.",
-        "known": "Nothing is said as it changes (2026-12-24)."
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       },
       {
         "keys": ["Type:s"],
@@ -1826,7 +1826,7 @@
         "keys": ["Enter"],
         "expect": ["password"],
         "listen": "That the password is shown, or the button now hides it.",
-        "known": "Nothing is said as it changes (2026-12-24)."
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       }
     ]
   },
@@ -1869,7 +1869,7 @@
         "listen": "The address it holds, as an image, then the caption."
       },
       {
-        "keys": ["VO+Left"],
+        "keys": ["VO+Left", "VO+Left"],
         "expect": ["https://slab-elements.dev", "image"],
         "listen": "Back to the image, by the address it holds."
       }
@@ -2180,7 +2180,7 @@
         "keys": ["Space"],
         "expect": ["Grid lines"],
         "listen": "No longer pressed.",
-        "known": "Nothing is said as it changes (2026-12-24)."
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -2206,7 +2206,7 @@
         "keys": ["Space"],
         "expect": ["Trowel"],
         "listen": "Trowel is now pressed.",
-        "known": "Nothing is said as it changes (2026-12-24)."
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -2408,7 +2408,8 @@
       {
         "keys": ["Enter"],
         "expect": ["expanded"],
-        "listen": "It expands. If VoiceOver says nothing here too, Disclosure's silence is Safari's or VoiceOver's."
+        "listen": "It expands. If VoiceOver says nothing here too, Disclosure's silence is Safari's or VoiceOver's.",
+        "known": "Nothing is said as it changes, as on Disclosure (2026-12-24)."
       }
     ]
   },
@@ -2421,7 +2422,7 @@
         "listen": "The image, by its name, then the caption."
       },
       {
-        "keys": ["VO+Left"],
+        "keys": ["VO+Left", "VO+Left"],
         "expect": ["A square code", "image"],
         "listen": "Back to the image, by its name. If it's skipped here too, QR Code's is skipped by Safari or VoiceOver."
       }
@@ -2438,7 +2439,8 @@
       {
         "keys": ["Space"],
         "expect": ["selected"],
-        "listen": "It's pressed. If VoiceOver says nothing here too, Toggle Button's silence is Safari's or VoiceOver's."
+        "listen": "It's pressed. If VoiceOver says nothing here too, Toggle Button's silence is Safari's or VoiceOver's.",
+        "known": "Nothing is said as it changes, as on Toggle Button (2026-12-24)."
       }
     ]
   },
