@@ -483,6 +483,28 @@ export default class Table extends LitElement {
 
   // What `privateRows` gives.
   #reorder = new ReorderController<TableRow>(this, {
+    // Its nested rows go with it: those right after it with a deeper level.
+    descendantsOf: (row) => {
+      const level = row.privateTree?.level;
+
+      if (level === undefined) {
+        return [];
+      }
+
+      // Walked from the row, rather than looked up among thousands.
+      const descendants: TableRow[] = [];
+      let next = row.nextElementSibling;
+
+      while (
+        next instanceof TableRow &&
+        (next.privateTree?.level ?? 1) > level
+      ) {
+        descendants.push(next);
+        next = next.nextElementSibling;
+      }
+
+      return descendants;
+    },
     // By its handle, which is disabled on a disabled row.
     dragItemOf: (event) => {
       const path = event.composedPath();
@@ -502,11 +524,16 @@ export default class Table extends LitElement {
     scrollIntoView: (row) => {
       this.privateScrollIntoView(row);
     },
-    // The rows in its Table Body.
-    siblingsOf: (row) =>
-      [...(row.parentElement?.children ?? [])].filter(
-        (each): each is TableRow => each instanceof TableRow,
-      ),
+    // The rows in its Table Body in the same row as it, or in none, so a row
+    // stays at its level and never lands among a collapsed row's.
+    siblingsOf: (row) => {
+      const parent = row.privateTree?.parent;
+
+      return [...(row.parentElement?.children ?? [])].filter(
+        (each): each is TableRow =>
+          each instanceof TableRow && each.privateTree?.parent === parent,
+      );
+    },
   });
 
   #reorderStrings = new StringsController(this, reorderStrings);

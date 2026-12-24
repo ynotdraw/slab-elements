@@ -937,6 +937,61 @@ test(
 );
 
 test(
+  'moves a nested row with the rows in it, past a collapsed row rather than into it, via Control or Command with Shift and Up or Down when `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Files" reorderable>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Alpha</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell row-header>Docs</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row level="2">
+              <slab-table-cell row-header>Readme</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row>
+              <slab-table-cell row-header>Zeta</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    const getOrder = () =>
+      page.locator('slab-table-body').evaluate((body) => {
+        return [...body.children]
+          .map((row) => row.textContent.trim())
+          .join(', ');
+      });
+
+    await page.keyboard.press('Tab');
+
+    await expect(
+      page.getByRole('button', { name: 'Reorder Alpha' }),
+    ).toBeFocused();
+
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder()).toBe('Docs, Readme, Alpha, Zeta');
+
+    await expect(page.getByRole('row', { name: /Docs/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    await expect(page.getByRole('row', { name: /Readme/ })).toBeHidden();
+
+    await page.getByRole('button', { name: 'Reorder Docs' }).focus();
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    expect(await getOrder()).toBe('Alpha, Docs, Readme, Zeta');
+  },
+);
+
+test(
   'expands a row on Right and collapses it on Left from its row header, and moves to its parent row on Left',
   { tag: '@keyboard' },
   async ({ render, page }) => {
