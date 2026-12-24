@@ -42,7 +42,7 @@ A toolbar with no visual styles: a `[role=toolbar]` around the controls slotted 
 
 Exactly one control is tabbable: the one most recently focused, or the first that isn't disabled. Left and Right, or Up and Down when `orientation` is `"vertical"`, move focus between them, wrapping at each end and skipping disabled ones, and Home and End go to the first and last. A control that edits text, such as a text `<input>`, keeps its arrow keys, and so does one that handles a key itself and cancels it. In a right-to-left page, Left and Right swap.
 
-Controls are focused directly, so put ones that take focus themselves in it, such as `<button>`s, `<input>`s and links. A custom element whose focusable part is in its shadow root can't be made untabbable from outside it.
+Controls are focused directly, so put ones that take focus themselves in it, such as `<button>`s, `<input>`s and links. A custom element whose focusable part is in its shadow root can't be made untabbable from outside it. A Toggle Group's buttons are moved between as though they were in the toolbar themselves.
 
 Style it through its part, and the controls directly.
 

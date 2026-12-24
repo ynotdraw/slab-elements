@@ -11,10 +11,15 @@ import slab from './library/version.js';
 import assertSlot from './library/assert-slot.js';
 import required from './library/required.js';
 import RovingTabindex from './library/roving-tabindex.js';
+import ToggleGroup from './toggle-group.class.js';
+import ToggleGroupButton from './toggle-group.button.class.js';
 import styles from './toolbar.styles.js';
 
 function isEnabled(item: HTMLElement) {
-  return !item.matches(':disabled');
+  return !(
+    item.matches(':disabled') ||
+    (item instanceof ToggleGroupButton && item.disabled)
+  );
 }
 
 /**
@@ -32,7 +37,9 @@ function isEnabled(item: HTMLElement) {
  *
  * Controls are focused directly, so put ones that take focus themselves in it,
  * such as `<button>`s, `<input>`s and links. A custom element whose focusable
- * part is in its shadow root can't be made untabbable from outside it.
+ * part is in its shadow root can't be made untabbable from outside it. A Toggle
+ * Group's buttons are moved between as though they were in the toolbar
+ * themselves.
  *
  * Style it through its part, and the controls directly.
  *
@@ -65,11 +72,13 @@ export default class Toolbar extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
-  // The slotted controls, in order.
+  // The slotted controls, in order, with a Toggle Group's buttons in its place.
   get items(): HTMLElement[] {
-    return (this.#slotElementRef.value?.assignedElements() ?? []).filter(
-      (element) => element instanceof HTMLElement,
-    );
+    return (this.#slotElementRef.value?.assignedElements() ?? [])
+      .flatMap((element) =>
+        element instanceof ToggleGroup ? element.buttons : [element],
+      )
+      .filter((element) => element instanceof HTMLElement);
   }
 
   override connectedCallback() {
@@ -77,9 +86,10 @@ export default class Toolbar extends LitElement {
 
     // A control disabled while it's the tabbable one would leave nothing to
     // Tab to. Native controls don't say when they're disabled, other than
-    // through the attribute.
+    // through the attribute. A Toggle Group makes a button of its own tabbable
+    // when its buttons change, which would be a second one.
     this.#observer.observe(this, {
-      attributeFilter: ['disabled'],
+      attributeFilter: ['disabled', 'tabindex'],
       attributes: true,
       subtree: true,
     });
@@ -123,6 +133,14 @@ export default class Toolbar extends LitElement {
     subclassStyles: CSSResultGroup = [],
   ): CSSResultOrNative[] {
     return super.finalizeStyles([styles, subclassStyles]);
+  }
+
+  constructor() {
+    super();
+
+    this.addEventListener('keydown', this.#onKeydownCapture, {
+      capture: true,
+    });
   }
 
   #observer = new MutationObserver(this.#settle.bind(this));
@@ -169,6 +187,14 @@ export default class Toolbar extends LitElement {
     }
   };
 
+  // Before a Toggle Group handles the keys itself, which would go around its
+  // buttons and never leave them.
+  #onKeydownCapture = (event: KeyboardEvent) => {
+    if (this.#itemOf(event.target) instanceof ToggleGroupButton) {
+      this.#onKeydown(event);
+    }
+  };
+
   #onSlotChange = () => {
     this.#settle();
   };
@@ -193,6 +219,17 @@ export default class Toolbar extends LitElement {
 
   // The tabbable control stays tabbable unless it's gone or been disabled.
   #settle() {
+    // It was given one as a control of its own, if its definition loaded after
+    // the toolbar's. That would take its buttons out of the Tab order.
+    for (const element of this.children) {
+      if (element instanceof ToggleGroup) {
+        element.removeAttribute('tabindex');
+      }
+    }
+
     this.#rovingTabindex.makeTabbable(this.#rovingTabindex.tabbableItem);
+
+    // Its own changes aren't ones to settle again for.
+    this.#observer.takeRecords();
   }
 }

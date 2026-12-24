@@ -218,3 +218,62 @@ test(
     await expect(input).toHaveValue('A-rial');
   },
 );
+
+test(
+  "moves between a Toggle Group's buttons and the other controls",
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-toolbar label="Label">
+          <button>One</button>
+          <slab-toggle-group label="Toggle Group">
+            <slab-toggle-group-button value="a">Two</slab-toggle-group-button>
+            <slab-toggle-group-button value="b">Three</slab-toggle-group-button>
+            <slab-toggle-group-button disabled value="c"
+              >Disabled</slab-toggle-group-button
+            >
+          </slab-toggle-group>
+          <button>Four</button>
+        </slab-toolbar>
+        <button>After</button>
+      `,
+    );
+
+    const button = (name: string) => page.getByRole('button', { name });
+
+    await page.keyboard.press('Tab');
+    await expect(button('One')).toBeFocused();
+
+    for (const name of ['Two', 'Three', 'Four', 'One']) {
+      await page.keyboard.press('ArrowRight');
+      await expect(button(name)).toBeFocused();
+    }
+
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+
+    await expect(button('Three')).toHaveAttribute('aria-pressed', 'true');
+
+    // The toolbar is one Tab stop, and remembers which control was last.
+    await page.keyboard.press('Tab');
+    await expect(button('After')).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(button('Three')).toBeFocused();
+
+    // The Toggle Group makes its first button tabbable.
+    await page
+      .locator('slab-toggle-group-button')
+      .last()
+      .evaluate((element) => {
+        element.toggleAttribute('disabled', false);
+      });
+
+    await expect(page.locator('slab-toolbar [tabindex="0"]')).toHaveCount(1);
+
+    await page.keyboard.press('ArrowRight');
+    await expect(button('Disabled')).toBeFocused();
+  },
+);
