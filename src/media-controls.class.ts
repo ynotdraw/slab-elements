@@ -751,8 +751,12 @@ export default class MediaControls extends LitElement {
     return formatter.format(duration);
   }
 
+  // From its root rather than the document, which only knows the outermost
+  // host when it's in a shadow root.
   #isFullscreen() {
-    return document.fullscreenElement === this;
+    const root = this.getRootNode() as Document | ShadowRoot;
+
+    return root.fullscreenElement === this;
   }
 
   #setState(name: string, isOn: boolean) {
