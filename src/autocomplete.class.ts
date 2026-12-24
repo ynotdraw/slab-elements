@@ -245,7 +245,9 @@ export default class Autocomplete extends Listbox {
     return html`<input
       aria-autocomplete="list"
       aria-controls="listbox"
-      aria-describedby="description"
+      aria-describedby=${
+        this.reorderable ? 'description instructions' : 'description'
+      }
       aria-expanded=${this.#isEmpty ? 'false' : 'true'}
       aria-invalid=${this.isShowingValidityFeedback ? 'true' : 'false'}
       aria-labelledby="label"
@@ -359,6 +361,12 @@ export default class Autocomplete extends Listbox {
   #onInputKeydown = (event: KeyboardEvent) => {
     // Enter and the arrows belong to an input method while it's composing.
     if (isComposing(event)) {
+      return;
+    }
+
+    // Before the input's own keys, since they move the active Option, and put
+    // back a dragged one, wherever the caret is.
+    if (this.handleReorderKeydown(event)) {
       return;
     }
 

@@ -89,10 +89,11 @@ autocomplete.addEventListener('search', async () => {
 
 ## Keyboard
 
-| Key                 | What it does                                                                                               |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Up, Down            | Move the active Option, stopping at each end and skipping disabled ones.                                   |
-| Shift + Up, Down    | With `multiple`, moves the active Option and toggles it.                                                   |
-| Enter               | Selects the active Option, or toggles it with `multiple`. Typing makes the first match active.             |
-| Escape              | Empties the input, when there's something in it. Otherwise it's left alone, so a Popover around it closes. |
-| Home, End, Space, … | Stay the input's, as in any input.                                                                         |
+| Key                                        | What it does                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Up, Down                                   | Move the active Option, stopping at each end and skipping disabled ones.                                   |
+| Shift + Up, Down                           | With `multiple`, moves the active Option and toggles it.                                                   |
+| Enter                                      | Selects the active Option, or toggles it with `multiple`. Typing makes the first match active.             |
+| Escape                                     | Empties the input, when there's something in it. Otherwise it's left alone, so a Popover around it closes. |
+| Home, End, Space, …                        | Stay the input's, as in any input.                                                                         |
+| Control or Command with Shift and Down, Up | Moves the active Option past the next or previous one, when `reorderable`.                                 |

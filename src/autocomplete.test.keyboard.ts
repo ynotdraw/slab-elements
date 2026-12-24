@@ -404,3 +404,55 @@ test(
     await expect(popover).toHaveJSProperty('open', false);
   },
 );
+
+test(
+  'moves the active Option with the keyboard while `reorderable`',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-autocomplete label="Label" reorderable>
+          <slab-option>One</slab-option>
+          <slab-option>Two</slab-option>
+          <slab-option>Three</slab-option>
+        </slab-autocomplete>`,
+    );
+
+    const options = page.locator('slab-option');
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+
+    await expect(options.filter({ hasText: 'Two' })).toDispatchEvents(
+      () => page.keyboard.press('ControlOrMeta+Shift+ArrowUp'),
+      [{ type: 'move' }],
+    );
+
+    await expect(options).toHaveText(['Two', 'One', 'Three']);
+
+    // The input is what has focus, so it's described with the keys.
+    await expect(page.getByRole('combobox')).toHaveAccessibleDescription(
+      /^To move the active item/,
+    );
+  },
+);
+
+test(
+  'moves nothing with the keyboard while `reorderable` and no Option matches',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-autocomplete label="Label" reorderable
+          ><slab-option>One</slab-option
+          ><slab-option>Two</slab-option></slab-autocomplete
+        >`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('Four');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    await expect(page.locator('slab-option')).toHaveText(['One', 'Two']);
+  },
+);

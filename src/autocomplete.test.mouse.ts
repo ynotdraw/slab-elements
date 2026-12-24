@@ -87,3 +87,28 @@ test(
     );
   },
 );
+
+test(
+  'puts a dragged Option back on Escape',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-autocomplete label="Label" reorderable>
+          <slab-option>One</slab-option>
+          <slab-option>Two</slab-option>
+          <slab-option>Three</slab-option>
+        </slab-autocomplete>`,
+    );
+
+    const options = page.locator('slab-option');
+
+    await options.nth(0).hover();
+    await page.mouse.down();
+    await options.nth(2).hover();
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+
+    await expect(options).toHaveText(['One', 'Two', 'Three']);
+  },
+);

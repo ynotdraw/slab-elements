@@ -421,6 +421,14 @@ export default class Listbox extends LitElement {
     this.#onListboxKeydown(event);
   }
 
+  // The keys that move the active Option while it's `reorderable`, and Escape
+  // while one's dragged, for a subclass that keeps other keys from
+  // `handleKeydown()`. Returns whether the key was one of them.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected handleReorderKeydown(event: KeyboardEvent): boolean {
+    return this.#reorder.keydown(event, this.activeOption ?? undefined);
+  }
+
   // Whether an Option is shown. One that isn't can't be active, and the keys
   // skip it, which is how a subclass filters them. The Option is for the
   // subclass's override.
