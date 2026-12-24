@@ -520,7 +520,11 @@ export default class Calendar extends LitElement {
       return date ? { end: date, start: date } : undefined;
     }
 
-    const [start, end, ...rest] = this.value.split('/').map((part) => {
+    // Nothing is no range, as when a framework sets `undefined` or the
+    // attribute's removed.
+    const value = (this.value as string | null | undefined) ?? '';
+
+    const [start, end, ...rest] = value.split('/').map((part) => {
       return parse(part);
     });
 
@@ -848,7 +852,7 @@ export default class Calendar extends LitElement {
     </td>`;
   }
 
-  // Moves the tabbable day, and the months shown with it as little as it
+  // What Enter, Space and a click on a day do. "change" is only for the
   // user's selections, and with `range` only once its last day is picked.
   #select(iso: string) {
     const date = parse(iso);
@@ -900,6 +904,7 @@ export default class Calendar extends LitElement {
     }
   }
 
+  // Moves the tabbable day, and the months shown with it as little as it
   // takes for it to be in one of them.
   #setFocused(date: Date) {
     // Pinned first, so they move from the months shown now.
@@ -907,8 +912,6 @@ export default class Calendar extends LitElement {
     this.focusedDate = format(date);
     this.visibleMonth = format(this.#firstVisible);
   }
-
-  // What Enter, Space and a click on a day do. "change" is only for the
 }
 
 function addDays(date: Date, days: number) {
@@ -930,7 +933,10 @@ function parse(value: string | null | undefined) {
 
   const date = new Date(`${match[0]}T00:00:00Z`);
 
-  return format(date) === match[0] ? date : undefined;
+  // "2026-13-45" isn't a date at all, which `format()` can't write.
+  return !Number.isNaN(date.getTime()) && format(date) === match[0]
+    ? date
+    : undefined;
 }
 
 // Today where the user is, as midnight UTC like every other date here.
