@@ -165,7 +165,14 @@ export default class Disclosure extends LitElement {
   // The original neither bubbles nor composes, so it never leaves the shadow
   // root and there's nothing to stop. The host's does both, so an Accordion
   // can hear its Disclosures from above them.
+  //
+  // A Disclosure or a Tree Item inside the content dispatches its own, which
+  // bubbles to here on its way up, and is about that one.
   #onToggle(event: ToggleEvent) {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
     this.open = event.newState === 'open';
 
     this.dispatchEvent(
