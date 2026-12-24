@@ -107,3 +107,37 @@ test(
     await expect(host).toHaveJSProperty('value', '#ff0000');
   },
 );
+
+test(
+  'leaves Alt with an arrow to the browser',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-color-swatch-picker
+          label="Label"
+          swatches="#ff0000 #00ff00"
+          value="#00ff00"
+        ></slab-color-swatch-picker>`,
+    );
+
+    await page.evaluate(() => {
+      document.addEventListener('keydown', (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented);
+      });
+    });
+
+    await page.getByRole('option').nth(1).focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-prevented',
+      'false',
+    );
+
+    await expect(page.locator('slab-color-swatch-picker')).toHaveJSProperty(
+      'value',
+      '#00ff00',
+    );
+  },
+);

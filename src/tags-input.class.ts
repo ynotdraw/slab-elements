@@ -688,8 +688,10 @@ export default class TagsInput extends LitElement {
     const input = this.#inputElementRef.value;
     const isAtStart = input?.selectionStart === 0 && input.selectionEnd === 0;
 
+    // Not with a modifier, as Alt and Left are the browser's Back.
     if (
       event.key === this.#tags.backKey &&
+      !(event.altKey || event.ctrlKey || event.metaKey) &&
       isAtStart &&
       this.#tags.focusLast()
     ) {

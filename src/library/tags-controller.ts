@@ -201,6 +201,14 @@ export default class TagsController implements ReactiveController {
       return;
     }
 
+    // Those are the browser's own shortcuts, such as Alt and Left for Back.
+    if (
+      ['ArrowLeft', 'ArrowRight'].includes(event.key) &&
+      (event.altKey || event.ctrlKey || event.metaKey)
+    ) {
+      return;
+    }
+
     const back = this.backKey;
     const forward = back === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
 

@@ -594,3 +594,57 @@ test(
     await expect(host).toHaveJSProperty('values', ['red', 'green']);
   },
 );
+
+test(
+  'leaves Alt with an arrow to the browser',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tags-input label="Label" value="one,two"></slab-tags-input>`,
+    );
+
+    await page.evaluate(() => {
+      document.addEventListener('keydown', (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented);
+      });
+    });
+
+    await page.getByRole('textbox').focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-prevented',
+      'false',
+    );
+
+    await expect(page.getByRole('textbox')).toBeFocused();
+  },
+);
+
+test(
+  'leaves Alt with an arrow to the browser on its tags',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tags-input label="Label" value="one,two"></slab-tags-input>`,
+    );
+
+    await page.evaluate(() => {
+      document.addEventListener('keydown', (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented);
+      });
+    });
+
+    await page.getByRole('button', { name: 'Two' }).focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-prevented',
+      'false',
+    );
+
+    await expect(page.getByRole('button', { name: 'Two' })).toBeFocused();
+  },
+);

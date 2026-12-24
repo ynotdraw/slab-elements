@@ -626,6 +626,11 @@ export default class RadioGroup extends LitElement {
       return;
     }
 
+    // Those are the browser's own shortcuts, such as Alt and Left for Back.
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
     const next = this.#rovingTabindex.next(event, radio);
 
     if (next) {

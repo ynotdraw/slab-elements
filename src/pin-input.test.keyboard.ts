@@ -534,3 +534,29 @@ test(
     expect(isSubmitted).toBe(false);
   },
 );
+
+test(
+  'leaves Alt with an arrow to the browser',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-pin-input label="Label" value="12"></slab-pin-input>`,
+    );
+
+    await page.evaluate(() => {
+      document.addEventListener('keydown', (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented);
+      });
+    });
+
+    await page.getByRole('textbox').nth(1).focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-prevented',
+      'false',
+    );
+
+    await expect(page.getByRole('textbox').nth(1)).toBeFocused();
+  },
+);

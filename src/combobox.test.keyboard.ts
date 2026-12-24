@@ -1409,3 +1409,33 @@ test(
     await expect(page.getByText('Loading')).toBeHidden();
   },
 );
+
+test(
+  'leaves Alt with an arrow to the browser',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label" multiple>
+          <slab-option value="one" selected>One</slab-option>
+          <slab-option value="two" selected>Two</slab-option>
+        </slab-combobox>`,
+    );
+
+    await page.evaluate(() => {
+      document.addEventListener('keydown', (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented);
+      });
+    });
+
+    await page.getByRole('combobox').focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-prevented',
+      'false',
+    );
+
+    await expect(page.getByRole('combobox')).toBeFocused();
+  },
+);

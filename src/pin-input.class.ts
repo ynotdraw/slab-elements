@@ -773,6 +773,14 @@ export default class PinInput extends LitElement {
 
     const index = this.#getIndex(event.target);
 
+    // Those are the browser's own shortcuts, such as Alt and Left for Back.
+    if (
+      ['ArrowLeft', 'ArrowRight', 'End', 'Home'].includes(event.key) &&
+      (event.altKey || event.ctrlKey || event.metaKey)
+    ) {
+      return;
+    }
+
     switch (event.key) {
       case 'ArrowLeft': {
         event.preventDefault();

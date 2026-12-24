@@ -358,3 +358,42 @@ test(
     await expect(host).toHaveJSProperty('value', 'one');
   },
 );
+
+test(
+  'leaves Alt with an arrow to the browser',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-radio-group label="Label" value="two">
+          <slab-radio-group-radio
+            label="One"
+            value="one"
+          ></slab-radio-group-radio>
+          <slab-radio-group-radio
+            label="Two"
+            value="two"
+          ></slab-radio-group-radio>
+        </slab-radio-group>`,
+    );
+
+    await page.evaluate(() => {
+      document.addEventListener('keydown', (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented);
+      });
+    });
+
+    await page.getByRole('radio', { name: 'Two' }).focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-prevented',
+      'false',
+    );
+
+    await expect(page.locator('slab-radio-group')).toHaveJSProperty(
+      'value',
+      'two',
+    );
+  },
+);
