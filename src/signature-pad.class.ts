@@ -647,6 +647,9 @@ export default class SignaturePad extends LitElement {
     this.#updateFormValue();
   });
 
+  // The pad's size when it was last shown, in CSS pixels.
+  #size?: { height: number; width: number };
+
   #strings = new StringsController(this, signaturePadStrings);
 
   // The stroke being drawn, which is also the last of `#strokes`.
@@ -780,10 +783,23 @@ export default class SignaturePad extends LitElement {
       return;
     }
 
+    // It has no size while it's hidden, such as in a Wizard's earlier step, and
+    // is still submitted. So it's drawn at the size it last had.
+    if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
+      this.#size = { height: canvas.clientHeight, width: canvas.clientWidth };
+    }
+
     const context = canvas.getContext('2d');
     const scale = globalThis.devicePixelRatio;
-    const width = Math.round(canvas.clientWidth * scale);
-    const height = Math.round(canvas.clientHeight * scale);
+    const style = getComputedStyle(canvas);
+
+    const inkWidth = Number.parseFloat(
+      style.getPropertyValue('--signature-pad-ink-width'),
+    );
+
+    const size = this.#size ?? this.#sizeOfStrokes(inkWidth);
+    const width = Math.round(size.width * scale);
+    const height = Math.round(size.height * scale);
 
     this.#dataUrl = undefined;
 
@@ -796,12 +812,6 @@ export default class SignaturePad extends LitElement {
     if (!context) {
       return;
     }
-
-    const style = getComputedStyle(canvas);
-
-    const inkWidth = Number.parseFloat(
-      style.getPropertyValue('--signature-pad-ink-width'),
-    );
 
     context.scale(scale, scale);
     context.fillStyle = style.color;
@@ -861,6 +871,18 @@ export default class SignaturePad extends LitElement {
     } else {
       this.#internals.states.delete(state);
     }
+  }
+
+  // The size that fits the drawing, for a pad that hasn't been shown yet, such
+  // as one restored in a step the user hasn't come back to. Half of the ink is
+  // outside each point.
+  #sizeOfStrokes(inkWidth: number) {
+    const points = this.#strokes.flat();
+
+    return {
+      height: Math.max(0, ...points.map(({ y }) => y)) + inkWidth / 2,
+      width: Math.max(0, ...points.map(({ x }) => x)) + inkWidth / 2,
+    };
   }
 
   // Nothing calls it while a stroke is drawn, since encoding a PNG on every

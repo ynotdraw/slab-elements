@@ -873,6 +873,96 @@ test(
 );
 
 test(
+  'submits the same drawing after it is hidden',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-signature-pad::part(pad) {
+              block-size: 100px;
+              inline-size: 200px;
+            }
+          </style>
+          <form>
+            <slab-signature-pad
+              label="Label"
+              name="name"
+              .strokes=${[
+                [
+                  { x: 10, y: 10 },
+                  { x: 50, y: 50 },
+                ],
+              ]}
+            ></slab-signature-pad>
+          </form>`,
+    );
+
+    const host = page.locator('slab-signature-pad');
+    const pad = page.getByRole('application');
+
+    await expect(pad).toBeVisible();
+
+    const value = await host.evaluate((element: SignaturePad) => element.value);
+
+    await host.evaluate((element) => {
+      element.style.display = 'none';
+    });
+
+    await expect(pad).toBeHidden();
+
+    // Long enough for the pad to have been measured again.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+
+    await expect(host).toHaveJSProperty('value', value);
+    await expect(page.locator('form')).toHaveFormData('name', value);
+  },
+);
+
+test(
+  'submits a drawing set while it is hidden',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-signature-pad
+          hidden
+          label="Label"
+          style="display: none"
+        ></slab-signature-pad>`,
+    );
+
+    const size = await page
+      .locator('slab-signature-pad')
+      .evaluate(async (element: SignaturePad) => {
+        element.strokes = [
+          [
+            { x: 10, y: 10 },
+            { x: 50, y: 30 },
+          ],
+        ];
+
+        const image = new Image();
+        image.src = element.value;
+        await image.decode();
+
+        return {
+          height: image.naturalHeight / devicePixelRatio,
+          width: image.naturalWidth / devicePixelRatio,
+        };
+      });
+
+    // As far as its furthest points, and half of the ink's width.
+    expect(size).toStrictEqual({ height: 31, width: 51 });
+  },
+);
+
+test(
   'leaves the validity message unshown when "invalid" is cancelled',
   { tag: '@forms' },
   async ({ addEventListener, callMethod, render, page }) => {
