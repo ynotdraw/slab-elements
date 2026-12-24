@@ -14,6 +14,7 @@ import announce from './library/announce.js';
 import StringsController, {
   tableColumnHeaderStrings,
 } from './library/strings.js';
+import isDragging from './library/is-dragging.js';
 import styles from './table.column-header.styles.js';
 
 /**
@@ -282,7 +283,12 @@ export default class TableColumnHeader extends LitElement {
 
   // Where a drag started, along the Column Header, its width then, and
   // `width` then.
-  #drag?: { position: number; width: number; startWidth?: number };
+  #drag?: {
+    pointerId: number;
+    position: number;
+    width: number;
+    startWidth?: number;
+  };
 
   #inputElementRef = createRef<HTMLInputElement>();
 
@@ -400,8 +406,12 @@ export default class TableColumnHeader extends LitElement {
 
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
-  #onLostPointerCapture = () => {
-    const isChanged = this.#drag?.startWidth !== this.width;
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#drag?.pointerId) {
+      return;
+    }
+
+    const isChanged = this.#drag.startWidth !== this.width;
 
     this.#drag = undefined;
     this.#setState('resizing', false);
@@ -412,7 +422,11 @@ export default class TableColumnHeader extends LitElement {
   };
 
   #onPointerDown = (event: PointerEvent) => {
-    if (event.button !== 0) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      event.button !== 0 ||
+      isDragging(this.#resizerElementRef.value, this.#drag?.pointerId)
+    ) {
       return;
     }
 
@@ -427,6 +441,7 @@ export default class TableColumnHeader extends LitElement {
     this.#isFocusingByPointer = false;
 
     this.#drag = {
+      pointerId: event.pointerId,
       position: event.clientX,
       startWidth: this.width,
       width: this.#measure(),
@@ -436,7 +451,7 @@ export default class TableColumnHeader extends LitElement {
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (!this.#drag) {
+    if (event.pointerId !== this.#drag?.pointerId) {
       return;
     }
 

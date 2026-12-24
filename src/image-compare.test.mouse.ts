@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type ImageCompare from './image-compare.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so a comparison is as big as what's slotted into it.
 // Each test's comparison is 400 pixels wide, so each 4 pixels is a percent.
@@ -249,5 +251,49 @@ test(
       });
 
     expect(isCanceled).toBe(true);
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-image-compare {
+              display: block;
+              inline-size: 200px;
+              margin: 20px;
+            }
+          </style>
+          <slab-image-compare
+            ><div slot="before" style="block-size: 100px">Before</div>
+            <div slot="after" style="block-size: 100px">
+              After
+            </div></slab-image-compare
+          >`,
+    );
+
+    const host = page.locator('slab-image-compare');
+    const target = page.locator('[part="container"]');
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 20, y + 50);
+    await page.mouse.down();
+
+    const value = await host.evaluate((element: ImageCompare) => element.value);
+
+    await secondFinger(target, x + 180, y + 50);
+    await expect(host).toHaveJSProperty('value', value);
+
+    await expect(host).toDispatchEvents(async () => {
+      await page.mouse.move(x + 140, y + 50);
+      await page.mouse.up();
+    }, [{ type: 'input' }, { type: 'change' }]);
+
+    await expect(host).not.toHaveJSProperty('value', value);
   },
 );

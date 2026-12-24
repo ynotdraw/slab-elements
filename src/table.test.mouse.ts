@@ -2,6 +2,7 @@ import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import type Table from './table.js';
 import type TableColumnHeader from './table.column-header.js';
+import secondFinger from './playwright/second-finger.js';
 
 // A stand-in for `ariaNotify()`, since not every browser has one, and a real
 // one can't be listened to.
@@ -854,5 +855,44 @@ test(
 
     await expect(row).toHaveJSProperty('expanded', false);
     await expect(page.getByText('Taxes.pdf')).toBeHidden();
+  },
+);
+
+test(
+  'keeps resizing to the finger that started it',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-table-column-header::part(resizer) {
+              inline-size: 10px;
+            }
+          </style>
+          <slab-table aria-label="Label">
+            <slab-table-head
+              ><slab-table-row>
+                <slab-table-column-header resizable width="100"
+                  >Slab</slab-table-column-header
+                >
+              </slab-table-row></slab-table-head
+            >
+          </slab-table>`,
+    );
+
+    const header = page.locator('slab-table-column-header');
+    const resizer = header.locator('[part~="resizer"]');
+    const box = await resizer.boundingBox();
+    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await secondFinger(resizer, x + 100, y);
+    await expect(header).toHaveJSProperty('width', 100);
+
+    await page.mouse.move(x + 30, y);
+    await page.mouse.up();
+    await expect(header).toHaveJSProperty('width', 130);
   },
 );

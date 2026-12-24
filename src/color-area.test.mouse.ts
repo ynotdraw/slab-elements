@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type ColorArea from './color-area.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so the area is as small as its content: nothing. A
 // test that presses or drags it gives it a size first. It's 200 by 100
@@ -247,5 +249,47 @@ test(
 
     await page.getByText('Around', { exact: true }).click();
     await expect(focusable).toBeFocused();
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-color-area {
+              display: block;
+              inline-size: 200px;
+              margin: 20px;
+            }
+            slab-color-area::part(area) {
+              block-size: 100px;
+            }
+          </style>
+          <slab-color-area label="Label" value="#ff0000"></slab-color-area>`,
+    );
+
+    const host = page.locator('slab-color-area');
+    const target = page.locator('[data-test="area"]');
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 20, y + 20);
+    await page.mouse.down();
+
+    const value = await host.evaluate((element: ColorArea) => element.value);
+
+    await secondFinger(target, x + 180, y + 80);
+    await expect(host).toHaveJSProperty('value', value);
+
+    await expect(host).toDispatchEvents(async () => {
+      await page.mouse.move(x + 100, y + 50);
+      await page.mouse.up();
+    }, [{ type: 'input' }, { type: 'change' }]);
+
+    await expect(host).not.toHaveJSProperty('value', value);
   },
 );

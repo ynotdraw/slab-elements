@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type ScrollArea from './scroll-area.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so a scrollbar is as thin as its content: nothing.
 // Tests give the host and the scrollbars a size. The viewport is 100 pixels
@@ -270,5 +272,58 @@ test(
     await page.mouse.wheel(0, 50);
 
     await expect(host).toHaveJSProperty('scrollTop', 100);
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-scroll-area {
+              inline-size: 200px;
+              margin: 20px;
+            }
+            slab-scroll-area {
+              block-size: 100px;
+            }
+            slab-scroll-area::part(scrollbar) {
+              inline-size: 10px;
+            }
+          </style>
+          <slab-scroll-area label="Label"
+            ><div style="block-size: 400px">Content</div></slab-scroll-area
+          >`,
+    );
+
+    const host = page.locator('slab-scroll-area');
+    const target = page.locator('[part~="scrollbar"][part~="vertical"]');
+
+    // Sized once it's been measured.
+    await expect(page.locator('[part~="thumb"][part~="vertical"]')).toHaveCSS(
+      'height',
+      '25px',
+    );
+
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 5, y + 10);
+    await page.mouse.down();
+
+    const value = await host.evaluate(
+      (element: ScrollArea) => element.scrollTop,
+    );
+
+    await secondFinger(target, x + 5, y + 90);
+    await expect(host).toHaveJSProperty('scrollTop', value);
+
+    await page.mouse.move(x + 5, y + 35);
+    await page.mouse.up();
+
+    await expect(host).not.toHaveJSProperty('scrollTop', value);
   },
 );

@@ -16,6 +16,7 @@ import afterReflection from './library/after-reflection.js';
 import announce from './library/announce.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import CustomValidity from './library/custom-validity.js';
+import isDragging from './library/is-dragging.js';
 import isWebKit from './library/is-webkit.js';
 import handleLabelClicks from './library/label-click.js';
 import StringsController, { rangeSliderStrings } from './library/strings.js';
@@ -26,6 +27,7 @@ type Thumb = 'start' | 'end';
 
 interface Drag {
   end: number;
+  pointerId: number;
   position: number;
   start: number;
   thumb?: Thumb;
@@ -665,9 +667,13 @@ export default class RangeSlider extends LitElement {
       : undefined;
   };
 
-  #onLostPointerCapture = () => {
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#drag?.pointerId) {
+      return;
+    }
+
     const isChanged =
-      this.#drag?.start !== this.startValue || this.#drag.end !== this.endValue;
+      this.#drag.start !== this.startValue || this.#drag.end !== this.endValue;
 
     this.#drag = undefined;
     this.#setState('dragging', false);
@@ -682,7 +688,13 @@ export default class RangeSlider extends LitElement {
   #onPointerDown = (event: PointerEvent) => {
     const track = this.#trackElementRef.value;
 
-    if (this.#isDisabled || event.button !== 0 || !track) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      this.#isDisabled ||
+      event.button !== 0 ||
+      !track ||
+      isDragging(track, this.#drag?.pointerId)
+    ) {
       return;
     }
 
@@ -710,6 +722,7 @@ export default class RangeSlider extends LitElement {
       // pulled out from under the other.
       drag = {
         end,
+        pointerId: event.pointerId,
         position: event.clientX,
         start,
         thumb: start === end ? undefined : thumb,
@@ -725,7 +738,15 @@ export default class RangeSlider extends LitElement {
           ? 'start'
           : 'end';
 
-      drag = { end, position: event.clientX, start, thumb: nearest, value };
+      drag = {
+        end,
+        pointerId: event.pointerId,
+        position: event.clientX,
+        start,
+        thumb: nearest,
+        value,
+      };
+
       this.#moveTo(nearest, value);
     }
 
@@ -739,7 +760,7 @@ export default class RangeSlider extends LitElement {
   #onPointerMove = (event: PointerEvent) => {
     const track = this.#trackElementRef.value;
 
-    if (!this.#drag || !track) {
+    if (event.pointerId !== this.#drag?.pointerId || !track) {
       return;
     }
 

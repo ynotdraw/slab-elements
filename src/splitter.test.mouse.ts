@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
+import type Splitter from './splitter.js';
+import secondFinger from './playwright/second-finger.js';
 
 // Slab ships no styles, so a separator is as small as its content: nothing. A
 // test that drags one gives it a size first. The splitter is 410 pixels wide,
@@ -284,5 +286,53 @@ test(
 
     await expect(page.getByRole('slider')).toBeFocused();
     await expect(separator).toHaveAttribute('part', 'separator');
+  },
+);
+
+test(
+  'keeps to the finger that started a drag',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-splitter {
+              display: block;
+              inline-size: 200px;
+              margin: 20px;
+            }
+            slab-splitter {
+              block-size: 200px;
+            }
+            slab-splitter::part(separator) {
+              inline-size: 10px;
+            }
+          </style>
+          <slab-splitter label="Label"
+            ><div slot="primary">Primary</div>
+            <div slot="secondary">Secondary</div></slab-splitter
+          >`,
+    );
+
+    const host = page.locator('slab-splitter');
+    const target = page.locator('[data-test="separator"]');
+    const box = await target.boundingBox();
+    const x = box?.x ?? 0;
+    const y = box?.y ?? 0;
+
+    await page.mouse.move(x + 5, y + 20);
+    await page.mouse.down();
+
+    const value = await host.evaluate((element: Splitter) => element.value);
+
+    await secondFinger(target, x + 45, y + 20);
+    await expect(host).toHaveJSProperty('value', value);
+
+    await expect(host).toDispatchEvents(async () => {
+      await page.mouse.move(x + 25, y + 20);
+      await page.mouse.up();
+    }, [{ type: 'input' }, { type: 'change' }]);
+
+    await expect(host).not.toHaveJSProperty('value', value);
   },
 );

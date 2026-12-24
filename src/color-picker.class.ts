@@ -16,6 +16,7 @@ import slab from './library/version.js';
 import afterReflection from './library/after-reflection.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import CustomValidity from './library/custom-validity.js';
+import isDragging from './library/is-dragging.js';
 import handleLabelClicks from './library/label-click.js';
 import required from './library/required.js';
 import RovingTabindex from './library/roving-tabindex.js';
@@ -681,7 +682,12 @@ export default class ColorPicker extends LitElement {
 
   // The control being dragged and `value` before the pointer went down, to
   // tell whether the drag changed anything.
-  #drag?: { control: Control; value: string };
+  #drag?: {
+    control: Control;
+    pointerId: number;
+    track: HTMLElement;
+    value: string;
+  };
 
   #hueInputElementRef = createRef<HTMLInputElement>();
 
@@ -792,8 +798,12 @@ export default class ColorPicker extends LitElement {
 
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
-  #onLostPointerCapture = () => {
-    const isChanged = this.#drag?.value !== this.value;
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#drag?.pointerId) {
+      return;
+    }
+
+    const isChanged = this.#drag.value !== this.value;
 
     this.#drag = undefined;
     this.#setState('dragging', false);
@@ -809,7 +819,12 @@ export default class ColorPicker extends LitElement {
     const track = event.currentTarget as HTMLElement;
     const control = track.dataset.control as Control;
 
-    if (this.#isDisabled || event.button !== 0) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      this.#isDisabled ||
+      event.button !== 0 ||
+      isDragging(this.#drag?.track, this.#drag?.pointerId)
+    ) {
       return;
     }
 
@@ -818,7 +833,13 @@ export default class ColorPicker extends LitElement {
     // where the pointer leaves off.
     event.preventDefault();
 
-    this.#drag = { control, value: this.value };
+    this.#drag = {
+      control,
+      pointerId: event.pointerId,
+      track,
+      value: this.value,
+    };
+
     this.#setState('dragging', true);
 
     track.setPointerCapture(event.pointerId);
@@ -835,7 +856,7 @@ export default class ColorPicker extends LitElement {
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (this.#drag) {
+    if (event.pointerId === this.#drag?.pointerId) {
       this.#moveTo(
         event,
         event.currentTarget as HTMLElement,

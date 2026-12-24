@@ -14,6 +14,7 @@ import slab from './library/version.js';
 import afterReflection from './library/after-reflection.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import CustomValidity from './library/custom-validity.js';
+import isDragging from './library/is-dragging.js';
 import handleLabelClicks from './library/label-click.js';
 import required from './library/required.js';
 import styles from './angle-slider.styles.js';
@@ -460,6 +461,9 @@ export default class AngleSlider extends LitElement {
     isDisabled: () => this.#isDisabled,
   });
 
+  // The pointer dragging the thumb, when one is.
+  #dragPointerId?: number;
+
   // The angle before the pointer went down, to tell whether the drag changed
   // anything.
   #dragStart = 0;
@@ -467,8 +471,6 @@ export default class AngleSlider extends LitElement {
   #inputElementRef = createRef<HTMLInputElement>();
 
   #internals: ElementInternals;
-
-  #isDragging = false;
 
   // The angle last asked for, before it was snapped, so a new `step` snaps it
   // again from there.
@@ -543,8 +545,12 @@ export default class AngleSlider extends LitElement {
 
   // After "pointerup" and "pointercancel" both, so a drag the browser takes
   // over, such as to scroll, still ends.
-  #onLostPointerCapture = () => {
-    this.#isDragging = false;
+  #onLostPointerCapture = (event: PointerEvent) => {
+    if (event.pointerId !== this.#dragPointerId) {
+      return;
+    }
+
+    this.#dragPointerId = undefined;
     this.#setState('dragging', false);
 
     if (this.#dragStart !== this.#value) {
@@ -557,7 +563,12 @@ export default class AngleSlider extends LitElement {
   #onPointerDown = (event: PointerEvent) => {
     const dial = event.currentTarget as HTMLElement;
 
-    if (this.#isDisabled || event.button !== 0) {
+    // One drag at a time, so a second finger doesn't take over the first's.
+    if (
+      this.#isDisabled ||
+      event.button !== 0 ||
+      isDragging(dial, this.#dragPointerId)
+    ) {
       return;
     }
 
@@ -567,7 +578,7 @@ export default class AngleSlider extends LitElement {
     event.preventDefault();
 
     this.#dragStart = this.#value;
-    this.#isDragging = true;
+    this.#dragPointerId = event.pointerId;
     this.#setState('dragging', true);
 
     dial.setPointerCapture(event.pointerId);
@@ -578,7 +589,7 @@ export default class AngleSlider extends LitElement {
   };
 
   #onPointerMove = (event: PointerEvent) => {
-    if (this.#isDragging) {
+    if (event.pointerId === this.#dragPointerId) {
       this.#moveTo(event, event.currentTarget as HTMLElement);
     }
   };
