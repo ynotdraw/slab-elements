@@ -430,7 +430,11 @@ export default class KeyboardShortcut extends LitElement {
   #shortcuts(platform: Platform): Shortcut[] {
     const shortcuts: Shortcut[] = [];
 
-    for (const text of this.keys.split(/\s+/)) {
+    // Nothing is no keys, as when a framework sets `undefined` or the
+    // attribute's removed.
+    const keys = (this.keys as string | null | undefined) ?? '';
+
+    for (const text of keys.split(/\s+/)) {
       if (!text) {
         continue;
       }

@@ -665,7 +665,8 @@ export default class NumberField extends LitElement {
   }
 
   get #isFormatted() {
-    return this.formatOptions !== undefined;
+    // `null` is no options too, as a framework may set.
+    return Boolean(this.formatOptions);
   }
 
   // Made again only when the language or the options change.

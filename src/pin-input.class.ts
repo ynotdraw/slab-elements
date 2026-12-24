@@ -387,6 +387,14 @@ export default class PinInput extends LitElement {
   ) {
     super.requestUpdate(...parameters);
 
+    // Nothing is an empty value, as when a framework sets `undefined` or the
+    // attribute's removed. Setting it comes back here.
+    if (typeof this.value !== 'string') {
+      this.value = '';
+
+      return;
+    }
+
     // Its private fields aren't set until it's constructed, nor its
     // template rendered until its first update.
     if (this.hasUpdated) {

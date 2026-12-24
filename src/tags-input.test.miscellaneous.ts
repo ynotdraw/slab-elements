@@ -266,3 +266,20 @@ test(
     ).rejects.toThrow();
   },
 );
+
+test(
+  'takes a `value` of `null` or `undefined` as empty',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () => html`<slab-tags-input label="Label" value="one"></slab-tags-input>`,
+    );
+
+    const host = page.locator('slab-tags-input');
+
+    await setProperty(host, 'value', null);
+    await expect(host).toHaveJSProperty('value', '');
+    await setProperty(host, 'value', undefined);
+    await expect(host).toHaveJSProperty('value', '');
+  },
+);

@@ -431,3 +431,24 @@ test(
     expect(['', 'none']).toContain(adjust);
   },
 );
+
+test(
+  'takes a `value` of `null` or `undefined` as empty',
+  { tag: '@miscellaneous' },
+  async ({ setProperty, render, page }) => {
+    await render(
+      () =>
+        html`<slab-color-wheel
+          label="Label"
+          value="#ff0000"
+        ></slab-color-wheel>`,
+    );
+
+    const host = page.locator('slab-color-wheel');
+
+    await setProperty(host, 'value', null);
+    await expect(host).toHaveJSProperty('value', '#000000');
+    await setProperty(host, 'value', undefined);
+    await expect(host).toHaveJSProperty('value', '#000000');
+  },
+);
