@@ -265,3 +265,41 @@ test(
     await expect(page.getByRole('link', { name: 'Two' })).toBeVisible();
   },
 );
+
+test(
+  'updates `:state(current-ancestor)` after it is moved',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-navigation-tree label="Docs"
+          ><slab-navigation-tree-item
+            >One<slab-navigation-tree-item current href="#two"
+              >Two</slab-navigation-tree-item
+            ></slab-navigation-tree-item
+          ></slab-navigation-tree
+        >`,
+    );
+
+    const host = page.locator('slab-navigation-tree');
+
+    const isCurrentAncestor = () =>
+      page
+        .locator('slab-navigation-tree > slab-navigation-tree-item')
+        .evaluate((element) => element.matches(':state(current-ancestor)'));
+
+    await expect.poll(isCurrentAncestor).toBe(true);
+
+    await host.evaluate((element) => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(element);
+    });
+
+    await page.locator('[current]').evaluate((element) => {
+      element.remove();
+    });
+
+    await expect.poll(isCurrentAncestor).toBe(false);
+  },
+);
