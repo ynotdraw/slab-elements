@@ -2,6 +2,7 @@ import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import type Form from './form.js';
 import type RadioGroup from './radio-group.js';
+import restoreState from './playwright/restore-state.js';
 
 test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
   await render(
@@ -1223,6 +1224,41 @@ test(
       await expect(validityMessage).toBeHidden();
       await expect(host).not.toBeFocused();
     });
+  },
+);
+
+test(
+  'restores the Radio that was checked',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-radio-group label="Label" name="name"
+          ><slab-radio-group-radio
+            checked
+            label="One"
+            value="one"
+          ></slab-radio-group-radio
+          ><slab-radio-group-radio
+            label="Two"
+            value="two"
+          ></slab-radio-group-radio
+        ></slab-radio-group>`,
+    );
+
+    const host = page.locator('slab-radio-group');
+
+    await restoreState(host, { value: 'two' });
+    await expect(host).toHaveJSProperty('value', 'two');
+
+    await expect(page.getByRole('radio', { name: 'Two' })).toBeChecked();
+
+    // There's nothing to restore, such as when it was disabled.
+    await host.evaluate((element: RadioGroup) => {
+      element.formStateRestoreCallback(null);
+    });
+
+    await expect(host).toHaveJSProperty('value', '');
   },
 );
 

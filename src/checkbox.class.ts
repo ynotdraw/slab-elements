@@ -244,7 +244,8 @@ export default class Checkbox extends LitElement {
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {
-    this.checked = state === this.value;
+    // It's only ever given the state `#updateFormValue()` set, or nothing.
+    this.checked = Boolean(state);
   }
 
   // instead, which is where a screenreader is when it would hear it.
@@ -619,7 +620,13 @@ export default class Checkbox extends LitElement {
       this.name !== '' &&
       this.value !== '';
 
-    this.#internals.setFormValue(isSubmittable ? this.value : null);
+    // The state is what the browser restores. It's kept whether or not there's
+    // something to submit, or one that's checked by default would come back
+    // checked, and one that's inside a group or has no value wouldn't.
+    this.#internals.setFormValue(
+      isSubmittable ? this.value : null,
+      this.checked ? this.value || 'on' : '',
+    );
   }
 
   #updateValidity() {

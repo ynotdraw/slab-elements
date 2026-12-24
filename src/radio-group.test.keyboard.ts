@@ -360,6 +360,31 @@ test(
 );
 
 test(
+  'can be reached when `value` names no Radio',
+  { tag: '@keyboard' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-radio-group label="Label"
+          ><slab-radio-group-radio
+            label="One"
+            value="one"
+          ></slab-radio-group-radio
+          ><slab-radio-group-radio
+            label="Two"
+            value="two"
+          ></slab-radio-group-radio
+        ></slab-radio-group>`,
+    );
+
+    await setProperty(page.locator('slab-radio-group'), 'value', 'three');
+    await page.keyboard.press('Tab');
+
+    await expect(page.getByRole('radio', { name: 'One' })).toBeFocused();
+  },
+);
+
+test(
   'leaves Alt with an arrow to the browser',
   { tag: '@keyboard' },
   async ({ render, page }) => {

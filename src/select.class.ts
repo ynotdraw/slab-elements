@@ -349,13 +349,15 @@ export default class Select extends LitElement {
 
   formStateRestoreCallback(state: string | File | FormData | null): void {
     if (typeof state === 'string') {
-      this.values = [state];
+      this.#options.restore([state]);
     } else if (state instanceof FormData) {
-      this.values = state
-        .getAll(this.name)
-        .filter((value): value is string => typeof value === 'string');
+      this.#options.restore(
+        state
+          .getAll(this.name)
+          .filter((value): value is string => typeof value === 'string'),
+      );
     } else {
-      this.values = [];
+      this.#options.restore([]);
     }
   }
 
@@ -1101,7 +1103,7 @@ export default class Select extends LitElement {
     // Empty values count toward the Select, but there's nothing to submit.
     const values = this.values.filter((value) => value !== '');
 
-    if (this.name === '' || this.#isDisabled || values.length === 0) {
+    if (this.name === '' || this.#isDisabled) {
       this.#internals.setFormValue(null);
 
       return;

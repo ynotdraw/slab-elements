@@ -1,6 +1,7 @@
 import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import type TreeSelect from './tree-select.js';
+import restoreState from './playwright/restore-state.js';
 
 test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
   await render(
@@ -544,6 +545,25 @@ test(
 
     await expect(host).toHaveAttribute('value', 'two');
     await expect(host).toHaveJSProperty('value', 'two');
+  },
+);
+
+test(
+  'restores what was selected over what is by default',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-tree-select label="Label" name="name"
+          ><slab-tree-item label="One" selected value="one"></slab-tree-item
+          ><slab-tree-item label="Two" value="two"></slab-tree-item
+        ></slab-tree-select>`,
+    );
+
+    const host = page.locator('slab-tree-select');
+
+    await restoreState(host, { values: ['two'] });
+    await expect(host).toHaveJSProperty('values', ['two']);
   },
 );
 

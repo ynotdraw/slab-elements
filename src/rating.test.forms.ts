@@ -2,6 +2,7 @@ import { html } from 'lit';
 import { expect, test } from './playwright/test.js';
 import type Form from './form.js';
 import type Rating from './rating.js';
+import restoreState from './playwright/restore-state.js';
 
 test('has a `form` property', { tag: '@forms' }, async ({ render, page }) => {
   await render(
@@ -907,6 +908,22 @@ test(
       await expect(validityMessage).toBeHidden();
       await expect(host).not.toBeFocused();
     });
+  },
+);
+
+test(
+  'is restored cleared when it has a rating by default',
+  { tag: '@forms' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-rating label="Label" name="name" value="3"></slab-rating>`,
+    );
+
+    const host = page.locator('slab-rating');
+
+    await restoreState(host, { value: '' });
+    await expect(host).toHaveJSProperty('value', '');
   },
 );
 

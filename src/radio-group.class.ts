@@ -149,7 +149,8 @@ export default class RadioGroup extends LitElement {
       }
     }
 
-    if (value === '') {
+    // Whether it's empty or names no Radio, one still has to be reachable.
+    if (!this.#checked) {
       this.#makeOneTabbable();
     }
   }
@@ -230,6 +231,13 @@ export default class RadioGroup extends LitElement {
     this.#deriveValue();
     this.#makeOneTabbable();
     this.resetValidityFeedback();
+  }
+
+  formStateRestoreCallback(state: string | File | FormData | null): void {
+    // It's only ever given what `#updateFormValue()` set, which is a string,
+    // or nothing.
+    this.#isRestored = true;
+    this.value = typeof state === 'string' ? state : '';
   }
 
   override render() {
@@ -484,6 +492,8 @@ export default class RadioGroup extends LitElement {
 
   // So a Radio disabling itself is told apart from the group disabling all of
   // them, which shouldn't move the tabbable one around.
+  #isRestored = false;
+
   #isSettingDisabled = false;
 
   // So the initial `value` and the Radios' own `checked` attributes are
@@ -723,7 +733,9 @@ export default class RadioGroup extends LitElement {
       // A Radio that says it's checked wins over the initial `value`, the
       // same as one checked later would. The attribute follows it, since
       // that's what `form.reset()` goes back to.
-      if (declared) {
+      // What the user had chosen before the browser restored the page wins over
+      // both.
+      if (declared && !this.#isRestored) {
         for (const radio of this.#radios) {
           radio.checked = radio === declared;
         }
@@ -733,7 +745,7 @@ export default class RadioGroup extends LitElement {
         this.#isSettingValue = true;
         this.setAttribute('value', this.#value);
         this.#isSettingValue = false;
-      } else if (this.#value !== '') {
+      } else if (this.#isRestored || this.#value !== '') {
         this.value = this.#value;
       }
     }
@@ -746,7 +758,10 @@ export default class RadioGroup extends LitElement {
     const isSubmittable =
       this.name !== '' && !this.#isDisabled && this.#value !== '';
 
-    this.#internals.setFormValue(isSubmittable ? this.#value : null);
+    this.#internals.setFormValue(
+      isSubmittable ? this.#value : null,
+      this.#value,
+    );
   }
 
   #updateValidity() {
