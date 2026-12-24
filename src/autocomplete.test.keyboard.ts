@@ -436,3 +436,23 @@ test(
     );
   },
 );
+
+test(
+  'moves nothing with the keyboard while `reorderable` and no Option matches',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-autocomplete label="Label" reorderable
+          ><slab-option>One</slab-option
+          ><slab-option>Two</slab-option></slab-autocomplete
+        >`,
+    );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('Four');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowDown');
+
+    await expect(page.locator('slab-option')).toHaveText(['One', 'Two']);
+  },
+);
