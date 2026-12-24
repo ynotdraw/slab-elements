@@ -24,3 +24,95 @@ test(
     );
   },
 );
+
+test(
+  'is submitted on Enter with its first submit button',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <form>
+          <slab-text-field label="Label"></slab-text-field>
+          <button id="first">Save</button><button id="second">Publish</button>
+        </form>
+      `,
+    );
+
+    const submitters = await page.evaluateHandle(() => {
+      const submitters: (string | undefined)[] = [];
+
+      document.querySelector('form')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitters.push(event.submitter?.id);
+      });
+
+      return submitters;
+    });
+
+    await page.getByRole('textbox').press('Enter');
+
+    expect(await submitters.jsonValue()).toStrictEqual(['first']);
+  },
+);
+
+test(
+  'is not submitted on Enter while its first submit button is disabled',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <form>
+          <slab-text-field label="Label"></slab-text-field>
+          <button disabled id="first">Save</button
+          ><button id="second">Publish</button>
+        </form>
+      `,
+    );
+
+    const submitters = await page.evaluateHandle(() => {
+      const submitters: (string | undefined)[] = [];
+
+      document.querySelector('form')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitters.push(event.submitter?.id);
+      });
+
+      return submitters;
+    });
+
+    await page.getByRole('textbox').press('Enter');
+
+    expect(await submitters.jsonValue()).toStrictEqual([]);
+  },
+);
+
+test(
+  'is submitted on Enter with a submit input',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <form>
+          <slab-checkbox label="Label"></slab-checkbox>
+          <button type="button">Cancel</button
+          ><input id="submit" type="submit" />
+        </form>
+      `,
+    );
+
+    const submitters = await page.evaluateHandle(() => {
+      const submitters: (string | undefined)[] = [];
+
+      document.querySelector('form')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitters.push(event.submitter?.id);
+      });
+
+      return submitters;
+    });
+
+    await page.getByRole('checkbox').press('Enter');
+
+    expect(await submitters.jsonValue()).toStrictEqual(['submit']);
+  },
+);

@@ -20,6 +20,7 @@ import required from './library/required.js';
 import styles from './checkbox.styles.js';
 import afterReflection from './library/after-reflection.js';
 import browserValidationMessage from './library/browser-validation-message.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A checkbox with no visual styles, around a native one, so it is checked,
@@ -601,7 +602,7 @@ export default class Checkbox extends LitElement {
 
   #onInputKeydown(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
   }
 

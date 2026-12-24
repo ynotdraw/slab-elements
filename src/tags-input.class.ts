@@ -25,6 +25,7 @@ import TagsController from './library/tags-controller.js';
 import styles from './tags-input.styles.js';
 import browserValidationMessage from './library/browser-validation-message.js';
 import isComposing from './library/is-composing.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A text input that turns what's typed into tags, with no visual styles. It's
@@ -656,7 +657,7 @@ export default class TagsInput extends LitElement {
       // while there's something to add, so a form isn't submitted part-way
       // through.
       if (this.#text.trim() === '') {
-        this.form?.requestSubmit();
+        submitForm(this.form);
 
         return;
       }

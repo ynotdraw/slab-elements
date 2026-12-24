@@ -22,6 +22,7 @@ import required from './library/required.js';
 import styles from './search-field.styles.js';
 import afterReflection from './library/after-reflection.js';
 import isComposing from './library/is-composing.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A search field with no visual styles, around a native search input, and a
@@ -742,7 +743,7 @@ export default class SearchField extends LitElement {
     }
 
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
 
     if (event.key === 'Escape' && this.#isClearable) {

@@ -37,6 +37,7 @@ import {
 import required from './library/required.js';
 import styles from './week-field.styles.js';
 import afterReflection from './library/after-reflection.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A week field with no visual styles, for a week of a year, such as a
@@ -878,7 +879,7 @@ export default class WeekField extends LitElement {
 
   #onYearKeydown(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
   }
 

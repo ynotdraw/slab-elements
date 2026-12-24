@@ -19,6 +19,7 @@ import required from './library/required.js';
 import styles from './rating.styles.js';
 import afterReflection from './library/after-reflection.js';
 import browserValidationMessage from './library/browser-validation-message.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A rating with no visual styles: a row of native radios, one for each point
@@ -639,7 +640,7 @@ export default class Rating extends LitElement {
     // A native radio submits its form on Enter. These are in the shadow root,
     // so they have no form, and the host's is submitted for them.
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
 
     // The arrow keys check the radio they move to, so they're kept from

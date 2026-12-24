@@ -124,3 +124,40 @@ test(
     await expect(page.locator('slab-time-field')).toHaveJSProperty('value', '');
   },
 );
+
+test(
+  'is `badInput` when partly typed, until its form is reset',
+  { tag: '@keyboard' },
+  async ({ browserName, render, page }) => {
+    // Playwright's WebKit renders this input without editable segments, so
+    // there's nothing to type into.
+    test.skip(browserName === 'webkit', 'No segments in WebKit');
+
+    await render(
+      () => html`
+        <form>
+          <slab-time-field label="Label"></slab-time-field>
+        </form>
+      `,
+    );
+
+    const host = page.locator('slab-time-field');
+
+    await page.locator('[data-test="input"]').focus();
+    await page.keyboard.type('12');
+
+    // Nothing's submitted while it's only partly filled in.
+    await expect(page.locator('form')).not.toDispatchEvents(
+      () => page.keyboard.press('Enter'),
+      [{ type: 'submit' }],
+    );
+
+    await expect(host).toHaveJSProperty('validity.badInput', true);
+
+    await page.locator('form').evaluate((form: HTMLFormElement) => {
+      form.reset();
+    });
+
+    await expect(host).toHaveJSProperty('validity.badInput', false);
+  },
+);

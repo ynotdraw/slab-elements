@@ -21,6 +21,7 @@ import required from './library/required.js';
 import styles from './text-field.styles.js';
 import afterReflection from './library/after-reflection.js';
 import isComposing from './library/is-composing.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A single-line text field with no visual styles, around a native input, so it
@@ -663,7 +664,7 @@ export default class TextField extends LitElement {
     }
 
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
   }
 

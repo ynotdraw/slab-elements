@@ -23,6 +23,7 @@ import afterReflection from './library/after-reflection.js';
 import isComposing from './library/is-composing.js';
 import NumberFormat from './library/number-format.js';
 import StringsController, { langOf, numberStrings } from './library/strings.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A number field with no visual styles, around a native `<input type=number>`,
@@ -326,9 +327,14 @@ export default class NumberField extends LitElement {
   }
 
   formResetCallback(): void {
+    // Whatever was typed goes, even text that isn't a number, which leaves the
+    // input's value empty and so the same as before.
+    if (this.#inputElementRef.value) {
+      this.#inputElementRef.value.value = '';
+    }
+
     this.value = this.getAttribute('value') ?? '';
 
-    // Text that wasn't a number goes too, as it does from a number input.
     if (this.#isFormatted && this.#inputElementRef.value) {
       this.#writeFormattedValue(this.#inputElementRef.value, true);
     }
@@ -760,7 +766,7 @@ export default class NumberField extends LitElement {
     }
 
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
 
     // A native number input steps on its own. A formatted one is a text input,
@@ -945,6 +951,13 @@ export default class NumberField extends LitElement {
       this.#writeFormattedValue(input);
     } else if (input && input.value !== this.value) {
       input.value = this.value;
+
+      // The input sanitizes what it's given: anything that isn't a number
+      // becomes an empty string. The host takes that back rather than holding,
+      // and submitting, a value the input threw away.
+      if (input.value !== this.value) {
+        this.value = input.value;
+      }
     }
   }
 

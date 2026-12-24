@@ -22,6 +22,7 @@ import required from './library/required.js';
 import styles from './password-field.styles.js';
 import afterReflection from './library/after-reflection.js';
 import isComposing from './library/is-composing.js';
+import submitForm from './library/submit-form.js';
 
 /**
  * A password field with no visual styles, around a native password input, and
@@ -728,7 +729,7 @@ export default class PasswordField extends LitElement {
     }
 
     if (event.key === 'Enter') {
-      this.form?.requestSubmit();
+      submitForm(this.form);
     }
   }
 

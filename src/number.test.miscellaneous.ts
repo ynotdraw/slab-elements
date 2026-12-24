@@ -595,6 +595,23 @@ test(
 );
 
 test(
+  'has no `value` when set to one that is not a number',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-number label="Label" name="name" value="5"></slab-number>`,
+    );
+
+    const host = page.locator('slab-number');
+
+    await setProperty(host, 'value', 'abc');
+
+    await expect(host).toHaveJSProperty('value', '');
+  },
+);
+
+test(
   'shows its `value` as it is when `formatOptions` is `null` or `undefined`',
   { tag: '@miscellaneous' },
   async ({ setProperty, render, page }) => {
