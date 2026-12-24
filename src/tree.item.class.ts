@@ -367,6 +367,13 @@ export default class TreeItem extends LitElement {
   constructor() {
     super();
     this.#internals = this.attachInternals();
+
+    // Its text can change without its slot's elements changing.
+    new MutationObserver(this.#onTextChange).observe(this, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
   }
 
   #internals: ElementInternals;
@@ -386,6 +393,16 @@ export default class TreeItem extends LitElement {
 
   #onLabelSlotChange = () => {
     this.#updateLabel();
+  };
+
+  // Only for its own text. A Tree Item in it looks after its own.
+  #onTextChange = () => {
+    if (this.getAttribute('aria-label') !== this.text) {
+      this.#updateLabel();
+
+      // What it submits in a Tree Select, when it has no value.
+      this.dispatchEvent(new Event('private-value-change', { bubbles: true }));
+    }
   };
 
   #setState(state: string, isActive: boolean) {

@@ -404,6 +404,9 @@ export default class TableRow extends LitElement {
   constructor() {
     super();
     this.addEventListener('private-toggle', this.#onToggle);
+
+    // A Cell whose definition loads after its row's, which names the row.
+    this.addEventListener('private-connected', this.#onCellConnected);
   }
 
   #internals = this.attachInternals();
@@ -434,6 +437,12 @@ export default class TableRow extends LitElement {
 
     return (cell?.textContent ?? '').replaceAll(/\s+/g, ' ').trim();
   }
+
+  #onCellConnected = (event: Event) => {
+    if (event.target instanceof TableCell) {
+      this.requestUpdate();
+    }
+  };
 
   #onCheckboxChange = (event: Event) => {
     const { checked } = event.target as HTMLInputElement;

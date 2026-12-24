@@ -926,6 +926,38 @@ test(
 );
 
 test(
+  'shows and submits the text of a selected Option after it changes',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-select label="Label">
+          <slab-option selected>One</slab-option>
+          <slab-option>Two</slab-option>
+        </slab-select>
+      `,
+    );
+
+    const host = page.locator('slab-select');
+
+    await expect(page.getByRole('combobox')).toHaveText('One');
+
+    await page.locator('slab-option >> nth=0').evaluate((element) => {
+      const text = [...element.childNodes].find(
+        (node): node is Text => node instanceof Text,
+      );
+
+      if (text) {
+        text.data = 'Uno';
+      }
+    });
+
+    await expect(page.getByRole('combobox')).toHaveText('Uno');
+    await expect(host).toHaveJSProperty('value', 'Uno');
+  },
+);
+
+test(
   'closes when it is moved',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

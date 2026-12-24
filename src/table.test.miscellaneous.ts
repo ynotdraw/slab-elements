@@ -1722,6 +1722,52 @@ test(
 );
 
 test(
+  'names a row by its Cell when the Cell is defined after the row',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-table label="Label" multiple reorderable selectable>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>
+      `,
+    );
+
+    // A Cell of a kind that isn't defined until its row is.
+    await page.locator('slab-table-row').evaluate(async (row) => {
+      const cell = document.createElement('late-table-cell');
+      cell.textContent = 'Patio';
+
+      const late = document.createElement('slab-table-row');
+      late.append(cell);
+      row.after(late);
+
+      await new Promise((resolve) => {
+        requestAnimationFrame(resolve);
+      });
+
+      const TableCell = customElements.get('slab-table-cell');
+
+      if (TableCell) {
+        customElements.define('late-table-cell', class extends TableCell {});
+      }
+    });
+
+    await expect(
+      page.getByRole('button', { name: 'Reorder Patio' }),
+    ).toBeAttached();
+
+    await expect(
+      page.getByRole('checkbox', { name: 'Select Patio' }),
+    ).toBeAttached();
+  },
+);
+
+test(
   'counts only the rows that are shown in aria-rowindex and aria-rowcount while virtual',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
