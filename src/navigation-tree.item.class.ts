@@ -139,6 +139,19 @@ export default class NavigationTreeItem extends LitElement {
     if (this.parentElement instanceof NavigationTreeItem) {
       this.parentElement.privateAssignSlots();
     }
+
+    // Text that changes in place, such as a framework's, changes nothing its
+    // slots would hear.
+    this.#observer.observe(this, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#observer.disconnect();
   }
 
   override focus(options?: FocusOptions) {
@@ -317,14 +330,14 @@ export default class NavigationTreeItem extends LitElement {
     isItem: (child) => child instanceof NavigationTreeItem,
   });
 
+  #observer = new MutationObserver(() => {
+    this.#updateText();
+  });
+
   #text = '';
 
-  // Its text names the button beside its link, so the button follows it.
   #onLabelSlotChange = () => {
-    if (this.#text !== this.text) {
-      this.#text = this.text;
-      this.requestUpdate();
-    }
+    this.#updateText();
   };
 
   #onToggleClick = () => {
@@ -336,6 +349,14 @@ export default class NavigationTreeItem extends LitElement {
       this.#internals.states.add(state);
     } else {
       this.#internals.states.delete(state);
+    }
+  }
+
+  // Its text names the button beside its link, so the button follows it.
+  #updateText() {
+    if (this.#text !== this.text) {
+      this.#text = this.text;
+      this.requestUpdate();
     }
   }
 }

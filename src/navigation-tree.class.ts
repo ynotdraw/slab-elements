@@ -68,6 +68,31 @@ export default class NavigationTree extends LitElement {
     );
   }
 
+  override connectedCallback() {
+    super.connectedCallback();
+
+    // Every level, since an item added to or removed from one deep in the
+    // tree can change which items the current one is in.
+    this.#observer.observe(this, { childList: true, subtree: true });
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#observer.disconnect();
+  }
+
+  override firstUpdated() {
+    // Items whose definition loads before Navigation Tree's have already said
+    // they're current, with nothing to hear it.
+    for (const item of this.#allItems) {
+      if (item.current) {
+        this.#reveal(item);
+      }
+    }
+
+    this.#updateAncestors();
+  }
+
   override render() {
     return html`<nav aria-label=${ifDefined(this.label)} part="nav">
       <!-- The navigation -->
@@ -120,6 +145,10 @@ export default class NavigationTree extends LitElement {
 
   #listItemSlots = new ListItemSlots(this);
 
+  #observer = new MutationObserver(() => {
+    this.#updateAncestors();
+  });
+
   // Every item in it, at every level, in order.
   get #allItems(): NavigationTreeItem[] {
     const walk = (items: NavigationTreeItem[]): NavigationTreeItem[] =>
@@ -143,32 +172,11 @@ export default class NavigationTree extends LitElement {
   #onCurrentChange = (event: Event) => {
     const changed = event.target as NavigationTreeItem;
 
-    // So it can be seen.
     if (changed.current) {
-      let parent = changed.parentElement;
-
-      while (parent instanceof NavigationTreeItem) {
-        parent.expanded = true;
-        parent = parent.parentElement;
-      }
+      this.#reveal(changed);
     }
 
-    const ancestors = new Set<NavigationTreeItem>();
-
-    for (const item of this.#allItems) {
-      if (item.current) {
-        let parent = item.parentElement;
-
-        while (parent instanceof NavigationTreeItem) {
-          ancestors.add(parent);
-          parent = parent.parentElement;
-        }
-      }
-    }
-
-    for (const item of this.#allItems) {
-      item.privateSetCurrentAncestor(ancestors.has(item));
-    }
+    this.#updateAncestors();
   };
 
   // Only from an item's link or button. The item's own keys are its own.
@@ -253,4 +261,34 @@ export default class NavigationTree extends LitElement {
     event.preventDefault(); // Prevent page scroll
     next?.focus();
   };
+
+  // Expands what an item is in, so it can be seen.
+  #reveal(item: NavigationTreeItem) {
+    let parent = item.parentElement;
+
+    while (parent instanceof NavigationTreeItem) {
+      parent.expanded = true;
+      parent = parent.parentElement;
+    }
+  }
+
+  // Marks the items a current one is in.
+  #updateAncestors() {
+    const ancestors = new Set<NavigationTreeItem>();
+
+    for (const item of this.#allItems) {
+      if (item.current) {
+        let parent = item.parentElement;
+
+        while (parent instanceof NavigationTreeItem) {
+          ancestors.add(parent);
+          parent = parent.parentElement;
+        }
+      }
+    }
+
+    for (const item of this.#allItems) {
+      item.privateSetCurrentAncestor(ancestors.has(item));
+    }
+  }
 }
