@@ -60,7 +60,8 @@
       {
         "keys": ["Space"],
         "expect": ["Broom"],
-        "listen": "It opens, and the first Option is read, with its position."
+        "listen": "It opens, and the first Option is read, with its position.",
+        "known": "Heard in some runs, not others: says the list opened but not the first Option, as Combobox does (2026-12-24)."
       },
       {
         "keys": ["Down", "Down", "Down"],
@@ -343,7 +344,8 @@
       {
         "keys": ["Right"],
         "expect": ["3.5"],
-        "listen": "3.5."
+        "listen": "3.5.",
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
       },
       {
         "keys": ["Tab"],
@@ -512,20 +514,17 @@
       {
         "keys": ["Tab", "Wait:1500"],
         "expect": ["Ana Ruiz"],
-        "listen": "Ana Ruiz, link. Ideally a hint that it has details.",
-        "known": "Tab leaves the page instead of reaching the link (2026-12-03)."
+        "listen": "Ana Ruiz, link. Ideally a hint that it has details."
       },
       {
         "keys": ["Tab"],
         "expect": ["Message Ana"],
-        "listen": "Tab moves into the card, ideally saying the group Ana Ruiz preview.",
-        "known": "Follows from the step before (2026-12-03)."
+        "listen": "Tab moves into the card, ideally saying the group Ana Ruiz preview."
       },
       {
         "keys": ["Escape"],
         "expect": ["Ana Ruiz"],
-        "listen": "Focus goes back to the Ana Ruiz link.",
-        "known": "Follows from the step before (2026-12-03)."
+        "listen": "Focus goes back to the Ana Ruiz link."
       }
     ]
   },
@@ -589,8 +588,8 @@
       },
       {
         "keys": ["Escape"],
-        "expect": ["Add a tag"],
-        "listen": "Back in the input."
+        "expect": ["tag"],
+        "listen": "Back in the input: its name, Pour tags, or its placeholder, Add a tag."
       }
     ]
   },
@@ -610,7 +609,8 @@
       {
         "keys": ["Space"],
         "expect": ["selected"],
-        "listen": "Garage is now selected."
+        "listen": "Garage is now selected.",
+        "known": "Heard in some runs, not others (2026-12-25)."
       },
       {
         "keys": ["Right"],
@@ -632,6 +632,1826 @@
         "keys": ["Escape"],
         "expect": ["Garage"],
         "listen": "Back on the Garage row."
+      }
+    ]
+  },
+  "accordion": {
+    "title": "Accordion",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Why rebar?", "expanded"],
+        "listen": "Why rebar?, expanded, as a native summary is read."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Why keep it wet?", "collapsed"],
+        "listen": "The next summary, collapsed."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["expanded"],
+        "listen": "It expands.",
+        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "expect": ["Why rebar?", "collapsed"],
+        "listen": "The first summary, now collapsed: opening one closed the other."
+      }
+    ]
+  },
+  "alert": {
+    "title": "Alert",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Simulate a cold snap"],
+        "listen": "The button. Nothing about an alert yet."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["dropped below 40"],
+        "listen": "The whole message is read, without moving focus."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Dismiss"],
+        "listen": "The dismiss button, by name."
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "The alert closes. Note where VoiceOver lands."
+      }
+    ]
+  },
+  "alert-dialog": {
+    "title": "Alert Dialog",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Cancel the pour"],
+        "listen": "Cancel the pour, button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Cancel Friday's pour?", "Keep it"],
+        "listen": "The dialog's name, that it's an alert dialog, its description, and the focused Keep it button."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Cancel pour"],
+        "listen": "The other button. Focus stays inside the dialog.",
+        "known": "Heard in some runs, not others (2026-12-25)."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Cancel the pour"],
+        "listen": "It closes and focus is back on Cancel the pour."
+      }
+    ]
+  },
+  "angle-slider": {
+    "title": "Angle Slider",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Rotation", "45"],
+        "listen": "Rotation, 45 degrees, slider, and the description."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["60"],
+        "listen": "60 degrees."
+      },
+      {
+        "keys": ["Left", "Left"],
+        "expect": ["30"],
+        "listen": "45, then 30 degrees."
+      }
+    ]
+  },
+  "autocomplete": {
+    "title": "Autocomplete",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Labels"],
+        "listen": "Labels, a search or combo box field, and ideally the placeholder."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Slab on grade"],
+        "listen": "The next Option as it becomes active, not selected."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["selected"],
+        "listen": "That Slab on grade is now selected."
+      },
+      {
+        "keys": ["Type:dr", "Wait:1000"],
+        "expect": ["1 result"],
+        "listen": "The number of results."
+      },
+      {
+        "keys": ["Type:zz", "Wait:1000"],
+        "expect": ["No labels match"],
+        "listen": "That nothing matches."
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "The input empties and every label is back."
+      }
+    ]
+  },
+  "breadcrumb": {
+    "title": "Breadcrumb",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Jobs", "link"],
+        "listen": "Jobs, link, in a list inside the Breadcrumb navigation."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["14 Alder Lane"],
+        "listen": "The next link."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Foundation", "current page"],
+        "listen": "Foundation, link, current page."
+      }
+    ]
+  },
+  "button-group": {
+    "title": "Button Group",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Earlier", "Pour date"],
+        "listen": "Earlier, button, and the group's name, Pour date."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Today"],
+        "listen": "The next button. Each is its own tab stop."
+      },
+      {
+        "keys": ["Tab", "Tab"],
+        "expect": ["Schedule a pour", "Schedule"],
+        "listen": "Later, then into the Schedule group."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["More ways to schedule"],
+        "listen": "The arrow, by its name, with that it opens a menu."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Schedule for tomorrow"],
+        "listen": "The menu opens at its first item."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["More ways to schedule"],
+        "listen": "It closes and focus is back on the arrow."
+      }
+    ]
+  },
+  "carousel": {
+    "title": "Carousel",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Previous"],
+        "listen": "Previous slide, button, and the Pour day carousel around it."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Next"],
+        "listen": "Next slide, button."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["2 of 4", "Pour"],
+        "listen": "The new slide, by its position and its content."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["2 of 4"],
+        "listen": "The slides, or the slide shown, with its position."
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "The markers, by name, with the current one said."
+      }
+    ]
+  },
+  "checkbox": {
+    "title": "Checkbox",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Call 811 before digging", "checked"],
+        "listen": "The label, checked, checkbox."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["unchecked"],
+        "listen": "Unchecked.",
+        "known": "Heard in some runs, not others (2026-12-25)."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Order the pump truck", "unchecked"],
+        "listen": "The next one, unchecked."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Some of the crew is confirmed", "mixed"],
+        "listen": "Mixed, or partially checked."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["checked"],
+        "listen": "Checked, no longer mixed.",
+        "known": "Heard in some runs, not others (2026-12-25)."
+      }
+    ]
+  },
+  "checkbox-group": {
+    "title": "Checkbox Group",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["The forms are level", "Before the pour"],
+        "listen": "The first Checkbox, checked, and the group's name and description."
+      },
+      {
+        "keys": ["Tab", "Tab"],
+        "expect": ["The vapor barrier is down", "unchecked"],
+        "listen": "Each Checkbox on its own tab stop."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["checked"],
+        "listen": "Checked."
+      }
+    ]
+  },
+  "color-area": {
+    "title": "Color Area",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Stain", "Saturation"],
+        "listen": "Stain, a slider, and its saturation and brightness."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Saturation"],
+        "listen": "The new saturation.",
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
+      },
+      {
+        "keys": ["Up"],
+        "expect": ["Brightness"],
+        "listen": "The new brightness.",
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Hue"],
+        "listen": "The Hue slider and its value."
+      }
+    ]
+  },
+  "color-slider": {
+    "title": "Color Slider",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Hue"],
+        "listen": "Hue, slider, and its value."
+      },
+      {
+        "keys": ["Right"],
+        "listen": "The new hue."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Saturation"],
+        "listen": "Saturation, slider, and its value."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Brightness"],
+        "listen": "Brightness, slider, and its value."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Alpha", "100"],
+        "listen": "Alpha, slider, 100%."
+      },
+      {
+        "keys": ["Left"],
+        "expect": ["99"],
+        "listen": "99%.",
+        "known": "Heard in some runs, not others (2026-12-25)."
+      }
+    ]
+  },
+  "color-swatch-picker": {
+    "title": "Color Swatch Picker",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Grout", "#6b6b6b"],
+        "listen": "Grout, and the selected swatch."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["#3f4a3c", "selected"],
+        "listen": "The next swatch, selected."
+      },
+      {
+        "keys": ["Left"],
+        "expect": ["#6b6b6b", "selected"],
+        "listen": "Back to the swatch before, selected."
+      }
+    ]
+  },
+  "color-wheel": {
+    "title": "Color Wheel",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Hue"],
+        "listen": "Hue, slider, and its value in degrees."
+      },
+      {
+        "keys": ["Right"],
+        "listen": "The next degree."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Tile", "Saturation"],
+        "listen": "The Color Area, with the wheel's color."
+      }
+    ]
+  },
+  "context-menu": {
+    "title": "Context Menu",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Right-click or long-press"],
+        "listen": "The target, and ideally that it has a menu."
+      },
+      {
+        "keys": ["Shift+F10"],
+        "expect": ["Schedule a pour"],
+        "listen": "The Pour actions menu opens at its first item."
+      },
+      {
+        "keys": ["Down", "Down"],
+        "expect": ["Export report"],
+        "listen": "Duplicate job, then Export report."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Schedule a pour"],
+        "listen": "The disabled Call the inspector is skipped, and it wraps to the first."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Right-click or long-press"],
+        "listen": "It closes and focus is back on the target."
+      }
+    ]
+  },
+  "copy-button": {
+    "title": "Copy Button",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Copy", "button"],
+        "listen": "Copy, button."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["Copied"],
+        "listen": "That it was copied."
+      }
+    ]
+  },
+  "data-grid": {
+    "title": "Data Grid",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pours", "Reorder"],
+        "listen": "The first column header, Reorder, and the Pours grid with its size."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Reorder Driveway"],
+        "listen": "The first row's handle, Reorder Driveway, button."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Select Driveway"],
+        "listen": "The row's Checkbox, not checked."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Driveway"],
+        "listen": "The row header, Driveway."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["12"],
+        "listen": "The next cell, ideally with its column, Yards."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["18"],
+        "listen": "Garage's yards."
+      },
+      {
+        "keys": ["Shift+Space"],
+        "expect": ["Garage", "selected"],
+        "listen": "That the Garage row is now selected."
+      },
+      {
+        "keys": ["Ctrl+Shift+Down", "Wait:1000"],
+        "expect": ["Garage"],
+        "listen": "That Garage moved, and its new position."
+      }
+    ]
+  },
+  "date-picker": {
+    "title": "Date Picker",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour date"],
+        "listen": "Pour date, a date field, its value, and the description.",
+        "known": "Safari's date input reads only its first part, not the label (2026-12-24)."
+      },
+      {
+        "keys": ["Tab", "Tab", "Tab"],
+        "expect": ["Choose date"],
+        "listen": "The calendar's button. Safari stops at the month, day and year first."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["October 16"],
+        "listen": "The calendar opens at the selected day, Friday, October 16, 2026."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["October 17"],
+        "listen": "The next day."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Choose date"],
+        "listen": "It closes and focus is back on the button."
+      }
+    ]
+  },
+  "date-range-picker": {
+    "title": "Date Range Picker",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Earliest"],
+        "listen": "Pour window, Earliest, and its value.",
+        "known": "Safari's date input reads only its first part, not the label (2026-12-24)."
+      },
+      {
+        "keys": ["Tab", "Tab", "Tab"],
+        "expect": ["Latest"],
+        "listen": "Latest, and its value.",
+        "known": "Safari's date input reads only its first part, not the label (2026-12-24)."
+      },
+      {
+        "keys": ["Tab", "Tab", "Tab"],
+        "expect": ["Choose dates"],
+        "listen": "The calendar's button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["October 16"],
+        "listen": "The calendar opens at the start of the range."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["October 16"],
+        "listen": "That the range starts on October 16."
+      },
+      {
+        "keys": ["Right", "Right", "Enter", "Wait:1000"],
+        "expect": ["October 18"],
+        "listen": "That October 16 to 18 is selected, as it closes."
+      }
+    ]
+  },
+  "date-time-field": {
+    "title": "Date Time Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour starts"],
+        "listen": "Pour starts, a date and time field, and its description.",
+        "known": "Safari's date and time input reads only its first part, not the label (2026-12-24)."
+      },
+      {
+        "keys": ["Tab", "Tab", "Tab", "Tab"],
+        "listen": "Each part of the date and time with its value."
+      },
+      {
+        "keys": ["Tab", "Tab"],
+        "expect": ["Time zone"],
+        "listen": "The time zone select, and its value, Chicago or Central Time."
+      }
+    ]
+  },
+  "date-time-picker": {
+    "title": "Date Time Picker",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour starts"],
+        "listen": "Pour starts, a date and time field, and its description.",
+        "known": "Safari's date and time input reads only its first part, not the label (2026-12-24)."
+      },
+      {
+        "keys": ["Alt+Down"],
+        "expect": ["December 2"],
+        "listen": "The picker opens at the selected day, Wednesday, December 2, 2026."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["December 3"],
+        "listen": "The next day."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Time"],
+        "listen": "The time input, by name.",
+        "known": "Safari's time input reads only its first part, not the label (2026-12-24)."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Choose date and time"],
+        "listen": "It closes and focus is on the picker's button."
+      }
+    ]
+  },
+  "disclosure": {
+    "title": "Disclosure",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Why keep it wet?", "expanded"],
+        "listen": "The summary, expanded."
+      },
+      {
+        "keys": ["VO+Right"],
+        "expect": ["Concrete cures by reacting"],
+        "listen": "The content comes right after the summary."
+      },
+      {
+        "keys": ["Shift+Tab", "Tab", "Enter"],
+        "expect": ["collapsed"],
+        "listen": "It collapses.",
+        "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
+      }
+    ]
+  },
+  "draggable": {
+    "title": "Draggable and Drop Zone",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Footings"],
+        "listen": "The Footings handle, in the To do zone, and how to pick it up."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["Footings picked up"],
+        "listen": "That Footings is picked up, over Pouring, the next zone."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["over Cured"],
+        "listen": "That it is over Cured, 3 of 3."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["Cured"],
+        "listen": "That it was dropped in Cured, and the handle where it is now."
+      },
+      {
+        "keys": ["Space", "Escape"],
+        "expect": ["canceled"],
+        "listen": "Picked up again, then that the move was canceled."
+      }
+    ]
+  },
+  "drawer": {
+    "title": "Drawer",
+    "steps": [
+      {
+        "keys": ["Tab", "Tab"],
+        "expect": ["Site details, as a modal"],
+        "listen": "The button for the modal drawer."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Lot 14"],
+        "listen": "The drawer's name, Lot 14, that it's a dialog, and the focused Close button."
+      },
+      {
+        "keys": ["VO+Left"],
+        "expect": ["Curing until"],
+        "listen": "The text before the button."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Site details, as a modal"],
+        "listen": "It closes and focus is back on its button."
+      }
+    ]
+  },
+  "editable": {
+    "title": "Editable",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["14 Alder Lane", "Job name"],
+        "listen": "The value, the label, and that pressing it edits."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Job name", "edit text"],
+        "listen": "The input, Job name, with its value selected.",
+        "known": "Heard in some runs, not others: only the first word of the value is read, not the field's name (2026-12-24)."
+      },
+      {
+        "keys": ["Type:Lot 9", "Enter"],
+        "expect": ["Lot 9"],
+        "listen": "Back on the button, with the new value."
+      }
+    ]
+  },
+  "feed": {
+    "title": "Feed",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Forms set"],
+        "listen": "The Job log feed, and the first article by its heading, with its position."
+      },
+      {
+        "keys": ["PageDown"],
+        "expect": ["Pour finished"],
+        "listen": "The next article."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["See the ticket", "link"],
+        "listen": "The article's link."
+      },
+      {
+        "keys": ["PageUp"],
+        "expect": ["Forms set"],
+        "listen": "Back to the first article, from inside the second."
+      }
+    ]
+  },
+  "field": {
+    "title": "Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Mix strength", "4,000 psi"],
+        "listen": "Mix strength, 4,000 psi, pop-up button, and the description."
+      }
+    ]
+  },
+  "file-drop": {
+    "title": "File Drop",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Site photos"],
+        "listen": "Site photos, a file upload button, and the description."
+      }
+    ]
+  },
+  "floating-panel": {
+    "title": "Floating Panel",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour checklist", "button"],
+        "listen": "Pour checklist, button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Pour checklist", "dialog"],
+        "listen": "The panel's name, that it's a dialog, and what has focus."
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "expect": ["Move"],
+        "listen": "The move handle, by name."
+      },
+      {
+        "keys": ["Right"],
+        "listen": "The panel moves. Silence is likely."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Done"],
+        "listen": "Done, button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Pour checklist"],
+        "listen": "It closes and focus is back on the button. Escape closes it too, from Safari 27.3."
+      }
+    ]
+  },
+  "form": {
+    "title": "Form",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Job name", "14 Alder Lane foundation"],
+        "listen": "Job name, its value, required, and the Schedule a pour form around it."
+      },
+      {
+        "keys": ["Tab", "Tab", "Tab", "Tab"],
+        "expect": ["Cubic yards"],
+        "listen": "Past the date, each part a stop, to Cubic yards and its value."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Schedule"],
+        "listen": "Schedule, button."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["Pour date"],
+        "listen": "The empty Pour date takes focus, and its error is read.",
+        "known": "Focus moves to the date, but Safari's date input reads only its first part, not the label or the error (2026-12-24)."
+      }
+    ]
+  },
+  "format-bytes": {
+    "title": "Format Bytes",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["1.5 MB", "2.9 gigabytes", "40 Mb"],
+        "listen": "Each line as text: 1.5 MB, 2.9 gigabytes, then 40 Mb/s."
+      }
+    ]
+  },
+  "format-date": {
+    "title": "Format Date",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["Monday, December 14, 2026", "7:30"],
+        "listen": "Pour day and the date in full, then First truck, 7:30 AM."
+      }
+    ]
+  },
+  "format-number": {
+    "title": "Format Number",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["$6,270", "72%", "18.4"],
+        "listen": "Concrete and the amount as money, Cured, 72%, then Haul, 18.4 miles."
+      }
+    ]
+  },
+  "highlight": {
+    "title": "Highlight",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Search the crew", "ma"],
+        "listen": "Search the crew, search field, ma."
+      },
+      {
+        "keys": ["VO+Right", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["risol Peña, cement"],
+        "listen": "Marisol Peña, cement mason. Ideally the marked parts do not break the words up."
+      }
+    ]
+  },
+  "image-compare": {
+    "title": "Image Compare",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Slab, before and after the pour", "50"],
+        "listen": "The label, 50%, slider."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["55"],
+        "listen": "55%.",
+        "known": "Heard in some runs, not others: nothing is said as the value changes (2026-12-24)."
+      },
+      {
+        "keys": ["VO+Left"],
+        "expect": ["image"],
+        "listen": "The images, by their alternative text."
+      }
+    ]
+  },
+  "image-crop": {
+    "title": "Image Crop",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["crop"],
+        "listen": "The crop area, by name, and its position."
+      },
+      {
+        "keys": ["Right"],
+        "listen": "Its new position."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["edge"],
+        "listen": "The first edge, slider, and its value."
+      }
+    ]
+  },
+  "keyboard-shortcut": {
+    "title": "Keyboard Shortcut",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Search the job", "'s'"],
+        "listen": "Search the job, and its shortcut, S."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Pump on site", "'p'"],
+        "listen": "Pump on site, toggle button, and its shortcut, P."
+      },
+      {
+        "keys": ["Type:p"],
+        "expect": ["Pump on site"],
+        "listen": "That the button is now pressed.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+      },
+      {
+        "keys": ["Type:s"],
+        "expect": ["Search the job"],
+        "listen": "Focus moves to the search field."
+      }
+    ]
+  },
+  "lightbox": {
+    "title": "Lightbox",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Rebar tied", "button"],
+        "listen": "The first thumbnail, a button named by its image."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Lot 14"],
+        "listen": "The Lightbox's name, Lot 14, that it's a dialog, and the focused close button."
+      },
+      {
+        "keys": ["Right", "Wait:1000"],
+        "expect": ["2 of 3"],
+        "listen": "The new image, by its position and its alternative text."
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "expect": ["zoom"],
+        "listen": "A zoom button."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Rebar tied"],
+        "listen": "It closes and focus is back on the thumbnail."
+      }
+    ]
+  },
+  "marquee": {
+    "title": "Marquee",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["scrolling", "button"],
+        "listen": "Stop scrolling, button. Start scrolling where macOS reduces motion, as on the Macs in CI."
+      },
+      {
+        "keys": ["VO+Right"],
+        "expect": ["Site news"],
+        "listen": "Site news, as a marquee."
+      },
+      {
+        "keys": ["VO+Shift+Down", "VO+Right"],
+        "expect": ["slab poured"],
+        "listen": "What's in it, once, not its copies."
+      }
+    ]
+  },
+  "media-controls": {
+    "title": "Media Controls",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Play", "Crane at dusk"],
+        "listen": "Play, button, in Crane at dusk."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Seek"],
+        "listen": "The seek slider and its time, in words."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["5 seconds"],
+        "listen": "5 seconds."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Mute"],
+        "listen": "Mute, button."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["captions"],
+        "listen": "Captions, button, and whether they are on."
+      }
+    ]
+  },
+  "menubar": {
+    "title": "Menubar",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Job"],
+        "listen": "Job, a menu bar item with a pop-up, in the Job menu bar."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Pour"],
+        "listen": "Pour."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Schedule a pour"],
+        "listen": "The Pour menu opens at its first item.",
+        "known": "Heard in some runs, not others: says the menu opened but not its first item, as Menu does (2026-12-24)."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Export report"],
+        "listen": "The Report menu opens in its place, at its first item.",
+        "known": "Heard in some runs, not others: says the menu opened but not its first item, as Menu does (2026-12-24)."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Report"],
+        "listen": "It closes and focus is on Report."
+      }
+    ]
+  },
+  "message-log": {
+    "title": "Message Log",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Chat with the site lead"],
+        "listen": "Chat with the site lead, a log."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Message", "edit text"],
+        "listen": "Message, text field."
+      },
+      {
+        "keys": ["Type:Ready", "Enter", "Wait:4000"],
+        "expect": ["pump operator know"],
+        "listen": "The reply, once, when it is whole: \"Noted. I will let the pump operator know.\""
+      }
+    ]
+  },
+  "meter": {
+    "title": "Meter",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": [
+          "0.4",
+          "optimal",
+          "Lot 12: on track",
+          "0.72",
+          "Lot 13: mist it"
+        ],
+        "listen": "Each label, then its Meter: Lot 12, 0.4, a good value, and Lot 13, 0.72, not a good one."
+      },
+      {
+        "keys": ["VO+Right", "VO+Right"],
+        "expect": ["0.94", "Lot 14: cover it now"],
+        "listen": "Lot 14, 0.94, and that it is a bad value."
+      }
+    ]
+  },
+  "month-field": {
+    "title": "Month Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Billing month", "October"],
+        "listen": "Billing month, Month, October, pop-up button, and the description."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Year", "2026"],
+        "listen": "Year, 2026."
+      },
+      {
+        "keys": ["Up"],
+        "expect": ["2027"],
+        "listen": "2027. Ideally that it is past the latest month allowed."
+      }
+    ]
+  },
+  "navigation-menu": {
+    "title": "Navigation Menu",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Home", "current page"],
+        "listen": "Home, link, current page, in the Main navigation."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Services", "collapsed"],
+        "listen": "Services, button, collapsed."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["expanded"],
+        "listen": "Services expands."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Pouring", "link"],
+        "listen": "Its first link."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Services", "collapsed"],
+        "listen": "It closes and focus is back on Services."
+      }
+    ]
+  },
+  "navigation-tree": {
+    "title": "Navigation Tree",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Get started", "link"],
+        "listen": "Get started, link, in the Docs navigation."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Pouring"],
+        "listen": "Pouring, link."
+      },
+      {
+        "keys": ["Down", "Down"],
+        "expect": ["Rebar", "current page"],
+        "listen": "Forms, then Rebar, current page."
+      },
+      {
+        "keys": ["Down", "Down"],
+        "expect": ["Finishing", "collapsed"],
+        "listen": "Curing, then Finishing, button, collapsed."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["expanded"],
+        "listen": "Finishing expands."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Troweling"],
+        "listen": "Its first link."
+      }
+    ]
+  },
+  "number": {
+    "title": "Number",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Cubic yards", "38"],
+        "listen": "Cubic yards, 38, and the description."
+      },
+      {
+        "keys": ["Up"],
+        "expect": ["38.5"],
+        "listen": "38.5."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Price per yard", "165"],
+        "listen": "Price per yard, $165.00."
+      },
+      {
+        "keys": ["Up"],
+        "expect": ["165.01"],
+        "listen": "$165.01."
+      }
+    ]
+  },
+  "pagination": {
+    "title": "Pagination",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Previous"],
+        "listen": "Previous page, button, in the Pour log navigation."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["1"],
+        "listen": "Page 1."
+      },
+      {
+        "keys": ["Tab", "Tab"],
+        "expect": ["5", "current"],
+        "listen": "Page 4, then page 5, the current page."
+      },
+      {
+        "keys": ["Tab", "Enter"],
+        "expect": ["6"],
+        "listen": "Page 6, then that it is now the current page."
+      }
+    ]
+  },
+  "password-field": {
+    "title": "Password Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Site gate code", "secure"],
+        "listen": "Site gate code, secure text field, required, and the description.",
+        "known": "Heard in some runs, not others: only Safari's hint about its autofill menu is read, over the field (2026-12-24)."
+      },
+      {
+        "keys": ["Type:slump"],
+        "listen": "Bullets, never the characters."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Show password"],
+        "listen": "Show password, button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["password"],
+        "listen": "That the password is shown, or the button now hides it.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+      }
+    ]
+  },
+  "pin-input": {
+    "title": "PIN Input",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Site access code", "1 of 6"],
+        "listen": "Site access code, digit 1 of 6, and the description."
+      },
+      {
+        "keys": ["Type:4"],
+        "expect": ["2 of 6"],
+        "listen": "Focus moves to the second."
+      },
+      {
+        "keys": ["Backspace"],
+        "expect": ["1 of 6"],
+        "listen": "The first is emptied, and focus is back on it."
+      }
+    ]
+  },
+  "progress": {
+    "title": "Progress",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right", "VO+Right", "VO+Right", "VO+Right"],
+        "expect": ["Curing 43%", "indeterminate"],
+        "listen": "Each label, then its Progress: Curing, 43%, and Waiting for the site sensor, indeterminate."
+      }
+    ]
+  },
+  "qr-code": {
+    "title": "QR Code",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right"],
+        "expect": ["Scan for this page"],
+        "listen": "The address it holds, as an image, then the caption."
+      },
+      {
+        "keys": ["VO+Left", "VO+Left"],
+        "expect": ["https://slab-elements.dev", "image"],
+        "listen": "Back to the image, by the address it holds."
+      }
+    ]
+  },
+  "radio-group": {
+    "title": "Radio Group",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["4,000 psi", "Mix strength"],
+        "listen": "4,000 psi, selected, radio button, 2 of 3, in Mix strength."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["5,000 psi"],
+        "listen": "5,000 psi, selected."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["3,000 psi"],
+        "listen": "Wraps to 3,000 psi, selected."
+      }
+    ]
+  },
+  "rating": {
+    "title": "Rating",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Finish", "3.5"],
+        "listen": "3.5 of 5, selected, radio button, in Finish, and the description."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["4"],
+        "listen": "4 of 5."
+      }
+    ]
+  },
+  "relative-time": {
+    "title": "Relative Time",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right"],
+        "expect": ["Footings poured", "ago"],
+        "listen": "Footings poured, and how long ago."
+      }
+    ]
+  },
+  "scroll-area": {
+    "title": "Scroll Area",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour log"],
+        "listen": "Pour log, a region."
+      },
+      {
+        "keys": ["PageDown"],
+        "listen": "It scrolls. Nothing confusing is said."
+      },
+      {
+        "keys": ["VO+Shift+Down", "VO+Right"],
+        "listen": "The text inside can be read, and no scrollbars are."
+      }
+    ]
+  },
+  "search-field": {
+    "title": "Search Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Search the site log", "search"],
+        "listen": "Search the site log, search field, and the description."
+      },
+      {
+        "keys": ["Type:cure"],
+        "expect": ["cure"],
+        "listen": "What was typed."
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "It empties. Silence is what a native search input does."
+      }
+    ]
+  },
+  "signature-pad": {
+    "title": "Signature Pad",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Inspector's signature", "Sign above the line"],
+        "listen": "The label, required, that nothing is drawn yet, and the description."
+      }
+    ]
+  },
+  "sortable-list": {
+    "title": "Sortable List",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Footings"],
+        "listen": "The Footings handle, and how to pick it up."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["Footings", "1 of 4"],
+        "listen": "That Footings is picked up, and its position."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["2 of 4"],
+        "listen": "Its new position."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["2 of 4"],
+        "listen": "That it was dropped, and where."
+      },
+      {
+        "keys": ["Space", "Down", "Escape"],
+        "expect": ["cancel"],
+        "listen": "That the move was canceled, and it is back where it was."
+      }
+    ]
+  },
+  "steps": {
+    "title": "Steps",
+    "steps": [
+      {
+        "keys": [
+          "Down",
+          "VO+Right",
+          "VO+Right",
+          "VO+Right",
+          "VO+Right",
+          "VO+Right",
+          "VO+Right"
+        ],
+        "expect": ["Forms", "Pour current step"],
+        "listen": "Survey and Forms, each complete, with its description, then Pour, the current step."
+      }
+    ]
+  },
+  "switch": {
+    "title": "Switch",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Vapor barrier", "on"],
+        "listen": "Vapor barrier, on, switch, and the description."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["off"],
+        "listen": "Off."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Cold-weather blankets", "off"],
+        "listen": "The next one, off."
+      }
+    ]
+  },
+  "table": {
+    "title": "Table",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Select all"],
+        "listen": "The head row's Checkbox, mixed, since one of three rows is selected."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Slab"],
+        "listen": "Slab, sort button, sorted ascending."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["descending"],
+        "listen": "That Slab is now sorted descending."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Slab"],
+        "listen": "The resizer, named for its column, and the column's width."
+      },
+      {
+        "keys": ["Right"],
+        "listen": "The new width."
+      },
+      {
+        "keys": ["Tab", "Tab", "Tab", "Tab"],
+        "expect": ["Patio"],
+        "listen": "Past the other headers to the first row, now Patio: its Checkbox, not checked."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["checked"],
+        "listen": "Checked."
+      }
+    ]
+  },
+  "table-of-contents": {
+    "title": "Table of Contents",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Excavation", "link"],
+        "listen": "Excavation, link, in the Pour plan navigation, ideally as the current one."
+      },
+      {
+        "keys": ["Tab", "Tab"],
+        "expect": ["Rebar"],
+        "listen": "Footings, then Rebar, one level down."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "listen": "It scrolls to Rebar. Note where VoiceOver lands."
+      }
+    ]
+  },
+  "text-field": {
+    "title": "Text Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Job name", "required"],
+        "listen": "Job name, required, text field, and the description."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "expect": ["Job name", "invalid"],
+        "listen": "Left empty, it is now invalid, and its error is read."
+      },
+      {
+        "keys": ["Type:Lot"],
+        "expect": ["Lot"],
+        "listen": "What was typed."
+      }
+    ]
+  },
+  "textarea": {
+    "title": "Textarea",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour notes"],
+        "listen": "Pour notes, a multi-line text field, the placeholder and the description."
+      },
+      {
+        "keys": ["Type:Dry"],
+        "expect": ["Dry"],
+        "listen": "What was typed."
+      }
+    ]
+  },
+  "time-field": {
+    "title": "Time Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour time"],
+        "listen": "Pour time, a time field, its value 7:30 AM, and the description.",
+        "known": "Safari's time input reads only its first part, not the label (2026-12-24)."
+      },
+      {
+        "keys": ["Up"],
+        "expect": ["8"],
+        "listen": "The hour changes, and the new one is read."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["minute"],
+        "listen": "The minutes, 30."
+      }
+    ]
+  },
+  "timer": {
+    "title": "Timer",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Start"],
+        "listen": "Start, button."
+      },
+      {
+        "keys": ["Enter", "Wait:3000"],
+        "listen": "The timer runs. It must NOT be read every second."
+      },
+      {
+        "keys": ["VO+Left"],
+        "expect": ["minute"],
+        "listen": "The time left in words, about 1 minute, 26 seconds."
+      }
+    ]
+  },
+  "toggle-button": {
+    "title": "Toggle Button",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Grid lines", "selected"],
+        "listen": "Grid lines, pressed or selected, toggle button."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["Grid lines"],
+        "listen": "No longer pressed.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Snap to grid"],
+        "listen": "Snap to grid, toggle button, not pressed."
+      }
+    ]
+  },
+  "toggle-group": {
+    "title": "Toggle Group",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Broom", "Finish"],
+        "listen": "Broom, pressed, in the Finish group."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Trowel"],
+        "listen": "Trowel, not pressed."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["Trowel"],
+        "listen": "Trowel is now pressed.",
+        "known": "Nothing is said as it changes, on a native toggle button too (2026-12-24)."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Fiber", "Additives"],
+        "listen": "Fiber, pressed, in the Additives group."
+      }
+    ]
+  },
+  "token-field": {
+    "title": "Token Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Note to the crew"],
+        "listen": "Note to the crew, a multi-line text field, and the description."
+      },
+      {
+        "keys": ["Type:@", "Wait:1000"],
+        "expect": ["Marisol"],
+        "listen": "The listbox opens at the first Option, or the number of results."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["José"],
+        "listen": "The next Option as it becomes active."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["José Martínez added"],
+        "listen": "That José Martínez was added.",
+        "known": "Heard in some runs, not others: reads the field again, but not that the token was added (2026-12-24)."
+      },
+      {
+        "keys": ["Backspace", "Backspace", "Wait:1000"],
+        "expect": ["José Martínez removed"],
+        "listen": "That José Martínez was removed."
+      }
+    ]
+  },
+  "toolbar": {
+    "title": "Toolbar",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Broom", "Finish"],
+        "listen": "Broom, pressed, in the Finish toolbar."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["Trowel"],
+        "listen": "Trowel, not pressed."
+      },
+      {
+        "keys": ["Right", "Right"],
+        "expect": ["Broom"],
+        "listen": "Stamp, then past the disabled Polish back to Broom."
+      }
+    ]
+  },
+  "tour": {
+    "title": "Tour",
+    "steps": [
+      {
+        "keys": ["Tab", "Tab", "Tab", "Tab"],
+        "expect": ["Take the tour"],
+        "listen": "Past the three buttons to Take the tour."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Welcome to the job site"],
+        "listen": "The step's name, that it's a dialog, and its content."
+      },
+      {
+        "keys": ["Tab", "Tab"],
+        "expect": ["Next"],
+        "listen": "Back, dimmed, then Next, button."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Pour log"],
+        "listen": "The next step's name and content."
+      },
+      {
+        "keys": ["Escape"],
+        "expect": ["Take the tour"],
+        "listen": "It closes and focus is back on Take the tour."
+      }
+    ]
+  },
+  "transfer-list": {
+    "title": "Transfer List",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Available", "Ana, finisher"],
+        "listen": "The Available list, at Ana, with the group's name and description."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["selected"],
+        "listen": "That Ana is selected."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Add"],
+        "listen": "Add, button."
+      },
+      {
+        "keys": ["Enter", "Wait:1000"],
+        "expect": ["moved to On the crew"],
+        "listen": "That Ana moved to On the crew."
+      },
+      {
+        "keys": ["Tab", "Tab", "Tab", "Tab"],
+        "expect": ["On the crew"],
+        "listen": "Past the buttons to the On the crew list."
+      }
+    ]
+  },
+  "tree-select": {
+    "title": "Tree Select",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Pour", "Garage slab"],
+        "listen": "Pour, Garage slab, combo box, collapsed."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Garage slab"],
+        "listen": "It opens at the selected item, with its level.",
+        "known": "Heard in some runs, not others: says the tree opened but not its active item, as Combobox does (2026-12-24)."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Flatwork", "collapsed"],
+        "listen": "Flatwork, collapsed."
+      },
+      {
+        "keys": ["Right"],
+        "expect": ["expanded"],
+        "listen": "Flatwork expands."
+      },
+      {
+        "keys": ["Down"],
+        "expect": ["Driveway"],
+        "listen": "Driveway."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["Driveway"],
+        "listen": "It closes, and the new value is read."
+      }
+    ]
+  },
+  "week-field": {
+    "title": "Week Field",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Timesheet week", "2026"],
+        "listen": "Timesheet week, Year, 2026, and the description."
+      },
+      {
+        "keys": ["Tab"],
+        "expect": ["Week", "52"],
+        "listen": "Week 52, pop-up button, with its dates."
+      }
+    ]
+  },
+  "wizard": {
+    "title": "Wizard",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Job", "current step"],
+        "listen": "Job, the current step, button, in Book a pour."
+      },
+      {
+        "keys": ["Tab", "Enter", "Wait:1000"],
+        "expect": ["Job name"],
+        "listen": "Pressing the Pour step is refused: the empty Job name takes focus, and its error is read."
+      },
+      {
+        "keys": ["Type:Lot 9", "Tab", "Type:Elm", "Enter", "Wait:1000"],
+        "expect": ["Pour"],
+        "listen": "The Pour panel, by name, or its first field, as the step changes."
+      }
+    ]
+  },
+  "native-details": {
+    "title": "Native details element, to compare with Disclosure and Accordion",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Why keep it wet?", "collapsed"],
+        "listen": "The summary, collapsed."
+      },
+      {
+        "keys": ["Enter"],
+        "expect": ["expanded"],
+        "listen": "It expands. If VoiceOver says nothing here too, Disclosure's silence is Safari's or VoiceOver's.",
+        "known": "Nothing is said as it changes, as on Disclosure (2026-12-24)."
+      }
+    ]
+  },
+  "native-svg": {
+    "title": "Inline SVG image, to compare with QR Code",
+    "steps": [
+      {
+        "keys": ["Down", "VO+Right"],
+        "expect": ["Scan for this page"],
+        "listen": "The image, by its name, then the caption.",
+        "known": "Heard in some runs, not others (2026-12-25)."
+      },
+      {
+        "keys": ["VO+Left", "VO+Left"],
+        "expect": ["A square code", "image"],
+        "listen": "Back to the image, by its name. If it's skipped here too, QR Code's is skipped by Safari or VoiceOver.",
+        "known": "Heard in some runs, not others (2026-12-25)."
+      }
+    ]
+  },
+  "native-toggle": {
+    "title": "Native toggle button, to compare with Toggle Button",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Grid lines", "toggle button"],
+        "listen": "Grid lines, toggle button, not pressed."
+      },
+      {
+        "keys": ["Space"],
+        "expect": ["selected"],
+        "listen": "It's pressed. If VoiceOver says nothing here too, Toggle Button's silence is Safari's or VoiceOver's.",
+        "known": "Nothing is said as it changes, as on Toggle Button (2026-12-24)."
       }
     ]
   },

@@ -32,7 +32,8 @@ non-modally, so the page behind it stays usable: there's no backdrop, no focus
 trap, and nothing is made inert. Open it with `show()` or `open`, close it with
 `close()` or a `<form method="dialog">`, and listen for "toggle" and "close",
 as on a `<dialog>`. Escape closes it while focus is in it, unless `closedby` is
-"none".
+"none". That takes a browser that supports `closedby`, which Safari does from
+27.3, so give it a button that closes it too.
 
 ```js
 document.querySelector('slab-floating-panel').show();
@@ -277,7 +278,7 @@ usually better as a [Dialog](dialog.md) or an
 | Arrow keys         | On the move handle, moves it 10 pixels. On the resize handle, resizes it 10 pixels from its bottom end corner. |
 | Shift + arrow keys | The same, 50 pixels at a time.                                                                                 |
 | Tab                | Moves through the move handle, what's in it, and the resize handle, and on to the page.                        |
-| Escape             | While focus is in it, closes it, unless `closedby` is "none".                                                  |
+| Escape             | While focus is in it, closes it, unless `closedby` is "none". Safari needs 27.3 or later.                      |
 
 Focus moves into it when it opens, to what's `autofocus` or the first thing
 that takes focus, and goes back to where it was when it closes.
@@ -299,7 +300,7 @@ Import `slab-elements/floating-panel.js` to register it.
 
 A dialog with no visual styles that floats over the page as a window does: it's moved by its label or its move handle, and resized by its resize handle, with a pointer or the arrow keys. It's Dialog, so setting `open` or calling `show()` opens it non-modally, and the page behind it stays interactive.
 
-Everything else is Dialog's: `open`, `returnValue`, `close(returnValue)`, a slotted `<form method="dialog">`, the label, focus moving into it when it opens and back when it closes, and "cancel" and "close" from the host. As Drawer's does, `closedby` defaults to "closerequest", so Escape closes it.
+Everything else is Dialog's: `open`, `returnValue`, `close(returnValue)`, a slotted `<form method="dialog">`, the label, focus moving into it when it opens and back when it closes, and "cancel" and "close" from the host. As Drawer's does, `closedby` defaults to "closerequest", so Escape closes it where the browser supports `closedby`, as Safari does from 27.3.
 
 Until it's moved, it's wherever its styles put it, and its size is theirs until it's resized. Once it is, `x` and `y` are where its top left corner is, and `width` and `height` its size, all in pixels from the viewport's top left. Set them to put it somewhere, or to restore where someone left it. They're set on the `<dialog>` as important inline styles, so they win over the page's styles for `::part(dialog)`, and `min-width`, `max-width`, `min-height` and `max-height` there still bound a resize. It's kept inside the viewport, as it's moved and resized, and when the viewport shrinks.
 

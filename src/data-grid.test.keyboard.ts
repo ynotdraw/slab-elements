@@ -1213,3 +1213,111 @@ test(
     await expect(page.getByRole('combobox')).toBeFocused();
   },
 );
+
+// Safari's VoiceOver doesn't announce a row selected from one of its cells. A
+// stand-in for `ariaNotify()` too, since not every browser has one, and a real
+// one can't be listened to.
+test(
+  'announces a row selected or not on Shift+Space in WebKit',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours" selectable>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      Object.defineProperty(Document.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Shift+Space');
+    await page.keyboard.press('Shift+Space');
+
+    expect(await announcements()).toStrictEqual([
+      'Driveway, selected',
+      'Driveway',
+    ]);
+  },
+);
+
+test(
+  'does not announce a row selected on Shift+Space outside WebKit',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-data-grid aria-label="Pours" selectable>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell row-header>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-data-grid>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+      });
+
+      Object.defineProperty(Document.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Shift+Space');
+
+    await expect(page.locator('slab-table-row')).toHaveJSProperty(
+      'selected',
+      true,
+    );
+
+    expect(await announcements()).toStrictEqual([]);
+  },
+);

@@ -25,9 +25,9 @@ that change them. It isn't a required check.
 
 ## In CI
 
-Each run's summary has what VoiceOver said for every step, and its
-`voiceover-results` artifact has the same as Markdown and JSON, with the
-screenshots. Run it by hand from the Actions tab, for all the components or
+Three Macs share the components, each with a summary of what VoiceOver said
+for every step and a `voiceover-results` artifact that has the same as
+Markdown and JSON, with the screenshots. Run it by hand from the Actions tab, for all the components or
 the ones you name.
 
 The job fails when a step doesn't hear every word it `expect`s, unless the
@@ -94,7 +94,13 @@ as a missing state or position. A ✗ is a lead, not a finding, until someone
 listens to that step by ear. Each real problem becomes an issue with the
 accessibility label.
 
-## Changing a script
+## Adding or changing a script
+
+Every component's page has a script. A new component needs one in
+`scripts.json` under its page's file name, with keys that cover what it says
+on focus, when it changes, and when it opens or closes. For text that doesn't
+take focus, start with `Down`, which does nothing on the Start button but lets
+VoiceOver into the example, then move its cursor with `VO+Right`.
 
 With the page served, `node voiceover/check-steps.js tabs` walks a script's
 keys in Chromium with the repository's Playwright and prints what has focus

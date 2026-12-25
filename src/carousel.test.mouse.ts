@@ -32,7 +32,11 @@ test(
     );
 
     await expect(host).toHaveJSProperty('index', 1);
-    await expect(page.getByText('Two')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('Two', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+
     await expect(next).toHaveAttribute('aria-disabled', 'true');
     await expect(previous).toHaveAttribute('aria-disabled', 'false');
 
@@ -47,7 +51,10 @@ test(
     await previous.click();
 
     await expect(host).toHaveJSProperty('index', 0);
-    await expect(page.getByText('One')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('One', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
   },
 );
 
@@ -76,13 +83,20 @@ test(
     );
 
     await expect(host).toHaveJSProperty('index', 2);
-    await expect(page.getByText('Three')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('Three', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+
     await expect(next).toHaveAttribute('aria-disabled', 'false');
 
     await next.click();
 
     await expect(host).toHaveJSProperty('index', 0);
-    await expect(page.getByText('One')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('One', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
   },
 );
 
@@ -110,7 +124,10 @@ test(
     await expect(host).toHaveJSProperty('index', 2);
     await expect(marker).toHaveAttribute('aria-current', 'true');
     await expect(marker).toBeFocused();
-    await expect(page.getByText('Three')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('Three', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
 
     await expect(
       page.getByRole('button', { name: 'Slide 1' }),
@@ -139,7 +156,7 @@ test(
     const host = page.locator('slab-carousel');
 
     await expect(host).toDispatchEvents(async () => {
-      await page.getByText('One').hover();
+      await page.getByText('One', { exact: true }).hover();
       await page.mouse.wheel(300, 0);
     }, [{ type: 'change', bubbles: true, cancelable: false, composed: true }]);
 
@@ -152,7 +169,12 @@ test(
 
     // The slide scrolled away from is out of view, so it's inert, and the one
     // scrolled to isn't anymore.
-    await expect(page.getByText('One')).toHaveAttribute('inert');
-    await expect(page.getByText('Two')).not.toHaveAttribute('inert');
+    await expect(page.getByText('One', { exact: true })).toHaveAttribute(
+      'inert',
+    );
+
+    await expect(page.getByText('Two', { exact: true })).not.toHaveAttribute(
+      'inert',
+    );
   },
 );

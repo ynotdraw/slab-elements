@@ -352,15 +352,21 @@ test(
 
     await page.getByRole('button', { name: 'Slide 3' }).click();
 
-    await expect(page.getByText('Three')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('Three', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+
     await expect(host).toHaveJSProperty('index', 2);
 
     // Scrolled the other way, which is backward in right-to-left.
-    await page.getByText('Three').hover();
+    await page.getByText('Three', { exact: true }).hover();
     await page.mouse.wheel(300, 0);
 
     await expect(host).toHaveJSProperty('index', 1);
-    await expect(page.getByText('Two')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('Two', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
   },
 );
 
@@ -765,5 +771,180 @@ test(
 
     await expect(page.getByText('Two')).toBeInViewport({ ratio: 1 });
     await expect(host).toHaveJSProperty('index', 2);
+  },
+);
+
+// Safari's VoiceOver doesn't announce slides that scroll in a live region. A
+// stand-in for `ariaNotify()` too, since not every browser has one, and a real
+// one can't be listened to.
+test(
+  'announces the slide the user moves to in WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-carousel label="Label">
+          <div>One</div>
+          <div>
+            <strong>Two</strong>
+            <img alt="A slab" />
+            <span aria-hidden="true">Hidden</span>
+            <span style="display: none">Hidden</span>
+            <svg aria-label="An icon" role="img"></svg>
+            <svg aria-label="Unnamed below" role="img"></svg>
+          </div>
+          <img alt="Three" />
+          <div aria-label="The last"></div>
+        </slab-carousel>`,
+    );
+
+    await page.getByRole('img', { name: 'Unnamed below' }).evaluate((icon) => {
+      icon.removeAttribute('aria-label');
+    });
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      Object.defineProperty(Document.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    const next = page.getByRole('button', { name: 'Next slide' });
+
+    await next.click();
+    await next.click();
+    await next.click();
+
+    expect(await announcements()).toStrictEqual([
+      '2 of 4, Two A slab An icon',
+      '3 of 4, Three',
+      'The last',
+    ]);
+
+    // Setting it isn't the user moving to it.
+    await page.locator('slab-carousel').evaluate(async (element: Carousel) => {
+      element.index = 1;
+      await element.updateComplete;
+    });
+
+    await expect(page.getByText('Two')).toBeInViewport({ ratio: 0.9 });
+
+    // Scrolled there, as a swipe does.
+    await page.getByTestId('slides').evaluate((element) => {
+      element.dispatchEvent(new WheelEvent('wheel'));
+      element.scrollTo({ behavior: 'instant', left: 0 });
+    });
+
+    await expect
+      .poll(announcements)
+      .toStrictEqual([
+        '2 of 4, Two A slab An icon',
+        '3 of 4, Three',
+        'The last',
+        '1 of 4, One',
+      ]);
+  },
+);
+
+test(
+  'does not announce slides in WebKit while rotating',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-carousel autoplay interval="1000" label="Label">
+          <div>One</div>
+          <div>Two</div>
+        </slab-carousel>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+      });
+
+      Object.defineProperty(Document.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    await expect(page.locator('slab-carousel')).toHaveJSProperty('index', 1);
+    expect(await announcements()).toStrictEqual([]);
+  },
+);
+
+test(
+  'leaves announcing slides to its live region outside WebKit',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-carousel label="Label">
+          <div>One</div>
+          <div>Two</div>
+        </slab-carousel>`,
+    );
+
+    await page.evaluate(() => {
+      const announcements: string[] = [];
+
+      Object.assign(globalThis, { announcements });
+
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+      });
+
+      Object.defineProperty(Document.prototype, 'ariaNotify', {
+        configurable: true,
+        value(message: string) {
+          announcements.push(message);
+        },
+      });
+    });
+
+    const announcements = () =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { announcements: string[] }).announcements,
+      );
+
+    await page.getByRole('button', { name: 'Next slide' }).click();
+    await expect(page.locator('slab-carousel')).toHaveJSProperty('index', 1);
+    expect(await announcements()).toStrictEqual([]);
   },
 );

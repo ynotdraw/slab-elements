@@ -12,8 +12,8 @@ const only = process.argv.slice(2);
 
 // scripts.json names keys the way run.js presses them on a Mac.
 const keys = {
-  'Alt+Down': 'Alt+ArrowDown',
-  'Alt+Up': 'Alt+ArrowUp',
+  Cmd: 'Meta',
+  Ctrl: 'Control',
   Down: 'ArrowDown',
   Left: 'ArrowLeft',
   Right: 'ArrowRight',
@@ -83,7 +83,12 @@ for (const [component, { steps }] of Object.entries(scripts)) {
         await page.waitForTimeout(Number(key.slice('Wait:'.length)));
       } else if (!key.startsWith('VO+')) {
         // VoiceOver's own keys do nothing without VoiceOver.
-        await page.keyboard.press(keys[key] ?? key);
+        await page.keyboard.press(
+          key
+            .split('+')
+            .map((part) => keys[part] ?? part)
+            .join('+'),
+        );
       }
 
       await page.waitForTimeout(150);

@@ -27,7 +27,10 @@ test(
 
     await page.keyboard.press('Space');
     await expect(host).toHaveJSProperty('index', 2);
-    await expect(page.getByText('Three')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('Three', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
   },
 );
 
@@ -55,7 +58,10 @@ test(
     );
 
     await expect(host).toHaveJSProperty('index', 1);
-    await expect(page.getByText('Two')).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByText('Two', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
 
     await page.keyboard.press('ArrowLeft');
     await expect(host).toHaveJSProperty('index', 0);

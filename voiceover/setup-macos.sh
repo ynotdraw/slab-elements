@@ -73,10 +73,13 @@ voiceover_defaults
 sudo sh -c 'printf a > /private/var/db/Accessibility/.VoiceOverAppleScriptEnabled'
 
 # 3. Keyboard navigation, and Safari's "Press Tab to highlight each item on a
-# webpage", so Tab reaches buttons and links as the scripts expect.
+# webpage", so Tab reaches buttons and links as the scripts expect. Safari has
+# kept that one under a few names. The last is what it reads now, and with
+# only the others Tab skips links.
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 defaults write com.apple.Safari WebKitTabToLinksPreferenceKey -bool true
 defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2TabsToLinks -bool true
+defaults write com.apple.Safari WebKitPreferences.tabFocusesLinks -bool true
 
 # 4. Open Safari on the page. Its first launch is slow, and VoiceOver was
 # seen to stop when Safari first opened under it, so Safari opens first.

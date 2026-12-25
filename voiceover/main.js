@@ -65,9 +65,18 @@ const exampleIn = (page) => {
 // difference between the two is the component's and what they share is
 // Safari's or VoiceOver's.
 const natives = {
+  'native-details': `<details>
+      <summary>Why keep it wet?</summary>
+      Concrete cures by reacting with water, not by drying.
+    </details>`,
   'native-range': `<label for="native-range">Slump</label>
     <input aria-describedby="native-range-description" id="native-range" max="7" min="2" step="0.5" type="range" value="4" />
     <p id="native-range-description">Inches. A wetter mix is easier to place and weaker once it cures.</p>`,
+  'native-svg': `<svg aria-label="A square code" height="160" role="img" viewBox="0 0 8 8" width="160">
+      <path d="M1 1h3v3H1zM5 5h2v2H5z" />
+    </svg>
+    <p>Scan for this page on your phone</p>`,
+  'native-toggle': `<button aria-pressed="false" class="styled-button" id="native-toggle" type="button">Grid lines</button>`,
 };
 
 const component = new URLSearchParams(location.search).get('c') ?? '';
@@ -106,6 +115,12 @@ listen();
 for (const toast of container.querySelectorAll('slab-styled-toast')) {
   toast.duration = 30_000;
 }
+
+const toggle = container.querySelector('#native-toggle');
+
+toggle?.addEventListener('click', () => {
+  toggle.ariaPressed = String(toggle.ariaPressed !== 'true');
+});
 
 // VoiceOver reads a page as it loads, and focus follows what it reads, so
 // the example would have focus before the first key. It's inert until the

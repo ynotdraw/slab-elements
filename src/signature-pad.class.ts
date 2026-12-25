@@ -14,6 +14,7 @@ import AriaForwarding from './library/aria-forwarding.js';
 import browserValidationMessage from './library/browser-validation-message.js';
 import isDragging from './library/is-dragging.js';
 import isFormCheckingValidity from './library/is-form-checking-validity.js';
+import isWebKit from './library/is-webkit.js';
 import handleLabelClicks from './library/label-click.js';
 import required from './library/required.js';
 import StringsController, { signaturePadStrings } from './library/strings.js';
@@ -356,6 +357,9 @@ export default class SignaturePad extends LitElement {
     // The pad is an application because there's nothing else it can be: no
     // role says "draw here". It takes focus so a screenreader finds it and
     // hears whether it's signed, and so an invalid form can focus it.
+    //
+    // Safari's VoiceOver doesn't read an application's description, so in
+    // WebKit what describes it is in its name as well.
     return html`<span id="label" part="label">
         <!-- The label -->
         ${this.label}
@@ -365,7 +369,7 @@ export default class SignaturePad extends LitElement {
         aria-describedby="status description"
         aria-disabled=${this.#isDisabled ? 'true' : 'false'}
         aria-invalid=${this.#isShowValidationFeedback ? 'true' : 'false'}
-        aria-labelledby="label"
+        aria-labelledby=${isWebKit() ? 'label status description' : 'label'}
         data-test="pad"
         part="pad"
         role="application"

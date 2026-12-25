@@ -5,9 +5,12 @@ import TableColumnHeader from './table.column-header.class.js';
 import TableFoot from './table.foot.class.js';
 import TableHead from './table.head.class.js';
 import TableRow from './table.row.class.js';
+import announce from './library/announce.js';
 import focusableElements, {
   movesOwnFocus,
 } from './library/focusable-elements.js';
+import isWebKit from './library/is-webkit.js';
+import { activeItemStrings, stringsFor } from './library/strings.js';
 
 // Controls whose arrow keys, Home and End move a caret or change a value, so
 // they're theirs.
@@ -675,6 +678,18 @@ export default class DataGrid extends Table {
             detail: { checked: !row.selected, shiftKey: false },
           }),
         );
+
+        // Safari's VoiceOver doesn't say that a row was selected while focus
+        // is on one of its cells, so in WebKit it's announced instead, as an
+        // item in a Listbox is.
+        if (isWebKit()) {
+          announce(
+            stringsFor(this, activeItemStrings).activeItem(row.privateText, {
+              selected: row.selected,
+            }),
+            { notifier: document, source: this },
+          );
+        }
       }
 
       return true;

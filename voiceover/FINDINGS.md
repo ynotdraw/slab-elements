@@ -14,30 +14,41 @@ reader specialists, so if you rely on one and something here is wrong, or
 missing, please
 [open an accessibility issue](https://github.com/ynotdraw/slab-elements/issues/new?template=accessibility.yml).
 
-Last updated December 5, 2026.
+Last updated December 25, 2026.
 
 ## Likely Slab's to fix
 
-None right now. Range Slider's Home was the last: VoiceOver moves to the
-slider's label on Home, as it moves a native range input to the top of the
-page, so the new value isn't read. In Safari, Range Slider now announces it.
+None right now.
 
 ## Heard in some runs and not others
 
-| Component | Step                                  | What VoiceOver does when it misses                                       |
-| --------- | ------------------------------------- | ------------------------------------------------------------------------ |
-| Combobox  | Down Arrow to open the list           | Says the list opened, but not its first Option.                          |
-| Menu      | Right Arrow on an item with a submenu | Says "Export report expanded submenu", but not the submenu's first item. |
-| Grid List | Right Arrow to a button in a row      | Reads only VoiceOver's hint for a button, not its name.                  |
-| Calendar  | Right and Down Arrow between days     | Says nothing as the active day moves.                                    |
+| Component                               | Step                              | What VoiceOver does when it misses                                                              |
+| --------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Combobox, Select, Tree Select           | Opening the list or tree          | Says it opened, but not its first or selected item.                                             |
+| Menu, Menubar                           | Opening a menu or a submenu       | Says it opened, but not its first item.                                                         |
+| Grid List                               | Right Arrow to a button in a row  | Reads only VoiceOver's hint for a button, not its name.                                         |
+| Calendar                                | Right and Down Arrow between days | Says nothing as the active day moves.                                                           |
+| Color Area, Image Compare, Range Slider | Arrow keys                        | Says nothing as the value changes. Other sliders say theirs.                                    |
+| Checkbox, Color Slider, Grid List       | Space, Left Arrow                 | Says nothing as a check box, a value or a row's selection changes.                              |
+| Alert Dialog                            | Tab to its second button          | Says nothing. Dialog reads its second button every time.                                        |
+| Native SVG                              | Moving to and from it             | Starts one element earlier or later, so its text or its name isn't in the step that expects it. |
+| Token Field                             | Enter to add a token              | Reads the field again, but not that the token was added.                                        |
+| Password Field                          | Tab                               | Reads only Safari's hint about its autofill menu, over the field's name.                        |
+| Editable                                | Enter to edit                     | Reads only the first word of the value, not the field's name.                                   |
+
+The two rows about changing values and selections, and Native SVG's, go by the
+Mac: one that misses a step misses it both times, and the others in its row too,
+though every Mac has the same versions of macOS and Safari. Checkbox is a native
+`<input type="checkbox">`, and the SVG has none of Slab in it.
 
 A miss that comes and goes can be VoiceOver's timing, or a real race in how
 Slab announces a change. These need someone to listen.
 
 ## Probably Safari or the test
 
-| Component                    | Step           | What VoiceOver does                                                                                                                                       |
-| ---------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Date Field, Date Range Field | Tab            | Reads only "10 month stepper", not the field's name. Both are built on Safari's own date input.                                                           |
-| Hover Card                   | Tab            | Leaves the page instead of reaching the link. It reaches the link when someone tries it by hand, so this is likely the check, not the Hover Card.         |
-| Slider                       | End, then Home | End moves VoiceOver to the description, and Home to the top of the page, though the value changes. A native range input does the same, and Slider is one. |
+| Component                                                                       | Step              | What VoiceOver does                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Date Field, Date Range Field, Date Time Field, Time Field, and the date pickers | Tab               | Reads only the first part, such as "10 month stepper", not the field's name. All are built on Safari's own date and time inputs. In a Form, an empty date's error isn't read either, for the same reason. |
+| Slider                                                                          | End, then Home    | End moves VoiceOver to the description, and Home to the top of the page, though the value changes. A native range input does the same, and Slider is one.                                                 |
+| Accordion, Disclosure                                                           | Enter             | Says nothing as it opens or closes, though the state is right when it's next read. Both are a native `<details>`, which does the same on its own.                                                         |
+| Toggle Button, Toggle Group, Password Field, Keyboard Shortcut                  | Pressing a toggle | Says nothing as it's pressed or released, though the state is right when it's next read. A native button with `aria-pressed` does the same.                                                               |

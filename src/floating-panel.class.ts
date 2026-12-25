@@ -36,7 +36,8 @@ interface Drag {
  * Everything else is Dialog's: `open`, `returnValue`, `close(returnValue)`, a
  * slotted `<form method="dialog">`, the label, focus moving into it when it
  * opens and back when it closes, and "cancel" and "close" from the host. As
- * Drawer's does, `closedby` defaults to "closerequest", so Escape closes it.
+ * Drawer's does, `closedby` defaults to "closerequest", so Escape closes it
+ * where the browser supports `closedby`, as Safari does from 27.3.
  *
  * Until it's moved, it's wherever its styles put it, and its size is theirs
  * until it's resized. Once it is, `x` and `y` are where its top left corner

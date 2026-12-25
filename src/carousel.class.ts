@@ -11,7 +11,10 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import slab from './library/version.js';
 import StringsController, { carouselStrings } from './library/strings.js';
+import announce from './library/announce.js';
+import isWebKit from './library/is-webkit.js';
 import required from './library/required.js';
+import spokenText from './library/spoken-text.js';
 import styles from './carousel.styles.js';
 
 /**
@@ -570,6 +573,7 @@ export default class Carousel extends LitElement {
 
     if (nearest !== this.index && this.#scrollingTo === undefined) {
       this.index = nearest;
+      this.#announceSlide();
 
       this.dispatchEvent(
         new Event('change', { bubbles: true, composed: true }),
@@ -603,6 +607,21 @@ export default class Carousel extends LitElement {
     this.#scrollingTo = undefined;
   };
 
+  // Safari's VoiceOver doesn't announce the slides scrolling in their live
+  // region, since nothing is added to it, so in WebKit the slide is announced
+  // as the user moves to it. Not while it's rotating, as the live region is
+  // off then.
+  #announceSlide() {
+    const slide = this.slides.at(this.index);
+
+    if (slide && !this.isRotating && isWebKit()) {
+      announce(
+        [slide.ariaLabel, spokenText(slide)].filter(Boolean).join(', '),
+        { notifier: document, source: this },
+      );
+    }
+  }
+
   // What the user's clicks and rotation do. Nothing past either end, or on the
   // current slide. Returns whether the slide changed.
   #go(index: number) {
@@ -611,6 +630,7 @@ export default class Carousel extends LitElement {
     }
 
     this.index = index;
+    this.#announceSlide();
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
 
     return true;
