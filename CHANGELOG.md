@@ -1,5 +1,16 @@
 # slab-elements
 
+## 1.6.1
+
+### Patch Changes
+
+- [#364](https://github.com/ynotdraw/slab-elements/pull/364) [`713b9d8`](https://github.com/ynotdraw/slab-elements/commit/713b9d882da91ab375db770acf1cd8174c3ea77d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - VoiceOver in Safari says more:
+
+  - Carousel says which slide you moved to and what's on it.
+  - Lightbox says which image you moved to and its alternative text.
+  - Data Grid says whether a row is selected when you press Shift+Space.
+  - Signature Pad says whether it's signed and reads its description. They're part of the pad's accessible name in Safari, so a test there that matches the name exactly needs updating.
+
 ## 1.6.0
 
 ### Minor Changes
