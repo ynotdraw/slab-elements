@@ -2481,5 +2481,208 @@
         "known": "Home moves VoiceOver to the top of the page, as it does on Slider (2026-12-04)."
       }
     ]
+  },
+  "ad-slab": {
+    "title": "ad-slab",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "-"
+      }
+    ]
+  },
+  "ad-slab-wait": {
+    "title": "ad-slab-wait",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Enter", "Wait:9000"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "-"
+      }
+    ]
+  },
+  "ad-slab-short": {
+    "title": "ad-slab-short",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "-"
+      }
+    ]
+  },
+  "ad-slab-none": {
+    "title": "ad-slab-none",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "-"
+      }
+    ]
+  },
+  "ad-native-alert": {
+    "title": "ad-native-alert",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "-"
+      }
+    ]
+  },
+  "ad-native-alert-nodesc": {
+    "title": "ad-native-alert-nodesc",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "-"
+      }
+    ]
+  },
+  "ad-native-dialog": {
+    "title": "ad-native-dialog",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Enter"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Shift+Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Tab"],
+        "listen": "-"
+      },
+      {
+        "keys": ["Escape"],
+        "listen": "-"
+      }
+    ]
   }
 }
