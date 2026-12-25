@@ -14,7 +14,7 @@ reader specialists, so if you rely on one and something here is wrong, or
 missing, please
 [open an accessibility issue](https://github.com/ynotdraw/slab-elements/issues/new?template=accessibility.yml).
 
-Last updated December 24, 2026.
+Last updated December 25, 2026.
 
 ## Likely Slab's to fix
 
@@ -22,16 +22,23 @@ None right now.
 
 ## Heard in some runs and not others
 
-| Component                               | Step                              | What VoiceOver does when it misses                                       |
-| --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| Combobox, Select, Tree Select           | Opening the list or tree          | Says it opened, but not its first or selected item.                      |
-| Menu, Menubar                           | Opening a menu or a submenu       | Says it opened, but not its first item.                                  |
-| Grid List                               | Right Arrow to a button in a row  | Reads only VoiceOver's hint for a button, not its name.                  |
-| Calendar                                | Right and Down Arrow between days | Says nothing as the active day moves.                                    |
-| Color Area, Image Compare, Range Slider | Arrow keys                        | Says nothing as the value changes. Other sliders say theirs.             |
-| Token Field                             | Enter to add a token              | Reads the field again, but not that the token was added.                 |
-| Password Field                          | Tab                               | Reads only Safari's hint about its autofill menu, over the field's name. |
-| Editable                                | Enter to edit                     | Reads only the first word of the value, not the field's name.            |
+| Component                               | Step                              | What VoiceOver does when it misses                                                              |
+| --------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Combobox, Select, Tree Select           | Opening the list or tree          | Says it opened, but not its first or selected item.                                             |
+| Menu, Menubar                           | Opening a menu or a submenu       | Says it opened, but not its first item.                                                         |
+| Grid List                               | Right Arrow to a button in a row  | Reads only VoiceOver's hint for a button, not its name.                                         |
+| Calendar                                | Right and Down Arrow between days | Says nothing as the active day moves.                                                           |
+| Color Area, Image Compare, Range Slider | Arrow keys                        | Says nothing as the value changes. Other sliders say theirs.                                    |
+| Checkbox, Color Slider, Grid List       | Space, Left Arrow                 | Says nothing as a check box, a value or a row's selection changes.                              |
+| Native SVG                              | Moving to and from it             | Starts one element earlier or later, so its text or its name isn't in the step that expects it. |
+| Token Field                             | Enter to add a token              | Reads the field again, but not that the token was added.                                        |
+| Password Field                          | Tab                               | Reads only Safari's hint about its autofill menu, over the field's name.                        |
+| Editable                                | Enter to edit                     | Reads only the first word of the value, not the field's name.                                   |
+
+These go by the Mac: one that misses a step misses it both times, and misses
+the others in the same row too, though every Mac has the same versions of macOS
+and Safari. Checkbox is a native `<input type="checkbox">`, and the SVG has none
+of Slab in it.
 
 A miss that comes and goes can be VoiceOver's timing, or a real race in how
 Slab announces a change. These need someone to listen.

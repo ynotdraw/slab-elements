@@ -609,7 +609,8 @@
       {
         "keys": ["Space"],
         "expect": ["selected"],
-        "listen": "Garage is now selected."
+        "listen": "Garage is now selected.",
+        "known": "Heard in some runs, not others (2026-12-25)."
       },
       {
         "keys": ["Right"],
@@ -858,7 +859,8 @@
       {
         "keys": ["Space"],
         "expect": ["unchecked"],
-        "listen": "Unchecked."
+        "listen": "Unchecked.",
+        "known": "Heard in some runs, not others (2026-12-25)."
       },
       {
         "keys": ["Tab"],
@@ -873,7 +875,8 @@
       {
         "keys": ["Space"],
         "expect": ["checked"],
-        "listen": "Checked, no longer mixed."
+        "listen": "Checked, no longer mixed.",
+        "known": "Heard in some runs, not others (2026-12-25)."
       }
     ]
   },
@@ -954,7 +957,8 @@
       {
         "keys": ["Left"],
         "expect": ["99"],
-        "listen": "99%."
+        "listen": "99%.",
+        "known": "Heard in some runs, not others (2026-12-25)."
       }
     ]
   },
@@ -2423,12 +2427,14 @@
       {
         "keys": ["Down", "VO+Right"],
         "expect": ["Scan for this page"],
-        "listen": "The image, by its name, then the caption."
+        "listen": "The image, by its name, then the caption.",
+        "known": "Heard in some runs, not others (2026-12-25)."
       },
       {
         "keys": ["VO+Left", "VO+Left"],
         "expect": ["A square code", "image"],
-        "listen": "Back to the image, by its name. If it's skipped here too, QR Code's is skipped by Safari or VoiceOver."
+        "listen": "Back to the image, by its name. If it's skipped here too, QR Code's is skipped by Safari or VoiceOver.",
+        "known": "Heard in some runs, not others (2026-12-25)."
       }
     ]
   },
