@@ -701,8 +701,7 @@
       {
         "keys": ["Tab"],
         "expect": ["Cancel pour"],
-        "listen": "The other button. Focus stays inside the dialog.",
-        "known": "Heard in some runs, not others (2026-12-25)."
+        "listen": "The other button. Focus stays inside the dialog."
       },
       {
         "keys": ["Escape"],
@@ -2479,93 +2478,6 @@
         "expect": ["2"],
         "listen": "2. If VoiceOver moves to the top of the page here too, Slider's Home is Safari's or VoiceOver's.",
         "known": "Home moves VoiceOver to the top of the page, as it does on Slider (2026-12-04)."
-      }
-    ]
-  },
-  "ad-slab": {
-    "title": "ad-slab",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Enter"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Shift+Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Escape"],
-        "listen": "-"
-      }
-    ]
-  },
-  "ad-slab-old": {
-    "title": "ad-slab-old",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Enter"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Shift+Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Escape"],
-        "listen": "-"
-      }
-    ]
-  },
-  "ad-native-late": {
-    "title": "ad-native-late",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Enter"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Shift+Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Escape"],
-        "listen": "-"
       }
     ]
   }

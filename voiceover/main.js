@@ -65,9 +65,6 @@ const exampleIn = (page) => {
 // difference between the two is the component's and what they share is
 // Safari's or VoiceOver's.
 const natives = {
-  'ad-slab': `<button class="styled-button" type="button" data-show-modal="x">Cancel the pour</button><slab-styled-alert-dialog id="x" label="Cancel Friday's pour?" description="The ready-mix order for Lot 14 is released, and the crew is told to stand down. The plant charges a restocking fee after noon Thursday." cancel-label="Keep it"><form method="dialog"><button class="styled-button" value="cancel-pour">Cancel pour</button></form></slab-styled-alert-dialog>`,
-  'ad-slab-old': `<button class="styled-button" type="button" data-show-modal="x">Cancel the pour</button><slab-styled-alert-dialog id="x" label="Cancel Friday's pour?" description="The ready-mix order for Lot 14 is released, and the crew is told to stand down. The plant charges a restocking fee after noon Thursday." cancel-label="Keep it"><form method="dialog"><button class="styled-button" value="cancel-pour">Cancel pour</button></form></slab-styled-alert-dialog>`,
-  'ad-native-late': `<button class="styled-button" type="button" data-show-modal="x">Cancel the pour</button><dialog aria-labelledby="xl" aria-describedby="xd" role="alertdialog" id="x"><div id="xl">Cancel Friday's pour?</div><div id="xd">The ready-mix order for Lot 14 is released, and the crew is told to stand down. The plant charges a restocking fee after noon Thursday.</div><button autofocus type="button">Keep it</button><form method="dialog"><button class="styled-button" value="cancel-pour">Cancel pour</button></form></dialog>`,
   'native-details': `<details>
       <summary>Why keep it wet?</summary>
       Concrete cures by reacting with water, not by drying.
@@ -117,23 +114,6 @@ listen();
 // Longer here, so the script tests the Toast and not the race.
 for (const toast of container.querySelectorAll('slab-styled-toast')) {
   toast.duration = 30_000;
-}
-
-if (component === 'ad-slab-old' || component === 'ad-native-late') {
-  const host = container.querySelector('#x');
-  await host.updateComplete;
-  const dialog = host.shadowRoot?.querySelector('dialog') ?? host;
-  const described = dialog.getAttribute('aria-describedby');
-  dialog.removeAttribute('role');
-  dialog.removeAttribute('aria-describedby');
-  container.querySelector('button').addEventListener(
-    'click',
-    () => {
-      dialog.setAttribute('role', 'alertdialog');
-      dialog.setAttribute('aria-describedby', described);
-    },
-    { capture: true },
-  );
 }
 
 const toggle = container.querySelector('#native-toggle');
