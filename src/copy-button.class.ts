@@ -129,6 +129,10 @@ export default class CopyButton extends LitElement {
     // name stays its label while the feedback is announced. It's rendered
     // empty from the start, because a live region added along with its text
     // isn't announced.
+    //
+    // The label's text is in a `<span>` because a `<slot>` has no box of its
+    // own, so a test that finds it by its text couldn't click it in every
+    // browser.
     return html`<button
         part="button"
         type="button"
@@ -141,7 +145,7 @@ export default class CopyButton extends LitElement {
             The label, in place of the text of label. Its text is the accessible name.
             @type {Element | string}
           -->
-          ${this.label}
+          <span>${this.label}</span>
         </slot>
       </button>
 

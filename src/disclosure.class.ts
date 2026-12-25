@@ -187,13 +187,15 @@ export default class Disclosure extends LitElement {
     );
   }
 
+  // The text is in a `<span>` because a `<slot>` has no box of its own, so a
+  // test that finds the label by its text couldn't click it in every browser.
   #renderLabel() {
     return html`<slot name="label">
       <!--
         The label, in place of the text of label. Its text is the accessible name.
         @type {Element | string}
       -->
-      ${this.label}
+      <span>${this.label}</span>
     </slot>`;
   }
 }
