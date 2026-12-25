@@ -13,3 +13,5 @@ usage: |
 ---
 
 `selectionStart`, `selectionEnd`, `selectionDirection`, `select()`, `setSelectionRange()` and `setRangeText()` work as they do on a native textarea, for things like a toolbar that wraps the selected text. Like a native textarea's, `setRangeText()` dispatches no "input" or "change".
+
+`inputmode`, `enterkeyhint` and `autocapitalize` are passed to the native textarea, to change the keyboard a phone shows.

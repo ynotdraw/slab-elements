@@ -20,6 +20,15 @@ usage: |
 
 Set `heading-level` to make the label a heading of that level, so screenreader users can jump between Disclosures by heading. The heading goes inside the `<summary>`, since a `<summary>` must be the first thing in a `<details>`. Most screenreaders read it as a heading there, but a few read only the `<summary>`'s button.
 
+For more than text in the label, such as a count or a second, smaller line, put it in the `label` slot. It shows in place of `label`, and its text is the accessible name, so `label` is only the text to fall back on. Clicking anywhere on it toggles the Disclosure, so keep links and buttons out of it.
+
+```html
+<slab-disclosure label="Closed, 12">
+  <span slot="label">Closed <small>12</small></span>
+  …
+</slab-disclosure>
+```
+
 ## Keyboard
 
 | Key          | What it does                             |

@@ -93,6 +93,41 @@ slab-drawer:state(swiping)::part(dialog) {
 }
 ```
 
+With a transition, a drawer that's swiped closed goes on from where it was let
+go of. To close it with a keyframe animation instead, cancel "cancel", run the
+animation, and call `close()` when it's done. The drawer goes back as soon as
+"cancel" is canceled, so start the animation from `--drawer-offset`, which is
+how far it was from all the way open when it was let go of. It's in pixels, and
+negative for a drawer that's swiped "left" or "up", as `translate` is.
+
+```css
+slab-drawer[data-leaving]::part(dialog) {
+  animation: leave 400ms ease-in forwards;
+}
+
+@keyframes leave {
+  from {
+    translate: 0 var(--drawer-offset, 0);
+  }
+
+  to {
+    translate: 0 100%;
+  }
+}
+```
+
+```js
+drawer.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  drawer.dataset.leaving = '';
+
+  setTimeout(() => {
+    drawer.close();
+    delete drawer.dataset.leaving;
+  }, 400);
+});
+```
+
 With `snap-points` as well, it rests partway open, as a sheet that peeks up
 from the bottom does, and a swipe moves it from one to the next. Each is how
 much of it shows: a fraction of the viewport like "0.5", a length in "px" or

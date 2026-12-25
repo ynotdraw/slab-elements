@@ -63,6 +63,25 @@ test('copied', { tag: '@accessibility' }, async ({ render, page }) => {
   `);
 });
 
+test('slot="label"', { tag: '@accessibility' }, async ({ render, page }) => {
+  await render(
+    () =>
+      html`<slab-copy-button label="Copy" value="Value">
+        <span slot="label">Copy link <small>example.com</small></span>
+      </slab-copy-button>`,
+  );
+
+  await expect(page).toBeAccessible('slab-copy-button');
+  await page.evaluate(stubClipboard, false);
+  await page.getByText('example.com').click();
+
+  // Named by what's slotted, and still so once it's copied.
+  await expect(page.locator('slab-copy-button')).toMatchAriaSnapshot(`
+    - button "Copy link example.com"
+    - status: Copied
+  `);
+});
+
 test('failed', { tag: '@accessibility' }, async ({ render, page }) => {
   await render(
     () =>

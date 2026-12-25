@@ -73,6 +73,41 @@ test(
   },
 );
 
+test('slot="label"', { tag: '@accessibility' }, async ({ render, page }) => {
+  await render(
+    () =>
+      html`<slab-disclosure label="Label">
+        <span slot="label">Closed <small>12</small></span>
+        Content
+      </slab-disclosure>`,
+  );
+
+  await expect(page).toBeAccessible('slab-disclosure');
+
+  await expect(page.locator('slab-disclosure')).toMatchAriaSnapshot(`
+    - group: Closed 12
+  `);
+});
+
+test(
+  'slot="label" with `heading-level`',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-disclosure label="Label" heading-level="3">
+          <span slot="label">Closed <small>12</small></span>
+          Content
+        </slab-disclosure>`,
+    );
+
+    await expect(page.locator('slab-disclosure')).toMatchAriaSnapshot(`
+      - group:
+        - heading "Closed 12" [level=3]
+    `);
+  },
+);
+
 test(
   'ignores a `heading-level` that is not one',
   { tag: '@accessibility' },

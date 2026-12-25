@@ -35,8 +35,9 @@ import styles from './copy-button.styles.js';
  * from, so in Safari, and every browser on iOS, they're also announced through
  * an announcement of their own.
  *
- * The label is text rather than a slot, as Disclosure's is: a button's name is
- * flattened to text regardless. An icon goes on through `::part(button)`.
+ * The `label` slot takes elements in place of the label's text, such as an icon
+ * that changes with `:state(copied)`, or a second line that says what's copied.
+ * A button's name is flattened to text, so all of it is read as the name.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
  * @attr {string} [copied-label] - Announced once the text is copied. "Copied" in English when unset.
@@ -45,6 +46,8 @@ import styles from './copy-button.styles.js';
  * @attr {number} [feedback-duration=2000] - Milliseconds the host matches `:state(copied)` or `:state(failed)` for.
  * @attr {string} [from] - The `id` of an element to copy from, instead of `value`.
  * @attr {string} [value=''] - The text to copy.
+ *
+ * @slot {Element | string} [label] - The label, in place of the text of label. Its text is the accessible name.
  *
  * @csspart button - The button
  *
@@ -133,7 +136,13 @@ export default class CopyButton extends LitElement {
         @click=${this.#onClick}
         ${ref(this.#buttonElementRef)}
       >
-        ${this.label}
+        <slot name="label">
+          <!--
+            The label, in place of the text of label. Its text is the accessible name.
+            @type {Element | string}
+          -->
+          ${this.label}
+        </slot>
       </button>
 
       <span data-test="status" role="status">${this.#status}</span>`;

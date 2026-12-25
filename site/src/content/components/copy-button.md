@@ -23,6 +23,24 @@ Use `value` for text that isn't on the page, and `from` for text that is, such a
 
 The button's name stays its `label` throughout. "Copied" is announced from a status beside it, so a screenreader user hears it without the button changing under them. Show it to everyone else through `:state(copied)`.
 
+For more than text in the button, such as an icon or a second line that says what's copied, use the `label` slot. It shows in place of `label`, and its text is the button's name, so hide an icon from screenreaders with `aria-hidden="true"`. What you slot is yours to style, `:state(copied)` included.
+
+```html
+<slab-copy-button label="Copy link" value="https://example.com/pours/14">
+  <span slot="label">
+    <svg aria-hidden="true">…</svg>
+    Copy link
+    <small>example.com/pours/14</small>
+  </span>
+</slab-copy-button>
+```
+
+```css
+slab-copy-button:state(copied) svg {
+  color: green;
+}
+```
+
 ## Keyboard
 
 | Key          | What it does                         |

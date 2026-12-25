@@ -80,6 +80,41 @@ slab-drawer:state(swiping)::part(dialog) {
 }
 ```
 
+With a transition, a drawer that's swiped closed goes on from where it was let
+go of. To close it with a keyframe animation instead, cancel "cancel", run the
+animation, and call `close()` when it's done. The drawer goes back as soon as
+"cancel" is canceled, so start the animation from `--drawer-offset`, which is
+how far it was from all the way open when it was let go of. It's in pixels, and
+negative for a drawer that's swiped "left" or "up", as `translate` is.
+
+```css
+slab-drawer[data-leaving]::part(dialog) {
+  animation: leave 400ms ease-in forwards;
+}
+
+@keyframes leave {
+  from {
+    translate: 0 var(--drawer-offset, 0);
+  }
+
+  to {
+    translate: 0 100%;
+  }
+}
+```
+
+```js
+drawer.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  drawer.dataset.leaving = '';
+
+  setTimeout(() => {
+    drawer.close();
+    delete drawer.dataset.leaving;
+  }, 400);
+});
+```
+
 With `snap-points` as well, it rests partway open, as a sheet that peeks up
 from the bottom does, and a swipe moves it from one to the next. Each is how
 much of it shows: a fraction of the viewport like "0.5", a length in "px" or
@@ -131,6 +166,8 @@ A non-modal `<dialog>` ignores Escape unless it has `closedby`, so `closedby` de
 Which edge it's anchored to, and how it gets there, is how it looks. Position it through `::part(dialog)`.
 
 With `swipe-direction`, it can be swiped that way to close it, as a bottom sheet is: "down" for one on the bottom edge. A swipe that's let go of far enough, or flicked, asks it to close, as Escape does, so "cancel" comes first and can keep it open. Otherwise it goes back. `closedby="none"` keeps a swipe from closing it too. A swipe starts anywhere in it but a form field, and not from a "pointerdown" that's canceled. It follows the pointer by its `translate`, and is `:state(swiping)` until it's let go of.
+
+`--drawer-offset`, on `::part(dialog)`, is how far it is from all the way open, for an animation that starts where a swipe let go of it. When "cancel" is canceled, the drawer goes back but `--drawer-offset` stays where the swipe left it, so an animation of your own that calls `close()` when it's done can pick up from there.
 
 With `snap-points` as well, it rests at one of them rather than all the way open, and a swipe moves it from one to the next. Each is how much of it shows: a fraction of the viewport like "0.5", a length in "px" or "rem", or a percentage of the viewport. It opens at `snap-point`, or the first, and `snapPoint` is the one it's at. A swipe that moves it dispatches "snappointchange". Focus moving to something past the viewport's edge opens it all the way, so the keyboard never ends up somewhere that can't be seen. When what it would focus as it opens is past the edge, it focuses itself instead, so it still peeks, and Tab moves on from there.
 

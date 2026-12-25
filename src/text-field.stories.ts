@@ -30,10 +30,13 @@ const meta: Meta = {
   args: {
     label: 'Label',
     'addEventListener(event, handler)': '',
+    autocapitalize: '',
     autocomplete: '',
     'checkValidity()': '',
     disabled: false,
+    enterkeyhint: '',
     'hide-label': false,
+    inputmode: '',
     maxlength: '',
     minlength: '',
     name: '',
@@ -67,6 +70,17 @@ const meta: Meta = {
         },
       },
     },
+    autocapitalize: {
+      control: { type: 'select' },
+      options: ['', 'characters', 'none', 'off', 'on', 'sentences', 'words'],
+      table: {
+        type: {
+          summary:
+            '"characters" | "none" | "off" | "on" | "sentences" | "words"',
+          detail: '// When a phone capitalizes what is typed',
+        },
+      },
+    },
     autocomplete: {
       table: { type: { summary: 'string' } },
     },
@@ -78,6 +92,47 @@ const meta: Meta = {
       table: {
         defaultValue: { summary: 'false' },
         type: { summary: 'boolean' },
+      },
+    },
+    enterkeyhint: {
+      control: { type: 'select' },
+      options: [
+        '',
+        'done',
+        'enter',
+        'go',
+        'next',
+        'previous',
+        'search',
+        'send',
+      ],
+      table: {
+        type: {
+          summary:
+            '"done" | "enter" | "go" | "next" | "previous" | "search" | "send"',
+          detail: '// What a phone shows on its Enter key',
+        },
+      },
+    },
+    inputmode: {
+      control: { type: 'select' },
+      options: [
+        '',
+        'decimal',
+        'email',
+        'none',
+        'numeric',
+        'search',
+        'tel',
+        'text',
+        'url',
+      ],
+      table: {
+        type: {
+          summary:
+            '"decimal" | "email" | "none" | "numeric" | "search" | "tel" | "text" | "url"',
+          detail: '// Which keyboard a phone shows',
+        },
       },
     },
     'hide-label': {
@@ -212,7 +267,10 @@ const meta: Meta = {
   render(arguments_) {
     /* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/prefer-nullish-coalescing */
     return html`<slab-text-field
+      autocapitalize=${arguments_.autocapitalize || nothing}
       autocomplete=${arguments_.autocomplete || nothing}
+      enterkeyhint=${arguments_.enterkeyhint || nothing}
+      inputmode=${arguments_.inputmode || nothing}
       label=${arguments_.label || nothing}
       maxlength=${arguments_.maxlength || nothing}
       minlength=${arguments_.minlength || nothing}
