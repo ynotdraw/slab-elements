@@ -2511,37 +2511,8 @@
       }
     ]
   },
-  "ad-slab-wait": {
-    "title": "ad-slab-wait",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Enter", "Wait:9000"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Shift+Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Escape"],
-        "listen": "-"
-      }
-    ]
-  },
-  "ad-slab-short": {
-    "title": "ad-slab-short",
+  "ad-slab-old": {
+    "title": "ad-slab-old",
     "steps": [
       {
         "keys": ["Tab"],
@@ -2569,95 +2540,8 @@
       }
     ]
   },
-  "ad-slab-none": {
-    "title": "ad-slab-none",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Enter"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Shift+Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Escape"],
-        "listen": "-"
-      }
-    ]
-  },
-  "ad-native-alert": {
-    "title": "ad-native-alert",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Enter"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Shift+Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Escape"],
-        "listen": "-"
-      }
-    ]
-  },
-  "ad-native-alert-nodesc": {
-    "title": "ad-native-alert-nodesc",
-    "steps": [
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Enter"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Shift+Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Tab"],
-        "listen": "-"
-      },
-      {
-        "keys": ["Escape"],
-        "listen": "-"
-      }
-    ]
-  },
-  "ad-native-dialog": {
-    "title": "ad-native-dialog",
+  "ad-native-late": {
+    "title": "ad-native-late",
     "steps": [
       {
         "keys": ["Tab"],

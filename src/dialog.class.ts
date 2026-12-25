@@ -230,18 +230,6 @@ export default class Dialog extends LitElement {
     this.#open({ isModal: false });
   }
 
-  // How the `<dialog>` is opened: as `show()` or `showModal()` asked, or, when
-  // `open` was set, as a modal only with `modal`. Alert Dialog overrides it to
-  // set its role.
-  /** @internal For Slab's own subclasses. Not public API. */
-  protected showDialog(dialog: HTMLDialogElement): void {
-    if (this.#isModal ?? this.modal) {
-      dialog.showModal();
-    } else {
-      dialog.show();
-    }
-  }
-
   showModal(): void {
     this.#open({ isModal: true });
   }
@@ -265,7 +253,14 @@ export default class Dialog extends LitElement {
     // Guarded both ways because "close" sets `open` too. By the time that
     // update runs, the dialog is already closed.
     if (this.open && !dialog.open) {
-      this.showDialog(dialog);
+      // As `show()` or `showModal()` asked, or, when `open` was set, as a
+      // modal only with `modal`.
+      if (this.#isModal ?? this.modal) {
+        dialog.showModal();
+      } else {
+        dialog.show();
+      }
+
       this.focusContent();
     } else if (!this.open && dialog.open) {
       dialog.close();
