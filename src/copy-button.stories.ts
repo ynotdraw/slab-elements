@@ -1,4 +1,5 @@
 import { html, nothing } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { withActions } from 'storybook/actions/decorator';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import './copy-button.js';
@@ -32,6 +33,7 @@ const meta: Meta = {
     'feedback-duration': 2000,
     from: '',
     label: 'Copy',
+    'slot="label"': '',
     value: 'npm install slab-elements',
     version: '',
   },
@@ -93,6 +95,14 @@ const meta: Meta = {
       },
       type: { name: 'string', required: true },
     },
+    'slot="label"': {
+      table: {
+        type: {
+          summary: 'Element | string',
+          detail: '// The label, in place of the text of "label"',
+        },
+      },
+    },
     value: {
       table: {
         defaultValue: { summary: '""' },
@@ -110,6 +120,7 @@ const meta: Meta = {
     },
   },
   render(arguments_) {
+    /* eslint-disable @typescript-eslint/no-unsafe-argument */
     return html`<slab-copy-button
       copied-label=${arguments_['copied-label'] ?? nothing}
       failed-label=${arguments_['failed-label'] ?? nothing}
@@ -118,7 +129,15 @@ const meta: Meta = {
       label=${arguments_.label ?? nothing}
       value=${arguments_.value ?? nothing}
       ?disabled=${arguments_.disabled}
-    ></slab-copy-button>`;
+    >
+      ${
+        arguments_['slot="label"']
+          ? html`<span slot="label"
+              >${unsafeHTML(arguments_['slot="label"'])}</span
+            >`
+          : nothing
+      }
+    </slab-copy-button>`;
   },
 };
 

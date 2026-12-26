@@ -8842,6 +8842,15 @@
               "description": "The button"
             }
           ],
+          "slots": [
+            {
+              "name": "label",
+              "description": "The label, in place of the text of label. Its text is the accessible name.",
+              "type": {
+                "text": "Element | string"
+              }
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -15447,6 +15456,13 @@
           "slots": [
             {
               "name": "",
+              "type": {
+                "text": "Element | string"
+              }
+            },
+            {
+              "name": "label",
+              "description": "The label, in place of the text of label. Its text is the accessible name.",
               "type": {
                 "text": "Element | string"
               }
@@ -39204,6 +39220,17 @@
             },
             {
               "kind": "field",
+              "name": "autocapitalize",
+              "type": {
+                "text": "'' | 'characters' | 'none' | 'off' | 'on' | 'sentences' | 'words'"
+              },
+              "default": "''",
+              "description": "When a phone's keyboard capitalizes what's typed, as a native input's\n`autocapitalize`.",
+              "attribute": "autocapitalize",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -39215,6 +39242,17 @@
             },
             {
               "kind": "field",
+              "name": "enterKeyHint",
+              "type": {
+                "text": "'' | 'done' | 'enter' | 'go' | 'next' | 'previous' | 'search' | 'send'"
+              },
+              "default": "''",
+              "description": "What a phone's keyboard shows on its Enter key, as a native input's\n`enterkeyhint`. It changes the key's label or icon, not what it does.",
+              "attribute": "enterkeyhint",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "hideLabel",
               "type": {
                 "text": "boolean"
@@ -39223,6 +39261,17 @@
               "attribute": "hide-label",
               "reflects": true,
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "inputMode",
+              "type": {
+                "text": "'' | 'decimal' | 'email' | 'none' | 'numeric' | 'search' | 'tel' | 'text' | 'url'"
+              },
+              "default": "''",
+              "description": "Which keyboard a phone shows, as a native input's `inputmode`. It doesn't\nchange what's valid.",
+              "attribute": "inputmode",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -39690,6 +39739,15 @@
               "description": "What the browser may fill it with, as a native input's `autocomplete` says."
             },
             {
+              "name": "autocapitalize",
+              "type": {
+                "text": "'' | 'characters' | 'none' | 'off' | 'on' | 'sentences' | 'words'"
+              },
+              "default": "''",
+              "description": "When a phone's keyboard capitalizes what's typed, as a native input's\n`autocapitalize`.",
+              "fieldName": "autocapitalize"
+            },
+            {
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -39699,6 +39757,15 @@
               "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
             },
             {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "'' | 'done' | 'enter' | 'go' | 'next' | 'previous' | 'search' | 'send'"
+              },
+              "default": "''",
+              "description": "What a phone's keyboard shows on its Enter key, as a native input's\n`enterkeyhint`. It changes the key's label or icon, not what it does.",
+              "fieldName": "enterKeyHint"
+            },
+            {
               "name": "hide-label",
               "type": {
                 "text": "boolean"
@@ -39706,6 +39773,15 @@
               "default": "false",
               "fieldName": "hideLabel",
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "inputmode",
+              "type": {
+                "text": "'' | 'decimal' | 'email' | 'none' | 'numeric' | 'search' | 'tel' | 'text' | 'url'"
+              },
+              "default": "''",
+              "description": "Which keyboard a phone shows, as a native input's `inputmode`. It doesn't\nchange what's valid.",
+              "fieldName": "inputMode"
             },
             {
               "name": "maxlength",
@@ -39950,6 +40026,17 @@
             },
             {
               "kind": "field",
+              "name": "autocapitalize",
+              "type": {
+                "text": "'' | 'characters' | 'none' | 'off' | 'on' | 'sentences' | 'words'"
+              },
+              "default": "''",
+              "description": "When a phone's keyboard capitalizes what's typed, as a native textarea's\n`autocapitalize`.",
+              "attribute": "autocapitalize",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "cols",
               "type": {
                 "text": "number | undefined"
@@ -39971,6 +40058,17 @@
             },
             {
               "kind": "field",
+              "name": "enterKeyHint",
+              "type": {
+                "text": "'' | 'done' | 'enter' | 'go' | 'next' | 'previous' | 'search' | 'send'"
+              },
+              "default": "''",
+              "description": "What a phone's keyboard shows on its Enter key, as a native textarea's\n`enterkeyhint`. It changes the key's label or icon, not what it does.",
+              "attribute": "enterkeyhint",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "hideLabel",
               "type": {
                 "text": "boolean"
@@ -39979,6 +40077,17 @@
               "attribute": "hide-label",
               "reflects": true,
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "kind": "field",
+              "name": "inputMode",
+              "type": {
+                "text": "'' | 'decimal' | 'email' | 'none' | 'numeric' | 'search' | 'tel' | 'text' | 'url'"
+              },
+              "default": "''",
+              "description": "Which keyboard a phone shows, as a native textarea's `inputmode`. It doesn't\nchange what's valid.",
+              "attribute": "inputmode",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -40435,6 +40544,15 @@
               "description": "What the browser may fill it with, as a native input's `autocomplete` says."
             },
             {
+              "name": "autocapitalize",
+              "type": {
+                "text": "'' | 'characters' | 'none' | 'off' | 'on' | 'sentences' | 'words'"
+              },
+              "default": "''",
+              "description": "When a phone's keyboard capitalizes what's typed, as a native textarea's\n`autocapitalize`.",
+              "fieldName": "autocapitalize"
+            },
+            {
               "name": "cols",
               "type": {
                 "text": "number | undefined"
@@ -40452,6 +40570,15 @@
               "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
             },
             {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "'' | 'done' | 'enter' | 'go' | 'next' | 'previous' | 'search' | 'send'"
+              },
+              "default": "''",
+              "description": "What a phone's keyboard shows on its Enter key, as a native textarea's\n`enterkeyhint`. It changes the key's label or icon, not what it does.",
+              "fieldName": "enterKeyHint"
+            },
+            {
               "name": "hide-label",
               "type": {
                 "text": "boolean"
@@ -40459,6 +40586,15 @@
               "default": "false",
               "fieldName": "hideLabel",
               "description": "Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way."
+            },
+            {
+              "name": "inputmode",
+              "type": {
+                "text": "'' | 'decimal' | 'email' | 'none' | 'numeric' | 'search' | 'tel' | 'text' | 'url'"
+              },
+              "default": "''",
+              "description": "Which keyboard a phone shows, as a native textarea's `inputmode`. It doesn't\nchange what's valid.",
+              "fieldName": "inputMode"
             },
             {
               "name": "maxlength",

@@ -63,6 +63,12 @@ interface Swipe {
  * and not from a "pointerdown" that's canceled. It follows the pointer by its
  * `translate`, and is `:state(swiping)` until it's let go of.
  *
+ * `--drawer-offset`, on `::part(dialog)`, is how far it is from all the way
+ * open, for an animation that starts where a swipe let go of it. When "cancel"
+ * is canceled, the drawer goes back but `--drawer-offset` stays where the swipe
+ * left it, so an animation of your own that calls `close()` when it's done can
+ * pick up from there.
+ *
  * With `snap-points` as well, it rests at one of them rather than all the way
  * open, and a swipe moves it from one to the next. Each is how much of it
  * shows: a fraction of the viewport like "0.5", a length in "px" or "rem", or a
@@ -215,8 +221,10 @@ export default class Drawer extends Dialog {
       }
 
       this.#swipe = undefined;
+      this.#releasedOffset = undefined;
       this.#setSwiping(false);
       this.#translateRule?.style.removeProperty('translate');
+      this.#translateRule?.style.removeProperty('--drawer-offset');
       return;
     }
 
@@ -252,8 +260,14 @@ export default class Drawer extends Dialog {
     // reactive property instead of shadowing it.
     this.closedby = 'closerequest';
 
+    // First, so `--drawer-offset` is right by the time a consumer's listener
+    // starts an animation from it.
+    this.addEventListener('cancel', this.#onCancel);
     this.addEventListener('focusin', this.#onFocusIn);
   }
+
+  // While a swipe is what's asking it to close.
+  #isSwipeClosing = false;
 
   // Set after a swipe so the click it ends with, on a button say, is ignored.
   #isSwiped = false;
@@ -261,6 +275,10 @@ export default class Drawer extends Dialog {
   // A press that hasn't moved far enough yet to be a swipe, or to be
   // something else.
   #press?: { pointerId: number; x: number; y: number };
+
+  // Where a swipe that asked it to close let go of it, for `--drawer-offset`,
+  // until something else moves it or asks it to close.
+  #releasedOffset?: number;
 
   #resizeObserver = new ResizeObserver(() => {
     this.#onResize();
@@ -311,6 +329,16 @@ export default class Drawer extends Dialog {
   get #viewport(): number {
     return this.#axis === 'x' ? window.innerWidth : window.innerHeight;
   }
+
+  // Asked to close by something other than a swipe, such as Escape, it closes
+  // from where it is, not from where an earlier swipe left it.
+  #onCancel = (event: Event) => {
+    // A file input's "cancel" bubbles to here when its picker is dismissed.
+    if (event.target === this && !this.#isSwipeClosing) {
+      this.#releasedOffset = undefined;
+      this.#moveTo(this.#offsetOf(this.snapPoint));
+    }
+  };
 
   // The click a swipe ends with, on whatever it started on, isn't a click.
   // One from the keyboard, which has no `detail`, always is.
@@ -508,6 +536,12 @@ export default class Drawer extends Dialog {
       return;
     }
 
+    // On the `<dialog>` rather than the host, whose `style` is the consumer's.
+    rule.style.setProperty(
+      '--drawer-offset',
+      `${(this.#releasedOffset ?? offset) * this.#sign}px`,
+    );
+
     if (offset === 0 && !this.#swipe) {
       rule.style.removeProperty('translate');
       return;
@@ -625,7 +659,10 @@ export default class Drawer extends Dialog {
     }
 
     if (this.closedby !== 'none') {
+      this.#releasedOffset = Math.min(Math.max(size - visible, 0), size);
+      this.#isSwipeClosing = true;
       this.requestClose();
+      this.#isSwipeClosing = false;
     }
 
     // Kept open, by "cancel" or by `closedby`, so it goes back.
@@ -647,6 +684,7 @@ export default class Drawer extends Dialog {
     const isChanged = token !== this.snapPoint;
 
     this.#snapPoint = token;
+    this.#releasedOffset = undefined;
     this.#moveTo(this.#offsetOf(token));
 
     if (isChanged) {
@@ -663,6 +701,8 @@ export default class Drawer extends Dialog {
     this.#dialog?.setPointerCapture(event.pointerId);
 
     const position = this.#axis === 'x' ? press.x : press.y;
+
+    this.#releasedOffset = undefined;
 
     this.#swipe = {
       offset: this.#offsetOf(this.snapPoint),

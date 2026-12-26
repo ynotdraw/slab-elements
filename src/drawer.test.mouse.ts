@@ -108,6 +108,14 @@ function translateOf(page: Page) {
     .evaluate((dialog) => getComputedStyle(dialog).translate);
 }
 
+function offsetOf(page: Page) {
+  return page
+    .getByTestId('dialog')
+    .evaluate((dialog) =>
+      getComputedStyle(dialog).getPropertyValue('--drawer-offset'),
+    );
+}
+
 test(
   'closes when it’s swiped far enough with `swipe-direction`',
   { tag: '@mouse' },
@@ -297,6 +305,78 @@ test(
     await expect(page.getByTestId('dialog')).toBeVisible();
     await expect(host).toHaveJSProperty('open', true);
     expect(await translateOf(page)).toBe('none');
+  },
+);
+
+test(
+  'says how far it’s swiped with `--drawer-offset`',
+  { tag: '@mouse' },
+  async ({ addEventListener, callMethod, render, page }) => {
+    await page.setViewportSize({ height: 600, width: 800 });
+    await page.clock.install({ time: 0 });
+
+    await render(
+      () =>
+        html`<style>
+            slab-drawer::part(dialog) {
+              block-size: 400px;
+              border: 0;
+              box-sizing: border-box;
+              inline-size: 100%;
+              inset: auto 0 0;
+              margin: 0;
+              max-block-size: none;
+              max-inline-size: none;
+              padding: 0;
+              position: fixed;
+            }
+          </style>
+
+          <slab-drawer label="Label" open swipe-direction="down">
+            <input aria-label="File" type="file" />
+          </slab-drawer>`,
+    );
+
+    await page.clock.pauseAt(60_000);
+
+    const host = page.locator('slab-drawer');
+
+    expect(await offsetOf(page)).toBe('0px');
+
+    await page.mouse.move(400, 300);
+    await page.mouse.down();
+    await page.mouse.move(400, 340);
+
+    expect(await offsetOf(page)).toBe('40px');
+
+    await page.clock.runFor(200);
+    await page.mouse.up();
+
+    // Not far enough to close it, so it went back.
+    expect(await offsetOf(page)).toBe('0px');
+
+    await addEventListener(host, 'cancel', { preventDefault: true });
+    await swipe(page, { y: 160 });
+
+    // Kept open, it goes back, and an animation can still start from where it
+    // was let go of.
+    expect(await translateOf(page)).toBe('none');
+    expect(await offsetOf(page)).toBe('160px');
+
+    // Not a "cancel" of its own.
+    await page.getByLabel('File').dispatchEvent('cancel', { bubbles: true });
+    expect(await offsetOf(page)).toBe('160px');
+
+    // Asked to close another way, it closes from where it is.
+    await callMethod(host, 'requestClose');
+    expect(await offsetOf(page)).toBe('0px');
+
+    await swipe(page, { y: 160 });
+    expect(await offsetOf(page)).toBe('160px');
+
+    await callMethod(host, 'close');
+    await expect(page.getByTestId('dialog')).toBeHidden();
+    await expect.poll(() => offsetOf(page)).toBe('');
   },
 );
 

@@ -43,10 +43,13 @@ import submitForm from './library/submit-form.js';
  * the input is layout, so it's left to the styles around it.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
+ * @attr {''|'characters'|'none'|'off'|'on'|'sentences'|'words'} [autocapitalize=''] - When a phone's keyboard capitalizes what's typed, as a native input's `autocapitalize`.
  * @attr {HTMLInputElement['autocomplete']} [autocomplete] - What the browser may fill it with, as a native input's `autocomplete` says.
  * @attr {string} [custom-validity] - Makes it invalid with this message, as `setCustomValidity()` does, and shows the message at once rather than once validity is reported, for an error the page already knows about, such as one from a server. Removing it, or setting it to an empty string, makes it valid again, unless something else makes it invalid.
  * @attr {boolean} [disabled=false] - Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.
+ * @attr {''|'done'|'enter'|'go'|'next'|'previous'|'search'|'send'} [enterkeyhint=''] - What a phone's keyboard shows on its Enter key, as a native input's `enterkeyhint`. It changes the key's label or icon, not what it does.
  * @attr {boolean} [hide-label=false] - Hides the label visually and leaves it as the accessible name, for a design that shows the label some other way.
+ * @attr {''|'decimal'|'email'|'none'|'numeric'|'search'|'tel'|'text'|'url'} [inputmode=''] - Which keyboard a phone shows, as a native input's `inputmode`. It doesn't change what's valid.
  * @attr {number} [maxlength] - The most characters the user can type, as a native input's `maxlength`.
  * @attr {number} [minlength] - The fewest characters a valid value has, as a native input's `minlength`.
  * @attr {string} [name=''] - The name its value is submitted under, as a native control's `name`.
@@ -147,11 +150,36 @@ export default class TextField extends LitElement {
   @property({ reflect: true })
   autocomplete?: HTMLInputElement['autocomplete'];
 
+  /**
+   * When a phone's keyboard capitalizes what's typed, as a native input's
+   * `autocapitalize`.
+   */
+  @property({ reflect: true, useDefault: true })
+  override autocapitalize:
+    '' | 'characters' | 'none' | 'off' | 'on' | 'sentences' | 'words' = '';
+
   @property({ reflect: true, type: Boolean })
   disabled = false;
 
+  /**
+   * What a phone's keyboard shows on its Enter key, as a native input's
+   * `enterkeyhint`. It changes the key's label or icon, not what it does.
+   */
+  @property({ attribute: 'enterkeyhint', reflect: true, useDefault: true })
+  override enterKeyHint:
+    '' | 'done' | 'enter' | 'go' | 'next' | 'previous' | 'search' | 'send' = '';
+
   @property({ attribute: 'hide-label', reflect: true, type: Boolean })
   hideLabel = false;
+
+  /**
+   * Which keyboard a phone shows, as a native input's `inputmode`. It doesn't
+   * change what's valid.
+   */
+  // On one line, since the types in the docs are read from here.
+  // prettier-ignore
+  @property({ attribute: 'inputmode', reflect: true, useDefault: true })
+  override inputMode: '' | 'decimal' | 'email' | 'none' | 'numeric' | 'search' | 'tel' | 'text' | 'url' = '';
 
   @property({ reflect: true, type: Number })
   maxlength?: number;
@@ -487,6 +515,21 @@ export default class TextField extends LitElement {
     // narrower than the platform's.
     if (input) {
       input.autocomplete = this.autocomplete ?? '';
+
+      // Each is a global attribute, so it's on the host already, where it does
+      // nothing for the input. They're set as attributes because not every
+      // browser has their properties.
+      for (const [name, value] of [
+        ['autocapitalize', this.autocapitalize],
+        ['enterkeyhint', this.enterKeyHint],
+        ['inputmode', this.inputMode],
+      ] as const) {
+        if (value) {
+          input.setAttribute(name, value);
+        } else {
+          input.removeAttribute(name);
+        }
+      }
     }
 
     if (changes.has('disabled') || changes.has('isFormDisabled')) {

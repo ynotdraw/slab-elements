@@ -1,6 +1,7 @@
 import { UPDATE_STORY_ARGS } from 'storybook/internal/core-events';
 import { addons } from 'storybook/preview-api';
 import { html, nothing } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { withActions } from 'storybook/actions/decorator';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import DisclosureComponent from './disclosure.js';
@@ -33,6 +34,7 @@ const meta: Meta = {
     'click()': '',
     'focus(options)': '',
     name: '',
+    'slot="label"': '',
     open: false,
     version: '',
   },
@@ -101,6 +103,14 @@ const meta: Meta = {
         },
       },
     },
+    'slot="label"': {
+      table: {
+        type: {
+          summary: 'Element | string',
+          detail: '// The label, in place of the text of "label"',
+        },
+      },
+    },
     version: {
       control: false,
       table: {
@@ -126,13 +136,20 @@ const meta: Meta = {
       });
   },
   render(arguments_) {
-    /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
+    /* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/prefer-nullish-coalescing */
     return html`<slab-disclosure
       label=${arguments_.label || nothing}
       name=${arguments_.name || nothing}
       ?open=${arguments_.open}
     >
       ${arguments_['slot="default"']}
+      ${
+        arguments_['slot="label"']
+          ? html`<span slot="label"
+              >${unsafeHTML(arguments_['slot="label"'])}</span
+            >`
+          : nothing
+      }
     </slab-disclosure>`;
   },
 };

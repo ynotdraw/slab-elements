@@ -29,6 +29,27 @@ test(
 );
 
 test(
+  'opens when something in its `label` slot is clicked via mouse',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-disclosure label="Label">
+          <span slot="label">Closed <small>12</small></span>
+          Content
+        </slab-disclosure>`,
+    );
+
+    await page.getByText('12').click();
+
+    await expect(page.locator('slab-disclosure')).toHaveJSProperty(
+      'open',
+      true,
+    );
+  },
+);
+
+test(
   'closes when its summary is clicked via mouse',
   { tag: '@mouse' },
   async ({ render, page }) => {

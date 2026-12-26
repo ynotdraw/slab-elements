@@ -13,3 +13,14 @@ usage: |
 ---
 
 `selectionStart`, `selectionEnd`, `selectionDirection`, `select()`, `setSelectionRange()` and `setRangeText()` work as they do on a native input, for things like a toolbar that wraps the selected text. Like a native input's, `setRangeText()` dispatches no "input" or "change". An email field has no selection, as an email input has none: the properties are `null`, and setting them, `setSelectionRange()` and `setRangeText()` throw.
+
+`inputmode`, `enterkeyhint` and `autocapitalize` are passed to the native input, so a phone shows the keyboard you ask for: a decimal one for a price, a numeric one for a one-time code, or "next" on the return key. They change the keyboard, not what's valid.
+
+```html
+<slab-text-field
+  label="Price"
+  name="price"
+  inputmode="decimal"
+  enterkeyhint="next"
+></slab-text-field>
+```

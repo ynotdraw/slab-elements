@@ -45,6 +45,51 @@ test(
 );
 
 test(
+  'passes its keyboard hints on',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-text-field
+          autocapitalize="words"
+          enterkeyhint="next"
+          inputmode="decimal"
+          label="Label"
+        ></slab-text-field>`,
+    );
+
+    const host = page.locator('slab-text-field');
+    const control = page.getByTestId('input');
+
+    await expect(control).toHaveAttribute('autocapitalize', 'words');
+    await expect(control).toHaveAttribute('enterkeyhint', 'next');
+    await expect(control).toHaveAttribute('inputmode', 'decimal');
+
+    await setProperty(host, 'autocapitalize', 'characters');
+    await setProperty(host, 'enterKeyHint', 'done');
+    await setProperty(host, 'inputMode', 'numeric');
+
+    await expect(control).toHaveAttribute('autocapitalize', 'characters');
+    await expect(control).toHaveAttribute('enterkeyhint', 'done');
+    await expect(control).toHaveAttribute('inputmode', 'numeric');
+
+    // The host's attributes follow, as a native input's do.
+    await expect(host).toHaveAttribute('inputmode', 'numeric');
+
+    await host.evaluate((element) => {
+      element.removeAttribute('autocapitalize');
+      element.removeAttribute('enterkeyhint');
+      element.removeAttribute('inputmode');
+    });
+
+    await expect(control).not.toHaveAttribute('autocapitalize');
+    await expect(control).not.toHaveAttribute('enterkeyhint');
+    await expect(control).not.toHaveAttribute('inputmode');
+    await expect(host).toHaveJSProperty('inputMode', '');
+  },
+);
+
+test(
   'renders the type it is given',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
