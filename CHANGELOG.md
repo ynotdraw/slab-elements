@@ -1,5 +1,21 @@
 # slab-elements
 
+## 1.7.0
+
+### Minor Changes
+
+- [#368](https://github.com/ynotdraw/slab-elements/pull/368) [`7fa92cf`](https://github.com/ynotdraw/slab-elements/commit/7fa92cfa0130b4342ed988b70a0c9a331c3c55f8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Copy Button has a `label` slot, for elements in place of the text of `label`, such as an icon or a second line that says what's copied. Its text is the button's accessible name.
+
+- [#368](https://github.com/ynotdraw/slab-elements/pull/368) [`7fa92cf`](https://github.com/ynotdraw/slab-elements/commit/7fa92cfa0130b4342ed988b70a0c9a331c3c55f8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Disclosure has a `label` slot, for elements in place of the text of `label`, such as a count or a second, smaller line. Its text is the Disclosure's accessible name.
+
+- [#368](https://github.com/ynotdraw/slab-elements/pull/368) [`7fa92cf`](https://github.com/ynotdraw/slab-elements/commit/7fa92cfa0130b4342ed988b70a0c9a331c3c55f8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Drawer has a `--drawer-offset` custom property on `::part(dialog)`, which is how far it is from all the way open. When you cancel "cancel" after a swipe to run a closing animation of your own, start the animation from it so the drawer doesn't jump back open first.
+
+- [#368](https://github.com/ynotdraw/slab-elements/pull/368) [`7fa92cf`](https://github.com/ynotdraw/slab-elements/commit/7fa92cfa0130b4342ed988b70a0c9a331c3c55f8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Text Field and Textarea pass `inputmode`, `enterkeyhint` and `autocapitalize` to their native controls, so you can choose the keyboard a phone shows, such as a decimal one for a price.
+
+### Patch Changes
+
+- [#366](https://github.com/ynotdraw/slab-elements/pull/366) [`075fe7f`](https://github.com/ynotdraw/slab-elements/commit/075fe7fe70584716d9440838fac29a3750d9b8cf) Thanks [@ynotdraw](https://github.com/ynotdraw)! - VoiceOver in Safari reads every control in an open Alert Dialog. It often went silent after the first button.
+
 ## 1.6.1
 
 ### Patch Changes
