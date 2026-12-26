@@ -27,7 +27,7 @@ Use `value` for text that isn't on the page, and `from` for text that is, such a
 
 The button's name stays its `label` throughout. "Copied" is announced from a status beside it, so a screenreader user hears it without the button changing under them. Show it to everyone else through `:state(copied)`.
 
-For more than text in the button, such as an icon or a second line that says what's copied, use the `label` slot. It shows in place of `label`, and its text is the button's name, so hide an icon from screenreaders with `aria-hidden="true"`. What you slot is yours to style, `:state(copied)` included.
+For more than text in the button, such as an icon or a second line that says what's copied, use the `label` slot. It shows in place of `label`, and its text is the button's name, so hide an icon from screenreaders with `aria-hidden="true"`. An icon on its own has no text, so the button is named by `label` then. Everything in the slot is part of the button, so keep links and other buttons out of it. Put a space between two lines, or they're read as one word. What you slot is yours to style, `:state(copied)` included.
 
 ```html
 <slab-copy-button label="Copy link" value="https://example.com/pours/14">
@@ -65,7 +65,7 @@ Once the text is copied, `copied-label` is announced and the host matches `:stat
 
 Safari's VoiceOver doesn't read the status region these are announced from, so in Safari, and every browser on iOS, they're also announced through an announcement of their own.
 
-The `label` slot takes elements in place of the label's text, such as an icon that changes with `:state(copied)`, or a second line that says what's copied. A button's name is flattened to text, so all of it is read as the name.
+The `label` slot takes elements in place of the label's text, such as an icon that changes with `:state(copied)`, or a second line that says what's copied. A button's name is flattened to text, so all of it is read as the name. When it has no text, as an icon on its own doesn't, `label` is the name.
 
 #### Attributes
 
@@ -95,9 +95,9 @@ The `label` slot takes elements in place of the label's text, such as an icon th
 
 #### Slots
 
-| Name    | Type                | Description                                                                |
-| ------- | ------------------- | -------------------------------------------------------------------------- |
-| `label` | `Element \| string` | The label, in place of the text of label. Its text is the accessible name. |
+| Name    | Type                | Description                                                                                                                  |
+| ------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `label` | `Element \| string` | The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't. |
 
 #### CSS parts
 

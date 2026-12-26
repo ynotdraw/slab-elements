@@ -65,6 +65,15 @@ const exampleIn = (page) => {
 // difference between the two is the component's and what they share is
 // Safari's or VoiceOver's.
 const natives = {
+  // Not native, but not in the docs' examples either: an icon alone in the
+  // `label` slot, which is named by `label`.
+  'copy-button-icon': `<slab-copy-button label="Copy the mix" value="4000 PSI">
+      <svg slot="label" aria-hidden="true" height="24" width="24"><path d="M4 4h12v12H4z" /></svg>
+    </slab-copy-button>`,
+  'disclosure-label-slot': `<slab-disclosure label="Closed">
+      <span slot="label">Closed pours <small>12</small></span>
+      All of them passed.
+    </slab-disclosure>`,
   'native-details': `<details>
       <summary>Why keep it wet?</summary>
       Concrete cures by reacting with water, not by drying.

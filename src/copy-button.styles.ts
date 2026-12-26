@@ -6,8 +6,11 @@ export default [
     /*
       Functional, not visual. The status is for assistive technology, which
       announces it. A design shows the same thing through ":state(copied)"
-      and ":state(failed)".
+      and ":state(failed)". The label is too, when an icon is slotted without
+      text.
     */
     ${visuallyHidden("[role='status']")}
+
+    ${visuallyHidden("[data-test='label-name']")}
   `,
 ];

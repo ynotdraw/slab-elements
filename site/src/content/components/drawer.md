@@ -117,7 +117,14 @@ slab-drawer[data-leaving]::part(dialog) {
 ```
 
 ```js
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 drawer.addEventListener('cancel', (event) => {
+  // Closes at once for someone who asks for less motion.
+  if (lessMotion.matches) {
+    return;
+  }
+
   event.preventDefault();
   drawer.dataset.leaving = '';
 

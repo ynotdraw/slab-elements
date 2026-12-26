@@ -8845,7 +8845,7 @@
           "slots": [
             {
               "name": "label",
-              "description": "The label, in place of the text of label. Its text is the accessible name.",
+              "description": "The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't.",
               "type": {
                 "text": "Element | string"
               }
@@ -15462,7 +15462,7 @@
             },
             {
               "name": "label",
-              "description": "The label, in place of the text of label. Its text is the accessible name.",
+              "description": "The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't.",
               "type": {
                 "text": "Element | string"
               }

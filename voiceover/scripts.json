@@ -1046,6 +1046,16 @@
       }
     ]
   },
+  "copy-button-icon": {
+    "title": "Copy Button with only an icon",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Copy the mix", "button"],
+        "listen": "Copy the mix, button."
+      }
+    ]
+  },
   "data-grid": {
     "title": "Data Grid",
     "steps": [
@@ -1229,6 +1239,16 @@
         "expect": ["collapsed"],
         "listen": "It collapses.",
         "known": "Nothing is said as it changes, on a native summary too (2026-12-24)."
+      }
+    ]
+  },
+  "disclosure-label-slot": {
+    "title": "Disclosure with a count in its label",
+    "steps": [
+      {
+        "keys": ["Tab"],
+        "expect": ["Closed pours", "12"],
+        "listen": "Closed pours 12, collapsed."
       }
     ]
   },

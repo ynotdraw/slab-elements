@@ -7,11 +7,13 @@ import {
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
+import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import announce from './library/announce.js';
 import isWebKit from './library/is-webkit.js';
 import StringsController, { copyButtonStrings } from './library/strings.js';
+import LabelSlotController from './library/label-slot.js';
 import required from './library/required.js';
 import styles from './copy-button.styles.js';
 
@@ -37,7 +39,8 @@ import styles from './copy-button.styles.js';
  *
  * The `label` slot takes elements in place of the label's text, such as an icon
  * that changes with `:state(copied)`, or a second line that says what's copied.
- * A button's name is flattened to text, so all of it is read as the name.
+ * A button's name is flattened to text, so all of it is read as the name. When
+ * it has no text, as an icon on its own doesn't, `label` is the name.
  *
  * @attr {string} label - Names it. It's the accessible name, and the visible label where there is one.
  * @attr {string} [copied-label] - Announced once the text is copied. "Copied" in English when unset.
@@ -47,7 +50,7 @@ import styles from './copy-button.styles.js';
  * @attr {string} [from] - The `id` of an element to copy from, instead of `value`.
  * @attr {string} [value=''] - The text to copy.
  *
- * @slot {Element | string} [label] - The label, in place of the text of label. Its text is the accessible name.
+ * @slot {Element | string} [label] - The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't.
  *
  * @csspart button - The button
  *
@@ -140,13 +143,18 @@ export default class CopyButton extends LitElement {
         @click=${this.#onClick}
         ${ref(this.#buttonElementRef)}
       >
-        <slot name="label">
+        <slot name="label" @slotchange=${this.#labelSlot.onSlotChange}>
           <!--
-            The label, in place of the text of label. Its text is the accessible name.
+            The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't.
             @type {Element | string}
           -->
           <span>${this.label}</span>
         </slot>
+
+        ${when(
+          this.#labelSlot.isUnnamed,
+          () => html`<span data-test="label-name">${this.label}</span>`,
+        )}
       </button>
 
       <span data-test="status" role="status">${this.#status}</span>`;
@@ -187,6 +195,8 @@ export default class CopyButton extends LitElement {
   #feedback?: 'copied' | 'failed';
 
   #internals: ElementInternals;
+
+  #labelSlot = new LabelSlotController(this);
 
   #strings = new StringsController(this, copyButtonStrings);
 
