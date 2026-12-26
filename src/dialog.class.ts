@@ -102,6 +102,12 @@ export default class Dialog extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
+  // Alert Dialog sets its role on it, and Drawer and Floating Panel move it.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get dialogElement(): HTMLDialogElement | undefined {
+    return this.#dialogElementRef.value;
+  }
+
   // Command Palette sets its own states on it, and an element's internals can
   // only be attached once.
   /** @internal For Slab's own subclasses. Not public API. */
@@ -230,18 +236,6 @@ export default class Dialog extends LitElement {
     this.#open({ isModal: false });
   }
 
-  // How the `<dialog>` is opened: as `show()` or `showModal()` asked, or, when
-  // `open` was set, as a modal only with `modal`. Alert Dialog overrides it to
-  // set its role.
-  /** @internal For Slab's own subclasses. Not public API. */
-  protected showDialog(dialog: HTMLDialogElement): void {
-    if (this.#isModal ?? this.modal) {
-      dialog.showModal();
-    } else {
-      dialog.show();
-    }
-  }
-
   showModal(): void {
     this.#open({ isModal: true });
   }
@@ -265,7 +259,14 @@ export default class Dialog extends LitElement {
     // Guarded both ways because "close" sets `open` too. By the time that
     // update runs, the dialog is already closed.
     if (this.open && !dialog.open) {
-      this.showDialog(dialog);
+      // As `show()` or `showModal()` asked, or, when `open` was set, as a
+      // modal only with `modal`.
+      if (this.#isModal ?? this.modal) {
+        dialog.showModal();
+      } else {
+        dialog.show();
+      }
+
       this.focusContent();
     } else if (!this.open && dialog.open) {
       dialog.close();

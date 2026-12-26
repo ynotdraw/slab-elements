@@ -7,6 +7,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import { live } from 'lit/directives/live.js';
 import slab from './library/version.js';
 import { type Rendering } from './library/virtualizer.js';
@@ -220,21 +221,19 @@ export default class TableRow extends LitElement {
 
   // Private because it's only meant for its Table, which focuses it when the
   // row's dragged by it.
-  get privateHandle(): HTMLElement | null {
-    return this.renderRoot.querySelector<HTMLElement>('[part~="handle"]');
+  get privateHandle(): HTMLElement | undefined {
+    return this.#handleElementRef.value;
   }
 
   // Private because it's only meant for a Data Grid, which moves focus to it
   // as one of the row's cells.
-  get privateHandleCell(): HTMLElement | null {
-    return this.renderRoot.querySelector<HTMLElement>('[part~="handle-cell"]');
+  get privateHandleCell(): HTMLElement | undefined {
+    return this.#handleCellElementRef.value;
   }
 
   // Private for the same reason.
-  get privateSelectionCell(): HTMLElement | null {
-    return this.renderRoot.querySelector<HTMLElement>(
-      '[part~="selection-cell"]',
-    );
+  get privateSelectionCell(): HTMLElement | undefined {
+    return this.#selectionCellElementRef.value;
   }
 
   // Private because it's only meant for a Data Grid, which moves through rows
@@ -410,6 +409,10 @@ export default class TableRow extends LitElement {
     this.addEventListener('private-connected', this.#onCellConnected);
   }
 
+  #handleCellElementRef = createRef<HTMLDivElement>();
+
+  #handleElementRef = createRef<HTMLButtonElement>();
+
   #internals = this.attachInternals();
 
   #observer = new MutationObserver(() => {
@@ -421,6 +424,8 @@ export default class TableRow extends LitElement {
   #reorder?: TableRowReorder;
 
   #selection?: TableRowSelection;
+
+  #selectionCellElementRef = createRef<HTMLDivElement>();
 
   // Whether Shift was held when the check box was clicked, which "change"
   // doesn't say.
@@ -484,13 +489,21 @@ export default class TableRow extends LitElement {
     }
 
     if (reorder.kind === 'cell') {
-      return html`<div part="handle-cell" role=${reorder.role}>
+      return html`<div
+        part="handle-cell"
+        role=${reorder.role}
+        ${ref(this.#handleCellElementRef)}
+      >
         <!-- @ignore -->
       </div>`;
     }
 
     if (reorder.kind === 'header') {
-      return html`<div part="handle-cell" role="columnheader">
+      return html`<div
+        part="handle-cell"
+        role="columnheader"
+        ${ref(this.#handleCellElementRef)}
+      >
         <!-- @ignore -->
         <span part="handle-label">
           <!-- Names the column of handles, visually hidden, in a head row -->
@@ -501,7 +514,11 @@ export default class TableRow extends LitElement {
 
     // Its Table listens for the handle's keys and pointer, since it's what
     // moves the rows.
-    return html`<div part="handle-cell" role=${reorder.role}>
+    return html`<div
+      part="handle-cell"
+      role=${reorder.role}
+      ${ref(this.#handleCellElementRef)}
+    >
       <!--
         Holds the handle, first in the row, while its Table is reorderable. In a head row it's a Column Header, and in a foot row it's empty
       -->
@@ -511,6 +528,7 @@ export default class TableRow extends LitElement {
         part="handle"
         type="button"
         ?disabled=${this.disabled}
+        ${ref(this.#handleElementRef)}
       >
         <!-- The button that moves a body row, while its Table is reorderable -->
         <slot name="handle">
@@ -532,13 +550,21 @@ export default class TableRow extends LitElement {
     }
 
     if (selection.kind === 'cell') {
-      return html`<div part="selection-cell" role=${selection.role}>
+      return html`<div
+        part="selection-cell"
+        role=${selection.role}
+        ${ref(this.#selectionCellElementRef)}
+      >
         <!-- @ignore -->
       </div>`;
     }
 
     if (selection.kind === 'header') {
-      return html`<div part="selection-cell" role="columnheader">
+      return html`<div
+        part="selection-cell"
+        role="columnheader"
+        ${ref(this.#selectionCellElementRef)}
+      >
         <!-- @ignore -->
         <span part="selection-label">
           <!-- Names the column of check boxes, visually hidden, when its Table is selectable but not multiple -->
@@ -548,7 +574,11 @@ export default class TableRow extends LitElement {
     }
 
     if (selection.kind === 'select-all') {
-      return html`<div part="selection-cell" role="columnheader">
+      return html`<div
+        part="selection-cell"
+        role="columnheader"
+        ${ref(this.#selectionCellElementRef)}
+      >
         <!-- @ignore -->
         <input
           aria-label=${selection.label}
@@ -563,7 +593,11 @@ export default class TableRow extends LitElement {
       </div>`;
     }
 
-    return html`<div part="selection-cell" role=${selection.role}>
+    return html`<div
+      part="selection-cell"
+      role=${selection.role}
+      ${ref(this.#selectionCellElementRef)}
+    >
       <!--
         Holds the check box, before the row's Cells, while its Table is selectable. In a head row it's a Column Header, and in a foot row it's empty
       -->

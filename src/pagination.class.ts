@@ -6,6 +6,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import slab from './library/version.js';
 import StringsController, { paginationStrings } from './library/strings.js';
@@ -193,6 +194,8 @@ export default class Pagination extends LitElement {
     return super.finalizeStyles([styles, subclassStyles]);
   }
 
+  #currentPageElementRef = createRef<HTMLButtonElement>();
+
   #internals = this.attachInternals();
 
   #strings = new StringsController(this, paginationStrings);
@@ -259,9 +262,7 @@ export default class Pagination extends LitElement {
     // focus goes to it from the one that was clicked.
     await this.updateComplete;
 
-    this.shadowRoot
-      ?.querySelector<HTMLElement>('[aria-current="page"]')
-      ?.focus();
+    this.#currentPageElementRef.value?.focus();
   };
 
   #onPreviousClick = () => {
@@ -312,6 +313,7 @@ export default class Pagination extends LitElement {
         part="page current"
         type="button"
         @click=${this.#onPageClick}
+        ${ref(this.#currentPageElementRef)}
       >
         <!-- The current page's button -->
         ${item}

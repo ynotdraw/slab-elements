@@ -6,6 +6,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { when } from 'lit/directives/when.js';
@@ -240,6 +241,7 @@ export default class ColorSwatchPicker extends LitElement {
         @click=${this.#onClick}
         @focusout=${this.#onFocusOut}
         @keydown=${this.#onKeydown}
+        ${ref(this.#swatchesElementRef)}
       >
         <!-- The swatches -->
         ${this.#swatches.map((swatch) => {
@@ -367,7 +369,7 @@ export default class ColorSwatchPicker extends LitElement {
   // It does its work through the host's lifecycle, so nothing calls it.
   // eslint-disable-next-line no-unused-private-class-members
   #ariaForwarding = new AriaForwarding(this, {
-    target: () => this.renderRoot.querySelector('[role="listbox"]'),
+    target: () => this.#swatchesElementRef.value,
   });
 
   #customValidity = new CustomValidity(this, {
@@ -384,6 +386,8 @@ export default class ColorSwatchPicker extends LitElement {
     items: () => this.#swatchElements,
     orientation: () => 'both',
   });
+
+  #swatchesElementRef = createRef<HTMLDivElement>();
 
   #value = '#000000';
 

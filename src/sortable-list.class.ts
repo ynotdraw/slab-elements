@@ -404,7 +404,7 @@ export default class SortableList extends LitElement {
     // back.
     event.preventDefault();
 
-    this.#handleOf(item)?.focus({ preventScroll: true });
+    item.privateHandle?.focus({ preventScroll: true });
 
     // On the item, which is never moved itself, rather than the handle, since
     // the capture has to outlive the handle's being rendered again.
@@ -565,12 +565,8 @@ export default class SortableList extends LitElement {
       );
   }
 
-  #handleOf(item: SortableListItem) {
-    return item.shadowRoot?.querySelector<HTMLElement>('[part~="handle"]');
-  }
-
   #isHandleEvent(event: Event, item: SortableListItem) {
-    const handle = this.#handleOf(item);
+    const handle = item.privateHandle;
 
     return Boolean(handle && event.composedPath().includes(handle));
   }
@@ -630,7 +626,7 @@ export default class SortableList extends LitElement {
         }
 
         if (isFocused) {
-          list.#handleOf(item)?.focus({ preventScroll: true });
+          item.privateHandle?.focus({ preventScroll: true });
         }
       }
 

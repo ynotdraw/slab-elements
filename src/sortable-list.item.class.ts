@@ -6,6 +6,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import slab from './library/version.js';
 import required from './library/required.js';
 import StringsController, {
@@ -80,6 +81,12 @@ export default class SortableListItem extends LitElement {
     this.dispatchEvent(new Event('private-connected', { bubbles: true }));
   }
 
+  // Private because it's only meant for its Sortable List, which focuses it as
+  // the item moves, and tells its events from the rest of the item's.
+  get privateHandle(): HTMLElement | undefined {
+    return this.#handleElementRef.value;
+  }
+
   override render() {
     // Its Sortable List listens for the handle's keys and pointer, since it's
     // what moves the items.
@@ -93,6 +100,7 @@ export default class SortableListItem extends LitElement {
         part="handle"
         type="button"
         @touchstart=${this.#onHandleTouchstart}
+        ${ref(this.#handleElementRef)}
       >
         <!-- The button that moves the item -->
         <slot name="handle">
@@ -133,6 +141,8 @@ export default class SortableListItem extends LitElement {
   ): CSSResultOrNative[] {
     return super.finalizeStyles([styles, subclassStyles]);
   }
+
+  #handleElementRef = createRef<HTMLButtonElement>();
 
   #internals = this.attachInternals();
 

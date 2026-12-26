@@ -29,6 +29,23 @@ test(
   },
 );
 
+// Safari's VoiceOver goes silent in a dialog whose role changes as it opens.
+test(
+  'has its role and description before it opens',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-alert-dialog label="Label"></slab-alert-dialog>`,
+    );
+
+    const dialog = page.getByTestId('dialog');
+
+    await expect(dialog).toBeHidden();
+    await expect(dialog).toHaveAttribute('role', 'alertdialog');
+    await expect(dialog).toHaveAttribute('aria-describedby', 'description');
+  },
+);
+
 test(
   'opens non-modally when `show()` is called',
   { tag: '@miscellaneous' },

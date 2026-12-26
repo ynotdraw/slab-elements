@@ -91,6 +91,18 @@ export default class AlertDialog extends Dialog {
   @property({ reflect: true })
   description?: string;
 
+  // Set here rather than in Dialog's template, which this shares. Before it
+  // opens, rather than as it does: when its role changed as it opened,
+  // Safari's VoiceOver often went silent in it after the first button.
+  override firstUpdated() {
+    super.firstUpdated();
+
+    const dialog = this.dialogElement;
+
+    dialog?.setAttribute('role', 'alertdialog');
+    dialog?.setAttribute('aria-describedby', 'description');
+  }
+
   // The Cancel button, unless something in the dialog is autofocused. Dialog
   // looks for `[autofocus]` the same way.
   /** @internal For Slab's own subclasses. Not public API. */
@@ -134,16 +146,6 @@ export default class AlertDialog extends Dialog {
           @type {Element | string}
         -->
       </slot>`;
-  }
-
-  // Set here rather than in Dialog's template, which this shares. The role
-  // and description only matter to an open dialog, since a closed one isn't
-  // rendered.
-  /** @internal For Slab's own subclasses. Not public API. */
-  protected override showDialog(dialog: HTMLDialogElement): void {
-    dialog.setAttribute('role', 'alertdialog');
-    dialog.setAttribute('aria-describedby', 'description');
-    super.showDialog(dialog);
   }
 
   // Before Dialog's `updated()` passes `closedby` to the `<dialog>`. Set in

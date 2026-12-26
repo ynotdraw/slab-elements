@@ -30,7 +30,6 @@ None right now.
 | Calendar                                | Right and Down Arrow between days | Says nothing as the active day moves.                                                           |
 | Color Area, Image Compare, Range Slider | Arrow keys                        | Says nothing as the value changes. Other sliders say theirs.                                    |
 | Checkbox, Color Slider, Grid List       | Space, Left Arrow                 | Says nothing as a check box, a value or a row's selection changes.                              |
-| Alert Dialog                            | Tab to its second button          | Says nothing. Dialog reads its second button every time.                                        |
 | Native SVG                              | Moving to and from it             | Starts one element earlier or later, so its text or its name isn't in the step that expects it. |
 | Token Field                             | Enter to add a token              | Reads the field again, but not that the token was added.                                        |
 | Password Field                          | Tab                               | Reads only Safari's hint about its autofill menu, over the field's name.                        |

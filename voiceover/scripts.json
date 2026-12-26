@@ -701,8 +701,7 @@
       {
         "keys": ["Tab"],
         "expect": ["Cancel pour"],
-        "listen": "The other button. Focus stays inside the dialog.",
-        "known": "Heard in some runs, not others (2026-12-25)."
+        "listen": "The other button. Focus stays inside the dialog."
       },
       {
         "keys": ["Escape"],

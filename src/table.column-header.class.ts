@@ -182,7 +182,10 @@ export default class TableColumnHeader extends LitElement {
 
   override render() {
     if (!this.sortable) {
-      return html`<slot @slotchange=${this.#onSlotChange}>
+      return html`<slot
+          @slotchange=${this.#onSlotChange}
+          ${ref(this.#slotElementRef)}
+        >
           <!--
             The column's name
             @type {Element | string}
@@ -199,7 +202,7 @@ export default class TableColumnHeader extends LitElement {
         <!-- The button in a sortable Column Header -->
         <span part="label">
           <!-- Holds the name in a sortable Column Header -->
-          <slot @slotchange=${this.#onSlotChange}>
+          <slot @slotchange=${this.#onSlotChange} ${ref(this.#slotElementRef)}>
             <!--
             The column's name
             @type {Element | string}
@@ -308,17 +311,16 @@ export default class TableColumnHeader extends LitElement {
 
   #resizerElementRef = createRef<HTMLDivElement>();
 
+  #slotElementRef = createRef<HTMLSlotElement>();
+
   #strings = new StringsController(this, tableColumnHeaderStrings);
 
   #widthSheet = new CSSStyleSheet();
 
-  // The name is the default slot's text, not the sort indicator's. Slots
-  // leave out comments, which frameworks often render among the text.
+  // The name is the default slot's text, not the sort indicator's. A slot
+  // leaves out comments, which frameworks often render among the text.
   get #column() {
-    return [
-      ...this.renderRoot.querySelectorAll<HTMLSlotElement>('slot:not([name])'),
-    ]
-      .flatMap((slot) => slot.assignedNodes({ flatten: true }))
+    return (this.#slotElementRef.value?.assignedNodes({ flatten: true }) ?? [])
       .map((node) => node.textContent)
       .join('')
       .trim();

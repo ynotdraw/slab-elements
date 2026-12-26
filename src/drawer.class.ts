@@ -171,7 +171,7 @@ export default class Drawer extends Dialog {
   override firstUpdated() {
     super.firstUpdated();
 
-    const dialog = this.#dialog;
+    const dialog = this.dialogElement;
 
     /* v8 ignore next 3 */
     if (!dialog) {
@@ -298,10 +298,6 @@ export default class Drawer extends Dialog {
       : 'y';
   }
 
-  get #dialog(): HTMLDialogElement | null {
-    return this.renderRoot.querySelector('dialog');
-  }
-
   // Toward closing is positive.
   // The snap point that shows the most of it, or none when there are none.
   get #lastPoint(): string | undefined {
@@ -316,7 +312,7 @@ export default class Drawer extends Dialog {
 
   // Its size along the swipe, which `translate` doesn't change.
   get #size(): number {
-    const dialog = this.#dialog;
+    const dialog = this.dialogElement;
 
     /* v8 ignore next 3 */
     if (!dialog) {
@@ -474,7 +470,7 @@ export default class Drawer extends Dialog {
 
   // Focuses the `<dialog>` itself, as one with nothing in it to focus is.
   #focusDialog() {
-    const dialog = this.#dialog;
+    const dialog = this.dialogElement;
 
     /* v8 ignore next 3 */
     if (!dialog) {
@@ -505,7 +501,7 @@ export default class Drawer extends Dialog {
   // it that shows, so an animation of its `translate` as it opens doesn't
   // count.
   #isHidden(element: HTMLElement) {
-    const dialog = this.#dialog;
+    const dialog = this.dialogElement;
 
     /* v8 ignore next 3 */
     if (!dialog) {
@@ -666,7 +662,7 @@ export default class Drawer extends Dialog {
     }
 
     // Kept open, by "cancel" or by `closedby`, so it goes back.
-    if (this.#dialog?.open) {
+    if (this.dialogElement?.open) {
       this.#moveTo(this.#offsetOf(this.snapPoint));
     }
   }
@@ -698,7 +694,7 @@ export default class Drawer extends Dialog {
     // A mouse dragged across text has started selecting it. The swipe wins.
     document.getSelection()?.removeAllRanges();
 
-    this.#dialog?.setPointerCapture(event.pointerId);
+    this.dialogElement?.setPointerCapture(event.pointerId);
 
     const position = this.#axis === 'x' ? press.x : press.y;
 

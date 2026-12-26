@@ -6,6 +6,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import { type Rendering } from './library/virtualizer.js';
@@ -195,8 +196,8 @@ export default class TreeItem extends LitElement {
 
   // Private because it's only meant for its Tree, which finds where a dragged
   // Tree Item is over from the labels of the others.
-  get privateLabel(): HTMLElement | null {
-    return this.renderRoot.querySelector('[part~="label"]');
+  get privateLabel(): HTMLElement | undefined {
+    return this.#labelElementRef.value;
   }
 
   // Private because it's only meant for its Tree, which keeps a Tree Item laid
@@ -261,7 +262,7 @@ export default class TreeItem extends LitElement {
   }
 
   override render() {
-    return html`<div part="label">
+    return html`<div part="label" ${ref(this.#labelElementRef)}>
         <!-- The label -->
         <slot @slotchange=${this.#onLabelSlotChange}>
           <!--
@@ -379,6 +380,8 @@ export default class TreeItem extends LitElement {
   #internals: ElementInternals;
 
   #isHidden = false;
+
+  #labelElementRef = createRef<HTMLDivElement>();
 
   #rendering: Rendering = 'rendered';
 
