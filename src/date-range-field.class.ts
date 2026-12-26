@@ -348,7 +348,12 @@ export default class DateRangeField extends LitElement {
     // Each input is named by the label and then by its own, through
     // `aria-labelledby`, so a screenreader reads which one it's on along with
     // what the range is for.
-    return html`<div aria-labelledby="label" part="container" role="group">
+    return html`<div
+      aria-labelledby="label"
+      part="container"
+      role="group"
+      ${ref(this.#containerElementRef)}
+    >
       <!-- The label, the inputs and the description -->
       <div id="label" part="label">
         <!-- The label -->
@@ -625,8 +630,10 @@ export default class DateRangeField extends LitElement {
   // It does its work through the host's lifecycle, so nothing calls it.
   // eslint-disable-next-line no-unused-private-class-members
   #ariaForwarding = new AriaForwarding(this, {
-    target: () => this.renderRoot.querySelector('[role="group"]'),
+    target: () => this.#containerElementRef.value,
   });
+
+  #containerElementRef = createRef<HTMLDivElement>();
 
   #endElementRef = createRef<HTMLInputElement>();
 

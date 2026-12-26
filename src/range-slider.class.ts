@@ -363,7 +363,12 @@ export default class RangeSlider extends LitElement {
     // maximum. Each is named by the label and then by itself, through its own
     // `aria-label`, so a screenreader reads which thumb it's on along with
     // what the slider is for.
-    return html`<div aria-labelledby="label" part="container" role="group">
+    return html`<div
+      aria-labelledby="label"
+      part="container"
+      role="group"
+      ${ref(this.#containerElementRef)}
+    >
       <!-- The label, the track and the description -->
       <div id="label" part="label">
         <!-- The label -->
@@ -576,8 +581,10 @@ export default class RangeSlider extends LitElement {
   // It does its work through the host's lifecycle, so nothing calls it.
   // eslint-disable-next-line no-unused-private-class-members
   #ariaForwarding = new AriaForwarding(this, {
-    target: () => this.renderRoot.querySelector('[role="group"]'),
+    target: () => this.#containerElementRef.value,
   });
+
+  #containerElementRef = createRef<HTMLDivElement>();
 
   // Which thumb is being dragged, where the drag started, in pixels along the
   // track, and the value it started from. `thumb` is undefined while the

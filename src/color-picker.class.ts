@@ -363,6 +363,7 @@ export default class ColorPicker extends LitElement {
         '--color-picker-opaque': opaque,
         '--color-picker-value': value,
       })}
+      ${ref(this.#containerElementRef)}
     >
       <!-- The label, the controls and the description -->
       <div id="label" part="label">
@@ -669,10 +670,12 @@ export default class ColorPicker extends LitElement {
   // It does its work through the host's lifecycle, so nothing calls it.
   // eslint-disable-next-line no-unused-private-class-members
   #ariaForwarding = new AriaForwarding(this, {
-    target: () => this.renderRoot.querySelector('[role="group"]'),
+    target: () => this.#containerElementRef.value,
   });
 
   #color: Color = black;
+
+  #containerElementRef = createRef<HTMLDivElement>();
 
   #customValidity = new CustomValidity(this, {
     anchor: () => this.#areaInputElementRef.value,

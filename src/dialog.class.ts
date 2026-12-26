@@ -102,6 +102,12 @@ export default class Dialog extends LitElement {
   @property({ reflect: true })
   readonly version: string = slab.version;
 
+  // Alert Dialog sets its role on it, and Drawer and Floating Panel move it.
+  /** @internal For Slab's own subclasses. Not public API. */
+  protected get dialogElement(): HTMLDialogElement | undefined {
+    return this.#dialogElementRef.value;
+  }
+
   // Command Palette sets its own states on it, and an element's internals can
   // only be attached once.
   /** @internal For Slab's own subclasses. Not public API. */

@@ -7,6 +7,7 @@ import {
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import slab from './library/version.js';
@@ -164,12 +165,12 @@ export default class NavigationTreeItem extends LitElement {
   }
 
   // Private because it's only meant for its Navigation Tree, which moves
-  // focus from row to row. Its link, or the button that's its label. `null`
+  // focus from row to row. Its link, or the button that's its label. Undefined
   // when it's only a label, which there's nothing to focus on.
-  get privateFocusTarget(): HTMLElement | null {
-    return this.renderRoot.querySelector(
-      this.href === undefined ? '[part~="toggle"]' : '[part~="link"]',
-    );
+  get privateFocusTarget(): HTMLElement | undefined {
+    return this.href === undefined
+      ? this.#toggleElementRef.value
+      : this.#linkElementRef.value;
   }
 
   // Private for the same reason. Whether it has children.
@@ -200,6 +201,7 @@ export default class NavigationTreeItem extends LitElement {
                   part="toggle"
                   type="button"
                   @click=${this.#onToggleClick}
+                  ${ref(this.#toggleElementRef)}
                 >
                   <!-- The button that shows and hides its children. When it has no link, the label is in it. -->
                   <slot @slotchange=${this.#onLabelSlotChange}>
@@ -230,6 +232,7 @@ export default class NavigationTreeItem extends LitElement {
                   href=${href}
                   part="link"
                   target=${ifDefined(this.target)}
+                  ${ref(this.#linkElementRef)}
                 >
                   <!-- The link, when it has an href -->
                   <slot @slotchange=${this.#onLabelSlotChange}>
@@ -246,6 +249,7 @@ export default class NavigationTreeItem extends LitElement {
                         part="toggle"
                         type="button"
                         @click=${this.#onToggleClick}
+                        ${ref(this.#toggleElementRef)}
                       >
                         <span aria-hidden="true" part="marker">
                           <slot name="toggle-icon">
@@ -326,6 +330,8 @@ export default class NavigationTreeItem extends LitElement {
 
   #internals: ElementInternals;
 
+  #linkElementRef = createRef<HTMLAnchorElement>();
+
   #listItemSlots = new ListItemSlots(this, {
     isItem: (child) => child instanceof NavigationTreeItem,
   });
@@ -335,6 +341,8 @@ export default class NavigationTreeItem extends LitElement {
   });
 
   #text = '';
+
+  #toggleElementRef = createRef<HTMLButtonElement>();
 
   #onLabelSlotChange = () => {
     this.#updateText();

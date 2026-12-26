@@ -421,7 +421,7 @@ export default class DataGrid extends Table {
     const selectionCell = row.privateSelectionCell;
 
     return [handleCell, selectionCell, ...cells].filter(
-      (cell): cell is HTMLElement => cell !== null,
+      (cell): cell is HTMLElement => cell !== undefined,
     );
   }
 

@@ -449,6 +449,7 @@ export default class MonthField extends LitElement {
       part="container"
       role="group"
       @focusin=${this.#onFocusin}
+      ${ref(this.#containerElementRef)}
     >
       <!-- The label, the controls and the description -->
       <div id="label" part="label">
@@ -697,8 +698,10 @@ export default class MonthField extends LitElement {
   // It does its work through the host's lifecycle, so nothing calls it.
   // eslint-disable-next-line no-unused-private-class-members
   #ariaForwarding = new AriaForwarding(this, {
-    target: () => this.renderRoot.querySelector('[role="group"]'),
+    target: () => this.#containerElementRef.value,
   });
+
+  #containerElementRef = createRef<HTMLDivElement>();
 
   #hasCustomValidity = false;
 

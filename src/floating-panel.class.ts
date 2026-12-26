@@ -174,7 +174,7 @@ export default class FloatingPanel extends Dialog {
 
     // On the `<dialog>`, which takes the pointer's capture once a press
     // starts, so it gets every move after that.
-    const dialog = this.#dialog;
+    const dialog = this.dialogElement;
 
     /* v8 ignore next 3 */
     if (!dialog) {
@@ -247,7 +247,7 @@ export default class FloatingPanel extends Dialog {
   override updated() {
     super.updated();
 
-    const dialog = this.#dialog;
+    const dialog = this.dialogElement;
 
     /* v8 ignore next 3 */
     if (!dialog) {
@@ -320,10 +320,6 @@ export default class FloatingPanel extends Dialog {
 
   #strings = new StringsController(this, floatingPanelStrings);
 
-  get #dialog(): HTMLDialogElement | null {
-    return this.renderRoot.querySelector('dialog');
-  }
-
   get #isRtl(): boolean {
     return this.matches(':dir(rtl)');
   }
@@ -343,7 +339,7 @@ export default class FloatingPanel extends Dialog {
 
   #onMoveKeydown = (event: KeyboardEvent) => {
     const delta = this.#keyDelta(event);
-    const rect = this.#dialog?.getBoundingClientRect();
+    const rect = this.dialogElement?.getBoundingClientRect();
 
     /* v8 ignore next 3 */
     if (!delta || !rect) {
@@ -357,7 +353,7 @@ export default class FloatingPanel extends Dialog {
 
   #onPointerDown = (event: PointerEvent) => {
     const kind = this.#kindOf(event);
-    const dialog = this.#dialog;
+    const dialog = this.dialogElement;
 
     if (!kind || !dialog || event.button !== 0 || this.#drag) {
       return;
@@ -408,7 +404,7 @@ export default class FloatingPanel extends Dialog {
 
   #onResizeKeydown = (event: KeyboardEvent) => {
     const delta = this.#keyDelta(event);
-    const rect = this.#dialog?.getBoundingClientRect();
+    const rect = this.dialogElement?.getBoundingClientRect();
 
     /* v8 ignore next 3 */
     if (!delta || !rect) {
@@ -424,7 +420,7 @@ export default class FloatingPanel extends Dialog {
   // reached to move it back, so it's moved in. One that's never been moved is
   // where its styles put it, which is up to them.
   #onWindowResize = () => {
-    const rect = this.#dialog?.getBoundingClientRect();
+    const rect = this.dialogElement?.getBoundingClientRect();
 
     if (!this.open || !rect || (this.x === undefined && this.y === undefined)) {
       return;
@@ -457,8 +453,8 @@ export default class FloatingPanel extends Dialog {
     this.#internals.states.delete('moving');
     this.#internals.states.delete('resizing');
 
-    if (this.#dialog?.hasPointerCapture(drag.pointerId)) {
-      this.#dialog.releasePointerCapture(drag.pointerId);
+    if (this.dialogElement?.hasPointerCapture(drag.pointerId)) {
+      this.dialogElement.releasePointerCapture(drag.pointerId);
     }
   }
 

@@ -406,6 +406,8 @@ export default class Carousel extends LitElement {
   @state()
   private slideCount = 0;
 
+  #currentMarkerElementRef = createRef<HTMLButtonElement>();
+
   #hasScrolled = false;
 
   // The slides given `inert` by Carousel, so it's only ever those that it
@@ -481,9 +483,7 @@ export default class Carousel extends LitElement {
     // focus goes to it from the one that was clicked.
     await this.updateComplete;
 
-    this.shadowRoot
-      ?.querySelector<HTMLElement>('[aria-current="true"]')
-      ?.focus();
+    this.#currentMarkerElementRef.value?.focus();
   };
 
   #onNextClick = () => {
@@ -680,6 +680,7 @@ export default class Carousel extends LitElement {
       part="marker current"
       type="button"
       @click=${this.#onMarkerClick}
+      ${ref(this.#currentMarkerElementRef)}
     >
       <!-- The current slide's marker -->
     </button>`;

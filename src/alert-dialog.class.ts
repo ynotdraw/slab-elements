@@ -97,7 +97,7 @@ export default class AlertDialog extends Dialog {
   override firstUpdated() {
     super.firstUpdated();
 
-    const dialog = this.renderRoot.querySelector('dialog');
+    const dialog = this.dialogElement;
 
     dialog?.setAttribute('role', 'alertdialog');
     dialog?.setAttribute('aria-describedby', 'description');
