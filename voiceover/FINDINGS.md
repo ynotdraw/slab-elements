@@ -14,7 +14,7 @@ reader specialists, so if you rely on one and something here is wrong, or
 missing, please
 [open an accessibility issue](https://github.com/ynotdraw/slab-elements/issues/new?template=accessibility.yml).
 
-Last updated December 25, 2026.
+Last updated December 26, 2026.
 
 ## Likely Slab's to fix
 
@@ -34,6 +34,8 @@ None right now.
 | Token Field                             | Enter to add a token              | Reads the field again, but not that the token was added.                                        |
 | Password Field                          | Tab                               | Reads only Safari's hint about its autofill menu, over the field's name.                        |
 | Editable                                | Enter to edit                     | Reads only the first word of the value, not the field's name.                                   |
+| Search Field                            | Typing                            | Reads only its hint for a text field, not what was typed.                                       |
+| Time Field                              | Up Arrow on the hour              | Says nothing as the hour changes.                                                               |
 
 The two rows about changing values and selections, and Native SVG's, go by the
 Mac: one that misses a step misses it both times, and the others in its row too,

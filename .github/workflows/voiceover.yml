@@ -1,9 +1,12 @@
 name: VoiceOver
 
 # Walks the components with VoiceOver in Safari, as voiceover/README.md
-# describes, and fails when VoiceOver doesn't say what a script expects. It's
-# not a required check: VoiceOver's timing and wording shift between macOS
-# releases, so a failure is a lead for someone to listen to, not a verdict.
+# describes, and fails when VoiceOver doesn't say what a script expects.
+#
+# "Verify VoiceOver" is the job to require. It passes when GitHub has no Mac to
+# give, and on pull requests that don't change the checks. A required check has
+# to report on every pull request, so this runs on all of them, and "Changes"
+# decides whether the Macs are needed.
 on:
   schedule:
     # Nightly, at 07:00 UTC.
@@ -15,9 +18,6 @@ on:
         required: false
         type: string
   pull_request:
-    paths:
-      - .github/workflows/voiceover.yml
-      - voiceover/**
 
 concurrency:
   group: voiceover-${{ github.head_ref || github.ref }}
@@ -31,8 +31,37 @@ defaults:
     shell: bash -eu -o pipefail {0}
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      voiceover: ${{ steps.changes.outputs.voiceover }}
+    steps:
+      - name: Look for changes to the checks
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Empty for the nightly and manual runs, which always need the Macs.
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          voiceover=true
+
+          if [[ -n "$PULL_REQUEST" ]]; then
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/files?per_page=100" --jq '.[] | .filename, .previous_filename // empty')
+
+            if ! grep --quiet --extended-regexp '^(voiceover/|\.github/workflows/voiceover\.yml$)' <<< "$files"; then
+              voiceover=false
+            fi
+          fi
+
+          echo "voiceover=$voiceover" | tee -a "$GITHUB_OUTPUT"
+
   voiceover:
     name: VoiceOver (${{ matrix.shard }})
+    needs: changes
+    if: ${{ needs.changes.outputs.voiceover == 'true' }}
     runs-on: macos-15
     timeout-minutes: 45
     strategy:
@@ -100,3 +129,29 @@ jobs:
             echo 'VoiceOver did not say what some steps expected. The summary has what it said instead.' >&2
             exit 1
           fi
+
+  verify-voiceover:
+    name: Verify VoiceOver
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - voiceover
+    # Even when a Mac failed or never came. Without it, this would be skipped,
+    # and GitHub counts a skipped required check as a pass.
+    if: always()
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Check that the changes were read
+        if: ${{ needs.changes.result != 'success' }}
+        run: exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ needs.changes.outputs.voiceover == 'true' }}
+
+      - name: Check the VoiceOver jobs
+        if: ${{ needs.changes.outputs.voiceover == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" | voiceover/verify.sh

@@ -7,7 +7,7 @@ support for what it said. Nothing to install.
 
 They run nightly on a GitHub-hosted Mac, in the
 [VoiceOver workflow](../.github/workflows/voiceover.yml), and on pull requests
-that change them. It isn't a required check.
+that change them.
 
 - `index.html` and `main.js` render one component's docs example, the
   `example` in its page's frontmatter in `site/src/content/components/`, after
@@ -19,6 +19,8 @@ that change them. It isn't a required check.
 - `run.js` runs them and writes `results/<time>.md` and `.json`, and a
   screenshot of each component as its script ended.
 - `setup-macos.sh` does the one-time setup below in commands, for CI only.
+- `verify.sh` decides the "Verify VoiceOver" check from the Macs' jobs, for CI
+  only.
 - `check-steps.js` walks the scripts' keys in Chromium, without VoiceOver.
 - [`FINDINGS.md`](FINDINGS.md) lists what VoiceOver gets wrong today, the
   steps with a `known` note.
@@ -36,6 +38,12 @@ component with a miss runs once more, and only a miss both times counts. The
 summary says which components needed the second try. That's a lead, not a finding: VoiceOver's timing and
 wording shift between macOS releases. Listen to the step yourself before
 filing an issue.
+
+GitHub sometimes has no Mac to give, and cancels a job that has waited 15
+minutes for one. The "Verify VoiceOver" check passes with a warning then, and
+fails when a job that got a Mac fails. Require that check, not the
+"VoiceOver (1/3)" ones, which still show as cancelled. To check what was
+missed, re-run the failed jobs.
 
 ## On your Mac
 

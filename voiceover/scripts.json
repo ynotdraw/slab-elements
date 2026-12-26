@@ -1977,7 +1977,8 @@
       {
         "keys": ["Type:cure"],
         "expect": ["cure"],
-        "listen": "What was typed."
+        "listen": "What was typed.",
+        "known": "Heard in some runs, not others (2026-12-26)."
       },
       {
         "keys": ["Escape"],
@@ -2168,7 +2169,8 @@
       {
         "keys": ["Up"],
         "expect": ["8"],
-        "listen": "The hour changes, and the new one is read."
+        "listen": "The hour changes, and the new one is read.",
+        "known": "Heard in some runs, not others (2026-12-26)."
       },
       {
         "keys": ["Tab"],
