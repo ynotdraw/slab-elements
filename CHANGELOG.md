@@ -1,5 +1,11 @@
 # slab-elements
 
+## 1.7.1
+
+### Patch Changes
+
+- [#370](https://github.com/ynotdraw/slab-elements/pull/370) [`910fcbc`](https://github.com/ynotdraw/slab-elements/commit/910fcbc6df1015669c5736c6bee99bf2b317e6c8) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Copy Button and Disclosure are named by `label` when what's in their `label` slot has no text, such as an icon on its own. They had no accessible name before.
+
 ## 1.7.0
 
 ### Minor Changes
