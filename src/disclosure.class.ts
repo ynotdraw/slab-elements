@@ -6,8 +6,10 @@ import {
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
+import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
+import LabelSlotController from './library/label-slot.js';
 import required from './library/required.js';
 import styles from './disclosure.styles.js';
 
@@ -29,7 +31,8 @@ import styles from './disclosure.styles.js';
  * The `label` slot takes elements in place of the label's text, for a design
  * that puts a count beside it or a second line under it. A `<summary>` is a
  * button to assistive technology, and a button's name is flattened to text, so
- * all of it is read as the name. Keep anything that's a control of its own out
+ * all of it is read as the name. When it has no text, as an icon on its own
+ * doesn't, `label` is the name. Keep anything that's a control of its own out
  * of it.
  *
  * Set `heading-level` to make the label a heading of that level, as the APG's
@@ -44,7 +47,7 @@ import styles from './disclosure.styles.js';
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  *
  * @slot {Element | string}
- * @slot {Element | string} [label] - The label, in place of the text of label. Its text is the accessible name.
+ * @slot {Element | string} [label] - The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't.
  *
  * @csspart content - The content revealed when open
  * @csspart details - The label, and the control that toggles the content
@@ -146,6 +149,8 @@ export default class Disclosure extends LitElement {
 
   #internals: ElementInternals;
 
+  #labelSlot = new LabelSlotController(this);
+
   #summaryElementRef = createRef<HTMLElement>();
 
   // `undefined` for anything that isn't a heading level, rather than a
@@ -190,12 +195,17 @@ export default class Disclosure extends LitElement {
   // The text is in a `<span>` because a `<slot>` has no box of its own, so a
   // test that finds the label by its text couldn't click it in every browser.
   #renderLabel() {
-    return html`<slot name="label">
-      <!--
-        The label, in place of the text of label. Its text is the accessible name.
+    return html`<slot name="label" @slotchange=${this.#labelSlot.onSlotChange}>
+        <!--
+        The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't.
         @type {Element | string}
       -->
-      <span>${this.label}</span>
-    </slot>`;
+        <span>${this.label}</span>
+      </slot>
+
+      ${when(
+        this.#labelSlot.isUnnamed,
+        () => html`<span data-test="label-name">${this.label}</span>`,
+      )}`;
   }
 }

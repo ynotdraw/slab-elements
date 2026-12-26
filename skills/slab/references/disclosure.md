@@ -24,7 +24,7 @@ import 'slab-elements/disclosure.js';
 
 Set `heading-level` to make the label a heading of that level, so screenreader users can jump between Disclosures by heading. The heading goes inside the `<summary>`, since a `<summary>` must be the first thing in a `<details>`. Most screenreaders read it as a heading there, but a few read only the `<summary>`'s button.
 
-For more than text in the label, such as a count or a second, smaller line, put it in the `label` slot. It shows in place of `label`, and its text is the accessible name, so `label` is only the text to fall back on. Clicking anywhere on it toggles the Disclosure, so keep links and buttons out of it.
+For more than text in the label, such as a count or a second, smaller line, put it in the `label` slot. It shows in place of `label`, and its text is the accessible name. When it has no text, as an icon on its own doesn't, `label` is the name. Clicking anywhere on it toggles the Disclosure, so keep links and buttons out of it.
 
 ```html
 <slab-disclosure label="Closed, 12">
@@ -51,7 +51,7 @@ Nearly everything is the platform's. Enter and Space toggle it, find-in-page ope
 
 `name` is passed to the `<details>`, but a name only groups `<details>` in the same tree, and each Disclosure's is in a shadow root of its own. So two Disclosures with the same `name` don't close each other. Grouping them is Accordion's job.
 
-The `label` slot takes elements in place of the label's text, for a design that puts a count beside it or a second line under it. A `<summary>` is a button to assistive technology, and a button's name is flattened to text, so all of it is read as the name. Keep anything that's a control of its own out of it.
+The `label` slot takes elements in place of the label's text, for a design that puts a count beside it or a second line under it. A `<summary>` is a button to assistive technology, and a button's name is flattened to text, so all of it is read as the name. When it has no text, as an icon on its own doesn't, `label` is the name. Keep anything that's a control of its own out of it.
 
 Set `heading-level` to make the label a heading of that level, as the APG's accordion puts each header in one, so screenreader users can jump between Disclosures by heading. The heading goes inside the `<summary>`, since a `<summary>` has to be the `<details>`'s first child. Most screenreaders read it as a heading there, though some read only the `<summary>`'s button.
 
@@ -79,10 +79,10 @@ Set `heading-level` to make the label a heading of that level, as the APG's acco
 
 #### Slots
 
-| Name      | Type                | Description                                                                |
-| --------- | ------------------- | -------------------------------------------------------------------------- |
-| (default) | `Element \| string` |                                                                            |
-| `label`   | `Element \| string` | The label, in place of the text of label. Its text is the accessible name. |
+| Name      | Type                | Description                                                                                                                  |
+| --------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| (default) | `Element \| string` |                                                                                                                              |
+| `label`   | `Element \| string` | The label, in place of the text of label. Its text is the accessible name, or label is when it has none, as an icon doesn't. |
 
 #### CSS parts
 
