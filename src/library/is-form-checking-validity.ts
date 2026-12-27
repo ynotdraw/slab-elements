@@ -1,3 +1,5 @@
+import { isServer } from 'lit';
+
 // A form's `checkValidity()`, `reportValidity()` and submission all fire the
 // same cancelable "invalid" event at each invalid control, at the same point,
 // so nothing about the event says whether the form is only checking.
@@ -16,6 +18,12 @@ const key = Symbol.for('slab.isCheckingValidity');
 type MarkedForm = HTMLFormElement & { [key]?: number };
 
 export function markFormCheckingValidity(form: HTMLFormElement) {
+  // A server has no `<form>` to mark.
+  /* v8 ignore next 3 */
+  if (isServer) {
+    return form;
+  }
+
   const { checkValidity } = form;
   const marked = form as MarkedForm;
 

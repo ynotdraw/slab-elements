@@ -1,11 +1,12 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import focusableElements from './library/focusable-elements.js';
 import { type DropPosition } from './library/reorder.js';

@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { type Plugin } from 'vite';
+import { serverRenderedPath } from './constants.js';
 
 // Vite adds its client, a module of a few hundred kilobytes, to every HTML
 // page it serves. The client is there for hot module replacement, which is off
@@ -18,8 +20,55 @@ const withoutViteClient: Plugin = {
   },
 };
 
+// The page `renderOnServer()` loads: a tag and what's in it, rendered as a
+// server would by Lit's server rendering, from the components' source.
+//
+// Vite runs the components in Node.js here, in its own process rather than the
+// tests', because Playwright compiles what a test imports in a way Lit's
+// decorators don't work with.
+//
+// A component is registered once for as long as Vite runs, so restart it after
+// changing one.
+const withServerRendering: Plugin = {
+  name: 'with-server-rendering',
+  configureServer(server) {
+    server.middlewares.use(serverRenderedPath, (request, response) => {
+      const parameters = new URL(request.url ?? '', 'http://localhost')
+        .searchParams;
+
+      const renderPage = async () => {
+        const { default: renderToString } = (await server.ssrLoadModule(
+          '/src/playwright/render-to-string.ts',
+        )) as typeof import('./render-to-string.js');
+
+        const body = await renderToString(
+          parameters.get('html') ?? '',
+          parameters.getAll('module'),
+        );
+
+        const page = await readFile(
+          new URL('index.html', import.meta.url),
+          'utf8',
+        );
+
+        return page.replace('<body></body>', () => `<body>${body}</body>`);
+      };
+
+      renderPage()
+        .then((page) => {
+          response.setHeader('content-type', 'text/html; charset=utf-8');
+          response.end(page);
+        })
+        .catch((error: unknown) => {
+          response.statusCode = 500;
+          response.end(error instanceof Error ? error.stack : String(error));
+        });
+    });
+  },
+};
+
 export default {
-  plugins: [withoutViteClient],
+  plugins: [withoutViteClient, withServerRendering],
   optimizeDeps: {
     // We've been seeing cache misses in CI, causing tests to fail intermittently.
     //

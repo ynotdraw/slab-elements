@@ -1,0 +1,49 @@
+import { isServer, LitElement, ReactiveElement } from 'lit';
+import takeOver from './take-over.js';
+
+/**
+ * Lit's `LitElement`, for a component that may have been rendered on a server.
+ * Every component extends it.
+ *
+ * A server sends a component's shadow root as declarative shadow DOM, so it's
+ * there before the component's module is. The component then renders into it
+ * from scratch. See `take-over.ts` for why.
+ */
+class SlabElement extends LitElement {
+  // eslint-disable-next-line slab/no-protected-keyword
+  protected override createRenderRoot(): HTMLElement | DocumentFragment {
+    if (!this.shadowRoot) {
+      return super.createRenderRoot();
+    }
+
+    takeOver(this, this.shadowRoot);
+
+    // What Lit's own does, called past it because Lit's hydration, on a page
+    // that uses it for other elements, replaces it with one that expects the
+    // server's content.
+    //
+    // eslint-disable-next-line @typescript-eslint/dot-notation
+    const root = ReactiveElement.prototype['createRenderRoot'].call(this);
+    this.renderOptions.renderBefore ??= root.firstChild;
+
+    return root;
+  }
+}
+
+// What a component asks its element for as it's constructed and rendered. A
+// server renders an element before what's in it, and knows nothing about what
+// it's in, so it's as if there were neither.
+/* v8 ignore next 13 */
+if (isServer) {
+  Object.defineProperties(SlabElement.prototype, {
+    childNodes: { value: [] },
+    children: { value: [] },
+    closest: { value: () => null },
+    matches: { value: () => false },
+    querySelector: { value: () => null },
+    querySelectorAll: { value: () => [] },
+    textContent: { value: '', writable: true },
+  });
+}
+
+export default SlabElement;

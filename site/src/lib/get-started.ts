@@ -134,7 +134,7 @@ export default {
   {
     id: 'server',
     heading: 'On the server',
-    text: "Slab works with Next.js, Nuxt, SvelteKit, Astro, Ember and Rails. You can import an element on the server without breaking anything. Slab doesn't render there, though. The tag is sent as you wrote it, and the element takes over in the browser once its module loads. One thing to watch: that module has to reach the browser. With server components, import it from a client one.",
+    text: "Slab works with Next.js, Nuxt, SvelteKit, Astro, Ember and Rails. You can import an element on the server without breaking anything. The tag is sent as you wrote it, and the element takes over in the browser once its module loads. One thing to watch: that module has to reach the browser. With server components, import it from a client one. Your server can also send what's inside each element, so there's something to see before then. [Server rendering](server-rendering/) shows how.",
     code: {
       code: `'use client';
 
@@ -146,7 +146,7 @@ export default function Notifications() {
       label: 'notifications.jsx',
       lang: 'js',
     },
-    coda: "Before an element is defined, there's nothing of it to see. Use `:not(:defined)` to hold its space, or to hide what's slotted into it, until it's ready.",
+    coda: "Before an element is defined, there's nothing of it to see unless your server rendered it. Use `:not(:defined)` to hold its space, or to hide what's slotted into it, until it's ready.",
   },
   {
     id: 'forms',

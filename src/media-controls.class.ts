@@ -1,12 +1,12 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import LitElement from './library/lit-element.js';
 import { localeOf } from './library/format.js';
 import slab from './library/version.js';
 import StringsController, { mediaControlsStrings } from './library/strings.js';
@@ -239,7 +239,7 @@ export default class MediaControls extends LitElement {
     const isShowingCaptions = tracks.some(({ mode }) => mode === 'showing');
 
     const canFullscreen =
-      media instanceof HTMLVideoElement && document.fullscreenEnabled;
+      media?.localName === 'video' && document.fullscreenEnabled;
 
     const isFullscreen = this.#isFullscreen();
 

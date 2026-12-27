@@ -9,6 +9,7 @@ import * as llms from '../lib/llms.ts';
 import { releases } from '../lib/releases.ts';
 import { showcases } from '../lib/showcases.ts';
 import * as starterKit from '../lib/starter-kit.ts';
+import * as serverRendering from '../lib/server-rendering.ts';
 import * as testing from '../lib/testing.ts';
 import * as upgrade from '../lib/upgrade.ts';
 
@@ -118,6 +119,7 @@ export const GET: APIRoute = async () => {
     { guide: upgrade, path: 'upgrade/' },
     { guide: starterKit, path: 'starter-kit/' },
     { guide: animation, path: 'animation/' },
+    { guide: serverRendering, path: 'server-rendering/' },
     { guide: testing, path: 'testing/' },
     { guide: accessibility, path: 'accessibility/' },
     { guide: llms, path: 'llms/' },

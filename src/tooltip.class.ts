@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -8,6 +7,8 @@ import {
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import { AnyElement } from './library/browser-classes.js';
+import LitElement from './library/lit-element.js';
 import popupPosition, {
   type PopupAlign,
   type PopupPlacement,
@@ -170,7 +171,7 @@ export default class Tooltip extends LitElement {
     return html`<slot
         name="anchor"
         @slotchange=${this.#onSlotChange}
-        ${assertSlot([Element])}
+        ${assertSlot([AnyElement])}
         ${ref(this.#anchorSlotElementRef)}
       >
         <!--
@@ -192,14 +193,14 @@ export default class Tooltip extends LitElement {
       <div
         part="tooltip"
         style=${styleMap(popupPosition(this))}
-        .popover=${'manual'}
+        popover="manual"
         role="tooltip"
         @beforetoggle=${this.#onTooltipBeforeToggle}
         ${ref(this.#tooltipElementRef)}
       >
         <slot
           @slotchange=${this.#onSlotChange}
-          ${assertSlot([Element])}
+          ${assertSlot([AnyElement])}
           ${ref(this.#defaultSlotElementRef)}
         >
           <!--

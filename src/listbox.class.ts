@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
@@ -10,6 +9,7 @@ import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import handleLabelClicks from './library/label-click.js';
 import assertSlot from './library/assert-slot.js';

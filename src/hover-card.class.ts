@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -9,6 +8,8 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import { AnyElement } from './library/browser-classes.js';
+import LitElement from './library/lit-element.js';
 import popupPosition, {
   type PopupAlign,
   type PopupPlacement,
@@ -186,7 +187,7 @@ export default class HoverCard extends LitElement {
     return html`<slot
         name="anchor"
         @slotchange=${this.#onSlotChange}
-        ${assertSlot([Element])}
+        ${assertSlot([AnyElement])}
         ${ref(this.#anchorSlotElementRef)}
       >
         <!--
@@ -213,14 +214,14 @@ export default class HoverCard extends LitElement {
         data-test="card"
         part="card"
         style=${styleMap(popupPosition(this))}
-        .popover=${'manual'}
+        popover="manual"
         role=${ifDefined(this.label ? 'group' : undefined)}
         @beforetoggle=${this.#onCardBeforeToggle}
         ${ref(this.#cardElementRef)}
       >
         <slot
           @slotchange=${this.#onSlotChange}
-          ${assertSlot([Element])}
+          ${assertSlot([AnyElement])}
           ${ref(this.#defaultSlotElementRef)}
         >
           <!--

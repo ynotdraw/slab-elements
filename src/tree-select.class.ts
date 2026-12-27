@@ -9,6 +9,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { when } from 'lit/directives/when.js';
+import { MutationObserver } from './library/browser-classes.js';
 import afterReflection from './library/after-reflection.js';
 import assertCanShowPicker from './library/assert-can-show-picker.js';
 import browserValidationMessage from './library/browser-validation-message.js';

@@ -1,5 +1,6 @@
 import {
   html,
+  isServer,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -325,9 +326,10 @@ export default class Autocomplete extends Listbox {
 
   #strings = new StringsController(this, autocompleteStrings);
 
-  // Nothing matches and nothing more is on its way.
+  // Nothing matches and nothing more is on its way. A server doesn't know
+  // what's in it, so it's not said to be empty there.
   get #isEmpty() {
-    return this.#visible.length === 0 && !this.busy;
+    return !isServer && this.#visible.length === 0 && !this.busy;
   }
 
   // The Options that match what's been typed. All of them until something is.

@@ -1,4 +1,5 @@
 import { type ReactiveController, type ReactiveControllerHost } from 'lit';
+import { MutationObserver } from './browser-classes.js';
 
 export type AriaForwardingHost = ReactiveControllerHost & HTMLElement;
 

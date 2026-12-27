@@ -1,11 +1,13 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import createElement from './library/create-element.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import { markFormCheckingValidity } from './library/is-form-checking-validity.js';
 import styles from './form.styles.js';
@@ -189,7 +191,7 @@ export default class Form extends LitElement {
 
   // Created here but appended on connect. An element that gains children in its
   // constructor can't be made with `document.createElement()`.
-  #form = markFormCheckingValidity(document.createElement('form'));
+  #form = markFormCheckingValidity(createElement('form'));
 
   #observer = new MutationObserver(this.#adoptChildren.bind(this));
 

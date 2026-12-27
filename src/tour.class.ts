@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -9,6 +8,7 @@ import { property } from 'lit/decorators.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap, type StyleInfo } from 'lit/directives/style-map.js';
+import LitElement from './library/lit-element.js';
 import popupPosition from './library/popup-position.js';
 import required from './library/required.js';
 import slab from './library/version.js';
@@ -200,7 +200,7 @@ export default class Tour extends LitElement {
     return html`<div
         data-test="highlight"
         part="highlight"
-        .popover=${'manual'}
+        popover="manual"
         @beforetoggle=${this.#onPopupToggle}
         @toggle=${this.#onPopupToggle}
         ${ref(this.#highlightElementRef)}
@@ -214,7 +214,7 @@ export default class Tour extends LitElement {
         role="dialog"
         style=${styleMap(this.#popoverStyles)}
         tabindex="-1"
-        .popover=${'manual'}
+        popover="manual"
         @beforetoggle=${this.#onPopupToggle}
         @keydown=${this.#onPopoverKeyDown}
         @toggle=${this.#onPopupToggle}

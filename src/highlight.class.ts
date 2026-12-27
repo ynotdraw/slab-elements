@@ -1,5 +1,7 @@
-import { html, LitElement, type TemplateResult } from 'lit';
+import { html, isServer, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver } from './library/browser-classes.js';
 import { localeOf } from './library/format.js';
 import slab from './library/version.js';
 
@@ -99,7 +101,9 @@ export default class Highlight extends LitElement {
     // The text is slotted, out of sight, so it's left out of the accessibility
     // tree. Text that isn't slotted anywhere would be too, but some tools,
     // like Playwright's `getByRole()`, would still read it into a name.
-    return html`<slot hidden>
+    //
+    // A server doesn't know the text, so there it's the slot that shows it.
+    return html`<slot ?hidden=${!isServer}>
         <!--
           The text. It's read for its text content and isn't shown itself:
           what's shown is that text with its matches marked.

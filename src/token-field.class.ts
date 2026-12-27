@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
@@ -11,6 +10,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import LitElement from './library/lit-element.js';
 import popupPosition, {
   type PopupAlign,
   type PopupPlacement,
@@ -613,7 +613,7 @@ export default class TokenField extends LitElement {
         id="listbox"
         part="listbox"
         style=${styleMap(popupPosition(this))}
-        .popover=${'manual'}
+        popover="manual"
         role="listbox"
         @click=${this.#onListboxClick}
         @mousedown=${this.#onListboxMousedown}

@@ -1,4 +1,5 @@
 import { type ReactiveController, type ReactiveControllerHost } from 'lit';
+import { MutationObserver } from './browser-classes.js';
 
 /**
  * Gives each child of its host a slot of its own, so the host can render an

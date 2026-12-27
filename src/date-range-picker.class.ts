@@ -318,7 +318,7 @@ export default class DateRangePicker extends DateRangeField {
         id="popover"
         part="popover"
         style=${styleMap(popupPosition(this))}
-        .popover=${'auto'}
+        popover="auto"
         role="dialog"
         @beforetoggle=${this.#onPopoverBeforeToggle}
         @toggle=${this.#onPopoverToggle}

@@ -8,3 +8,6 @@ export const v8CoverageAnnotationType = '_v8-coverage';
 export const vitePort = Number(process.env.SLAB_VITE_PORT ?? 6009);
 
 export const viteUrl = `http://localhost:${vitePort}/src/playwright/index.html`;
+
+// Where Vite serves markup rendered as a server would. See `vite.config.ts`.
+export const serverRenderedPath = '/server-rendered';

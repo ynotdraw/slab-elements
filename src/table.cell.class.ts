@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
@@ -8,6 +7,7 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import styles from './table.cell.styles.js';
 

@@ -64,7 +64,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-accordion",
           "customElement": true
@@ -678,7 +678,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-alert",
           "customElement": true
@@ -1247,7 +1247,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-angle-slider",
           "customElement": true
@@ -2395,7 +2395,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-breadcrumb",
           "customElement": true
@@ -2536,7 +2536,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-button-group",
           "customElement": true
@@ -2936,7 +2936,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-calendar",
           "customElement": true
@@ -3318,7 +3318,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-carousel",
           "customElement": true
@@ -3783,7 +3783,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-checkbox-group",
           "customElement": true
@@ -4353,7 +4353,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-checkbox",
           "customElement": true
@@ -4886,7 +4886,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-color-area",
           "customElement": true
@@ -5576,7 +5576,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-color-picker",
           "customElement": true
@@ -6093,7 +6093,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-color-slider",
           "customElement": true
@@ -6597,7 +6597,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-color-swatch-picker",
           "customElement": true
@@ -7105,7 +7105,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-color-wheel",
           "customElement": true
@@ -8011,7 +8011,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-combobox",
           "customElement": true
@@ -8774,7 +8774,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-context-menu",
           "customElement": true
@@ -9068,7 +9068,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-copy-button",
           "customElement": true
@@ -10209,7 +10209,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-date-field",
           "customElement": true
@@ -11952,7 +11952,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-date-range-field",
           "customElement": true
@@ -13832,7 +13832,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-date-time-field",
           "customElement": true
@@ -15381,7 +15381,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-dialog",
           "customElement": true
@@ -15614,7 +15614,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-disclosure",
           "customElement": true
@@ -15865,7 +15865,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-draggable",
           "customElement": true
@@ -16565,7 +16565,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-drop-zone",
           "customElement": true
@@ -17139,7 +17139,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-editable",
           "customElement": true
@@ -17308,7 +17308,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-feed",
           "customElement": true
@@ -17526,7 +17526,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-field",
           "customElement": true
@@ -18088,7 +18088,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-file-drop",
           "customElement": true
@@ -18976,7 +18976,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-form",
           "customElement": true
@@ -19127,7 +19127,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-format-bytes",
           "customElement": true
@@ -19221,7 +19221,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-format-date",
           "customElement": true
@@ -19318,7 +19318,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-format-number",
           "customElement": true
@@ -19581,7 +19581,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-grid-list",
           "customElement": true
@@ -19788,7 +19788,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-grid-list-item",
           "customElement": true
@@ -19997,7 +19997,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-highlight",
           "customElement": true
@@ -20372,7 +20372,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-hover-card",
           "customElement": true
@@ -20647,7 +20647,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-image-compare",
           "customElement": true
@@ -21056,7 +21056,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-image-crop",
           "customElement": true
@@ -21223,7 +21223,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-keyboard-shortcut",
           "customElement": true
@@ -22596,7 +22596,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-listbox",
           "customElement": true
@@ -22865,7 +22865,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-marquee",
           "customElement": true
@@ -23272,7 +23272,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-media-controls",
           "customElement": true
@@ -23586,7 +23586,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-menu",
           "customElement": true
@@ -23698,7 +23698,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-menu-group",
           "customElement": true
@@ -23910,7 +23910,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-menu-item",
           "customElement": true
@@ -24091,7 +24091,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-menubar",
           "customElement": true
@@ -24282,7 +24282,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-message-log",
           "customElement": true
@@ -24551,7 +24551,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-meter",
           "customElement": true
@@ -25279,7 +25279,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-month-field",
           "customElement": true
@@ -25418,7 +25418,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-navigation-menu",
           "customElement": true
@@ -25626,7 +25626,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-navigation-menu-item",
           "customElement": true
@@ -25802,7 +25802,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-navigation-tree",
           "customElement": true
@@ -26040,7 +26040,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-navigation-tree-item",
           "customElement": true
@@ -26770,7 +26770,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-number",
           "customElement": true
@@ -26919,7 +26919,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-option-group",
           "customElement": true
@@ -27169,7 +27169,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-option",
           "customElement": true
@@ -27447,7 +27447,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-pagination",
           "customElement": true
@@ -28236,7 +28236,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-password-field",
           "customElement": true
@@ -28883,7 +28883,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-pin-input",
           "customElement": true
@@ -29151,7 +29151,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-popover",
           "customElement": true
@@ -29338,7 +29338,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-progress",
           "customElement": true
@@ -29493,7 +29493,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-qr-code",
           "customElement": true
@@ -29953,7 +29953,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-radio-group",
           "customElement": true
@@ -30150,7 +30150,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-radio-group-radio",
           "customElement": true
@@ -30871,7 +30871,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-range-slider",
           "customElement": true
@@ -31454,7 +31454,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-rating",
           "customElement": true
@@ -31562,7 +31562,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-relative-time",
           "customElement": true
@@ -31792,7 +31792,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-scroll-area",
           "customElement": true
@@ -32555,7 +32555,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-search-field",
           "customElement": true
@@ -33280,7 +33280,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-select",
           "customElement": true
@@ -33933,7 +33933,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-signature-pad",
           "customElement": true
@@ -34523,7 +34523,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-slider",
           "customElement": true
@@ -34739,7 +34739,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-sortable-list",
           "customElement": true
@@ -34885,7 +34885,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-sortable-list-item",
           "customElement": true
@@ -35231,7 +35231,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-splitter",
           "customElement": true
@@ -35453,7 +35453,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-steps",
           "customElement": true
@@ -35634,7 +35634,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-steps-step",
           "customElement": true
@@ -36227,7 +36227,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-switch",
           "customElement": true
@@ -36391,7 +36391,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table-of-contents",
           "customElement": true
@@ -36494,7 +36494,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table-body",
           "customElement": true
@@ -36656,7 +36656,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table-cell",
           "customElement": true
@@ -37037,7 +37037,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table",
           "customElement": true
@@ -37317,7 +37317,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table-column-header",
           "customElement": true
@@ -37420,7 +37420,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table-foot",
           "customElement": true
@@ -37523,7 +37523,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table-head",
           "customElement": true
@@ -37870,7 +37870,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-table-row",
           "customElement": true
@@ -38133,7 +38133,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tabs",
           "customElement": true
@@ -38226,7 +38226,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tabs-panel",
           "customElement": true
@@ -38431,7 +38431,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tabs-tab",
           "customElement": true
@@ -39083,7 +39083,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tags-input",
           "customElement": true
@@ -39889,7 +39889,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-text-field",
           "customElement": true
@@ -40693,7 +40693,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-textarea",
           "customElement": true
@@ -41313,7 +41313,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-time-field",
           "customElement": true
@@ -41553,7 +41553,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-timer",
           "customElement": true
@@ -41713,7 +41713,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-toast",
           "customElement": true
@@ -41927,7 +41927,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-toggle-button",
           "customElement": true
@@ -42145,7 +42145,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-toggle-group-button",
           "customElement": true
@@ -42382,7 +42382,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-toggle-group",
           "customElement": true
@@ -43301,7 +43301,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-token-field",
           "customElement": true
@@ -43465,7 +43465,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-toolbar",
           "customElement": true
@@ -43836,7 +43836,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tooltip",
           "customElement": true
@@ -44232,7 +44232,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tour",
           "customElement": true
@@ -44405,7 +44405,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tour-step",
           "customElement": true
@@ -45109,7 +45109,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-transfer-list",
           "customElement": true
@@ -46256,7 +46256,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tree",
           "customElement": true
@@ -46586,7 +46586,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-tree-item",
           "customElement": true
@@ -47333,7 +47333,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-week-field",
           "customElement": true
@@ -47618,7 +47618,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-wizard",
           "customElement": true
@@ -47705,7 +47705,7 @@
           ],
           "superclass": {
             "name": "LitElement",
-            "package": "lit"
+            "module": "/src/library/lit-element.js"
           },
           "tagName": "slab-wizard-panel",
           "customElement": true

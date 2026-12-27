@@ -1,4 +1,8 @@
-import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import {
+  isServer,
+  type ReactiveController,
+  type ReactiveControllerHost,
+} from 'lit';
 
 // The words Slab's elements say on their own, such as a dismiss button's or a
 // page button's name. Each one an element shows can also be set on the
@@ -606,13 +610,22 @@ export function registerStrings(lang: string, strings: Partial<Strings>) {
   const name = lang.toLowerCase();
 
   tables().set(name, { ...tables().get(name), ...strings });
-  // So elements already on the page take it up.
-  globalThis.dispatchEvent(new Event('slab-strings-change'));
+
+  // So elements already on the page take it up. A server has none.
+  if (!isServer) {
+    globalThis.dispatchEvent(new Event('slab-strings-change'));
+  }
 }
 
 // The nearest `lang`, through shadow roots, since an element in one can't see
 // the page's with `closest()` alone.
 export function langOf(element: Element) {
+  // A server knows an element's own attributes, but not what it's in.
+  /* v8 ignore next 3 */
+  if (isServer) {
+    return element.getAttribute('lang')?.toLowerCase() ?? '';
+  }
+
   let node: Element | undefined = element;
 
   while (node) {

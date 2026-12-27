@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -9,6 +8,8 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
+import LitElement from './library/lit-element.js';
+import { onServer } from './library/server-only.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import handleLabelClicks from './library/label-click.js';
@@ -362,6 +363,7 @@ export default class SearchField extends LitElement {
           pattern=${ifDefined(this.pattern)}
           placeholder=${ifDefined(this.placeholder)}
           type="search"
+          value=${onServer(this.value)}
           ?disabled=${this.#isDisabled}
           ?readonly=${this.readonly}
           ?required=${this.required}

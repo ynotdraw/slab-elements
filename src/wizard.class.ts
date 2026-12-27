@@ -1,10 +1,6 @@
-import {
-  html,
-  LitElement,
-  type CSSResultGroup,
-  type CSSResultOrNative,
-} from 'lit';
+import { html, type CSSResultGroup, type CSSResultOrNative } from 'lit';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import StringsController, { wizardStrings } from './library/strings.js';
 import type Steps from './steps.class.js';

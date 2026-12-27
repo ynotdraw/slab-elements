@@ -1,12 +1,12 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import styles from './steps.step.styles.js';
 

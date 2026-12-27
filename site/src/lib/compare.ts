@@ -115,7 +115,7 @@ export function Terms() {
         points: [
           {
             title: 'React Aria, Radix or Base UI',
-            text: "You're all in on React, and you want server rendering and React's own patterns.",
+            text: "You're all in on React, and you want React's own patterns.",
           },
           {
             title: 'Slab',

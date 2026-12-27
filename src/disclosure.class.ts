@@ -1,12 +1,9 @@
-import {
-  html,
-  LitElement,
-  type CSSResultGroup,
-  type CSSResultOrNative,
-} from 'lit';
+import { html, type CSSResultGroup, type CSSResultOrNative } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
+import LitElement from './library/lit-element.js';
+import { inBrowser, onServer } from './library/server-only.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import LabelSlotController from './library/label-slot.js';
@@ -94,7 +91,8 @@ export default class Disclosure extends LitElement {
     return html`<details
       .name=${this.name}
       part="details"
-      .open=${this.open}
+      ?open=${onServer(this.open)}
+      .open=${inBrowser(this.open)}
       @toggle=${this.#onToggle}
     >
       <summary part="summary" ${ref(this.#summaryElementRef)}>

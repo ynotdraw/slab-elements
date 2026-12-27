@@ -1,4 +1,6 @@
 import { readdir } from 'node:fs/promises';
+import { html, render } from '@lit-labs/ssr';
+import { collectResult } from '@lit-labs/ssr/lib/render-result.js';
 import { expect, test } from '../playwright/test.js';
 
 // Frameworks that render on a server, such as Next.js, Astro and SvelteKit,
@@ -37,5 +39,27 @@ test(
         module,
       ).resolves.toBeDefined();
     }
+  },
+);
+
+test(
+  'registers strings in Node.js, for an element with its own `lang`',
+  { tag: '@miscellaneous' },
+  async () => {
+    const directory = new URL('../../dist/', import.meta.url);
+
+    const { registerStrings } = (await import(
+      new URL('strings.js', directory).href
+    )) as typeof import('../strings.js');
+
+    registerStrings('fr', { alertDismiss: 'Fermer' });
+
+    await import(new URL('alert.js', directory).href);
+
+    const page = await collectResult(
+      render(html`<slab-alert dismissible lang="fr"></slab-alert>`),
+    );
+
+    expect(page).toContain('aria-label="Fermer"');
   },
 );

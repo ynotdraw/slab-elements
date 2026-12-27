@@ -2,24 +2,10 @@ import { promises as fs } from 'node:fs';
 import { test } from '@playwright/test';
 import { type TemplateResult } from 'lit';
 import serialize from 'serialize-javascript';
-import customElements from '../../../custom-elements.json' with { type: 'json' };
+import registeringModules from '../registering-modules.js';
 import { v8CoverageAnnotationType, viteUrl } from './../constants.js';
 
 type Context<Type> = Type extends void ? void : Type;
-
-// Each tag and the module that registers it. Digging through the manifest is
-// necessary because a part's tag doesn't map directly to its filename:
-// `slab-button-group-button`, for example, is registered by
-// `button-group.button.ts` rather than `button-group-button.ts`.
-const registeringModules: Record<string, string> = {};
-
-for (const module of customElements.modules) {
-  for (const { kind, name } of module.exports) {
-    if (kind === 'custom-element-definition') {
-      registeringModules[name] = '/' + module.path;
-    }
-  }
-}
 
 type Render = <Type = void>(
   template: (context: Type) => TemplateResult | Promise<TemplateResult>,

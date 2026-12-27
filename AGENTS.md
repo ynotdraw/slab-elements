@@ -45,6 +45,10 @@ short version, plus the things that trip agents up.
 - Events bubble and are composed, and are a plain `Event` unless the payload
   exists nowhere else. The analyzer finds events by their `dispatchEvent()`
   calls, so redispatch any native event you want documented.
+- Components render on a server too. Extend `LitElement` from
+  `./library/lit-element.js`, and touch no DOM or browser globals in a
+  constructor, `willUpdate()` or `render()`. See
+  [CONTRIBUTING.md](CONTRIBUTING.md#rendering-on-a-server).
 - Use `#private` members, refs instead of `@query`, `#onSomething` handler
   names, and optional types (`label?: string`) instead of `!`.
 - Text a component generates, such as an accessible name, gets an attribute

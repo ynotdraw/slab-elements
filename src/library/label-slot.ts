@@ -1,4 +1,5 @@
 import { type ReactiveControllerHost } from 'lit';
+import { MutationObserver } from './browser-classes.js';
 
 /**
  * Whether what's in a component's `label` slot says something to a

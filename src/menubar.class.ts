@@ -1,12 +1,9 @@
-import {
-  html,
-  LitElement,
-  type CSSResultGroup,
-  type CSSResultOrNative,
-} from 'lit';
+import { html, type CSSResultGroup, type CSSResultOrNative } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import assertSlot from './library/assert-slot.js';
 import required from './library/required.js';

@@ -1,4 +1,5 @@
 import type { PropertyValues } from 'lit';
+import { MutationObserver } from './library/browser-classes.js';
 import Table from './table.class.js';
 import TableCell from './table.cell.class.js';
 import TableColumnHeader from './table.column-header.class.js';

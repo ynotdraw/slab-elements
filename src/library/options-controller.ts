@@ -1,4 +1,5 @@
 import Option from '../option.js';
+import { MutationObserver } from './browser-classes.js';
 import ItemsController, {
   type ItemsControllerConfig,
   type ItemsControllerHost,

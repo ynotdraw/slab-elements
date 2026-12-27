@@ -1,5 +1,6 @@
-import { html, LitElement, type PropertyValues } from 'lit';
+import { html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import { formatOptionsConverter, localeOf } from './library/format.js';
 import slab from './library/version.js';
 

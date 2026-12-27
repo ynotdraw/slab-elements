@@ -1,11 +1,11 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import required from './library/required.js';
 import styles from './tabs.tab.styles.js';

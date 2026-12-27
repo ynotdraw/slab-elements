@@ -1,3 +1,5 @@
+import { isServer } from 'lit';
+
 // The control the label last clicked labels, from the time the label's click
 // is dispatched until the label passes it on, or doesn't.
 let labelledControl: Element | null = null;
@@ -50,7 +52,7 @@ export default function handleLabelClicks(
     host.focus();
   },
 ) {
-  if (!isListening) {
+  if (!isListening && !isServer) {
     document.addEventListener('click', onDocumentClick, { capture: true });
     isListening = true;
   }

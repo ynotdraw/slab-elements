@@ -1,11 +1,12 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import createElement from './library/create-element.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import required from './library/required.js';
 import Option from './option.class.js';
@@ -112,8 +113,8 @@ export default class OptionGroup extends LitElement {
   #internals: ElementInternals;
 
   #spacers: [HTMLDivElement, HTMLDivElement] = [
-    document.createElement('div'),
-    document.createElement('div'),
+    createElement('div'),
+    createElement('div'),
   ];
 
   // What it's in finds its Options through it, and doesn't hear this

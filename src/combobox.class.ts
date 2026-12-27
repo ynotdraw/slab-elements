@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -10,10 +9,12 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import LitElement from './library/lit-element.js';
 import popupPosition, {
   type PopupAlign,
   type PopupPlacement,
 } from './library/popup-position.js';
+import { onServer } from './library/server-only.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import AriaForwarding from './library/aria-forwarding.js';
@@ -591,6 +592,7 @@ export default class Combobox extends LitElement {
         placeholder=${ifDefined(this.placeholder)}
         role="combobox"
         type="text"
+        value=${onServer(this.multiple ? '' : this.value)}
         ?disabled=${this.#isDisabled}
         ?readonly=${this.readonly}
         @blur=${this.#onInputBlur}
@@ -618,7 +620,7 @@ export default class Combobox extends LitElement {
         id="listbox"
         part="listbox"
         style=${styleMap(popupPosition(this))}
-        .popover=${'manual'}
+        popover="manual"
         role="listbox"
         @beforetoggle=${this.#onListboxBeforeToggle}
         @click=${this.#onListboxClick}

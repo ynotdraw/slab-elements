@@ -584,6 +584,11 @@
     "eyebrow": "What's new",
     "heading": "1.6.0"
   },
+  "server-rendering": {
+    "description": "Send Slab's elements from your server with their insides already there, so there's something to see before your JavaScript loads.",
+    "eyebrow": "Guide",
+    "heading": "Server rendering"
+  },
   "showcase": {
     "description": "The same headless Slab elements under completely different designs. Each theme is one stylesheet of ::part() and :state() selectors.",
     "eyebrow": "Showcase",

@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -8,6 +7,7 @@ import {
 import { property } from 'lit/decorators.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import ListItemSlots from './library/list-item-slots.js';

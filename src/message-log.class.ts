@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -8,6 +7,8 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import LitElement from './library/lit-element.js';
+import { ResizeObserver } from './library/browser-classes.js';
 import announce from './library/announce.js';
 import isWebKit from './library/is-webkit.js';
 import required from './library/required.js';

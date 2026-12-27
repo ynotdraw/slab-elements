@@ -1,12 +1,12 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type TemplateResult,
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import styles from './dialog.styles.js';

@@ -1,4 +1,5 @@
 import { type ReactiveController, type ReactiveControllerHost } from 'lit';
+import { ResizeObserver } from './browser-classes.js';
 
 /**
  * What a row does for its host when it's virtualized: an Option for its

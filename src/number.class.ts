@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -9,6 +8,9 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
+import createElement from './library/create-element.js';
+import LitElement from './library/lit-element.js';
+import { onServer } from './library/server-only.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import handleLabelClicks from './library/label-click.js';
@@ -373,6 +375,7 @@ export default class NumberField extends LitElement {
         placeholder=${ifDefined(this.placeholder)}
         role=${ifDefined(this.#isFormatted ? 'spinbutton' : undefined)}
         type=${this.#isFormatted ? 'text' : 'number'}
+        value=${onServer(this.#isFormatted ? (this.#valueText ?? '') : this.value)}
         ?disabled=${this.#isDisabled}
         ?readonly=${this.readonly}
         ?required=${this.required}
@@ -643,7 +646,7 @@ export default class NumberField extends LitElement {
   // The rest of the formatted field: a text input shows the formatted value,
   // and a number input that's never on the page holds the number, so `min`,
   // `max`, `step`, stepping and their validity are still the platform's own.
-  #mirrorElement = document.createElement('input');
+  #mirrorElement = createElement('input');
 
   #numberFormatCache?: NumberFormat;
 

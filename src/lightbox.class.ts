@@ -1,5 +1,6 @@
 import {
   html,
+  isServer,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -10,6 +11,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import { MutationObserver, ResizeObserver } from './library/browser-classes.js';
 import Dialog from './dialog.class.js';
 import announce from './library/announce.js';
 import isWebKit from './library/is-webkit.js';
@@ -458,7 +460,7 @@ export default class Lightbox extends Dialog {
   override willUpdate(changes: PropertyValues) {
     super.willUpdate(changes);
 
-    this.isRtl = getComputedStyle(this).direction === 'rtl';
+    this.isRtl = !isServer && getComputedStyle(this).direction === 'rtl';
 
     this.index = Math.min(
       Math.max(Math.round(this.index), 0),
@@ -1313,11 +1315,9 @@ function pauseMedia(slide: Element) {
   }
 }
 
-// Whether a slide is scaled and panned, as an image is. Not only an
-// `HTMLElement`, since an SVG has a `dataset` too.
+// Whether a slide is scaled and panned, as an image is. By its attribute, since
+// a server has no `HTMLElement` to check for before reading `dataset`.
 function isZoomable(slide: Element | undefined) {
-  return !(
-    (slide instanceof HTMLElement || slide instanceof SVGElement) &&
-    slide.dataset.zoom === 'none'
-  );
+  // eslint-disable-next-line unicorn/dom-node-dataset
+  return slide?.getAttribute('data-zoom') !== 'none';
 }

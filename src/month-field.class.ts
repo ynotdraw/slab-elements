@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -8,6 +7,8 @@ import {
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
+import LitElement from './library/lit-element.js';
+import { onServer } from './library/server-only.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import browserValidationMessage from './library/browser-validation-message.js';
@@ -404,6 +405,7 @@ export default class MonthField extends LitElement {
           (number) =>
             html`<option
               value=${number}
+              ?selected=${onServer(parseMonth(this.value)?.month === number)}
               ?disabled=${this.readonly && this.monthChoice !== String(number)}
             >
               ${monthFormat.format(utc(2000, number - 1, 1))}
@@ -431,6 +433,7 @@ export default class MonthField extends LitElement {
         part="input year"
         step="1"
         type="number"
+        value=${onServer(String(parseMonth(this.value)?.year ?? ''))}
         ?disabled=${this.#isDisabled}
         ?readonly=${this.readonly}
         @blur=${this.#onControlBlur}

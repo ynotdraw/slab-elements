@@ -304,7 +304,7 @@ export default class DatePicker extends DateField {
         id="popover"
         part="popover"
         style=${styleMap(popupPosition(this))}
-        .popover=${'auto'}
+        popover="auto"
         role="dialog"
         @beforetoggle=${this.#onPopoverBeforeToggle}
         @toggle=${this.#onPopoverToggle}

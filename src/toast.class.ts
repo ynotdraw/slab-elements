@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
@@ -8,6 +7,7 @@ import {
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import announce from './library/announce.js';
 import isWebKit from './library/is-webkit.js';
 import slab from './library/version.js';
@@ -198,7 +198,7 @@ export default class Toast extends LitElement {
       data-test="region"
       part="region"
       tabindex="-1"
-      .popover=${'manual'}
+      popover="manual"
       role="status"
       ${ref(this.#regionElementRef)}
     >

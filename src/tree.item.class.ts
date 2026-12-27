@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -8,6 +7,8 @@ import {
 import { property } from 'lit/decorators.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import { type Rendering } from './library/virtualizer.js';
 import styles from './tree.item.styles.js';

@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -8,6 +7,8 @@ import {
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
+import LitElement from './library/lit-element.js';
+import { onServer } from './library/server-only.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import browserValidationMessage from './library/browser-validation-message.js';
@@ -423,6 +424,7 @@ export default class WeekField extends LitElement {
             part="input year"
             step="1"
             type="number"
+            value=${onServer(String(parseWeek(this.value)?.year ?? ''))}
             ?disabled=${this.#isDisabled}
             ?readonly=${this.readonly}
             @blur=${this.#onControlBlur}
@@ -473,6 +475,7 @@ export default class WeekField extends LitElement {
 
               return html`<option
                 value=${number}
+                ?selected=${onServer(parseWeek(this.value)?.week === number)}
                 ?disabled=${this.readonly && this.weekChoice !== String(number)}
                 ?hidden=${number > lastWeek}
               >

@@ -1,5 +1,6 @@
 import type { CSSResultGroup, CSSResultOrNative } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ResizeObserver } from './library/browser-classes.js';
 import Dialog from './dialog.class.js';
 import styles from './drawer.styles.js';
 

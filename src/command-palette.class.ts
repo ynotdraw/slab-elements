@@ -1,5 +1,6 @@
 import {
   html,
+  isServer,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -186,7 +187,8 @@ export default class CommandPalette extends Dialog {
 
   /** @internal For Slab's own subclasses. Not public API. */
   protected override renderContent(): TemplateResult {
-    const isEmpty = this.#visible.length === 0;
+    // A server doesn't know what's in it, so it's not said to be empty.
+    const isEmpty = !isServer && this.#visible.length === 0;
 
     // ARIA goes on attributes rather than on ElementInternals, as it does on
     // Combobox, so Playwright and Axe can test it.

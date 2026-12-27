@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
@@ -9,6 +8,8 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import LitElement from './library/lit-element.js';
+import { CSSStyleSheet, ResizeObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import announce from './library/announce.js';
 import StringsController, {

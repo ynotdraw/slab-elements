@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
@@ -9,6 +8,7 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import StringsController, { calendarStrings } from './library/strings.js';
 import announce from './library/announce.js';

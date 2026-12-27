@@ -1,6 +1,5 @@
 import {
   html,
-  LitElement,
   nothing,
   type CSSResultGroup,
   type CSSResultOrNative,
@@ -8,6 +7,8 @@ import {
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver, ResizeObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import StringsController, {
   tableOfContentsStrings,

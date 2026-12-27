@@ -1,6 +1,6 @@
 import {
   html,
-  LitElement,
+  isServer,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -8,6 +8,9 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
+import createElement from './library/create-element.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver, ResizeObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import StringsController, { marqueeStrings } from './library/strings.js';
 import styles from './marquee.styles.js';
@@ -30,7 +33,14 @@ const focusable = [
 // The element a Marquee's copies are in. Hidden from screenreaders, which read
 // what's slotted once, and laid out as if its children were the track's own.
 function createCopiesElement() {
-  const element = document.createElement('div');
+  const element = createElement('div');
+
+  // A server has none to set up.
+  /* v8 ignore next 3 */
+  if (isServer) {
+    return element;
+  }
+
   element.setAttribute('aria-hidden', 'true');
   element.style.display = 'contents';
 

@@ -1,5 +1,6 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import isComposing from './library/is-composing.js';
 import StringsController, {
   keyboardShortcutStrings,

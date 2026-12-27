@@ -1,12 +1,13 @@
 import {
   html,
-  LitElement,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import handleLabelClicks from './library/label-click.js';
 import assertSlot from './library/assert-slot.js';

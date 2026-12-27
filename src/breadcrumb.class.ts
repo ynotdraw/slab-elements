@@ -1,11 +1,8 @@
-import {
-  html,
-  LitElement,
-  type CSSResultGroup,
-  type CSSResultOrNative,
-} from 'lit';
+import { html, type CSSResultGroup, type CSSResultOrNative } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
+import LitElement from './library/lit-element.js';
+import { MutationObserver } from './library/browser-classes.js';
 import slab from './library/version.js';
 import StringsController, { breadcrumbStrings } from './library/strings.js';
 import styles from './breadcrumb.styles.js';

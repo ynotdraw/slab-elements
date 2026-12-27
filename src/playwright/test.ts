@@ -8,6 +8,7 @@ import {
 import addEventListener from './fixtures/add-event-listener.js';
 import callMethod from './fixtures/call-method.js';
 import render from './fixtures/render.js';
+import renderOnServer from './fixtures/render-on-server.js';
 import removeAttribute from './fixtures/remove-attribute.js';
 import setAttribute from './fixtures/set-attribute.js';
 import setProperty from './fixtures/set-property.js';
@@ -74,6 +75,7 @@ export const test = mergeTests(
   addEventListener,
   callMethod,
   render,
+  renderOnServer,
   removeAttribute,
   setAttribute,
   setProperty,

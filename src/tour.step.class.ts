@@ -1,10 +1,6 @@
-import {
-  html,
-  LitElement,
-  type CSSResultGroup,
-  type CSSResultOrNative,
-} from 'lit';
+import { html, type CSSResultGroup, type CSSResultOrNative } from 'lit';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import type { PopupAlign, PopupPlacement } from './library/popup-position.js';
 import slab from './library/version.js';
 import styles from './tour.step.styles.js';

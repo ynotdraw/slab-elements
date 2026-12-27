@@ -1,5 +1,6 @@
-import { html, LitElement, svg, type PropertyValues } from 'lit';
+import { html, svg, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import LitElement from './library/lit-element.js';
 import encode from './library/qr-code.js';
 import required from './library/required.js';
 import StringsController, { qrCodeStrings } from './library/strings.js';

@@ -1,10 +1,12 @@
 import {
   html,
-  LitElement,
+  isServer,
   type CSSResultGroup,
   type CSSResultOrNative,
 } from 'lit';
 import { property } from 'lit/decorators.js';
+import createElement from './library/create-element.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import styles from './table.body.styles.js';
 
@@ -94,7 +96,13 @@ export default class TableBody extends LitElement {
   // Hidden from the accessibility tree, which has room only for rows in a
   // row group.
   static #createSpacer(side: 'after' | 'before') {
-    const spacer = document.createElement('div');
+    const spacer = createElement('div');
+
+    // A server has none to set up.
+    /* v8 ignore next 3 */
+    if (isServer) {
+      return spacer;
+    }
 
     spacer.ariaHidden = 'true';
     spacer.dataset.spacer = side;

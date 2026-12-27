@@ -1,12 +1,8 @@
-import {
-  html,
-  LitElement,
-  type CSSResultGroup,
-  type CSSResultOrNative,
-} from 'lit';
+import { html, type CSSResultGroup, type CSSResultOrNative } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
+import LitElement from './library/lit-element.js';
 import slab from './library/version.js';
 import StringsController, { stepsStrings } from './library/strings.js';
 import ListItemSlots from './library/list-item-slots.js';

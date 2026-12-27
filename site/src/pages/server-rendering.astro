@@ -1,0 +1,6 @@
+---
+import Guide from '../components/Guide.astro';
+import { sections, summary, title } from '../lib/server-rendering.ts';
+---
+
+<Guide markdown="server-rendering.md" sections={sections} summary={summary} title={title} />
