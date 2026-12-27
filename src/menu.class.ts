@@ -359,6 +359,7 @@ export default class Menu extends LitElement {
   #loadMore = new LoadMoreController(this, {
     canLoad: () => this.open && !this.busy,
     count: () => this.items.length,
+    isShown: () => this.open,
     onLoadMore: () => {
       this.dispatchEvent(new Event('loadmore'));
     },

@@ -25,6 +25,12 @@ export interface LoadMoreConfig {
   endStyles?: StyleInfo;
 
   /**
+   * Whether the list is showing, when it's in something that opens and closes,
+   * such as a popover. Without it, it always is.
+   */
+  isShown?: () => boolean;
+
+  /**
    * The element that scrolls the list, when it's always the one, such as a
    * Combobox's popover. Without it, whatever clips the list or scrolls it, up
    * to the viewport, is what the end has to come into view of.
@@ -54,9 +60,20 @@ export interface LoadMoreConfig {
  * because there's nothing more, isn't asked again until the end leaves the
  * view and comes back, or it loads something of its own accord, such as the
  * results of a search.
+ *
+ * A list that closes is asked afresh each time it opens. The end leaves the
+ * view as it closes, but the browser only says so on its next frame, and never
+ * does when it's open again by then. So it's only watched while it's open.
  */
 export default class LoadMoreController implements ReactiveController {
   hostUpdated() {
+    const isShown = this.#config.isShown?.() ?? true;
+
+    if (isShown !== this.#isShown) {
+      this.#isShown = isShown;
+      this.#watch();
+    }
+
     this.#check();
   }
 
@@ -107,9 +124,13 @@ export default class LoadMoreController implements ReactiveController {
 
   #isInView = false;
 
+  #isShown = true;
+
   #observer?: IntersectionObserver;
 
   #wasReady = false;
+
+  #watcher?: Element;
 
   #onIntersection = (entries: IntersectionObserverEntry[]) => {
     // The latest is what's true now, when more than one queued up.
@@ -128,18 +149,8 @@ export default class LoadMoreController implements ReactiveController {
   // and with nothing when its host is disconnected, when what was in view no
   // longer is.
   #onWatcher = (watcher?: Element) => {
-    this.#observer?.disconnect();
-    this.#askedCount = undefined;
-    this.#isInView = false;
-    this.#wasReady = false;
-
-    if (watcher) {
-      this.#observer = new IntersectionObserver(this.#onIntersection, {
-        root: this.#config.root?.() ?? null,
-      });
-
-      this.#observer.observe(watcher);
-    }
+    this.#watcher = watcher;
+    this.#watch();
   };
 
   // Asks once it's ready, where it wasn't before: the end is in view and more
@@ -164,5 +175,25 @@ export default class LoadMoreController implements ReactiveController {
     }
 
     this.#wasReady = isReady;
+  }
+
+  // Starts over: whatever was in view or asked for before no longer counts. A
+  // new observer always reports once, on the next frame, whether the end is in
+  // view.
+  #watch() {
+    // Any it has queued are from before.
+    this.#observer?.takeRecords();
+    this.#observer?.disconnect();
+    this.#askedCount = undefined;
+    this.#isInView = false;
+    this.#wasReady = false;
+
+    if (this.#watcher && this.#isShown) {
+      this.#observer = new IntersectionObserver(this.#onIntersection, {
+        root: this.#config.root?.() ?? null,
+      });
+
+      this.#observer.observe(this.#watcher);
+    }
   }
 }

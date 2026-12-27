@@ -960,6 +960,7 @@ export default class Combobox extends LitElement {
     // Disabled and read-only Comboboxes are never open.
     canLoad: () => this.open && !this.busy,
     count: () => this.options.length,
+    isShown: () => this.open,
     // The popover, which scrolls its Options. It's in the top layer, out of
     // the way of anything else that scrolls, and it's what more is asked for
     // as the user scrolls.
