@@ -48,7 +48,7 @@ class SlabElement extends LitElement {
 // What a component asks its element for as it's constructed and rendered. A
 // server renders an element before what's in it, and knows nothing about what
 // it's in, so it's as if there were neither.
-/* v8 ignore next 13 */
+/* v8 ignore next 17 */
 if (isServer) {
   Object.defineProperties(SlabElement.prototype, {
     childNodes: { value: [] },
@@ -57,6 +57,10 @@ if (isServer) {
     matches: { value: () => false },
     querySelector: { value: () => null },
     querySelectorAll: { value: () => [] },
+    renderRoot: {
+      value: { querySelector: () => null, querySelectorAll: () => [] },
+      writable: true,
+    },
     textContent: { value: '', writable: true },
   });
 }

@@ -1,5 +1,6 @@
 // What a person can have used before a component's module loaded.
-const controls = 'button, details, input, select, summary, textarea';
+const controls =
+  'a[href], button, details, input, select, summary, textarea, [tabindex]';
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -54,7 +55,9 @@ function controlsIn(root: ShadowRoot) {
  *
  * What was typed, checked or opened is done again to the new control, with
  * "input" and "change", so the component and whatever listens to it hear of
- * it. Focus and the selection are put back too.
+ * it. Focus and the selection are put back too. If they'd moved on to another
+ * component, it hears that as well, so it isn't left as if they were still in
+ * it, such as a Combobox with its listbox open.
  */
 export default function takeOver(
   host: HTMLElement & { updateComplete: Promise<boolean> },
@@ -99,6 +102,7 @@ export default function takeOver(
   // until it's done.
   void host.updateComplete.then(() => {
     const after = controlsIn(root);
+    let lastChanged: Field | undefined;
 
     for (const [key, control] of before) {
       const match = after.get(key);
@@ -133,6 +137,7 @@ export default function takeOver(
         );
 
         match.dispatchEvent(new Event('change', { bubbles: true }));
+        lastChanged = match;
       }
 
       if (control === activeElement) {
@@ -147,6 +152,14 @@ export default function takeOver(
           );
         }
       }
+    }
+
+    if (lastChanged && !activeElement) {
+      lastChanged.dispatchEvent(new FocusEvent('blur', { composed: true }));
+
+      lastChanged.dispatchEvent(
+        new FocusEvent('focusout', { bubbles: true, composed: true }),
+      );
     }
   });
 }

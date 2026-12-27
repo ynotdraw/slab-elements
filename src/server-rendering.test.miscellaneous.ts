@@ -54,15 +54,26 @@ function readPage(page: Page) {
           ? ` with ${node.checked ? 'checked ' : ''}value "${node.value}"`
           : '';
 
+      // What a slot shows, which `slotAssignment` decides too.
+      const slotted =
+        node instanceof HTMLSlotElement
+          ? ` showing ${node.assignedElements().length} elements`
+          : '';
+
       const shadowRoot = node.shadowRoot
         ? read(node.shadowRoot, `${indent}  `)
         : '';
 
-      return `${indent}<${node.localName}${attributes}>${state}\n${shadowRoot}${children}`;
+      return `${indent}<${node.localName}${attributes}>${state}${slotted}\n${shadowRoot}${children}`;
     };
 
     // Generated IDs are random.
-    return read(document.body, '').replaceAll(/\b[a-z\d]{18,}\b/g, 'id');
+    return (
+      read(document.body, '')
+        .replaceAll(/\b[a-z\d]{18,}\b/g, 'id')
+        // Lightbox names its slots only when a server rendered it.
+        .replaceAll(/ (?:name|slot)="slab-slide-\d+"/g, '')
+    );
   });
 }
 

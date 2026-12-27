@@ -19,6 +19,9 @@ import spokenText from './library/spoken-text.js';
 import StringsController, { lightboxStrings } from './library/strings.js';
 import styles from './lightbox.styles.js';
 
+// What an image's slot is named, before its index, when a server rendered it.
+const slideSlot = 'slab-slide-';
+
 // How far, in pixels, a pointer moves before a press is a drag rather than a
 // tap.
 const tapDistance = 10;
@@ -264,7 +267,9 @@ export default class Lightbox extends Dialog {
   // Children rather than what's slotted, since what's slotted is up to
   // Lightbox. Children with a `slot` are the label and the buttons' icons.
   get slides(): Element[] {
-    return [...this.children].filter((child) => !child.slot);
+    return [...this.children].filter(
+      ({ slot }) => !slot || slot.startsWith(slideSlot),
+    );
   }
 
   override connectedCallback() {
@@ -959,7 +964,28 @@ export default class Lightbox extends Dialog {
   // Each image is assigned to its own frame's slot, in order. The label and
   // the icons go to the slots their `slot` names, as they would without
   // manual assignment.
+  //
+  // A server can't ask for manual assignment, so there each image is given its
+  // slot's name instead.
   #assignSlots() {
+    if (this.shadowRoot?.slotAssignment !== 'manual') {
+      for (const [index, slot] of this.#slots().entries()) {
+        slot.name = `${slideSlot}${index}`;
+      }
+
+      for (const [index, slide] of this.slides.entries()) {
+        const name = `${slideSlot}${index}`;
+
+        // Setting it at all is a change to `#observer`, which would assign
+        // them again.
+        if (slide.slot !== name) {
+          slide.slot = name;
+        }
+      }
+
+      return;
+    }
+
     for (const slot of this.renderRoot.querySelectorAll<HTMLSlotElement>(
       'slot[name]',
     )) {
@@ -1225,9 +1251,9 @@ export default class Lightbox extends Dialog {
 
   // The frames' slots, one for each image, in order.
   #slots() {
-    return [
-      ...this.renderRoot.querySelectorAll<HTMLSlotElement>('slot:not([name])'),
-    ];
+    return this.#frames().flatMap((frame) => [
+      ...frame.querySelectorAll('slot'),
+    ]);
   }
 
   // Previous and Next: 1 is the next image, -1 the previous, wrapping with

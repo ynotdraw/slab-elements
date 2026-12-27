@@ -213,3 +213,91 @@ test(
     await expect(page.getByLabel('Name')).toHaveValue('Ada');
   },
 );
+
+test(
+  'leaves focus where it is when a field typed in before it is not focused',
+  { tag: '@miscellaneous' },
+  async ({ page, renderOnServer }) => {
+    const loadComponents = await renderOnServer(`
+      <slab-pin-input label="PIN" length="4"></slab-pin-input>
+      <slab-combobox label="Fruit">
+        <slab-option label="Banana" value="banana"></slab-option>
+      </slab-combobox>
+      <slab-text-field label="Name"></slab-text-field>
+    `);
+
+    const pin = page.locator('slab-pin-input').getByRole('textbox');
+
+    await pin.nth(0).fill('1');
+    await pin.nth(1).fill('2');
+    await page.locator('slab-combobox input').fill('Ban');
+    await page.getByLabel('Name').fill('Ad');
+
+    await expect(page.locator('slab-pin-input')).toDispatchEvents(
+      loadComponents,
+      [
+        { bubbles: true, composed: true, type: 'input' },
+        { bubbles: true, composed: true, type: 'input' },
+        { bubbles: true, composed: true, type: 'change' },
+      ],
+    );
+
+    await expect(page.getByLabel('Name')).toBeFocused();
+
+    await expect(page.locator('slab-pin-input')).toHaveJSProperty(
+      'value',
+      '12',
+    );
+
+    // As it is when someone types in one and leaves it.
+    await expect(page.locator('slab-combobox')).toHaveJSProperty('open', false);
+  },
+);
+
+test(
+  'keeps focus on what can be focused but is not a native control',
+  { tag: '@miscellaneous' },
+  async ({ page, renderOnServer }) => {
+    const loadComponents = await renderOnServer(`
+      <slab-select label="Fruit">
+        <slab-option label="Banana" value="banana"></slab-option>
+      </slab-select>
+    `);
+
+    const select = page.getByRole('combobox');
+
+    await select.focus();
+    await loadComponents();
+
+    await expect(select).toBeFocused();
+  },
+);
+
+test(
+  "removes a server's shadow root from an element that already has its own",
+  { tag: '@miscellaneous' },
+  async ({ page, renderOnServer }) => {
+    // The parser is held up by a script that never needs to run until the
+    // component's module has.
+    await page.route('**/held.js', async (route) => {
+      await page.waitForFunction(() => customElements.get('slab-steps'));
+      await route.fulfill({ body: '', contentType: 'text/javascript' });
+    });
+
+    await renderOnServer(
+      `<script async type="module">
+        import '/src/server-rendering.ts';
+        import '/src/steps.ts';
+      </script>
+      <script src="/held.js"></script>
+      <slab-steps label="Steps"><slab-steps-step label="One"></slab-steps-step></slab-steps>`,
+    );
+
+    await expect(page.locator('slab-steps > template')).toHaveCount(0);
+
+    await expect(page.locator('slab-steps')).toHaveJSProperty(
+      'childElementCount',
+      1,
+    );
+  },
+);

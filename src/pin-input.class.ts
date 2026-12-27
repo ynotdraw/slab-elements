@@ -767,7 +767,12 @@ export default class PinInput extends LitElement {
     // than one character, and so the next input's position is current.
     this.#syncInputs();
     this.#dispatchInput();
-    this.#focusInput(Math.min(index + entered.length, this.#length - 1));
+
+    // Not when it's filled in without focus, as what was typed before this
+    // loaded is, which would take focus from wherever the user is now.
+    if (input.matches(':focus')) {
+      this.#focusInput(Math.min(index + entered.length, this.#length - 1));
+    }
   }
 
   #onInputKeydown(event: KeyboardEvent) {

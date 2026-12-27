@@ -1,5 +1,6 @@
 import {
   html,
+  isServer,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -1008,6 +1009,12 @@ export default class MonthField extends LitElement {
   // counting in months does the range and the step, so they're the
   // platform's rules rather than copies of them.
   #updateValidity() {
+    // A server has no input to work out the steps with, and shows no message.
+    /* v8 ignore next 3 */
+    if (isServer) {
+      return;
+    }
+
     // The consumer owns validity once they've set it themselves.
     if (this.#hasCustomValidity) {
       return;

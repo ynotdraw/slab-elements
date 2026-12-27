@@ -1,4 +1,4 @@
-import { html, nothing } from 'lit';
+import { html, isServer, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import LitElement from './library/lit-element.js';
 import isComposing from './library/is-composing.js';
@@ -206,6 +206,12 @@ export default class KeyboardShortcut extends LitElement {
    * control or custom element it's in.
    */
   get control(): HTMLElement | null {
+    // A server knows nothing about what it's in.
+    /* v8 ignore next 3 */
+    if (isServer) {
+      return null;
+    }
+
     if (this.htmlFor) {
       const root = this.getRootNode();
 

@@ -56,7 +56,7 @@ createServer((request, response) => {
       label: 'tsconfig.json',
       lang: 'json',
     },
-    coda: "One thing to watch, with or without server rendering: when React takes over HTML from a server, it doesn't attach a custom element's `on` handlers, like `oninput`, until the element renders again. It's [a bug in React](https://github.com/facebook/react/issues/35446). Until it's fixed, add those listeners in an effect, with a ref and `addEventListener()`.",
+    coda: "One thing to watch, with or without server rendering: when React takes over HTML from a server, it doesn't attach a custom element's `on` handlers, like `oninput`, until the element renders again. It's [a bug in React](https://github.com/facebook/react/issues/35446). Until it's fixed, add those listeners in an effect, with a ref and `addEventListener()`. Read the element's value there too, in case someone typed before the effect ran.",
   },
   {
     id: 'astro',
@@ -81,7 +81,7 @@ import 'slab-elements/text-field.js';`,
       label: 'app.js',
       lang: 'js',
     },
-    coda: "Import `server-rendering.js` before your elements. If someone started before your JavaScript arrived, it keeps what they typed, checked or opened, and their focus. The element dispatches `input` and `change` for it, so your code hears about it too. Without the import everything still renders, but what they did is lost. It's separate so a page that isn't rendered on a server doesn't load it. You don't need Lit's hydration module for Slab. If your page loads it for Lit elements of your own, the two work together.",
+    coda: "Import `server-rendering.js` before your elements. If someone started before your JavaScript arrived, it keeps what they typed, checked or opened, and their focus. The element dispatches `input` and `change` for it as soon as it's running. A listener you add in the same script hears them. If you add one later, read the element's `value` or `checked` when you do. Without the import everything still renders, but what they did is lost. It's separate so a page that isn't rendered on a server doesn't load it. You don't need Lit's hydration module for Slab. If your page loads it for Lit elements of your own, the two work together.",
   },
   {
     id: 'before',
@@ -109,6 +109,6 @@ import 'slab-elements/text-field.js';`,
   {
     id: 'limits',
     heading: 'What waits for the browser',
-    text: "Clicks need your JavaScript, so a Menu won't open and a Tab won't switch until it loads. The text in a Textarea or Token Field shows up then too, because Lit can't put text in a `<textarea>` on a server. And elements that arrange what you put in them, like Breadcrumb, Steps and Table of Contents, show their items first and lay them out after, so they can move a little.",
+    text: "Clicks need your JavaScript, so a Menu won't open and a Tab won't switch until it loads. The text in a Textarea or Token Field shows up then too, because Lit can't put text in a `<textarea>` on a server. Until then it looks empty, and if someone types in it, what they typed replaces the text it had. And elements that arrange what you put in them, like Breadcrumb, Steps and Table of Contents, show their items first and lay them out after, so they can move a little.",
   },
 ];

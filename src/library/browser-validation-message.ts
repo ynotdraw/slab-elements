@@ -1,3 +1,5 @@
+import { isServer } from 'lit';
+
 type Kind = 'check' | 'choose' | 'fill' | 'match' | 'select';
 
 // Made once and kept. A message only changes with the browser's language,
@@ -46,6 +48,12 @@ function createControl(kind: Kind): HTMLInputElement | HTMLSelectElement {
  * The control it's read from is never put on the page.
  */
 export default function browserValidationMessage(kind: Kind): string {
+  // A server has no browser to ask, and doesn't show it.
+  /* v8 ignore next 3 */
+  if (isServer) {
+    return ' ';
+  }
+
   let message = messages.get(kind);
 
   if (message === undefined) {

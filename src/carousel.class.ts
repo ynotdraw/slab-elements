@@ -1,5 +1,6 @@
 import {
   html,
+  isServer,
   type CSSResultGroup,
   type CSSResultOrNative,
   type PropertyValues,
@@ -367,6 +368,7 @@ export default class Carousel extends LitElement {
     // Not under reduced motion, where the rotation button still starts it.
     if (changes.has('autoplay')) {
       this.isRotating =
+        !isServer &&
         this.autoplay &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches;
     }

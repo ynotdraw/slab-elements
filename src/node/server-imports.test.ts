@@ -1,6 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import { html, render } from '@lit-labs/ssr';
 import { collectResult } from '@lit-labs/ssr/lib/render-result.js';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
+import { basename, elements } from '../build/components.js';
 import { expect, test } from '../playwright/test.js';
 
 // Frameworks that render on a server, such as Next.js, Astro and SvelteKit,
@@ -61,5 +63,46 @@ test(
     );
 
     expect(page).toContain('aria-label="Fermer"');
+  },
+);
+
+// A docs page's usage has only a few of an element's attributes, and one that
+// throws fails the whole page's render. Each is tried with a few values, and
+// empty in a pair with each other one, since some only matter together, such
+// as `required` and `custom-validity`.
+test(
+  'renders every element in Node.js with each of its attributes',
+  { tag: '@miscellaneous' },
+  async () => {
+    const directory = new URL('../../dist/', import.meta.url);
+    const failures: string[] = [];
+
+    for (const [tag, { declaration, path }] of elements) {
+      await import(new URL(`${basename(path)}.js`, directory).href);
+
+      const names = (declaration.attributes ?? []).map(({ name }) => name);
+
+      const markups = names
+        .flatMap((name, index) => [
+          `${name}="1"`,
+          `${name}="2026-01-02"`,
+          ...names.slice(index).map((other) => `${name}="" ${other}=""`),
+        ])
+        .map((attributes) => `<${tag} ${attributes}></${tag}>`);
+
+      for (const markup of markups) {
+        try {
+          await collectResult(render(staticHtml`${unsafeStatic(markup)}`));
+        } catch (error) {
+          // A value `Intl` doesn't take, which throws in a browser too.
+          // eslint-disable-next-line playwright/no-conditional-in-test
+          if (!(error instanceof RangeError)) {
+            failures.push(`${markup}: ${String(error)}`);
+          }
+        }
+      }
+    }
+
+    expect(failures).toStrictEqual([]);
   },
 );
