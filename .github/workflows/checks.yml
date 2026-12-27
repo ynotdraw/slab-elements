@@ -1,13 +1,20 @@
-name: On Pull Request Opened And Synchronize
+name: Checks
 
 on:
   pull_request:
     types: [opened, synchronize]
   merge_group:
     types: [checks_requested]
+  # Two pull requests can each pass and still break "main" together, when
+  # neither has the other's changes and they don't conflict.
+  push:
+    branches:
+      - main
 
 concurrency:
-  group: ${{ github.head_ref || github.ref }}
+  # The prefix keeps a push to "main" from canceling, or being canceled by, "On
+  # Push Branch main", whose group is the ref alone.
+  group: ${{ github.head_ref || format('checks-{0}', github.ref) }}
   cancel-in-progress: true
 
 permissions:
