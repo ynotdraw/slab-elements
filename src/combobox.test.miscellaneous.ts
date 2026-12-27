@@ -1048,6 +1048,51 @@ test(
 );
 
 test(
+  'asks for more until nothing more is loaded',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label">
+          <slab-option>One</slab-option>
+        </slab-combobox>`,
+    );
+
+    const host = page.locator('slab-combobox');
+
+    // Loads one each of the first two times, neither of which fills the view,
+    // and then nothing.
+    await host.evaluate((element: Combobox) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', async () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        if (count <= 2) {
+          const option = document.createElement('slab-option');
+          option.textContent = String(count);
+          element.append(option);
+        }
+
+        element.busy = false;
+      });
+    });
+
+    await setProperty(host, 'open', true);
+    await expect(host).toHaveAttribute('data-count', '3');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'multiple', true),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
   'asks for more only while it is open and not busy',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

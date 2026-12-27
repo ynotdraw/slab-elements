@@ -1070,6 +1070,135 @@ test(
 );
 
 test(
+  'asks for more until nothing more is loaded',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label" busy>
+          <slab-option>One</slab-option>
+        </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+
+    // Loads one each of the first two times, neither of which fills the view,
+    // and then nothing.
+    await host.evaluate((element: Listbox) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', async () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        if (count <= 2) {
+          const option = document.createElement('slab-option');
+          option.textContent = String(count);
+          element.append(option);
+        }
+
+        element.busy = false;
+      });
+    });
+
+    await setProperty(host, 'busy', false);
+    await expect(host).toHaveAttribute('data-count', '3');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'multiple', true),
+      [{ type: 'loadmore' }],
+    );
+
+    // Loaded for another reason, such as a search.
+    await setProperty(host, 'busy', true);
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'busy', false),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'asks for more once when nothing more is loaded and its loading slot is tall',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-listbox::part(listbox) {
+              block-size: 5rem;
+              overflow: auto;
+            }
+
+            slab-option {
+              block-size: 2rem;
+              display: block;
+            }
+          </style>
+
+          <slab-listbox label="Label">
+            ${Array.from(
+              { length: 20 },
+              (_, index) => html`<slab-option>${index}</slab-option>`,
+            )}
+            <div slot="loading" style="block-size: 20rem">Loading</div>
+          </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+    const listbox = page.getByRole('listbox');
+
+    await host.evaluate((element: Listbox) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', async () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+
+        // Long enough for the browser to notice if what's in view changes.
+        await new Promise((resolve) => setTimeout(resolve, 100));
+
+        element.busy = false;
+      });
+    });
+
+    await listbox.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '1');
+    await expect(page.getByText('Loading')).toBeHidden();
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'multiple', true),
+      [{ type: 'loadmore' }],
+    );
+
+    // Scrolled away from and back to.
+    await expect(host).not.toDispatchEvents(
+      () =>
+        listbox.evaluate((element) => {
+          element.scrollTop = 0;
+        }),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () =>
+        listbox.evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        }),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
   'does not ask for more while disabled',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {
