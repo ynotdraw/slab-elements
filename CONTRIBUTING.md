@@ -66,7 +66,9 @@ If your `~/.npmrc` sets `ignore-scripts=true`, run `pnpm prepare` as well so the
 Git hooks and Playwright's browsers get installed.
 
 CI runs format, lint, typecheck and the Playwright suites on every pull
-request. To catch failures before pushing, run the same checks yourself:
+request, and again on `main` after each merge, since two pull requests that each
+pass can still break `main` together. To catch failures before pushing, run the
+same checks yourself:
 
 ```bash
 pnpm typecheck
