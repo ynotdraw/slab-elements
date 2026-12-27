@@ -92,6 +92,89 @@ test(
 );
 
 test(
+  'counts days by the calendar from a day on',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-relative-time
+          datetime="2026-12-07T12:00:00"
+          lang="en-US"
+        ></slab-relative-time>`,
+    );
+
+    const host = page.locator('slab-relative-time');
+
+    // Without a time zone, so they're in the browser's, as the calendar is.
+    const expected: [string, string, string][] = [
+      // 30 hours, but the day before yesterday.
+      ['2026-12-09T01:00:00', '2026-12-07T19:00:00', '2 days ago'],
+      ['2026-12-07T19:00:00', '2026-12-09T01:00:00', 'in 2 days'],
+      // 47 hours, but yesterday.
+      ['2026-12-09T23:30:00', '2026-12-08T00:30:00', 'yesterday'],
+      ['2026-12-08T00:30:00', '2026-12-09T23:30:00', 'tomorrow'],
+      // Less than a day is in hours, whichever day it was.
+      ['2026-12-09T01:00:00', '2026-12-08T19:00:00', '6 hours ago'],
+      // The same day.
+      ['2026-12-09T23:50:00', '2026-12-09T00:05:00', '24 hours ago'],
+      ['2026-12-09T00:05:00', '2026-12-09T23:50:00', 'in 24 hours'],
+      // 6 days and 2 hours, but a week.
+      ['2026-12-09T01:00:00', '2026-12-02T23:00:00', 'last week'],
+    ];
+
+    for (const [now, dateTime, text] of expected) {
+      await page.clock.setFixedTime(new Date(now));
+
+      await host.evaluate<void, string, RelativeTime>((element, dateTime) => {
+        element.dateTime = new Date(dateTime);
+      }, dateTime);
+
+      await expect(host).toHaveText(text);
+    }
+  },
+);
+
+test(
+  'counts another day at midnight',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await page.clock.install({ time: new Date('2026-12-08T22:00:00') });
+
+    await render(
+      () =>
+        html`<div>
+          <slab-relative-time
+            data-test="past"
+            datetime="2026-12-07T19:00:00"
+            lang="en-US"
+          ></slab-relative-time>
+          <slab-relative-time
+            data-test="future"
+            datetime="2026-12-10T12:00:00"
+            lang="en-US"
+          ></slab-relative-time>
+        </div>`,
+    );
+
+    await page.clock.pauseAt(new Date('2026-12-08T23:59:59'));
+
+    const past = page.getByTestId('past');
+    const future = page.getByTestId('future');
+
+    await expect(past).toHaveText('yesterday');
+    await expect(future).toHaveText('in 2 days');
+
+    await page.clock.runFor(2000);
+    await expect(past).toHaveText('2 days ago');
+    await expect(future).toHaveText('tomorrow');
+
+    // 23 hours and 29 minutes before it.
+    await page.clock.runFor(12.5 * 60 * 60 * 1000 + 60_000);
+    await expect(future).toHaveText('in 23 hours');
+  },
+);
+
+test(
   'takes a `Date` as its `dateTime`',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {

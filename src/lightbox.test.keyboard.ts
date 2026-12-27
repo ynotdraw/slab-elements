@@ -324,3 +324,96 @@ test(
     ).toBeFocused();
   },
 );
+
+test(
+  'scrolls a slide that isn’t zoomed from anywhere in it',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Attachments" open>
+          <div aria-label="Report" data-zoom="none">
+            <div style="block-size: 200rem;">One</div>
+          </div>
+          <div>Two</div>
+        </slab-lightbox>`,
+    );
+
+    const host = page.locator('slab-lightbox');
+    const current = page.getByTestId('current');
+
+    // Headless, the dialog is as tall as what's in it.
+    await page.getByTestId('stage').evaluate((stage) => {
+      stage.style.blockSize = '20rem';
+    });
+
+    // Reachable, since not every browser makes what scrolls focusable.
+    await expect(current).toHaveAttribute('tabindex', '0');
+
+    const scrollTop = () => current.evaluate((element) => element.scrollTop);
+
+    await page.getByRole('button', { name: 'Close' }).focus();
+
+    await page.keyboard.press('ArrowDown');
+    expect(await scrollTop()).toBe(50);
+
+    await page.keyboard.press('ArrowUp');
+    expect(await scrollTop()).toBe(0);
+
+    await page.keyboard.press('PageDown');
+    expect(await scrollTop()).toBeGreaterThan(200);
+
+    await page.keyboard.press('PageUp');
+    expect(await scrollTop()).toBe(0);
+
+    await page.keyboard.press('+');
+    await expect(host).toHaveJSProperty('zoom', 1);
+
+    // Focus is kept in Lightbox, so its keys still work, when what had it is
+    // moved away from.
+    await current.press('ArrowRight');
+    await expect(host).toHaveJSProperty('index', 1);
+    await expect(page.getByTestId('stage')).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(host).toHaveJSProperty('index', 0);
+  },
+);
+
+test(
+  'leaves keys pressed in a slide that isn’t zoomed to it',
+  { tag: '@keyboard' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Attachments" modal open>
+          <div aria-label="Report" data-zoom="none">
+            <button type="button">Next page</button>
+          </div>
+          <div>Two</div>
+        </slab-lightbox>`,
+    );
+
+    const host = page.locator('slab-lightbox');
+    const button = page.getByRole('button', { name: 'Next page' });
+
+    // There's nothing to scroll, so there's nothing to reach.
+    await expect(page.getByTestId('current')).not.toHaveAttribute('tabindex');
+
+    await page.keyboard.press('ArrowDown');
+    await expect(host).toHaveJSProperty('index', 0);
+
+    await button.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('End');
+    await expect(host).toHaveJSProperty('index', 0);
+
+    // But they're not a trap.
+    await page.keyboard.press('Tab');
+    await expect(button).not.toBeFocused();
+
+    await button.focus();
+    await page.keyboard.press('Escape');
+    await expect(host).toHaveJSProperty('open', false);
+  },
+);

@@ -737,3 +737,108 @@ test(
     await expect(page).toHaveURL(/#ada$/);
   },
 );
+
+test(
+  'leaves the gestures on a slide that isn’t zoomed to it',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Attachments" open>
+          <div aria-label="Report" data-zoom="none">
+            <div style="block-size: 200rem;">One</div>
+          </div>
+          <div>Two</div>
+        </slab-lightbox>`,
+    );
+
+    const host = page.locator('slab-lightbox');
+    const stage = page.getByTestId('stage');
+    const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+
+    await expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
+
+    // Forced because Playwright won't click what's `aria-disabled`.
+    await expect(host).not.toDispatchEvents(
+      () => zoomIn.click({ force: true }),
+      [{ type: 'zoomchange' }],
+    );
+
+    await stage.dblclick();
+    await expect(host).toHaveJSProperty('zoom', 1);
+
+    // A plain event standing in for a TouchEvent, which desktop Firefox
+    // doesn't have.
+    const prevented = await page.getByTestId('current').evaluate((element) => {
+      const touch = new Event('touchmove', {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      Object.defineProperty(touch, 'touches', { value: [{}, {}] });
+
+      const events = [
+        touch,
+        new Event('dragstart', { bubbles: true, cancelable: true }),
+        new WheelEvent('wheel', {
+          bubbles: true,
+          cancelable: true,
+          ctrlKey: true,
+          deltaY: -100,
+        }),
+      ];
+
+      return events.map((event) => {
+        element.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+    });
+
+    expect(prevented).toStrictEqual([false, false, false]);
+    await expect(host).toHaveJSProperty('zoom', 1);
+
+    // The next one is an image, which zooms.
+    await page.getByRole('button', { name: 'Next image' }).click();
+    await expect(zoomIn).toHaveAttribute('aria-disabled', 'false');
+  },
+);
+
+// WebKit lost track of a smooth scroll back to the first image, and drew and
+// zoomed the one after it instead.
+test(
+  'scrolls back to the first image after another was zoomed',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Photos" open>
+          <div>One</div>
+          <div>Two</div>
+          <div>Three</div>
+        </slab-lightbox>`,
+    );
+
+    const next = page.getByRole('button', { name: 'Next image' });
+    const previous = page.getByRole('button', { name: 'Previous image' });
+    const stage = page.getByTestId('stage');
+
+    const scrolled = () =>
+      stage.evaluate((element) =>
+        Math.round(element.scrollLeft / element.clientWidth),
+      );
+
+    await next.click();
+    await expect.poll(scrolled).toBe(1);
+
+    await next.click();
+    await expect.poll(scrolled).toBe(2);
+
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+
+    await previous.click();
+    await expect.poll(scrolled).toBe(1);
+
+    await previous.click();
+    await expect.poll(scrolled).toBe(0);
+  },
+);

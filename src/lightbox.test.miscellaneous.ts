@@ -450,3 +450,76 @@ test(
     expect(await announcements()).toStrictEqual([]);
   },
 );
+
+test(
+  'follows `data-zoom` as it changes',
+  { tag: '@miscellaneous' },
+  async ({ removeAttribute, render, page, setAttribute, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Attachments" open>
+          <div data-test="slide-content">One</div>
+        </slab-lightbox>`,
+    );
+
+    const host = page.locator('slab-lightbox');
+    const content = page.getByTestId('slide-content');
+
+    await setProperty(host, 'zoom', 2);
+    await setAttribute(content, 'data-zoom', 'none');
+    await expect(host).toHaveJSProperty('zoom', 1);
+
+    await expect(page.getByTestId('current')).toHaveAttribute(
+      'part',
+      'slide scrollable',
+    );
+
+    await setProperty(host, 'zoom', 2);
+    await expect(host).toHaveJSProperty('zoom', 1);
+
+    await removeAttribute(content, 'data-zoom');
+    await setProperty(host, 'zoom', 2);
+    await expect(host).toHaveJSProperty('zoom', 2);
+  },
+);
+
+// Nothing could reach it to stop it.
+test(
+  'pauses what is heard in a slide when it is moved from or closed',
+  { tag: '@miscellaneous' },
+  async ({ callMethod, render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Attachments" open>
+          <video controls data-test="video" data-zoom="none"></video>
+          <figure>
+            <audio controls data-test="audio"></audio>
+            <video data-test="muted" .muted=${true}></video>
+          </figure>
+        </slab-lightbox>`,
+    );
+
+    await page.evaluate(() => {
+      const paused: (string | undefined)[] = [];
+
+      Object.assign(globalThis, { paused });
+
+      HTMLMediaElement.prototype.pause = function () {
+        paused.push(this.dataset.test);
+      };
+    });
+
+    const paused = () =>
+      page.evaluate(
+        () => (globalThis as unknown as { paused: string[] }).paused,
+      );
+
+    const host = page.locator('slab-lightbox');
+
+    await setProperty(host, 'index', 1);
+    await expect.poll(paused).toStrictEqual(['video']);
+
+    await callMethod(host, 'close');
+    await expect.poll(paused).toStrictEqual(['video', 'audio']);
+  },
+);

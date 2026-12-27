@@ -15,22 +15,21 @@ const hour = 60 * minute;
 const day = 24 * hour;
 const week = 7 * day;
 
+// From this many hours on, rounded, days are counted instead.
+const hoursInDay = 24;
+
 // Each unit, how long one is, and the count, rounded, from which the next
 // unit takes over, so it's "59 minutes ago" and then "1 hour ago". A month
 // and a year are their average lengths in the Gregorian calendar.
 const units = [
   ['second', second, 60],
   ['minute', minute, 60],
-  ['hour', hour, 24],
+  ['hour', hour, hoursInDay],
   ['day', day, 7],
   ['week', week, 5],
   ['month', 30.436875 * day, 12],
   ['year', 365.2425 * day, Infinity],
 ] as const;
-
-// `setTimeout()` runs at once when given more than this, a little under 25
-// days.
-const longestTimeout = 2 ** 31 - 1;
 
 /**
  * How long ago or from now a date is, such as "3 minutes ago", "yesterday"
@@ -41,8 +40,13 @@ const longestTimeout = 2 ** 31 - 1;
  * Set `datetime` to any date `new Date()` reads, such as
  * "2026-12-07T14:30:00Z", or the property to a `Date`.
  *
+ * From a day on, it counts days by the calendar, in the user's time zone,
+ * rather than every 24 hours. So on a Wednesday at 1 in the morning, Monday
+ * evening is "2 days ago" rather than "yesterday".
+ *
  * It keeps itself current while it's connected, "1 minute ago" becoming "2
- * minutes ago", and renders again only when the text would change.
+ * minutes ago". It renders again only when the text would change, or, from a
+ * day on, at midnight.
  *
  * It's in the largest unit it's at least one of, rounded, from seconds to
  * years. It's formatted in the language of the nearest `lang`, or the
@@ -94,7 +98,7 @@ export default class RelativeTime extends LitElement {
   }
 
   override render() {
-    this.#next = undefined;
+    this.#delay = undefined;
 
     // It's required, so it's only unset where `@required` doesn't throw. It's
     // then now, as an unset Format Date is.
@@ -106,10 +110,22 @@ export default class RelativeTime extends LitElement {
       >`;
     }
 
-    const difference = date.getTime() - Date.now();
+    const now = new Date();
+    const elapsed = date.getTime() - now.getTime();
+    const days = calendarDays(now, date);
+
+    // By the calendar from a day on. Until it's another day there, it's still
+    // in hours, so 24 hours from midnight to midnight isn't "today".
+    const isInDays =
+      Math.abs(Math.round(elapsed / hour)) >= hoursInDay && days !== 0;
+
+    const difference = isInDays ? days * day : elapsed;
 
     const index = units.findIndex(([, size, limit]) => {
-      return Math.abs(Math.round(difference / size)) < limit;
+      return (
+        Math.abs(Math.round(difference / size)) < limit ||
+        (size === hour && !isInDays)
+      );
     });
 
     const found = units[index];
@@ -125,7 +141,18 @@ export default class RelativeTime extends LitElement {
 
     const [unit, size] = found;
 
-    this.#next = { below: units[index - 1], difference, size };
+    // Days change at midnight, and a date in the future is in hours once it's
+    // near enough. Hours can turn into days at midnight too.
+    const untilHours = elapsed - (hoursInDay - 0.5) * hour;
+
+    this.#delay = Math.min(
+      untilMidnight(now),
+      isInDays
+        ? untilHours > 0
+          ? untilHours
+          : Infinity
+        : untilCountChanges(elapsed, size, units[index - 1]),
+    );
 
     return html`<time datetime=${date.toISOString()} part="time"
       ><!-- The time, its text how long ago or from now the date is -->${new Intl.RelativeTimeFormat(
@@ -141,60 +168,64 @@ export default class RelativeTime extends LitElement {
   override updated() {
     clearTimeout(this.#timeout);
 
-    if (!this.#next || !this.isConnected) {
+    if (this.#delay === undefined || !this.isConnected) {
       return;
-    }
-
-    this.#schedule(this.#next);
-  }
-
-  // What the last render showed, for when to render again. Unset when it
-  // showed nothing.
-  #next?: {
-    below?: (typeof units)[number];
-    difference: number;
-    size: number;
-  };
-
-  #timeout?: ReturnType<typeof setTimeout>;
-
-  // Renders again when the text would change. That's when the difference
-  // next crosses a half unit, as "1 minute ago" turns into "2 minutes ago" at
-  // a minute and a half. A date in the future also changes to the unit below
-  // as it nears, as "in 1 minute" turns into "in 59 seconds" at 59.5 seconds.
-  #schedule({
-    below,
-    difference,
-    size,
-  }: {
-    below?: (typeof units)[number];
-    difference: number;
-    size: number;
-  }) {
-    const elapsed = Math.abs(difference) % size;
-    const half = size / 2;
-
-    let delay: number;
-
-    if (difference <= 0) {
-      // Further away, so the count goes up.
-      delay = (elapsed < half ? half : size + half) - elapsed;
-    } else {
-      // Closer, so the count goes down.
-      delay = elapsed > half ? elapsed - half : elapsed + half;
-
-      if (below) {
-        const [, size, limit] = below;
-
-        delay = Math.min(delay, difference - (limit - 0.5) * size);
-      }
     }
 
     this.#timeout = setTimeout(
       () => {
         this.requestUpdate();
       },
-      Math.min(Math.ceil(delay) + 1, longestTimeout),
+      Math.ceil(this.#delay) + 1,
     );
   }
+
+  // How long until the text could change, from the last render. Unset when it
+  // showed nothing.
+  #delay?: number;
+
+  #timeout?: ReturnType<typeof setTimeout>;
+}
+
+// How many days on the calendar `to` is from `from`, in the user's time zone.
+// Rounded, since a day the clocks change on isn't 24 hours.
+function calendarDays(from: Date, to: Date) {
+  return Math.round((startOfDay(to) - startOfDay(from)) / day);
+}
+
+function startOfDay(date: Date) {
+  return new Date(date).setHours(0, 0, 0, 0);
+}
+
+// How long until a count of `size` changes. That's when the difference next
+// crosses a half unit, as "1 minute ago" turns into "2 minutes ago" at a
+// minute and a half. A date in the future also changes to the unit below as
+// it nears, as "in 1 minute" turns into "in 59 seconds" at 59.5 seconds.
+function untilCountChanges(
+  difference: number,
+  size: number,
+  below?: (typeof units)[number],
+) {
+  const elapsed = Math.abs(difference) % size;
+  const half = size / 2;
+
+  // Further away, so the count goes up.
+  if (difference <= 0) {
+    return (elapsed < half ? half : size + half) - elapsed;
+  }
+
+  // Closer, so the count goes down.
+  const delay = elapsed > half ? elapsed - half : elapsed + half;
+
+  if (!below) {
+    return delay;
+  }
+
+  const [, belowSize, limit] = below;
+
+  return Math.min(delay, difference - (limit - 0.5) * belowSize);
+}
+
+function untilMidnight(now: Date) {
+  return new Date(now).setHours(24, 0, 0, 0) - now.getTime();
 }

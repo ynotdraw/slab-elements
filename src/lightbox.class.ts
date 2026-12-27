@@ -6,6 +6,7 @@ import {
   type TemplateResult,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
@@ -44,6 +45,10 @@ const pressable = `a[href], audio[controls], button, summary, video[controls], $
 // What the arrow keys are left to: a caret, or seeking.
 const ownsKeys = `audio[controls], video[controls], ${editable}`;
 
+// How much of a slide, as a fraction of its height, Page Up and Page Down
+// scroll, which leaves a little of what was in view to read on from.
+const pageStep = 0.9;
+
 interface Point {
   x: number;
   y: number;
@@ -79,6 +84,18 @@ interface Gesture {
  * when the user moves to another image. The current image is a group named
  * "2 of 5" and so on, which the counter shows too.
  *
+ * A slide can be anything, such as a video, a PDF or a page of text. By default
+ * it's treated as an image: fitted to the stage, then scaled and panned.
+ * `data-zoom="none"` on a slide says it isn't one: the zoom buttons are disabled
+ * while it's the current one, and the keys pressed in it and the gestures on it
+ * are its own. It scrolls in its frame when it's larger than the frame, by touch,
+ * the wheel, and the Up, Down, Page Up and Page Down keys. Name it with
+ * `aria-label`, which is announced as the user moves to it, since what's in it
+ * isn't read out whole.
+ *
+ * Moving to another slide or closing pauses any audio or video in the one that
+ * was showing that isn't muted, as nothing could reach it to stop it.
+ *
  * Swipe, scroll, or press the arrow keys to move between images. Zoom with the
  * zoom buttons, the + and - keys, a double tap or double click, a pinch, or the
  * wheel with Ctrl, which is also how a trackpad's pinch arrives. `zoom` is how
@@ -108,7 +125,7 @@ interface Gesture {
  * @attr {string} [zoom-in-label] - The zoom in button's text and so its accessible name, which it stays when an icon is slotted into `zoom-in-icon`. "Zoom in" in English when unset.
  * @attr {string} [zoom-out-label] - The zoom out button's text and so its accessible name, which it stays when an icon is slotted into `zoom-out-icon`. "Zoom out" in English when unset.
  *
- * @slot {Element} - The images
+ * @slot {Element} - The images. Set data-zoom="none" on one that isn't zoomed, such as a video, a PDF or a page of text.
  * @slot {Element} [close-icon] - An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.
  * @slot {Element | string} [label] - Its heading, in place of `label`
  * @slot {Element} [next-icon] - An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.
@@ -123,7 +140,7 @@ interface Gesture {
  * @csspart label - The label
  * @csspart next - The button to the next image
  * @csspart previous - The button to the previous image
- * @csspart slide - Each image's frame, one after another, which the stage snaps to
+ * @csspart scrollable - The frame of a slide with data-zoom="none", which scrolls when the slide is larger than it
  * @csspart stage - The scroll snap container the images are swiped across, zoomed and panned in
  * @csspart toolbar - The counter and the zoom and close buttons
  * @csspart zoom-in - The button that zooms in
@@ -252,7 +269,7 @@ export default class Lightbox extends Dialog {
     super.connectedCallback();
 
     this.#observer.observe(this, {
-      attributeFilter: ['slot'],
+      attributeFilter: ['data-zoom', 'slot'],
       childList: true,
       subtree: true,
     });
@@ -411,6 +428,7 @@ export default class Lightbox extends Dialog {
   override updated() {
     super.updated();
     this.#assignSlots();
+    this.#followCurrentSlide();
 
     // Instantly as it opens, or when the images change, so it opens on the
     // current one rather than scrolling to it in front of the user.
@@ -449,14 +467,20 @@ export default class Lightbox extends Dialog {
 
     this.maxZoom = Math.max(this.maxZoom, 1);
 
-    if (
-      (this.#indexShown !== undefined && this.index !== this.#indexShown) ||
-      (changes.has('open') && !this.open)
-    ) {
+    const indexShown = this.#indexShown;
+    const isMoving = indexShown !== undefined && this.index !== indexShown;
+
+    if (isMoving || (changes.has('open') && !this.open)) {
       this.zoom = 1;
     }
 
-    this.zoom = Math.min(Math.max(this.zoom, 1), this.maxZoom);
+    // What had focus is about to be inert, which would drop focus out of
+    // Lightbox and its keys with it.
+    if (isMoving && this.#frames()[indexShown]?.matches(':focus-within')) {
+      this.#stageElementRef.value?.focus({ preventScroll: true });
+    }
+
+    this.zoom = Math.min(Math.max(this.zoom, 1), this.#maxZoom);
 
     if (this.zoom === 1) {
       this.panX = 0;
@@ -486,6 +510,11 @@ export default class Lightbox extends Dialog {
   @state()
   private isDragging = false;
 
+  // Whether the current slide is larger than its frame, for one that scrolls
+  // in it.
+  @state()
+  private isOverflowing = false;
+
   // Read once an update, so the frames are laid out the way the page reads.
   @state()
   private isRtl = false;
@@ -502,6 +531,9 @@ export default class Lightbox extends Dialog {
   private slideCount = 0;
 
   #closeElementRef = createRef<HTMLButtonElement>();
+
+  // The slide last shown, for its media to be paused and its size followed.
+  #currentSlide?: Element;
 
   #gesture?: Gesture;
 
@@ -520,6 +552,17 @@ export default class Lightbox extends Dialog {
   });
 
   #pointers = new Map<number, Point>();
+
+  // A slide's size can change at any time, as a PDF's pages load.
+  #resizeObserver = new ResizeObserver(() => {
+    const frame = this.#frames()[this.index];
+
+    this.isOverflowing =
+      frame !== undefined &&
+      !this.#isZoomable &&
+      (frame.scrollHeight > frame.clientHeight ||
+        frame.scrollWidth > frame.clientWidth);
+  });
 
   // The image Lightbox is scrolling to, until the stage reaches it or the
   // user scrolls it instead, so a smooth scroll that starts late isn't taken
@@ -543,7 +586,7 @@ export default class Lightbox extends Dialog {
   #zoomShown = 1;
 
   get #canZoomIn() {
-    return this.zoom < this.maxZoom;
+    return this.zoom < this.#maxZoom;
   }
 
   get #canZoomOut() {
@@ -558,18 +601,37 @@ export default class Lightbox extends Dialog {
     return !this.loop && this.index >= this.slideCount - 1;
   }
 
+  get #isZoomable() {
+    return isZoomable(this.slides.at(this.index));
+  }
+
+  // As far as the current slide can be zoomed, which is not at all when it
+  // isn't zoomed.
+  get #maxZoom() {
+    return this.#isZoomable ? this.maxZoom : 1;
+  }
+
   #onCloseClick = () => {
     this.close();
   };
 
   // So dragging an image pans it rather than dragging it out of the page.
   #onDragStart = (event: DragEvent) => {
-    event.preventDefault();
+    if (this.#isZoomable) {
+      event.preventDefault();
+    }
   };
 
   // Listened for on the host, so the keys work wherever focus is in it.
   #onKeyDown = (event: KeyboardEvent) => {
-    const [target] = event.composedPath();
+    const path = event.composedPath();
+    const [target] = path;
+    const slide = this.slides.at(this.index);
+
+    // Pressed in a slide that isn't zoomed, whose keys are its own. Its frame's
+    // are Lightbox's.
+    const isInSlide =
+      !this.#isZoomable && slide !== undefined && path.includes(slide);
 
     if (
       !this.open ||
@@ -577,6 +639,7 @@ export default class Lightbox extends Dialog {
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
+      isInSlide ||
       (target instanceof Element && target.matches(ownsKeys))
     ) {
       return;
@@ -586,7 +649,8 @@ export default class Lightbox extends Dialog {
 
     // The arrow keys move the view, so the image moves the other way. Left
     // and right go to the image on that side when it isn't zoomed, which is
-    // the next one in a right-to-left page.
+    // the next one in a right-to-left page. A slide that's never
+    // zoomed scrolls instead, when there's more of it than its frame shows.
     const keys: Record<string, (() => void) | undefined> = {
       ArrowDown: isZoomed ? () => this.#panBy(0, -panStep) : undefined,
       ArrowLeft: isZoomed
@@ -602,6 +666,7 @@ export default class Lightbox extends Dialog {
       '-': () => this.#zoomOut(),
       '0': () => this.#zoomTo(1),
       '=': () => this.#zoomIn(),
+      ...(!this.#isZoomable && this.#scrollKeys()),
     };
 
     const action = keys[event.key];
@@ -629,7 +694,7 @@ export default class Lightbox extends Dialog {
 
     this.#onUserScroll();
 
-    if (!stage || event.button !== 0) {
+    if (!stage || event.button !== 0 || !this.#isZoomable) {
       return;
     }
 
@@ -813,8 +878,9 @@ export default class Lightbox extends Dialog {
 
   // Two fingers are a pinch, which is Lightbox's, rather than the start of a
   // scroll, which the browser would take over. Not passive, so it can say so.
+  // On a slide that isn't zoomed they're the browser's, to zoom the page.
   #onTouchMove = (event: TouchEvent) => {
-    if (event.touches.length > 1) {
+    if (event.touches.length > 1 && this.#isZoomable) {
       event.preventDefault();
     }
   };
@@ -826,9 +892,14 @@ export default class Lightbox extends Dialog {
   };
 
   // Ctrl and the wheel zoom, as a trackpad's pinch does, which arrives as one.
-  // Otherwise the wheel pans what's zoomed and leaves the rest alone.
+  // Otherwise the wheel pans what's zoomed and leaves the rest alone. Over a
+  // slide that isn't zoomed it's the browser's, to scroll it or zoom the page.
   #onWheel = (event: WheelEvent) => {
     this.#onUserScroll();
+
+    if (!this.#isZoomable) {
+      return;
+    }
 
     if (event.ctrlKey) {
       event.preventDefault();
@@ -861,12 +932,21 @@ export default class Lightbox extends Dialog {
   // region, since nothing is added to it, so in WebKit the image is announced
   // as the user moves to it. From the stage rather than the document, since
   // everything outside a modal dialog is inert.
+  //
+  // A slide that isn't zoomed is announced here in every browser, by its name
+  // alone. Its frame is out of the live region, which would read a whole
+  // document, and again as what's in it changes.
   #announceSlide() {
     const slide = this.slides.at(this.index);
 
-    if (slide && isWebKit()) {
+    if (slide && (!this.#isZoomable || isWebKit())) {
       announce(
-        [this.slideLabel(this.index, this.slideCount), spokenText(slide)]
+        [
+          this.slideLabel(this.index, this.slideCount),
+          this.#isZoomable
+            ? spokenText(slide)
+            : (slide.ariaLabel ?? slide.getAttribute('title')),
+        ]
           .filter(Boolean)
           .join(', '),
         { source: this.#stageElementRef.value },
@@ -897,6 +977,30 @@ export default class Lightbox extends Dialog {
     this.dispatchEvent(
       new Event('zoomchange', { bubbles: true, composed: true }),
     );
+  }
+
+  // Pauses what the slide that was showing was playing, once it's inert or
+  // hidden and so can't be stopped, and follows the size of the one that
+  // shows now.
+  #followCurrentSlide() {
+    const slide = this.slides.at(this.index);
+    const previous = this.#currentSlide;
+
+    if (previous && this.#wasOpen && (!this.open || previous !== slide)) {
+      pauseMedia(previous);
+    }
+
+    if (previous !== slide) {
+      this.#currentSlide = slide;
+      this.#resizeObserver.disconnect();
+
+      const frame = this.#frames()[this.index];
+
+      if (slide && frame) {
+        this.#resizeObserver.observe(slide);
+        this.#resizeObserver.observe(frame);
+      }
+    }
   }
 
   // The frames, one for each image, in order.
@@ -994,15 +1098,21 @@ export default class Lightbox extends Dialog {
   // current one isn't inert.
   #renderSlide(index: number) {
     const isCurrent = index === this.index;
+    const isScrollable = !isZoomable(this.slides[index]);
 
     return html`<div
       aria-label=${this.slideLabel(index, this.slideCount)}
+      aria-live=${ifDefined(isScrollable ? 'off' : undefined)}
       data-test=${isCurrent ? 'current' : 'slide'}
       ?inert=${!isCurrent}
-      part="slide"
+      part=${isScrollable ? 'slide scrollable' : 'slide'}
       role="group"
+      tabindex=${ifDefined(isCurrent && isScrollable && this.isOverflowing ? 0 : undefined)}
     >
-      <!-- Each image's frame, one after another, which the stage snaps to -->
+      <!--
+        Each image's frame, one after another, which the stage snaps to
+        @part scrollable - The frame of a slide with data-zoom="none", which scrolls when the slide is larger than it
+      -->
       <div
         part="image"
         style=${styleMap(
@@ -1018,7 +1128,7 @@ export default class Lightbox extends Dialog {
         <!-- What's in a frame, scaled and moved as the current image is zoomed and panned -->
         <slot>
           <!--
-            The images
+            The images. Set data-zoom="none" on one that isn't zoomed, such as a video, a PDF or a page of text.
             @type {Element}
           -->
         </slot>
@@ -1029,6 +1139,30 @@ export default class Lightbox extends Dialog {
   #scheduleSettle() {
     clearTimeout(this.#settleTimeout);
     this.#settleTimeout = setTimeout(this.#onSettle, settleDelay);
+  }
+
+  // What the keys that scroll do in a slide that isn't zoomed, from anywhere
+  // in Lightbox, so it can be read without a pointer. At once, as a held key
+  // repeats.
+  #scrollKeys(): Record<string, (() => void) | undefined> {
+    const frame = this.#frames()[this.index];
+
+    if (!frame || !this.isOverflowing) {
+      return {};
+    }
+
+    const page = frame.clientHeight * pageStep;
+
+    const scroll = (top: number) => () => {
+      frame.scrollBy({ behavior: 'instant', top });
+    };
+
+    return {
+      ArrowDown: scroll(panStep),
+      ArrowUp: scroll(-panStep),
+      PageDown: scroll(page),
+      PageUp: scroll(-page),
+    };
   }
 
   // Scrolls as far as the frame is from where the stage is now, which is the
@@ -1047,17 +1181,34 @@ export default class Lightbox extends Dialog {
 
     this.#scrollingTo = index;
 
-    const container = stage.getBoundingClientRect();
-    const rect = frame.getBoundingClientRect();
+    const scroll = () => {
+      const container = stage.getBoundingClientRect();
+      const rect = frame.getBoundingClientRect();
 
-    stage.scrollTo({
-      behavior,
-      left:
-        stage.scrollLeft +
-        (this.isRtl
-          ? rect.right - container.right
-          : rect.left - container.left),
-    });
+      stage.scrollTo({
+        behavior,
+        left:
+          stage.scrollLeft +
+          (this.isRtl
+            ? rect.right - container.right
+            : rect.left - container.left),
+      });
+    };
+
+    if (behavior === 'instant') {
+      scroll();
+    } else {
+      // Not until the next frame. WebKit loses track of a smooth scroll back to
+      // the start that begins as the page changes. It shows the first image
+      // but takes the stage to still be at the one before, so it draws and
+      // hit-tests the wrong part of it.
+      requestAnimationFrame(() => {
+        // Unless there's been another since, or the user has scrolled.
+        if (this.#scrollingTo === index) {
+          scroll();
+        }
+      });
+    }
 
     this.#scheduleSettle();
   }
@@ -1103,7 +1254,7 @@ export default class Lightbox extends Dialog {
       zoom: this.zoom,
     };
 
-    let zoom = Math.min(Math.max(value, 1), this.maxZoom);
+    let zoom = Math.min(Math.max(value, 1), this.#maxZoom);
 
     // Near enough to fitting is fitting, so a pinch that ends a hair over 1
     // isn't left zoomed.
@@ -1150,4 +1301,23 @@ export default class Lightbox extends Dialog {
 
 function midpoint(first: Point, second: Point): Point {
   return { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
+}
+
+// Only what's heard, so a muted, looping clip is still playing when the user
+// comes back to it.
+function pauseMedia(slide: Element) {
+  for (const media of [slide, ...slide.querySelectorAll('audio, video')]) {
+    if (media instanceof HTMLMediaElement && !media.muted) {
+      media.pause();
+    }
+  }
+}
+
+// Whether a slide is scaled and panned, as an image is. Not only an
+// `HTMLElement`, since an SVG has a `dataset` too.
+function isZoomable(slide: Element | undefined) {
+  return !(
+    (slide instanceof HTMLElement || slide instanceof SVGElement) &&
+    slide.dataset.zoom === 'none'
+  );
 }
