@@ -2,7 +2,15 @@ import { test } from '@playwright/test';
 import { serverRenderedPath, viteUrl } from '../constants.js';
 import registeringModules from '../registering-modules.js';
 
-type RenderOnServer = (markup: string) => Promise<() => Promise<void>>;
+export interface Options {
+  /** Whether the page imports `server-rendering.js`. */
+  keepsInput?: boolean;
+}
+
+type RenderOnServer = (
+  markup: string,
+  options?: Options,
+) => Promise<() => Promise<void>>;
 
 /**
  * Loads a page with your markup in it, rendered as a server would render it.
@@ -22,7 +30,7 @@ export default test.extend<{
   renderOnServer: RenderOnServer;
 }>({
   async renderOnServer({ page }, use) {
-    await use(async (markup) => {
+    await use(async (markup, { keepsInput = true } = {}) => {
       return test.step('renderOnServer()', async () => {
         const tags = new Set(
           [...markup.matchAll(/<(slab-[a-z-]+)/g)].map(([, tag = '']) => tag),
@@ -58,7 +66,10 @@ export default test.extend<{
         }
 
         return async () => {
-          for (const module of modules) {
+          for (const module of [
+            ...(keepsInput ? ['/src/server-rendering.ts'] : []),
+            ...modules,
+          ]) {
             await page.addScriptTag({ type: 'module', url: module });
           }
 

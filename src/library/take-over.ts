@@ -48,6 +48,10 @@ function controlsIn(root: ShadowRoot) {
  * direction, and the time zone. Rendering again always gives the right result,
  * and it's done before the browser next paints.
  *
+ * It costs little more than rendering in the browser alone. From the script
+ * starting to the page painting, on a CPU slowed 4x, 300 elements took 411 ms
+ * without a server, 428 ms this way and 258 ms with Lit's hydration.
+ *
  * What was typed, checked or opened is done again to the new control, with
  * "input" and "change", so the component and whatever listens to it hear of
  * it. Focus and the selection are put back too.

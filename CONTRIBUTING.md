@@ -263,7 +263,10 @@ its children or what it's in. So:
 
 - Extend `LitElement` from
   [`library/lit-element.ts`](src/library/lit-element.ts), not from `lit`. It
-  takes over what a server rendered, once the component loads in the browser.
+  renders in place of what a server sent, once the component loads in the
+  browser. What someone did in the meantime is kept by
+  [`server-rendering.ts`](src/server-rendering.ts), which is a separate import
+  so other pages don't load it.
 - Leave the DOM for `connectedCallback()`, `firstUpdated()` and `updated()`.
   Where a field has to hold an observer or an element from the start, get it
   from [`library/browser-classes.ts`](src/library/browser-classes.ts) or

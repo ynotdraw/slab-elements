@@ -1,5 +1,16 @@
 import { isServer, LitElement, ReactiveElement } from 'lit';
-import takeOver from './take-over.js';
+import type takeOver from './take-over.js';
+
+let keepInput: typeof takeOver | undefined;
+
+/**
+ * Has every component keep what a person did to what a server rendered. Only
+ * `server-rendering.ts` calls it, so a page that isn't rendered on a server
+ * doesn't load the code for it.
+ */
+export function setTakeOver(callback: typeof takeOver) {
+  keepInput = callback;
+}
 
 /**
  * Lit's `LitElement`, for a component that may have been rendered on a server.
@@ -7,7 +18,7 @@ import takeOver from './take-over.js';
  *
  * A server sends a component's shadow root as declarative shadow DOM, so it's
  * there before the component's module is. The component then renders into it
- * from scratch. See `take-over.ts` for why.
+ * from scratch. See `take-over.ts` for why, and for what's kept.
  */
 class SlabElement extends LitElement {
   // eslint-disable-next-line slab/no-protected-keyword
@@ -16,7 +27,11 @@ class SlabElement extends LitElement {
       return super.createRenderRoot();
     }
 
-    takeOver(this, this.shadowRoot);
+    if (keepInput) {
+      keepInput(this, this.shadowRoot);
+    } else {
+      this.shadowRoot.replaceChildren();
+    }
 
     // What Lit's own does, called past it because Lit's hydration, on a page
     // that uses it for other elements, replaces it with one that expects the

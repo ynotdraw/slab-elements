@@ -35,8 +35,6 @@ const budget = {
   // Raised to 165 KB when Lightbox took it to about 163 KB.
   // Raised to 170 KB when Media Controls took it just past 165 KB.
   // Raised to 175 KB when links and loading in Menu took it just past 170 KB.
-  // Server rendering, about 0.8 KB in each element on its own and 1 KB together,
-  // took it to about 171 KB.
   total: 175_000,
 };
 
@@ -81,9 +79,15 @@ test(
         !file.includes('.test.') &&
         !file.includes('.stories.') &&
         !file.includes('.styles.') &&
-        !['ember.js', 'jsx.js', 'react.js', 'svelte.js', 'vue.js'].includes(
-          file,
-        )
+        ![
+          'ember.js',
+          'jsx.js',
+          'react.js',
+          // Only for a page rendered on a server.
+          'server-rendering.js',
+          'svelte.js',
+          'vue.js',
+        ].includes(file)
       );
     });
 

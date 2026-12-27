@@ -40,12 +40,12 @@ createServer((request, response) => {
       label: 'server.js',
       lang: 'js',
     },
-    coda: '`app.js` imports `slab-elements/text-field.js` too, as it would without a server. Any framework with a Lit integration can render Slab the same way.',
+    coda: '`app.js` imports `slab-elements/server-rendering.js`, and then `slab-elements/text-field.js`, as it would without a server. Any framework with a Lit integration can render Slab the same way.',
   },
   {
     id: 'next',
     heading: 'With Next.js',
-    text: "Add `@lit-labs/ssr` and `@lit-labs/ssr-react`, and make the second one your JSX import source. Then import your elements from a client component, as you already do. I've tested this with Next.js 16 and React 19.",
+    text: "Add `@lit-labs/ssr` and `@lit-labs/ssr-react`, and make the second one your JSX import source. Then import `slab-elements/server-rendering.js` and your elements from a client component. I've tested this with Next.js 16 and React 19.",
     code: {
       code: `{
   "compilerOptions": {
@@ -61,23 +61,27 @@ createServer((request, response) => {
   {
     id: 'astro',
     heading: 'With Astro',
-    text: "Add `@semantic-ui/astro-lit` and `@lit-labs/ssr`, and put the integration in your config. Then use each element by its class, with `client:load` or another client directive so it works in the browser too. I've tested this with Astro 7.",
+    text: "Add `@semantic-ui/astro-lit` and `@lit-labs/ssr`, and put the integration in `astro.config.mjs`, as `integrations: [lit()]`. Then export your elements from a file of your own that imports `server-rendering.js` first. I've tested this with Astro 7.",
     code: {
-      code: `---
-import TextField from 'slab-elements/text-field.js';
----
+      code: `import 'slab-elements/server-rendering.js';
 
-<TextField client:load label="Name" value="Ada" />`,
-      label: 'index.astro',
-      lang: 'html',
+export { default as TextField } from 'slab-elements/text-field.js';`,
+      label: 'elements.js',
+      lang: 'js',
     },
-    coda: "The integration goes in `astro.config.mjs`, as `integrations: [lit()]`. A tag you write as `<slab-text-field>` in an Astro file isn't rendered on the server. It fills in once its module loads.",
+    coda: 'Import each element from there and use it by its class, as `<TextField client:load label="Name" />`. It needs `client:load` or another client directive so it works in the browser too. A tag you write as `<slab-text-field>` in an Astro file isn\'t rendered on the server. It fills in once its module loads.',
   },
   {
     id: 'browser',
     heading: 'In the browser',
-    text: "Once an element's module loads, it renders again in place of what the server sent, before the browser paints. So it doesn't matter if the server got something wrong that only the browser knows, like the time zone. If someone started before your JavaScript arrived, what they typed, checked or opened is kept, and so is their focus. The element dispatches `input` and `change` for it, so your code hears about it too.",
-    coda: "You don't need Lit's hydration module for Slab. If your page loads it for Lit elements of your own, the two work together.",
+    text: "Once an element's module loads, it renders again in place of what the server sent, before the browser paints. So it doesn't matter if the server got something wrong that only the browser knows, like the time zone. ",
+    code: {
+      code: `import 'slab-elements/server-rendering.js';
+import 'slab-elements/text-field.js';`,
+      label: 'app.js',
+      lang: 'js',
+    },
+    coda: "Import `server-rendering.js` before your elements. If someone started before your JavaScript arrived, it keeps what they typed, checked or opened, and their focus. The element dispatches `input` and `change` for it, so your code hears about it too. Without the import everything still renders, but what they did is lost. It's separate so a page that isn't rendered on a server doesn't load it. You don't need Lit's hydration module for Slab. If your page loads it for Lit elements of your own, the two work together.",
   },
   {
     id: 'before',

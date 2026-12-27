@@ -4,7 +4,7 @@ import { basename, elements, root } from './components.js';
 
 /**
  * Writes `sideEffects` in package.json: the modules that register a tag, from
- * the elements manifest, so a bundler keeps them when nothing is imported from
+ * the elements manifest, and `server-rendering.js`, so a bundler keeps them when nothing is imported from
  * them.
  *
  * Each is named rather than matched by a glob such as `./dist/*.js`, which
@@ -21,9 +21,11 @@ const json = JSON.parse(await readFile(file, 'utf8')) as Record<
   unknown
 >;
 
-json.sideEffects = [...elements.values()]
-  .map(({ path }) => `./dist/${basename(path)}.js`)
-  .toSorted();
+json.sideEffects = [
+  ...[...elements.values()].map(({ path }) => `./dist/${basename(path)}.js`),
+  // It registers no tag, but it's imported only for what it does.
+  './dist/server-rendering.js',
+].toSorted();
 
 await writeFile(
   file,

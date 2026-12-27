@@ -157,6 +157,23 @@ test(
 );
 
 test(
+  "renders without what was typed when `server-rendering.js` isn't imported",
+  { tag: '@miscellaneous' },
+  async ({ page, renderOnServer }) => {
+    const loadComponents = await renderOnServer(
+      '<slab-text-field label="Name" value="Ada"></slab-text-field>',
+      { keepsInput: false },
+    );
+
+    await page.getByLabel('Name').fill('Ada Lovelace');
+    await loadComponents();
+
+    await expect(page.getByLabel('Name')).toHaveCount(1);
+    await expect(page.getByLabel('Name')).toHaveValue('Ada');
+  },
+);
+
+test(
   "ignores a control that's gone once its module loads",
   { tag: '@miscellaneous' },
   async ({ page, renderOnServer }) => {
