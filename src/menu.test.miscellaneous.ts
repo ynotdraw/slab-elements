@@ -725,6 +725,45 @@ test(
 );
 
 test(
+  'dispatches "loadmore" again when it closes and opens right away',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label">
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item>One</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    const host = page.locator('slab-menu');
+
+    await host.evaluate((element: Menu) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', () => {
+        count++;
+        element.dataset.count = String(count);
+      });
+
+      element.open = true;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '1');
+
+    // All before the browser's next frame, so it never sees the end leave the
+    // view.
+    await host.evaluate(async (element: Menu) => {
+      element.open = false;
+      await element.updateComplete;
+      element.open = true;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '2');
+  },
+);
+
+test(
   'asks for more once each time it opens when nothing more is loaded',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

@@ -1048,6 +1048,44 @@ test(
 );
 
 test(
+  'dispatches "loadmore" again when it closes and opens right away',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-combobox label="Label">
+          <slab-option>One</slab-option>
+        </slab-combobox>`,
+    );
+
+    const host = page.locator('slab-combobox');
+
+    await host.evaluate((element: Combobox) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', () => {
+        count++;
+        element.dataset.count = String(count);
+      });
+
+      element.open = true;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '1');
+
+    // All before the browser's next frame, so it never sees the end leave the
+    // view.
+    await host.evaluate(async (element: Combobox) => {
+      element.open = false;
+      await element.updateComplete;
+      element.open = true;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '2');
+  },
+);
+
+test(
   'asks for more until nothing more is loaded',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {
