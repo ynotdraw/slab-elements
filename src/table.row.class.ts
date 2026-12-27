@@ -10,7 +10,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { live } from 'lit/directives/live.js';
 import LitElement from './library/lit-element.js';
 import { MutationObserver } from './library/browser-classes.js';
-import { inBrowser, onServer } from './library/server-only.js';
+import { booleanProperty } from './library/server-only.js';
 import slab from './library/version.js';
 import { type Rendering } from './library/virtualizer.js';
 import { type DropPosition } from './library/reorder.js';
@@ -586,8 +586,7 @@ export default class TableRow extends LitElement {
           aria-label=${selection.label}
           part="checkbox"
           type="checkbox"
-          ?checked=${onServer(selection.checked)}
-          .checked=${inBrowser(live(selection.checked))}
+          .checked=${live(booleanProperty(selection.checked))}
           ?disabled=${selection.disabled}
           .indeterminate=${live(selection.indeterminate)}
           @change=${this.#onSelectAllChange}
@@ -608,8 +607,7 @@ export default class TableRow extends LitElement {
         aria-label=${selection.label(this.#name).trim()}
         part="checkbox"
         type="checkbox"
-        ?checked=${onServer(this.selected)}
-        .checked=${inBrowser(live(this.selected))}
+        .checked=${live(booleanProperty(this.selected))}
         ?disabled=${this.disabled}
         @change=${this.#onCheckboxChange}
         @click=${this.#onCheckboxClick}

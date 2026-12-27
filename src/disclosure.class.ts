@@ -3,7 +3,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import LitElement from './library/lit-element.js';
-import { inBrowser, onServer } from './library/server-only.js';
+import { booleanProperty } from './library/server-only.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import LabelSlotController from './library/label-slot.js';
@@ -91,8 +91,7 @@ export default class Disclosure extends LitElement {
     return html`<details
       .name=${this.name}
       part="details"
-      ?open=${onServer(this.open)}
-      .open=${inBrowser(this.open)}
+      .open=${booleanProperty(this.open)}
       @toggle=${this.#onToggle}
     >
       <summary part="summary" ${ref(this.#summaryElementRef)}>

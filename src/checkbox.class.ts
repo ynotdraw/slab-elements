@@ -8,7 +8,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import LitElement from './library/lit-element.js';
-import { inBrowser, onServer } from './library/server-only.js';
+import { booleanProperty } from './library/server-only.js';
 import slab from './library/version.js';
 import AriaForwarding from './library/aria-forwarding.js';
 import handleLabelClicks from './library/label-click.js';
@@ -272,8 +272,7 @@ export default class Checkbox extends LitElement {
           id="input"
           part="input"
           type="checkbox"
-          ?checked=${onServer(this.checked)}
-          .checked=${inBrowser(this.checked)}
+          .checked=${booleanProperty(this.checked)}
           ?disabled=${this.#isDisabled}
           ?required=${this.required}
           @blur=${this.#onInputBlur}

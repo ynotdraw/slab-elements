@@ -8,7 +8,7 @@ import { property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { when } from 'lit/directives/when.js';
 import LitElement from './library/lit-element.js';
-import { inBrowser, onServer } from './library/server-only.js';
+import { booleanProperty } from './library/server-only.js';
 import slab from './library/version.js';
 import handleLabelClicks from './library/label-click.js';
 import isFormCheckingValidity from './library/is-form-checking-validity.js';
@@ -328,8 +328,7 @@ export default class Rating extends LitElement {
             part=${parts}
             type="radio"
             value=${point}
-            ?checked=${onServer(String(point) === this.value)}
-            .checked=${inBrowser(live(String(point) === this.value))}
+            .checked=${live(booleanProperty(String(point) === this.value))}
             ?disabled=${this.#isDisabled}
           />`;
         })}

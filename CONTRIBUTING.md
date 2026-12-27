@@ -271,7 +271,7 @@ its children or what it's in. So:
 - Render what a person should see before the JavaScript loads. A property
   that's set once the component has rendered, such as an input's `value`,
   isn't in what a server sends, and `.checked=${false}` is sent as
-  `checked="false"`, which is checked. Use `onServer()` and `inBrowser()` from
+  `checked="false"`, which is checked. Use `onServer()` and `booleanProperty()` from
   [`library/server-only.ts`](src/library/server-only.ts) for both.
 
 `src/server-rendering.test.miscellaneous.ts` renders each component's `usage`
