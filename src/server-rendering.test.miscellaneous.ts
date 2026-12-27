@@ -11,8 +11,19 @@ function readPage(page: Page) {
       }
     }
 
-    // What a component does in a task of its own once it's rendered.
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    // An image is another size once it's loaded or failed to, which changes what
+    // a component that measures its content renders, such as Marquee's copies.
+    await Promise.allSettled(
+      [...document.images].map(async (image) => image.decode()),
+    );
+
+    // Two frames, for what a component does once it's rendered or a
+    // `ResizeObserver` has told it of a new size.
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve);
+      });
+    });
 
     const read = (node: Node, indent: string): string => {
       if (node instanceof Text) {
