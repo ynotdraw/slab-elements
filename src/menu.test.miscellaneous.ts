@@ -725,6 +725,57 @@ test(
 );
 
 test(
+  'asks for more once each time it opens when nothing more is loaded',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label">
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item>One</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    const host = page.locator('slab-menu');
+
+    await host.evaluate((element: Menu) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', async () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        element.busy = false;
+      });
+    });
+
+    await setProperty(host, 'open', true);
+    await expect(host).toHaveAttribute('data-count', '1');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'offset', 4),
+      [{ type: 'loadmore' }],
+    );
+
+    await setProperty(host, 'open', false);
+
+    // Hidden, so the end is out of view.
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+
+    await setProperty(host, 'open', true);
+    await expect(host).toHaveAttribute('data-count', '2');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'offset', 8),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
   'does not hear "loadmore" from its submenus',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {
