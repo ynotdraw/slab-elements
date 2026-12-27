@@ -31,6 +31,11 @@ export default css`
     outline: none;
   }
 
+  [part~='loading'] {
+    color: var(--ash);
+    padding: 0.5rem 0.875rem 0.5rem 0.75rem;
+  }
+
   @keyframes drop {
     from {
       opacity: 0;

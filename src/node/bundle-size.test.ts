@@ -34,7 +34,8 @@ const budget = {
   // 150 KB.
   // Raised to 165 KB when Lightbox took it to about 163 KB.
   // Raised to 170 KB when Media Controls took it just past 165 KB.
-  total: 170_000,
+  // Raised to 175 KB when links and loading in Menu took it just past 170 KB.
+  total: 175_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);

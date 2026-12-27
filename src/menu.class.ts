@@ -9,6 +9,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import { when } from 'lit/directives/when.js';
 import popupPosition, {
   type PopupAlign,
   type PopupPlacement,
@@ -17,6 +18,7 @@ import slab from './library/version.js';
 import ToggleEvents from './library/toggle-events.js';
 import assertSlot from './library/assert-slot.js';
 import ItemsController from './library/items-controller.js';
+import LoadMoreController from './library/load-more.js';
 import required from './library/required.js';
 import MenuGroup from './menu.group.class.js';
 import MenuItem from './menu.item.class.js';
@@ -69,25 +71,41 @@ function triggerOf(menu: Element): MenuItem | undefined {
  * anchor, and `offset` how much farther away it sits. A submenu ignores all
  * three.
  *
- * Style it through its parts and `:state(open)`, and each Menu Item through
- * the states Menu Item sets.
+ * To load its Menu Items as it opens, or more of them as they're scrolled to,
+ * add them when it dispatches "loadmore", which it does while it's open, as
+ * the end of its Menu Items is in the user's view or nears it, and set `busy`
+ * while you load them. While it's busy, screenreaders are told so, what's in
+ * the `loading` slot shows at the end, it doesn't ask again, and the Down
+ * arrow stops at the last Menu Item rather than wrapping. One that opened with
+ * no Menu Items moves to the first when they're in. When there's nothing more,
+ * add nothing and leave `busy` unset. It asks again only when the end comes
+ * back into view, as it does each time it opens. "loadmore" doesn't bubble, so
+ * a Menu never hears its submenus'.
+ *
+ * Style it through its parts, `:state(busy)` and `:state(open)`, and each Menu
+ * Item through the states Menu Item sets.
  *
  * @attr {string} label - Names the menu.
  * @attr {PopupAlign} [align='center'] - How it lines up with its anchor: by their start edges, their centers, or their end edges. Above or below its anchor, "start" is the left in a left-to-right page and the right in a right-to-left one. Beside it, it's the top.
+ * @attr {boolean} [busy=false] - More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. "loadmore" isn't dispatched while it's set.
  * @attr {number} [offset=0] - How many pixels farther from its anchor it sits, on top of any margin on `::part(popover)`.
  * @attr {boolean} [open=false] - Whether it's open. Set it to open or close it.
  * @attr {PopupPlacement} [placement='bottom'] - The side of its anchor it opens on, when there's room. It flips when there isn't. A submenu ignores it and opens beside its Menu Item.
  *
  * @slot {MenuItem | MenuGroup | Menu}
  * @slot {Element} anchor - What opens the menu, usually a `<button>`, or a Menu Item for a submenu
+ * @slot {Element | string} [loading] - Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.
  *
+ * @csspart loading - Around the `loading` slot, at the end while it's `busy`
  * @csspart menu - The Menu Items
  * @csspart popover - What the menu opens in
  *
+ * @cssstate busy - While it's `busy`, loading more.
  * @cssstate open - While it's open.
  * @cssstate submenu - While it's a submenu, opened from an item of another Menu.
  *
  * @fires {ToggleEvent} beforetoggle - Before it opens or closes, as a `ToggleEvent` that doesn't bubble. Cancel it while it's opening to keep it closed.
+ * @fires {Event} loadmore - When it opens with the end of it in the user's view, or the end nears it, while it isn't `busy`, for loading its Menu Items or more of them. Set `busy` while you load, and add nothing when there's nothing more. It doesn't bubble, so a Menu never hears its submenus'.
  * @fires {ToggleEvent} toggle - When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does.
  *
  * @readonly
@@ -107,6 +125,9 @@ export default class Menu extends LitElement {
   @property({ reflect: true })
   @required
   label?: string;
+
+  @property({ reflect: true, type: Boolean })
+  busy = false;
 
   @property({ reflect: true, type: Boolean })
   open = false;
@@ -165,8 +186,7 @@ export default class Menu extends LitElement {
   // on its Menu Item. With one, it takes focus even when it's already open.
   privateShow(start: 'first' | null) {
     if (start && this.#isPopoverOpen) {
-      this.#menuElementRef.value?.focus();
-      this.#items.first();
+      this.#start(start);
 
       return;
     }
@@ -208,6 +228,7 @@ export default class Menu extends LitElement {
       >
         <!-- What the menu opens in -->
         <div
+          aria-busy=${this.busy ? 'true' : 'false'}
           aria-label=${ifDefined(this.label)}
           data-test="menu"
           part="menu"
@@ -221,11 +242,23 @@ export default class Menu extends LitElement {
         >
           <!-- The Menu Items -->
           <slot
-            ${assertSlot([MenuItem, MenuGroup, Menu])}
+            ${assertSlot([MenuItem, MenuGroup, Menu], true)}
             ${ref(this.#slotElementRef)}
           >
             <!-- @type {MenuItem | MenuGroup | Menu} -->
           </slot>
+
+          ${this.#loadMore.render(
+            when(
+              this.busy,
+              () =>
+                html`<div part="loading">
+                  <slot name="loading">
+                    <!-- @type {Element | string} -->
+                  </slot>
+                </div>`,
+            ),
+          )}
         </div>
       </div>`;
   }
@@ -261,6 +294,7 @@ export default class Menu extends LitElement {
       this.open = this.#isPopoverOpen;
     }
 
+    this.#setState('busy', this.busy);
     this.#setState('open', this.open);
     const toggle = this.#toggleEvents.update(this.open);
 
@@ -309,12 +343,34 @@ export default class Menu extends LitElement {
       return element instanceof Menu ? triggerOf(element) : undefined;
     },
     onChange: () => {
+      // Those it was waiting for, unless the pointer is on one already.
+      if (this.#pendingStart && !this.#items.activeItem) {
+        this.#start(this.#pendingStart);
+      }
+
       this.requestUpdate();
     },
     slot: () => this.#slotElementRef.value,
   });
 
+  // Doesn't bubble, unlike other components' "loadmore". A submenu is inside
+  // its parent, which would hear it and load more of its own each time the
+  // submenu opened.
+  #loadMore = new LoadMoreController(this, {
+    canLoad: () => this.open && !this.busy,
+    onLoadMore: () => {
+      this.dispatchEvent(new Event('loadmore'));
+    },
+    // Whichever of the popover and the menu scrolls, the menu is in the
+    // popover. Without it, Firefox sees the end as in view as it opens.
+    root: () => this.#popoverElementRef.value,
+  });
+
   #menuElementRef = createRef<HTMLDivElement>();
+
+  // Which Menu Item to move to once there are any, when it was opened without
+  // any, as when they load as it opens.
+  #pendingStart: 'first' | 'last' | null = null;
 
   #popoverElementRef = createRef<HTMLDivElement>();
 
@@ -513,10 +569,13 @@ export default class Menu extends LitElement {
     const navigable = items.navigableItems;
     const active = items.activeItem;
 
-    // Wrapping at each end, as the APG's menus do.
+    // Wrapping at each end, as the APG's menus do. Not past the last while
+    // more is loading, when it isn't the end yet.
     const move = {
       ArrowDown: () => {
-        return active === navigable.at(-1) ? items.first() : items.next();
+        return active === navigable.at(-1) && !this.busy
+          ? items.first()
+          : items.next();
       },
       ArrowUp: () => {
         return active === navigable.at(0) ? items.last() : items.previous();
@@ -614,6 +673,7 @@ export default class Menu extends LitElement {
     }
 
     if (event.newState === 'closed') {
+      this.#pendingStart = null;
       clearTimeout(this.#hoverTimeout);
     }
   };
@@ -679,18 +739,24 @@ export default class Menu extends LitElement {
       return;
     }
 
-    if (start === 'first') {
-      this.#menuElementRef.value?.focus();
-      this.#items.first();
-    } else if (start === 'last') {
-      this.#menuElementRef.value?.focus();
-      this.#items.last();
+    if (start) {
+      this.#start(start);
     } else {
       this.#items.activeItem = null;
     }
 
     // Now rather than on "toggle", which is queued.
     this.#sync(true);
+  }
+
+  // Focuses the menu and moves to its first or last Menu Item, or waits for
+  // one when there are none yet.
+  #start(start: 'first' | 'last') {
+    this.#menuElementRef.value?.focus();
+
+    const item = start === 'first' ? this.#items.first() : this.#items.last();
+
+    this.#pendingStart = item ? null : start;
   }
 
   #sync(isOpen: boolean) {

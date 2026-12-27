@@ -26,7 +26,7 @@ usage: |
   </slab-context-menu>
 ---
 
-To do something when a Menu Item is chosen, listen for its "click". Make the target focusable, or put something focusable in it, so the keyboard can open the menu too. Prevent the default of a "contextmenu" in part of the target to keep the menu from opening there.
+To do something when a Menu Item is chosen, listen for its "click". Make the target focusable, or put something focusable in it, so the keyboard can open the menu too. Prevent the default of a "contextmenu" in part of the target to keep the menu from opening there. A Menu Item can be a link too. See [Links](/components/menu/#links) in Menu.
 
 On iOS, a long-press on text also starts selecting it. Give the target `user-select: none` if that gets in the way.
 

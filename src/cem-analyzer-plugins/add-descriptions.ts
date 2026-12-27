@@ -493,6 +493,10 @@ const own: Record<string, Partial<Record<Kind, Descriptions>>> = {
     cssStates: {
       submenu: "While it's a submenu, opened from an item of another Menu.",
     },
+    events: {
+      loadmore:
+        "When it opens with the end of it in the user's view, or the end nears it, while it isn't `busy`, for loading its Menu Items or more of them. Set `busy` while you load, and add nothing when there's nothing more. It doesn't bubble, so a Menu never hears its submenus'.",
+    },
     members: { items: 'Its Menu Items, in order.' },
   },
   'slab-menu-item': {

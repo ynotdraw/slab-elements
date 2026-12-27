@@ -23342,6 +23342,10 @@
             {
               "name": "menu",
               "description": "The Menu Items"
+            },
+            {
+              "name": "loading",
+              "description": "Around the `loading` slot, at the end while it's `busy`"
             }
           ],
           "slots": [
@@ -23385,6 +23389,13 @@
               "type": {
                 "text": "MenuItem | MenuGroup | Menu"
               }
+            },
+            {
+              "name": "loading",
+              "description": "Shown at the end while it's `busy`, such as a spinner or “Loading…”. It's hidden from the accessibility tree, where `aria-busy` says it's loading.",
+              "type": {
+                "text": "Element | string"
+              }
             }
           ],
           "members": [
@@ -23397,6 +23408,17 @@
               "description": "Names the menu.",
               "attribute": "label",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true,
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
               "kind": "field",
@@ -23520,6 +23542,13 @@
               "description": "When it opens or closes, as a `ToggleEvent` with `oldState` and `newState` that doesn't bubble, as a popover's does."
             },
             {
+              "name": "loadmore",
+              "type": {
+                "text": "Event"
+              },
+              "description": "When it opens with the end of it in the user's view, or the end nears it, while it isn't `busy`, for loading its Menu Items or more of them. Set `busy` while you load, and add nothing when there's nothing more. It doesn't bubble, so a Menu never hears its submenus'."
+            },
+            {
               "name": "beforetoggle",
               "type": {
                 "text": "ToggleEvent"
@@ -23536,6 +23565,15 @@
               "description": "Names the menu.",
               "fieldName": "label",
               "required": true
+            },
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "description": "More is loading. A screenreader waits until it's unset, as `aria-busy` says, and the `loading` slot shows at the end. \"loadmore\" isn't dispatched while it's set."
             },
             {
               "name": "open",
@@ -23575,6 +23613,10 @@
             }
           ],
           "cssStates": [
+            {
+              "description": "While it's `busy`, loading more.",
+              "name": "busy"
+            },
             {
               "description": "While it's open.",
               "name": "open"
@@ -23804,6 +23846,46 @@
             },
             {
               "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The URL it goes to, as a native link's `href`.",
+              "attribute": "href",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where `href` opens, as a native link's `target`.",
+              "attribute": "target",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "rel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "How the page it goes to relates to this one, as a native link's `rel`.",
+              "attribute": "rel",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "download",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Downloads what `href` goes to rather than opening it, as a native link's\n`download`. Its value is the file's name, or leave it empty for the\nbrowser to choose one.",
+              "attribute": "download",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "'checkbox' | 'item' | 'radio'"
@@ -23883,6 +23965,38 @@
               "default": "false",
               "fieldName": "disabled",
               "description": "Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted."
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The URL it goes to, as a native link's `href`.",
+              "fieldName": "href"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where `href` opens, as a native link's `target`.",
+              "fieldName": "target"
+            },
+            {
+              "name": "rel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "How the page it goes to relates to this one, as a native link's `rel`.",
+              "fieldName": "rel"
+            },
+            {
+              "name": "download",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Downloads what `href` goes to rather than opening it, as a native link's\n`download`. Its value is the file's name, or leave it empty for the\nbrowser to choose one.",
+              "fieldName": "download"
             },
             {
               "name": "type",

@@ -213,3 +213,58 @@ test(
     expect(isChecked).toBe(true);
   },
 );
+
+test(
+  'renders a link only when it can be followed',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty, removeAttribute }) => {
+    await render(
+      () =>
+        html`<slab-menu-item
+          download="plan.pdf"
+          href="#plan"
+          rel="nofollow"
+          target="_blank"
+          >Plan</slab-menu-item
+        >`,
+    );
+
+    const host = page.locator('slab-menu-item');
+    const link = page.locator('[data-test="link"]');
+
+    await expect(host).toHaveAttribute('role', 'menuitem');
+    await expect(link).toHaveAttribute('download', 'plan.pdf');
+    await expect(link).toHaveAttribute('href', '#plan');
+    await expect(link).toHaveAttribute('rel', 'nofollow');
+    await expect(link).toHaveAttribute('target', '_blank');
+
+    await setProperty(host, 'disabled', true);
+    await expect(link).toBeHidden();
+    await setProperty(host, 'disabled', false);
+    await expect(link).toBeAttached();
+
+    await setProperty(host, 'type', 'checkbox');
+    await expect(link).toBeHidden();
+    await setProperty(host, 'type', 'item');
+    await expect(link).toBeAttached();
+
+    await removeAttribute(host, 'href');
+    await expect(link).toBeHidden();
+  },
+);
+
+test(
+  'does not follow its link when it is disabled just before a click',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => html`<slab-menu-item href="#one">One</slab-menu-item>`);
+
+    await page.locator('slab-menu-item').evaluate((element) => {
+      const link = element.shadowRoot?.querySelector('a');
+      (element as HTMLElement & { disabled: boolean }).disabled = true;
+      link?.click();
+    });
+
+    expect(new URL(page.url()).hash).toBe('');
+  },
+);
