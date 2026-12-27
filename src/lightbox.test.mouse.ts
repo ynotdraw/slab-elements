@@ -802,3 +802,43 @@ test(
     await expect(zoomIn).toHaveAttribute('aria-disabled', 'false');
   },
 );
+
+// WebKit lost track of a smooth scroll back to the first image, and drew and
+// zoomed the one after it instead.
+test(
+  'scrolls back to the first image after another was zoomed',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-lightbox label="Photos" open>
+          <div>One</div>
+          <div>Two</div>
+          <div>Three</div>
+        </slab-lightbox>`,
+    );
+
+    const next = page.getByRole('button', { name: 'Next image' });
+    const previous = page.getByRole('button', { name: 'Previous image' });
+    const stage = page.getByTestId('stage');
+
+    const scrolled = () =>
+      stage.evaluate((element) =>
+        Math.round(element.scrollLeft / element.clientWidth),
+      );
+
+    await next.click();
+    await expect.poll(scrolled).toBe(1);
+
+    await next.click();
+    await expect.poll(scrolled).toBe(2);
+
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+
+    await previous.click();
+    await expect.poll(scrolled).toBe(1);
+
+    await previous.click();
+    await expect.poll(scrolled).toBe(0);
+  },
+);

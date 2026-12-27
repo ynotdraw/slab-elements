@@ -467,8 +467,8 @@ export default class Lightbox extends Dialog {
 
     this.maxZoom = Math.max(this.maxZoom, 1);
 
-    const isMoving =
-      this.#indexShown !== undefined && this.index !== this.#indexShown;
+    const indexShown = this.#indexShown;
+    const isMoving = indexShown !== undefined && this.index !== indexShown;
 
     if (isMoving || (changes.has('open') && !this.open)) {
       this.zoom = 1;
@@ -476,10 +476,7 @@ export default class Lightbox extends Dialog {
 
     // What had focus is about to be inert, which would drop focus out of
     // Lightbox and its keys with it.
-    if (
-      isMoving &&
-      this.#frames()[this.#indexShown ?? 0]?.matches(':focus-within')
-    ) {
+    if (isMoving && this.#frames()[indexShown]?.matches(':focus-within')) {
       this.#stageElementRef.value?.focus({ preventScroll: true });
     }
 
@@ -1184,17 +1181,34 @@ export default class Lightbox extends Dialog {
 
     this.#scrollingTo = index;
 
-    const container = stage.getBoundingClientRect();
-    const rect = frame.getBoundingClientRect();
+    const scroll = () => {
+      const container = stage.getBoundingClientRect();
+      const rect = frame.getBoundingClientRect();
 
-    stage.scrollTo({
-      behavior,
-      left:
-        stage.scrollLeft +
-        (this.isRtl
-          ? rect.right - container.right
-          : rect.left - container.left),
-    });
+      stage.scrollTo({
+        behavior,
+        left:
+          stage.scrollLeft +
+          (this.isRtl
+            ? rect.right - container.right
+            : rect.left - container.left),
+      });
+    };
+
+    if (behavior === 'instant') {
+      scroll();
+    } else {
+      // Not until the next frame. WebKit loses track of a smooth scroll back to
+      // the start that begins as the page changes. It shows the first image
+      // but takes the stage to still be at the one before, so it draws and
+      // hit-tests the wrong part of it.
+      requestAnimationFrame(() => {
+        // Unless there's been another since, or the user has scrolled.
+        if (this.#scrollingTo === index) {
+          scroll();
+        }
+      });
+    }
 
     this.#scheduleSettle();
   }
