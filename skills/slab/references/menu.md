@@ -279,9 +279,9 @@ HTML:
 </script>
 ```
 
-It's dispatched each time the menu opens with the end in view, and again after `busy` is unset if the end is still in view. That's why the example loads only once.
+It's dispatched each time the menu opens with the end in view, and again after `busy` is unset if you added Menu Items and the end is still in view. That's why the example loads only once.
 
-To load more as the user scrolls, give `::part(popover)` a `max-block-size` and `overflow: auto`, and add the next page each time instead. When there's nothing more, return without setting `busy`. The Down arrow stops at the last Menu Item while more is loading, instead of wrapping to the first.
+To load more as the user scrolls, give `::part(popover)` a `max-block-size` and `overflow: auto`, and add the next page each time instead. When there's nothing more, add nothing and unset `busy`, and it won't be dispatched again until the end is scrolled away from and back to, or the menu is closed and opened again. The Down arrow stops at the last Menu Item while more is loading, instead of wrapping to the first.
 
 A submenu loads its own Menu Items the same way. "loadmore" doesn't bubble, so listen for it on the submenu itself.
 
