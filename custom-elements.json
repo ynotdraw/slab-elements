@@ -21305,8 +21305,8 @@
               "description": "The button to the next image"
             },
             {
-              "name": "slide",
-              "description": "Each image's frame, one after another, which the stage snaps to"
+              "name": "scrollable",
+              "description": "The frame of a slide with data-zoom=\"none\", which scrolls when the slide is larger than it"
             },
             {
               "name": "image",
@@ -21367,7 +21367,7 @@
             },
             {
               "name": "",
-              "description": "The images",
+              "description": "The images. Set data-zoom=\"none\" on one that isn't zoomed, such as a video, a PDF or a page of text.",
               "type": {
                 "text": "Element"
               },

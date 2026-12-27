@@ -57,6 +57,35 @@ Lightbox fits each image to its stage, without cropping it, and does the moving 
 }
 ```
 
+## Videos, PDFs and other content
+
+A slide can be any element. By default Lightbox treats each one as an image: it fits it to the stage, then scales and pans it. That's wrong for a video, which has controls of its own, or for a page of text longer than the screen. Set `data-zoom="none"` on those:
+
+```html
+<slab-lightbox
+  label="Attachments"
+  next-label="Next attachment"
+  previous-label="Previous attachment"
+>
+  <img alt="The garden" src="garden.jpg" />
+  <video
+    aria-label="Site tour"
+    controls
+    data-zoom="none"
+    src="tour.mp4"
+  ></video>
+  <article aria-label="Pour schedule" data-zoom="none">…</article>
+</slab-lightbox>
+```
+
+While one of these is the current slide, the zoom buttons are disabled, and the keys pressed in it and the gestures on it are its own. A swipe still moves to the next slide. One that's taller than the stage scrolls, by touch, with the wheel, or with Up, Down, Page Up and Page Down from anywhere in Lightbox. Its frame has a second part, `scrollable`, for styling it.
+
+Name each one with `aria-label`, or `title` on an `<iframe>`. A screenreader hears that name and "2 of 3" when the user moves to it, rather than the whole document. Set `next-label` and `previous-label` too, since the buttons say "image" unless you do.
+
+For a PDF, slot an `<iframe>`, which gets the browser's own viewer with its own zoom, or an element that draws it. Put a link to the file nearby as well, since not every phone's browser shows a PDF in a page. Keys and swipes in an `<iframe>` stay in it, Escape included, so the user tabs out of it or presses a button to go on.
+
+When the user moves to another slide or closes Lightbox, it pauses any `<video>` or `<audio>` in the slide that isn't muted, as nothing could reach it to stop it. An `<iframe>` or a custom element that plays something has to stop itself, on "change" and "close".
+
 ## Icons in the buttons
 
 The buttons read "Previous image", "Next image", "Zoom in", "Zoom out" and "Close". Slot icons into `previous-icon`, `next-icon`, `zoom-in-icon`, `zoom-out-icon` and `close-icon` to show them instead of the text. Each button is still named by its `*-label`, so leave the icons without names of their own. Elements with a `slot` aren't images:
@@ -73,18 +102,19 @@ The buttons read "Previous image", "Next image", "Zoom in", "Zoom out" and "Clos
 
 Focus goes to the close button when it opens, unless something in an image has `autofocus`.
 
-| Key          | What it does                                                           |
-| ------------ | ---------------------------------------------------------------------- |
-| Tab          | Moves through the zoom buttons, the close button, Previous and Next.   |
-| Enter, Space | Presses the focused button.                                            |
-| Left, Right  | Moves to the previous or next image. Pans the image while it's zoomed. |
-| Up, Down     | Pans the image while it's zoomed.                                      |
-| Home, End    | Moves to the first or last image.                                      |
-| +, -         | Zooms in or out a step.                                                |
-| 0            | Zooms back out to fit.                                                 |
-| Escape       | Closes it.                                                             |
+| Key                | What it does                                                               |
+| ------------------ | -------------------------------------------------------------------------- |
+| Tab                | Moves through the zoom buttons, the close button, Previous and Next.       |
+| Enter, Space       | Presses the focused button.                                                |
+| Left, Right        | Moves to the previous or next image. Pans the image while it's zoomed.     |
+| Up, Down           | Pans the image while it's zoomed. Scrolls a slide with `data-zoom="none"`. |
+| Page Up, Page Down | Scrolls a slide with `data-zoom="none"` by most of a screen.               |
+| Home, End          | Moves to the first or last image.                                          |
+| +, -               | Zooms in or out a step.                                                    |
+| 0                  | Zooms back out to fit.                                                     |
+| Escape             | Closes it.                                                                 |
 
-The keys are left alone in a field inside an image, such as one in a caption, and with Ctrl, Alt or Command held.
+The keys are left alone in a field inside an image, such as one in a caption, in a slide with `data-zoom="none"`, and with Ctrl, Alt or Command held.
 
 ## Elements
 
@@ -97,6 +127,10 @@ A full-screen image viewer with no visual styles: a modal Dialog that shows one 
 It's Dialog, so open it with `showModal()`, close it with `close()`, Escape or a `<form method="dialog">`, and listen for "toggle" and "close", as on a `<dialog>`. Set `index` first to open it on an image other than the first.
 
 Each slotted element is an image, usually an `<img>` or a `<figure>`. Each one is in a frame as wide as the stage, one after another in a scroll snap container, so swiping scrolls to the next one and snaps it into place, as Carousel's slides do. Only the current one can be reached: the others are `inert`, so neither focus nor a screenreader reaches them, and they're out of view, so `loading="lazy"` ones load as they come near. Like Carousel, `index` is the current image's, from 0, `loop` wraps Previous and Next from one end to the other, and "change" is dispatched when the user moves to another image. The current image is a group named "2 of 5" and so on, which the counter shows too.
+
+A slide can be anything, such as a video, a PDF or a page of text. By default it's treated as an image: fitted to the stage, then scaled and panned. `data-zoom="none"` on a slide says it isn't one: the zoom buttons are disabled while it's the current one, and the keys pressed in it and the gestures on it are its own. It scrolls in its frame when it's larger than the frame, by touch, the wheel, and the Up, Down, Page Up and Page Down keys. Name it with `aria-label`, which is announced as the user moves to it, since what's in it isn't read out whole.
+
+Moving to another slide or closing pauses any audio or video in the one that was showing that isn't muted, as nothing could reach it to stop it.
 
 Swipe, scroll, or press the arrow keys to move between images. Zoom with the zoom buttons, the + and - keys, a double tap or double click, a pinch, or the wheel with Ctrl, which is also how a trackpad's pinch arrives. `zoom` is how far in it is, from 1, where the image fits, to `max-zoom`, and "zoomchange" is dispatched when the user changes it. While zoomed, a drag, the wheel and the arrow keys pan the image instead, kept to its edges, and moving to another image or closing sets `zoom` back to 1.
 
@@ -157,25 +191,25 @@ Fitting the images to the stage, laying them side by side to scroll between, and
 | `close-icon`    | `Element`           | An icon to show in the close button in place of its text, such as an SVG. The button is still named by its close-label.       |
 | `previous-icon` | `Element`           | An icon to show in the previous button in place of its text, such as an SVG. The button is still named by its previous-label. |
 | `next-icon`     | `Element`           | An icon to show in the next button in place of its text, such as an SVG. The button is still named by its next-label.         |
-| (default)       | `Element`           | The images                                                                                                                    |
+| (default)       | `Element`           | The images. Set data-zoom="none" on one that isn't zoomed, such as a video, a PDF or a page of text.                          |
 | `label`         | `Element \| string` | Its heading, in place of `label`                                                                                              |
 
 #### CSS parts
 
-| Name       | Description                                                                   |
-| ---------- | ----------------------------------------------------------------------------- |
-| `close`    | The button that closes it                                                     |
-| `counter`  | Which image this is of how many, such as "2 of 5"                             |
-| `dialog`   | The native dialog. A modal one's backdrop is its ::backdrop                   |
-| `image`    | What's in a frame, scaled and moved as the current image is zoomed and panned |
-| `label`    | The label                                                                     |
-| `next`     | The button to the next image                                                  |
-| `previous` | The button to the previous image                                              |
-| `slide`    | Each image's frame, one after another, which the stage snaps to               |
-| `stage`    | The scroll snap container the images are swiped across, zoomed and panned in  |
-| `toolbar`  | The counter and the zoom and close buttons                                    |
-| `zoom-in`  | The button that zooms in                                                      |
-| `zoom-out` | The button that zooms out                                                     |
+| Name         | Description                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| `close`      | The button that closes it                                                                  |
+| `counter`    | Which image this is of how many, such as "2 of 5"                                          |
+| `dialog`     | The native dialog. A modal one's backdrop is its ::backdrop                                |
+| `image`      | What's in a frame, scaled and moved as the current image is zoomed and panned              |
+| `label`      | The label                                                                                  |
+| `next`       | The button to the next image                                                               |
+| `previous`   | The button to the previous image                                                           |
+| `scrollable` | The frame of a slide with data-zoom="none", which scrolls when the slide is larger than it |
+| `stage`      | The scroll snap container the images are swiped across, zoomed and panned in               |
+| `toolbar`    | The counter and the zoom and close buttons                                                 |
+| `zoom-in`    | The button that zooms in                                                                   |
+| `zoom-out`   | The button that zooms out                                                                  |
 
 #### CSS states
 

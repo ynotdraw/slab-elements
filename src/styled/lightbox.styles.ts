@@ -84,6 +84,15 @@ export default css`
     cursor: grabbing;
   }
 
+  /* What isn't an image scrolls, and its text can be selected. */
+  [part~='scrollable'] {
+    cursor: auto;
+
+    &:focus-visible {
+      outline: 3px solid var(--ember);
+    }
+  }
+
   /* Room at the sides for Previous and Next, and less of it on a phone. */
   [part~='slide'] {
     box-sizing: border-box;
