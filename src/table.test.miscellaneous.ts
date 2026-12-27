@@ -1244,6 +1244,58 @@ test(
 );
 
 test(
+  'asks for more until nothing more is loaded',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-table aria-label="Pours" busy>
+          <slab-table-body>
+            <slab-table-row>
+              <slab-table-cell>Driveway</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const host = page.locator('slab-table');
+
+    // Loads one each of the first two times, neither of which fills the view,
+    // and then nothing.
+    await host.evaluate((element: Table) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', async () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        if (count <= 2) {
+          const cell = document.createElement('slab-table-cell');
+          cell.textContent = String(count);
+
+          const row = document.createElement('slab-table-row');
+          row.append(cell);
+          element.querySelector('slab-table-body')?.append(row);
+        }
+
+        element.busy = false;
+      });
+    });
+
+    await setProperty(host, 'busy', false);
+    await expect(host).toHaveAttribute('data-count', '3');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'multiple', true),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
   'leaves an aria-busy of your own until it is busy',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {

@@ -329,7 +329,7 @@ export class CitySearch extends Component {
 
 ## Loading more
 
-To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset.
+To load Options as they're scrolled to, listen for "loadmore". While the listbox is open, Combobox dispatches it as the end of its Options nears the user's view. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If you added Options and the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and unset `busy`, and it won't be dispatched again until the end is scrolled away from and back to, or the listbox is closed and opened again.
 
 While it's busy, the listbox stays open even when no Option matches what's typed, so the `loading` slot shows, and the count of results that screenreaders hear waits until it isn't busy. The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Combobox through `:state(busy)`.
 

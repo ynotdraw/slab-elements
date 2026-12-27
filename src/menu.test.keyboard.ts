@@ -704,3 +704,128 @@ test(
       .toStrictEqual(['Bold, checked', 'Italic']);
   },
 );
+
+for (const key of ['Enter', 'Space']) {
+  test(
+    `follows a Menu Item that is a link on ${key}`,
+    { tag: '@keyboard' },
+    async ({ render, page }) => {
+      await render(
+        () =>
+          html`<slab-menu label="Label" open>
+            <button slot="anchor">Anchor</button>
+            <slab-menu-item href="#one">One</slab-menu-item>
+          </slab-menu>`,
+      );
+
+      await expect(page.getByRole('menu')).toBeFocused();
+
+      // Once, though its Menu clicks it and it clicks its link.
+      await expect(page.locator('slab-menu-item')).toDispatchEvents(
+        () => page.keyboard.press(key),
+        [{ type: 'click', bubbles: true, cancelable: true, composed: true }],
+      );
+
+      await expect(page).toHaveURL(/#one$/);
+      await expect(page.locator('slab-menu')).toHaveJSProperty('open', false);
+    },
+  );
+}
+
+test(
+  'does not follow a link when its "click" is canceled',
+  { tag: '@keyboard' },
+  async ({ addEventListener, render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item href="#one">One</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    await addEventListener(page.locator('slab-menu-item'), 'click', {
+      preventDefault: true,
+    });
+
+    await expect(page.getByRole('menu')).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('slab-menu')).toHaveJSProperty('open', false);
+    expect(new URL(page.url()).hash).toBe('');
+  },
+);
+
+test(
+  'stops at the last Menu Item while more is loading',
+  { tag: '@keyboard' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open busy>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item>One</slab-menu-item>
+          <slab-menu-item>Two</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    const items = page.getByRole('menuitem');
+
+    await expect(page.getByRole('menu')).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowDown');
+
+    expect(
+      await items
+        .nth(1)
+        .evaluate((element) => element.matches(':state(active)')),
+    ).toBe(true);
+
+    await setProperty(page.locator('slab-menu'), 'busy', false);
+    await page.keyboard.press('ArrowDown');
+
+    expect(
+      await items
+        .nth(0)
+        .evaluate((element) => element.matches(':state(active)')),
+    ).toBe(true);
+  },
+);
+
+for (const { key, name } of [
+  { key: 'ArrowDown', name: 'One' },
+  { key: 'ArrowUp', name: 'Two' },
+]) {
+  test(
+    `moves to a Menu Item once they load when opened empty with ${key}`,
+    { tag: '@keyboard' },
+    async ({ render, page }) => {
+      await render(
+        () =>
+          html`<slab-menu label="Label">
+            <button slot="anchor">Anchor</button>
+          </slab-menu>`,
+      );
+
+      await page.keyboard.press('Tab');
+      await page.keyboard.press(key);
+      await expect(page.getByRole('menu')).toBeFocused();
+
+      await page.locator('slab-menu').evaluate((element) => {
+        for (const text of ['One', 'Two']) {
+          const item = document.createElement('slab-menu-item');
+          item.textContent = text;
+          element.append(item);
+        }
+      });
+
+      await expect
+        .poll(() =>
+          page
+            .getByRole('menuitem', { name })
+            .evaluate((element) => element.matches(':state(active)')),
+        )
+        .toBe(true);
+    },
+  );
+}

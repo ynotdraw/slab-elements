@@ -14,6 +14,11 @@ export interface LoadMoreConfig {
   canLoad: () => boolean;
 
   /**
+   * How many items there are, to tell whether any were added since it asked.
+   */
+  count: () => number;
+
+  /**
    * Styles for what's at the end of the list, such as a Table's, which lays it
    * out as a caption so it's below the rows.
    */
@@ -47,7 +52,8 @@ export interface LoadMoreConfig {
  * `canLoad()` turns true while the end is in view, as when loading finishes
  * and what loaded didn't fill the view. A host that's asked and loads nothing,
  * because there's nothing more, isn't asked again until the end leaves the
- * view and comes back.
+ * view and comes back, or it loads something of its own accord, such as the
+ * results of a search.
  */
 export default class LoadMoreController implements ReactiveController {
   hostUpdated() {
@@ -63,7 +69,9 @@ export default class LoadMoreController implements ReactiveController {
    * Security Policy allows them, rather than in a stylesheet whose selectors
    * consumers couldn't write. The watcher reaches back over the last stretch
    * of the list, so more is asked for a little before the user gets to the
-   * end, and it takes no room and can't be clicked.
+   * end, and it takes no room and can't be clicked. It ends where `content`
+   * starts, so `content` showing and hiding doesn't move it out of view and
+   * back, which would ask again.
    */
   render(content: unknown) {
     return html`<div
@@ -74,7 +82,7 @@ export default class LoadMoreController implements ReactiveController {
         data-test="load-more"
         style=${styleMap({
           'block-size': '8rem',
-          'inset-block-end': '0',
+          'inset-block-end': '100%',
           'inset-inline': '0',
           'pointer-events': 'none',
           position: 'absolute',
@@ -91,6 +99,10 @@ export default class LoadMoreController implements ReactiveController {
     host.addController(this);
   }
 
+  // How many items there were when it last asked, until it's known whether that
+  // loaded any.
+  #askedCount?: number;
+
   #config: LoadMoreConfig;
 
   #isInView = false;
@@ -99,20 +111,25 @@ export default class LoadMoreController implements ReactiveController {
 
   #wasReady = false;
 
-  // Called with the watcher when it's rendered or its host is connected again,
-  // and with nothing when its host is disconnected, when what was in view no
   #onIntersection = (entries: IntersectionObserverEntry[]) => {
     // The latest is what's true now, when more than one queued up.
     for (const entry of entries) {
       this.#isInView = entry.isIntersecting;
+
+      if (!this.#isInView) {
+        this.#askedCount = undefined;
+      }
     }
 
     this.#check();
   };
 
+  // Called with the watcher when it's rendered or its host is connected again,
+  // and with nothing when its host is disconnected, when what was in view no
   // longer is.
   #onWatcher = (watcher?: Element) => {
     this.#observer?.disconnect();
+    this.#askedCount = undefined;
     this.#isInView = false;
     this.#wasReady = false;
 
@@ -126,14 +143,24 @@ export default class LoadMoreController implements ReactiveController {
   };
 
   // Asks once it's ready, where it wasn't before: the end is in view and more
-  // can be asked for.
+  // can be asked for. Unless it's ready again because what it last asked for has
+  // loaded, and that was nothing. Asking then would never end, since a host sets
+  // and unsets `busy` each time it's asked.
   #check() {
     const isReady = this.#isInView && this.#config.canLoad();
 
     if (isReady && !this.#wasReady) {
-      // After the update rather than during it, so a "loadmore" listener that
-      // sets `busy` doesn't update the host while it's updating.
-      queueMicrotask(this.#config.onLoadMore);
+      const count = this.#config.count();
+
+      if (count === this.#askedCount) {
+        this.#askedCount = undefined;
+      } else {
+        this.#askedCount = count;
+
+        // After the update rather than during it, so a "loadmore" listener that
+        // sets `busy` doesn't update the host while it's updating.
+        queueMicrotask(this.#config.onLoadMore);
+      }
     }
 
     this.#wasReady = isReady;

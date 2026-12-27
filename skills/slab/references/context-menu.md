@@ -27,7 +27,7 @@ import 'slab-elements/menu.item.js';
 </slab-context-menu>
 ```
 
-To do something when a Menu Item is chosen, listen for its "click". Make the target focusable, or put something focusable in it, so the keyboard can open the menu too. Prevent the default of a "contextmenu" in part of the target to keep the menu from opening there.
+To do something when a Menu Item is chosen, listen for its "click". Make the target focusable, or put something focusable in it, so the keyboard can open the menu too. Prevent the default of a "contextmenu" in part of the target to keep the menu from opening there. A Menu Item can be a link too. See [Links](menu.md#links) in Menu.
 
 On iOS, a long-press on text also starts selecting it. Give the target `user-select: none` if that gets in the way.
 
@@ -117,18 +117,24 @@ Listen for "click" on it to act on it. Its Menu clicks it for Enter and Space, t
 
 `type="checkbox"` makes it a `menuitemcheckbox`, which a click checks or unchecks. `type="radio"` makes it a `menuitemradio`, which a click checks, unchecking the other radio Menu Items beside it. Put each set of radios in a Menu Group, so they're named together and kept apart from the rest. Either way, it's checked or unchecked before any "click" listener hears the click, as a native checkbox is, so a listener reads the new `checked`.
 
+Give it an `href` and it's a link. A native link covers it, so a click on it is a click on a link: Command-click or Control-click opens a new tab, and a right-click opens the browser's menu for links, except in a Context Menu. Enter and Space click the link too. Its "click" comes first, as a native link's does, so cancel that to stay on the page, such as to route on the client. It's still a `menuitem`, as the APG has it for a link in a menu. `href` is ignored on a checkbox or a radio, on a disabled Menu Item, and on one that opens a submenu.
+
 It's never focused. Focus stays on its Menu, which points at the active Menu Item with `aria-activedescendant`.
 
 Its Menu sets `:state(active)`. It sets `:state(checked)` and `:state(disabled)` itself. Nothing is drawn for a check: that's a mark a design makes.
 
 #### Attributes
 
-| Name       | Type                              | Default  | Description                                                                                                                   |
-| ---------- | --------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `label`    | `string`                          |          | Names the Menu Item in place of its text, and is what typeahead matches against.                                              |
-| `checked`  | `boolean`                         | `false`  | Whether a checkbox or radio Menu Item is checked. Ignored for any other.                                                      |
-| `disabled` | `boolean`                         | `false`  | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted. |
-| `type`     | `'checkbox' \| 'item' \| 'radio'` | `'item'` | "checkbox" for an item that's checked and unchecked, "radio" for one that's checked within its Menu Group, or "item".         |
+| Name       | Type                              | Default  | Description                                                                                                                                                         |
+| ---------- | --------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`    | `string`                          |          | Names the Menu Item in place of its text, and is what typeahead matches against.                                                                                    |
+| `checked`  | `boolean`                         | `false`  | Whether a checkbox or radio Menu Item is checked. Ignored for any other.                                                                                            |
+| `disabled` | `boolean`                         | `false`  | Disables it, as `disabled` does a native control: the user can't focus or use it, and a form control's value isn't submitted.                                       |
+| `href`     | `string`                          |          | The URL it goes to, as a native link's `href`.                                                                                                                      |
+| `target`   | `string`                          |          | Where `href` opens, as a native link's `target`.                                                                                                                    |
+| `rel`      | `string`                          |          | How the page it goes to relates to this one, as a native link's `rel`.                                                                                              |
+| `download` | `string`                          |          | Downloads what `href` goes to rather than opening it, as a native link's `download`. Its value is the file's name, or leave it empty for the browser to choose one. |
+| `type`     | `'checkbox' \| 'item' \| 'radio'` | `'item'` | "checkbox" for an item that's checked and unchecked, "radio" for one that's checked within its Menu Group, or "item".                                               |
 
 #### Properties
 

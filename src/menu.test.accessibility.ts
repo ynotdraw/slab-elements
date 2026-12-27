@@ -135,3 +135,46 @@ test(
     `);
   },
 );
+
+test(
+  'is accessible with links',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item href="#one">One</slab-menu-item>
+          <slab-menu-item href="#two" label="Two pages">Two</slab-menu-item>
+        </slab-menu>
+      `,
+    );
+
+    await expect(page).toBeAccessible('slab-menu');
+
+    await expect(page.getByRole('menu')).toMatchAriaSnapshot(`
+      - menu "Label":
+        - /children: equal
+        - menuitem "One"
+        - menuitem "Two pages"
+    `);
+  },
+);
+
+test(
+  'is accessible while it loads its first Menu Items',
+  { tag: '@accessibility' },
+  async ({ render, page }) => {
+    await render(
+      () => html`
+        <slab-menu label="Label" open busy>
+          <button slot="anchor">Anchor</button>
+          <span slot="loading">Loading…</span>
+        </slab-menu>
+      `,
+    );
+
+    await expect(page).toBeAccessible('slab-menu');
+    await expect(page.getByRole('menu')).toHaveAttribute('aria-busy', 'true');
+  },
+);

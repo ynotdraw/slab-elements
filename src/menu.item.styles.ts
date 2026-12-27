@@ -10,5 +10,10 @@ export default [
     :host {
       display: block;
     }
+
+    /* What its link, which covers it, is positioned against. */
+    :host([href]) {
+      position: relative;
+    }
   `,
 ];

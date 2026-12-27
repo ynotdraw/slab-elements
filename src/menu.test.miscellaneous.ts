@@ -291,21 +291,6 @@ test(
 );
 
 test(
-  'throws when its default slot is empty',
-  { tag: '@miscellaneous' },
-  async ({ render }) => {
-    await expect(
-      render(
-        () =>
-          html`<slab-menu label="Label">
-            <button slot="anchor">Anchor</button>
-          </slab-menu>`,
-      ),
-    ).rejects.toThrow();
-  },
-);
-
-test(
   'has a submenu in its `items` as the Menu Item that opens it',
   { tag: '@miscellaneous' },
   async ({ render, page }) => {
@@ -666,5 +651,219 @@ test(
       });
 
     expect(results).toStrictEqual([false, false]);
+  },
+);
+
+test(
+  'dispatches "loadmore" while open as the end of its Menu Items nears the view',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-menu::part(popover) {
+              block-size: 5rem;
+              overflow: auto;
+            }
+
+            slab-menu-item {
+              block-size: 2rem;
+            }
+          </style>
+
+          <slab-menu label="Label">
+            <button slot="anchor">Anchor</button>
+            ${Array.from(
+              { length: 20 },
+              (_, index) => html`<slab-menu-item>${index}</slab-menu-item>`,
+            )}
+          </slab-menu>`,
+    );
+
+    const host = page.locator('slab-menu');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'open', true),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () =>
+        page.locator('[data-test="popover"]').evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        }),
+      [{ bubbles: false, composed: false, type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'dispatches "loadmore" each time it opens with nothing in it',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label">
+          <button slot="anchor">Anchor</button>
+        </slab-menu>`,
+    );
+
+    const host = page.locator('slab-menu');
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'open', true),
+      [{ type: 'loadmore' }],
+    );
+
+    await setProperty(host, 'open', false);
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'open', true),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'asks for more once each time it opens when nothing more is loaded',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label">
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item>One</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    const host = page.locator('slab-menu');
+
+    await host.evaluate((element: Menu) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', async () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        element.busy = false;
+      });
+    });
+
+    await setProperty(host, 'open', true);
+    await expect(host).toHaveAttribute('data-count', '1');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'offset', 4),
+      [{ type: 'loadmore' }],
+    );
+
+    await setProperty(host, 'open', false);
+
+    // Hidden, so the end is out of view.
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+
+    await setProperty(host, 'open', true);
+    await expect(host).toHaveAttribute('data-count', '2');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'offset', 8),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'does not hear "loadmore" from its submenus',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open busy>
+          <button slot="anchor">Anchor</button>
+          <slab-menu label="Share">
+            <slab-menu-item slot="anchor">Share</slab-menu-item>
+          </slab-menu>
+        </slab-menu>`,
+    );
+
+    await expect(page.locator('slab-menu').first()).not.toDispatchEvents(
+      () => setProperty(page.locator('slab-menu').nth(1), 'open', true),
+      [{ type: 'loadmore' }],
+    );
+  },
+);
+
+test(
+  'asks for more only while it is not busy',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" busy>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item>One</slab-menu-item>
+          <span slot="loading">Loading</span>
+        </slab-menu>`,
+    );
+
+    const host = page.locator('slab-menu');
+
+    await expect(host).not.toDispatchEvents(
+      () => setProperty(host, 'open', true),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(page.getByText('Loading')).toBeVisible();
+    await expect(page.getByRole('menu')).toHaveAttribute('aria-busy', 'true');
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(true);
+
+    await expect(host).toDispatchEvents(
+      () => setProperty(host, 'busy', false),
+      [{ type: 'loadmore' }],
+    );
+
+    await expect(page.getByText('Loading')).toBeHidden();
+    await expect(page.getByRole('menu')).toHaveAttribute('aria-busy', 'false');
+
+    expect(
+      await host.evaluate((element) => element.matches(':state(busy)')),
+    ).toBe(false);
+  },
+);
+
+test(
+  'leaves the active Menu Item alone when more load',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item>One</slab-menu-item>
+          <slab-menu-item>Two</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    const two = page.getByRole('menuitem', { name: 'Two' });
+
+    await two.hover();
+
+    await page.locator('slab-menu').evaluate((element) => {
+      const item = document.createElement('slab-menu-item');
+      item.textContent = 'Three';
+      element.append(item);
+    });
+
+    await expect(page.getByRole('menuitem')).toHaveCount(3);
+
+    expect(
+      await two.evaluate((element) => element.matches(':state(active)')),
+    ).toBe(true);
   },
 );
