@@ -193,7 +193,7 @@ As on an Option, a row's `selected` attribute is how it starts, and its `selecte
 
 ## Loading more
 
-To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, a container around the Table, or the Table itself while it's `virtual`. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset. [Data Grid](data-grid.md) does the same.
+To load rows as they're scrolled to, listen for "loadmore". Table dispatches it as its end nears the user's view, whatever scrolls: the page, a container around the Table, or the Table itself while it's `virtual`. Set `busy` while you load, then add the rows and unset it. While it's busy, the Table is `aria-busy`, so screenreaders wait for the rows, what's in the `loading` slot shows below the rows across the Table's full width, and "loadmore" isn't dispatched. If you added rows and the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and unset `busy`, and it won't be dispatched again until the end is scrolled away from and back to. [Data Grid](data-grid.md) does the same.
 
 The `loading` slot is hidden from the accessibility tree, since a table may hold only rows. Style it through `::part(loading)` and the Table through `:state(busy)`.
 

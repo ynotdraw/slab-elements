@@ -66,7 +66,7 @@ Give `::part(listbox)` a block size so it scrolls. Options are taken to be the s
 
 ## Loading more
 
-To load Options as they're scrolled to, listen for "loadmore". Listbox dispatches it as the end of its Options nears the user's view, whether the Listbox scrolls or the page does. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and leave `busy` unset, and it won't be dispatched again until the end is scrolled away from and back to.
+To load Options as they're scrolled to, listen for "loadmore". Listbox dispatches it as the end of its Options nears the user's view, whether the Listbox scrolls or the page does. Set `busy` while you load, then add the Options and unset it. While it's busy, the listbox is `aria-busy`, what's in the `loading` slot shows after the Options, and "loadmore" isn't dispatched. If you added Options and the end is still in view once it isn't busy, it's dispatched again. When there's nothing more, add nothing and unset `busy`, and it won't be dispatched again until the end is scrolled away from and back to.
 
 The `loading` slot is hidden from the accessibility tree, since a listbox may hold only Options. Style it through `::part(loading)` and the Listbox through `:state(busy)`. It works with `virtual` too.
 

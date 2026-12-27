@@ -723,6 +723,7 @@ export default class Listbox extends LitElement {
 
   #loadMore = new LoadMoreController(this, {
     canLoad: () => !this.busy && !this.#isDisabled,
+    count: () => this.options.length,
     onLoadMore: () => {
       this.dispatchEvent(
         new Event('loadmore', { bubbles: true, composed: true }),

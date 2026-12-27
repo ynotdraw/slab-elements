@@ -473,6 +473,7 @@ export default class Table extends LitElement {
 
   #loadMore = new LoadMoreController(this, {
     canLoad: () => !this.busy,
+    count: () => this.#rows.length,
     // Below the rows, the full width of the Table, as a `<caption>` at the
     // bottom would be.
     endStyles: { 'caption-side': 'bottom', display: 'table-caption' },
