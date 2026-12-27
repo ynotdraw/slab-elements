@@ -16,7 +16,8 @@ setTakeOver(takeOver);
 // for its shadow root, as on a page that's streamed, has a shadow root of its
 // own by then. So the browser leaves the server's in it as a child, where it'd
 // be counted as one of a component's slides or steps.
-/* v8 ignore else */
+// There is no `document` on a server.
+/* v8 ignore next */
 if (globalThis.document?.readyState === 'loading') {
   const observer = new MutationObserver((mutations) => {
     for (const { addedNodes } of mutations) {
