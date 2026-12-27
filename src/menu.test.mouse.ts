@@ -473,3 +473,71 @@ test(
     await expect(page.getByRole('menu', { name: 'Label' })).toBeFocused();
   },
 );
+
+test(
+  'follows a Menu Item that is a link when it is clicked',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item href="#one" style="padding: 1rem">One</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    const item = page.locator('slab-menu-item');
+
+    // In its padding, which its link covers too.
+    await expect(item).toDispatchEvents(
+      () => item.click({ position: { x: 4, y: 4 } }),
+      [{ type: 'click', bubbles: true, cancelable: true, composed: true }],
+    );
+
+    await expect(page).toHaveURL(/#one$/);
+    await expect(page.locator('slab-menu')).toHaveJSProperty('open', false);
+    await expect(page.getByRole('button')).toBeFocused();
+  },
+);
+
+test(
+  'stays open with focus while a Menu Item that is a link is pressed',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item href="#one">One</slab-menu-item>
+        </slab-menu>`,
+    );
+
+    await page.getByRole('menuitem').hover();
+    await page.mouse.down();
+
+    await expect(page.locator('slab-menu')).toHaveJSProperty('open', true);
+    await expect(page.getByRole('menu')).toBeFocused();
+  },
+);
+
+test(
+  'opens a submenu rather than following a link on its Menu Item',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu label="Share">
+            <slab-menu-item href="#share" slot="anchor">Share</slab-menu-item>
+            <slab-menu-item>Email</slab-menu-item>
+          </slab-menu>
+        </slab-menu>`,
+    );
+
+    await page.getByRole('menuitem', { name: 'Share' }).click();
+
+    await expect(page.getByRole('menu', { name: 'Share' })).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('');
+  },
+);

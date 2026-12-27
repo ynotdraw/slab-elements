@@ -3,6 +3,7 @@ import './menu.item.js';
 import { html } from 'lit';
 import { withActions } from 'storybook/actions/decorator';
 import type { Meta, StoryObj } from '@storybook/web-components';
+import type MenuElement from './menu.js';
 
 const meta: Meta = {
   title: 'Menu',
@@ -32,6 +33,8 @@ const meta: Meta = {
     'slot="anchor"': '',
     open: false,
     placement: 'bottom',
+    busy: false,
+    'slot="loading"': '',
     'hide()': '',
     'show()': '',
     version: '',
@@ -69,6 +72,22 @@ const meta: Meta = {
       table: {
         defaultValue: { summary: 'false' },
         type: { summary: 'boolean' },
+      },
+    },
+    busy: {
+      table: {
+        defaultValue: { summary: 'false' },
+        type: {
+          summary: 'boolean',
+          detail:
+            '// Set it while you load Menu Items, after "loadmore". The "loading" slot shows at the end.',
+        },
+      },
+    },
+    'slot="loading"': {
+      control: false,
+      table: {
+        type: { summary: 'Element | string' },
       },
     },
     placement: {
@@ -109,6 +128,7 @@ const meta: Meta = {
     return html`<slab-menu
       label=${arguments_.label}
       placement=${arguments_.placement}
+      ?busy=${arguments_.busy}
       ?open=${arguments_.open}
     >
       <button slot="anchor">Anchor</button>
@@ -144,5 +164,53 @@ export const Submenu: StoryObj = {
 
       <slab-menu-item>Three</slab-menu-item>
     </slab-menu>`;
+  },
+};
+
+export const Links: StoryObj = {
+  render(arguments_) {
+    return html`<slab-menu label=${arguments_.label}>
+      <button slot="anchor">Anchor</button>
+
+      <slab-menu-item href="#one">One</slab-menu-item>
+      <slab-menu-item href="#two" target="_blank">Two</slab-menu-item>
+      <slab-menu-item>Not a link</slab-menu-item>
+    </slab-menu>`;
+  },
+};
+
+async function onLoadMore(event: Event) {
+  const menu = event.target as MenuElement;
+  const count = menu.items.length;
+
+  if (count >= 60) {
+    return;
+  }
+
+  menu.busy = true;
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  for (let index = count; index < count + 20; index++) {
+    const item = document.createElement('slab-menu-item');
+    item.textContent = `Item ${index + 1}`;
+    menu.append(item);
+  }
+
+  menu.busy = false;
+}
+
+export const LoadMore: StoryObj = {
+  render(arguments_) {
+    return html`<style>
+        slab-menu::part(popover) {
+          max-block-size: 20rem;
+          overflow: auto;
+        }
+      </style>
+
+      <slab-menu label=${arguments_.label} @loadmore=${onLoadMore}>
+        <button slot="anchor">Anchor</button>
+        <span slot="loading">Loading…</span>
+      </slab-menu>`;
   },
 };
