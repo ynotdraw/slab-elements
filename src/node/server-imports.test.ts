@@ -39,3 +39,19 @@ test(
     }
   },
 );
+
+test(
+  'registers strings in Node.js, where there are no elements to tell',
+  { tag: '@miscellaneous' },
+  async () => {
+    const directory = new URL('../../dist/', import.meta.url);
+
+    const { registerStrings } = (await import(
+      new URL('strings.js', directory).href
+    )) as typeof import('../strings.js');
+
+    expect(() => {
+      registerStrings('fr', { alertDismiss: 'Fermer' });
+    }).not.toThrow();
+  },
+);
