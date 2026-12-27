@@ -1,5 +1,23 @@
 # slab-elements
 
+## 1.8.0
+
+### Minor Changes
+
+- [#375](https://github.com/ynotdraw/slab-elements/pull/375) [`98fb836`](https://github.com/ynotdraw/slab-elements/commit/98fb836a914828460d550a1d75cdfc31a1e41c4d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Lightbox slides can opt out of zooming with `data-zoom="none"`, for a video, a PDF or a page of text. While one is the current slide:
+
+  - The zoom buttons are disabled, and the keys pressed in it and the gestures on it are its own. A swipe still moves to the next slide.
+  - One that's taller than the stage scrolls, including with Up, Down, Page Up and Page Down. Its frame has a `scrollable` part.
+  - Screenreaders hear its `aria-label` or `title` when the user moves to it, not everything in it.
+
+### Patch Changes
+
+- [#375](https://github.com/ynotdraw/slab-elements/pull/375) [`98fb836`](https://github.com/ynotdraw/slab-elements/commit/98fb836a914828460d550a1d75cdfc31a1e41c4d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Lightbox pauses a video or audio that isn't muted when the user moves to another slide or closes it. It kept playing where nothing could stop it. Its keys also keep working after the user moves on from a slide that had focus.
+
+- [#375](https://github.com/ynotdraw/slab-elements/pull/375) [`98fb836`](https://github.com/ynotdraw/slab-elements/commit/98fb836a914828460d550a1d75cdfc31a1e41c4d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Lightbox shows and zooms the first image correctly in Safari after going back to it. Safari could draw part of the image after it instead.
+
+- [#375](https://github.com/ynotdraw/slab-elements/pull/375) [`98fb836`](https://github.com/ynotdraw/slab-elements/commit/98fb836a914828460d550a1d75cdfc31a1e41c4d) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Relative Time counts days by the calendar, in the user's time zone, rather than every 24 hours. On a Wednesday at 1:00, Monday at 19:00 is "2 days ago". It was "yesterday" before.
+
 ## 1.7.1
 
 ### Patch Changes
