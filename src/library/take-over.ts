@@ -9,6 +9,15 @@ const isField = (element: Element): element is Field =>
 const isCheckable = (field: Field): field is HTMLInputElement =>
   field.matches('[type="checkbox"], [type="radio"]');
 
+// Whether a person may have changed a field, going by its attributes. One they
+// haven't can differ too: a slider with no `value` is at its middle, and a
+// `<select>` always has one selected.
+const mayHaveChanged = (field: Field) =>
+  field instanceof HTMLSelectElement ||
+  (isCheckable(field)
+    ? field.checked !== field.defaultChecked
+    : field.value !== field.defaultValue);
+
 // Each control by its tag, its parts, and how many like it come before it, so
 // one can be found again after a render that may have added others, such as a
 // clear button once there's something to clear.
@@ -56,6 +65,7 @@ export default function takeOver(
 
   const entered = [...before.values()]
     .filter((control) => isField(control))
+    .filter((field) => mayHaveChanged(field))
     .map((field) => ({
       checked: isCheckable(field) && field.checked,
       field,
@@ -66,9 +76,12 @@ export default function takeOver(
 
   // Resetting a field gives back what the server rendered it with, as the
   // browser understood it. Only a field that differs was changed by a person.
-  const form = document.createElement('form');
-  form.append(...entered.map(({ field }) => field));
-  form.reset();
+  // It's slow on a page of many elements, so it's only for one that may be.
+  if (entered.length > 0) {
+    const form = document.createElement('form');
+    form.append(...entered.map(({ field }) => field));
+    form.reset();
+  }
 
   const changed = new Map(
     entered
