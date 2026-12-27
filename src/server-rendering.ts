@@ -19,7 +19,7 @@ setTakeOver(takeOver);
 // There is no `document` on a server.
 /* v8 ignore next */
 if (globalThis.document?.readyState === 'loading') {
-  const observer = new MutationObserver((mutations) => {
+  const removeTemplates = (mutations: MutationRecord[]) => {
     for (const { addedNodes } of mutations) {
       for (const node of addedNodes) {
         if (
@@ -31,11 +31,15 @@ if (globalThis.document?.readyState === 'loading') {
         }
       }
     }
-  });
+  };
+
+  const observer = new MutationObserver(removeTemplates);
 
   observer.observe(document, { childList: true, subtree: true });
 
   document.addEventListener('DOMContentLoaded', () => {
+    // Disconnecting drops what it hasn't been told about yet.
+    removeTemplates(observer.takeRecords());
     observer.disconnect();
   });
 }

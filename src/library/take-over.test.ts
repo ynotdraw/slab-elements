@@ -277,27 +277,35 @@ test(
   "removes a server's shadow root from an element that already has its own",
   { tag: '@miscellaneous' },
   async ({ page, renderOnServer }) => {
-    // The parser is held up by a script that never needs to run until the
-    // component's module has.
-    await page.route('**/held.js', async (route) => {
-      await page.waitForFunction(() => customElements.get('slab-steps'));
-      await route.fulfill({ body: '', contentType: 'text/javascript' });
-    });
-
     await renderOnServer(
-      `<script async type="module">
-        import '/src/server-rendering.ts';
-        import '/src/steps.ts';
-      </script>
-      <script src="/held.js"></script>
-      <slab-steps label="Steps"><slab-steps-step label="One"></slab-steps-step></slab-steps>`,
+      '<slab-steps label="Steps"><slab-steps-step label="One"></slab-steps-step></slab-steps>',
     );
 
-    await expect(page.locator('slab-steps > template')).toHaveCount(0);
+    // Streams the page again, with the component running before its markup
+    // arrives. Holding up a real response instead isn't reliable, because
+    // browsers differ in whether modules run while the parser waits.
+    await page.evaluate(
+      async (modules) => {
+        const response = await fetch(location.href);
+        const html = await response.text();
+
+        document.open();
+
+        for (const module of modules) {
+          await import(module);
+        }
+
+        document.write(html);
+        document.close();
+      },
+      ['/src/server-rendering.ts', '/src/steps.ts'],
+    );
 
     await expect(page.locator('slab-steps')).toHaveJSProperty(
       'childElementCount',
       1,
     );
+
+    await expect(page.locator('slab-steps > template')).toHaveCount(0);
   },
 );
