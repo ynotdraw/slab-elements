@@ -530,7 +530,7 @@ test(
       });
     });
 
-    await page.getByText('One').click({ modifiers: ['Alt', 'Shift'] });
+    await item.locator('span').click({ modifiers: ['Alt', 'Shift'] });
     await expect(item).toHaveAttribute('data-keys', '[true,true,true]');
   },
 );
