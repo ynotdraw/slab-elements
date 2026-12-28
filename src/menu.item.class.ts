@@ -249,15 +249,40 @@ export default class MenuItem extends LitElement {
     }
 
     const link = this.#linkElementRef.value;
+    const isOnLink = Boolean(link && event.composedPath().includes(link));
 
     // A click that isn't on the link, such as its Menu's for Enter, becomes
     // one that is, so the browser follows the link, and there's one "click"
-    // to listen for and to cancel.
-    if (link && !event.composedPath().includes(link)) {
+    // to listen for and to cancel. It keeps the keys that were held, which
+    // open a new tab, and the first is canceled, so a link the Menu is in
+    // isn't followed too.
+    if (link && this.#isLink && !isOnLink) {
+      event.preventDefault();
       event.stopImmediatePropagation();
-      link.click();
+
+      const click = new MouseEvent('click', {
+        altKey: event.altKey,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        ctrlKey: event.ctrlKey,
+        detail: event.detail,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        view: event.view,
+      });
+
+      // From the link, for the browser to follow it. Every element has a
+      // "click", so it needs no documenting.
+      // eslint-disable-next-line slab/event-dispatch-from-this
+      link.dispatchEvent(click);
 
       return;
+    }
+
+    // Its link is still there when it stops being one just before it's clicked.
+    if (isOnLink && !this.#isLink) {
+      event.preventDefault();
     }
 
     if (this.type === 'checkbox') {
