@@ -1,8 +1,4 @@
-import {
-  isServer,
-  type ReactiveController,
-  type ReactiveControllerHost,
-} from 'lit';
+import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 // The words Slab's elements say on their own, such as a dismiss button's or a
 // page button's name. Each one an element shows can also be set on the
@@ -611,8 +607,10 @@ export function registerStrings(lang: string, strings: Partial<Strings>) {
 
   tables().set(name, { ...tables().get(name), ...strings });
 
-  // So elements already on the page take it up. A server has none.
-  if (!isServer) {
+  // So elements already on the page take it up. A server has none, and nothing
+  // to dispatch from. Checked here rather than with Lit's `isServer`, which
+  // would load Lit, and Lit throws on a server that's given its browser build.
+  if ('dispatchEvent' in globalThis) {
     globalThis.dispatchEvent(new Event('slab-strings-change'));
   }
 }

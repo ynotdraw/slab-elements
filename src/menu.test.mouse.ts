@@ -501,6 +501,41 @@ test(
 );
 
 test(
+  'keeps the keys held when what is raised above a link is clicked',
+  { tag: '@mouse' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-menu label="Label" open>
+          <button slot="anchor">Anchor</button>
+          <slab-menu-item href="#one">
+            <span style="position: relative; z-index: 1">One</span>
+          </slab-menu-item>
+        </slab-menu>`,
+    );
+
+    const item = page.locator('slab-menu-item');
+
+    // What the browser then does with them is up to it. Chromium and Firefox
+    // open a new tab for Control, and WebKit doesn't for a click from a script.
+    await item.evaluate((element: HTMLElement) => {
+      element.addEventListener('click', (event) => {
+        event.preventDefault();
+
+        element.dataset.keys = JSON.stringify([
+          event.composedPath()[0] instanceof HTMLAnchorElement,
+          event.altKey,
+          event.shiftKey,
+        ]);
+      });
+    });
+
+    await item.locator('span').click({ modifiers: ['Alt', 'Shift'] });
+    await expect(item).toHaveAttribute('data-keys', '[true,true,true]');
+  },
+);
+
+test(
   'stays open with focus while a Menu Item that is a link is pressed',
   { tag: '@mouse' },
   async ({ render, page }) => {

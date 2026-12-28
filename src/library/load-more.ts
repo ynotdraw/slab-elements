@@ -14,9 +14,13 @@ export interface LoadMoreConfig {
   canLoad: () => boolean;
 
   /**
-   * How many items there are, to tell whether any were added since it asked.
+   * The text of each item, to tell whether what it asked for loaded anything.
+   * Text rather than how many there are, since a search can replace them with
+   * as many others, and rather than the elements themselves, since a framework
+   * can reuse those for other items, and a listener can recreate them all to
+   * add nothing.
    */
-  count: () => number;
+  itemTexts: () => string[];
 
   /**
    * Styles for what's at the end of the list, such as a Table's, which lays it
@@ -55,26 +59,33 @@ export interface LoadMoreConfig {
  * so more is asked for a little before the user gets to the end.
  *
  * It asks each time the end comes into view while `canLoad()`, and each time
- * `canLoad()` turns true while the end is in view, as when loading finishes
- * and what loaded didn't fill the view. A host that's asked and loads nothing,
- * because there's nothing more, isn't asked again until the end leaves the
- * view and comes back, or it loads something of its own accord, such as the
- * results of a search.
+ * `canLoad()` turns true and the end is still in view on the next frame, as
+ * when loading finishes and what loaded didn't fill the view. A host that's
+ * asked and loads nothing, because there's nothing more, isn't asked again
+ * until the end leaves the view and comes back, or it loads something of its
+ * own accord, such as the results of a search.
  *
  * A list that closes is asked afresh each time it opens. The end leaves the
  * view as it closes, but the browser only says so on its next frame, and never
- * does when it's open again by then. So it's only watched while it's open.
+ * does when it's open again by then. So it's only watched while it's open. A
+ * host that can close and open again before it updates calls `reset()` as it
+ * closes.
  */
 export default class LoadMoreController implements ReactiveController {
   hostUpdated() {
     const isShown = this.#config.isShown?.() ?? true;
+    const canLoad = this.#config.canLoad();
 
     if (isShown !== this.#isShown) {
       this.#isShown = isShown;
-      this.#watch();
+      this.reset();
+    } else if (canLoad && !this.#couldLoad) {
+      // What loaded hasn't been laid out yet, so whether the end was in view
+      // before says nothing about whether it is now.
+      this.#observe();
     }
 
-    this.#check();
+    this.#couldLoad = canLoad;
   }
 
   /**
@@ -111,38 +122,44 @@ export default class LoadMoreController implements ReactiveController {
     </div>`;
   }
 
+  /**
+   * Starts over: whatever was in view or asked for before no longer counts.
+   */
+  reset() {
+    this.#askedTexts = undefined;
+    this.#observe();
+  }
+
   constructor(host: ReactiveControllerHost, config: LoadMoreConfig) {
     this.#config = config;
     host.addController(this);
   }
 
-  // How many items there were when it last asked, until it's known whether that
-  // loaded any.
-  #askedCount?: number;
+  // The items' text when it last asked, until it's known whether that loaded
+  // any.
+  #askedTexts?: string;
 
   #config: LoadMoreConfig;
 
-  #isInView = false;
+  #couldLoad = false;
 
   #isShown = true;
 
   #observer?: IntersectionObserver;
-
-  #wasReady = false;
 
   #watcher?: Element;
 
   #onIntersection = (entries: IntersectionObserverEntry[]) => {
     // The latest is what's true now, when more than one queued up.
     for (const entry of entries) {
-      this.#isInView = entry.isIntersecting;
-
-      if (!this.#isInView) {
-        this.#askedCount = undefined;
+      if (!entry.isIntersecting) {
+        this.#askedTexts = undefined;
       }
     }
 
-    this.#check();
+    if (entries.at(-1)?.isIntersecting && this.#config.canLoad()) {
+      this.#ask();
+    }
   };
 
   // Called with the watcher when it's rendered or its host is connected again,
@@ -150,43 +167,30 @@ export default class LoadMoreController implements ReactiveController {
   // longer is.
   #onWatcher = (watcher?: Element) => {
     this.#watcher = watcher;
-    this.#watch();
+    this.reset();
   };
 
-  // Asks once it's ready, where it wasn't before: the end is in view and more
-  // can be asked for. Unless it's ready again because what it last asked for has
-  // loaded, and that was nothing. Asking then would never end, since a host sets
-  // and unsets `busy` each time it's asked.
-  #check() {
-    const isReady = this.#isInView && this.#config.canLoad();
+  // Unless what it last asked for has loaded, and that was nothing. Asking then
+  // would never end, since a host sets and unsets `busy` each time it's asked.
+  #ask() {
+    const texts = JSON.stringify(this.#config.itemTexts());
 
-    if (isReady && !this.#wasReady) {
-      const count = this.#config.count();
+    if (texts === this.#askedTexts) {
+      this.#askedTexts = undefined;
 
-      if (count === this.#askedCount) {
-        this.#askedCount = undefined;
-      } else {
-        this.#askedCount = count;
-
-        // After the update rather than during it, so a "loadmore" listener that
-        // sets `busy` doesn't update the host while it's updating.
-        queueMicrotask(this.#config.onLoadMore);
-      }
+      return;
     }
 
-    this.#wasReady = isReady;
+    this.#askedTexts = texts;
+    this.#config.onLoadMore();
   }
 
-  // Starts over: whatever was in view or asked for before no longer counts. A
-  // new observer always reports once, on the next frame, whether the end is in
-  // view.
-  #watch() {
+  // A new observer always reports once, on the next frame, whether the end is
+  // in view.
+  #observe() {
     // Any it has queued are from before.
     this.#observer?.takeRecords();
     this.#observer?.disconnect();
-    this.#askedCount = undefined;
-    this.#isInView = false;
-    this.#wasReady = false;
 
     if (this.#watcher && this.#isShown) {
       this.#observer = new IntersectionObserver(this.#onIntersection, {

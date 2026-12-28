@@ -268,3 +268,54 @@ test(
     expect(new URL(page.url()).hash).toBe('');
   },
 );
+
+test(
+  'does not follow its link when it stops being one just before a click',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(() => html`<slab-menu-item href="#one">One</slab-menu-item>`);
+
+    const host = page.locator('slab-menu-item');
+
+    await host.evaluate((element: MenuItem) => {
+      const link = element.shadowRoot?.querySelector('a');
+      element.type = 'checkbox';
+      element.click();
+      link?.click();
+    });
+
+    // Checked and then unchecked.
+    await expect(host).toHaveJSProperty('checked', false);
+    expect(new URL(page.url()).hash).toBe('');
+  },
+);
+
+test(
+  'follows its link and not one it is in',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<a href="#outer">
+          <slab-menu-item href="#inner">Inner</slab-menu-item>
+        </a>`,
+    );
+
+    const hashes = await page
+      .locator('slab-menu-item')
+      .evaluate(async (element: MenuItem) => {
+        const hashes: string[] = [];
+
+        addEventListener('hashchange', (event) => {
+          hashes.push(new URL(event.newURL).hash);
+        });
+
+        element.click();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+
+        return hashes;
+      });
+
+    expect(hashes).toStrictEqual(['#inner']);
+  },
+);

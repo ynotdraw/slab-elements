@@ -760,6 +760,14 @@ test(
     });
 
     await expect(host).toHaveAttribute('data-count', '2');
+
+    // Before it updates, too.
+    await host.evaluate((element: Menu) => {
+      element.hide();
+      element.show();
+    });
+
+    await expect(host).toHaveAttribute('data-count', '3');
   },
 );
 
