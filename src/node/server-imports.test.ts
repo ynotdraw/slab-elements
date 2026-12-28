@@ -1,4 +1,6 @@
+import { execFile } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
+import { promisify } from 'node:util';
 import { expect, test } from '../playwright/test.js';
 
 // Frameworks that render on a server, such as Next.js, Astro and SvelteKit,
@@ -53,5 +55,24 @@ test(
     expect(() => {
       registerStrings('fr', { alertDismiss: 'Fermer' });
     }).not.toThrow();
+  },
+);
+
+// Some servers, such as those at the edge, resolve packages as a browser does.
+test(
+  'registers strings on a server that resolves the browser build of Lit',
+  { tag: '@miscellaneous' },
+  async () => {
+    const { href } = new URL('../../dist/strings.js', import.meta.url);
+
+    await expect(
+      promisify(execFile)(process.execPath, [
+        '--conditions=browser',
+        '--input-type=module',
+        '--eval',
+        `const { registerStrings } = await import(${JSON.stringify(href)});
+        registerStrings('fr', { alertDismiss: 'Fermer' });`,
+      ]),
+    ).resolves.toBeDefined();
   },
 );
