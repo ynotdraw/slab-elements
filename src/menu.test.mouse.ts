@@ -518,7 +518,7 @@ test(
 
     // What the browser then does with them is up to it. Chromium and Firefox
     // open a new tab for Control, and WebKit doesn't for a click from a script.
-    await item.evaluate((element) => {
+    await item.evaluate((element: HTMLElement) => {
       element.addEventListener('click', (event) => {
         event.preventDefault();
 
