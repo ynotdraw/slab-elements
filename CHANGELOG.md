@@ -1,5 +1,21 @@
 # slab-elements
 
+## 1.9.0
+
+### Minor Changes
+
+- [#378](https://github.com/ynotdraw/slab-elements/pull/378) [`888582b`](https://github.com/ynotdraw/slab-elements/commit/888582b283b8a6f54eccc16921504f7dcd1406da) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Menu Items can be links. Give one an `href`, and `target`, `rel` or `download` if you need them, and it goes there when it's clicked or when the user presses Enter or Space on it. It's a real link, so Command-click and Control-click open a new tab, and a right-click opens the browser's menu for links. To route on the client, cancel its "click". It works in Menu, Menubar and Context Menu, though a Context Menu still keeps the browser's own menu from opening over it.
+
+- [#378](https://github.com/ynotdraw/slab-elements/pull/378) [`888582b`](https://github.com/ynotdraw/slab-elements/commit/888582b283b8a6f54eccc16921504f7dcd1406da) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Menu can load its Menu Items as it opens, or more of them as they're scrolled to. It dispatches "loadmore" while it's open, when the end of its Menu Items is in view. Set `busy` while you load, and what's in the new `loading` slot shows at the end. When it opens empty, it moves to the first Menu Item once they're in. Unlike other components' "loadmore", Menu's doesn't bubble, so a Menu never hears its submenus'.
+
+### Patch Changes
+
+- [#379](https://github.com/ynotdraw/slab-elements/pull/379) [`fd671bf`](https://github.com/ynotdraw/slab-elements/commit/fd671bf2c935b41e7c2870d21ec2ca88459f18d0) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Listbox, Autocomplete, Combobox, Table and Data Grid no longer dispatch "loadmore" over and over when there's nothing more to load. If your listener sets `busy`, adds nothing and unsets `busy`, they now wait until the end is scrolled away from and back to before asking again. They still ask again right away when you added items that didn't fill the view.
+
+- [#386](https://github.com/ynotdraw/slab-elements/pull/386) [`d132546`](https://github.com/ynotdraw/slab-elements/commit/d132546dcb9f1cbcc82716e609691075aacdd43a) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Listbox, Autocomplete, Combobox, Table and Data Grid no longer dispatch "loadmore" twice when what loads fills the view. They checked before the new items were laid out, so each scroll to the end loaded two pages, and a listener that loaded from a cache could freeze the page.
+
+- [#384](https://github.com/ynotdraw/slab-elements/pull/384) [`ab4330a`](https://github.com/ynotdraw/slab-elements/commit/ab4330ae964b842ab234d94b21ba92d6b6383e75) Thanks [@ynotdraw](https://github.com/ynotdraw)! - `registerStrings()` no longer throws when it's called on a server.
+
 ## 1.8.0
 
 ### Minor Changes
