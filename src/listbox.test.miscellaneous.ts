@@ -1238,6 +1238,55 @@ test(
 );
 
 test(
+  'asks for more each time its end is scrolled to while it is never busy',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-listbox::part(listbox) {
+              block-size: 5rem;
+              overflow: auto;
+            }
+
+            slab-option {
+              block-size: 2rem;
+              display: block;
+            }
+          </style>
+
+          <slab-listbox label="Label">
+            ${Array.from(
+              { length: 20 },
+              (_, index) => html`<slab-option>${index}</slab-option>`,
+            )}
+          </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+    const listbox = page.getByRole('listbox');
+
+    for (let count = 0; count < 2; count++) {
+      await expect(host).toDispatchEvents(
+        () =>
+          listbox.evaluate((element) => {
+            element.scrollTop = element.scrollHeight;
+          }),
+        [{ type: 'loadmore' }],
+      );
+
+      await expect(host).not.toDispatchEvents(
+        () =>
+          listbox.evaluate((element) => {
+            element.scrollTop = 0;
+          }),
+        [{ type: 'loadmore' }],
+      );
+    }
+  },
+);
+
+test(
   'asks for more once when nothing more is loaded and its loading slot is tall',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {
