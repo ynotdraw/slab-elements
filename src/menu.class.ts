@@ -358,7 +358,7 @@ export default class Menu extends LitElement {
   // submenu opened.
   #loadMore = new LoadMoreController(this, {
     canLoad: () => this.open && !this.busy,
-    count: () => this.items.length,
+    itemTexts: () => this.items.map(({ text }) => text),
     isShown: () => this.open,
     onLoadMore: () => {
       this.dispatchEvent(new Event('loadmore'));
@@ -677,6 +677,10 @@ export default class Menu extends LitElement {
     if (event.newState === 'closed') {
       this.#pendingStart = null;
       clearTimeout(this.#hoverTimeout);
+
+      // Here rather than once it updates, since it can open again before that,
+      // as with `hide()` and then `show()`.
+      this.#loadMore.reset();
     }
   };
 

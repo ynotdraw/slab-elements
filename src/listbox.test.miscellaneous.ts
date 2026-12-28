@@ -1123,6 +1123,121 @@ test(
 );
 
 test(
+  'asks for more after a search that finds as many Options while more loads',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-listbox label="Label" busy>
+          <slab-option>One</slab-option>
+          <slab-option>Two</slab-option>
+        </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+
+    // The first load never finishes, as when a search cancels it.
+    await host.evaluate((element: Listbox) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+      });
+
+      element.busy = false;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '1');
+
+    // The same elements with other text, as a framework may leave them.
+    await host.evaluate((element: Listbox) => {
+      for (const option of element.options) {
+        option.textContent = `Found ${option.text}`;
+      }
+
+      element.busy = false;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '2');
+  },
+);
+
+test(
+  'asks for more once when what loads fills the view',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<style>
+            slab-listbox::part(listbox) {
+              block-size: 5rem;
+              overflow: auto;
+            }
+
+            slab-option {
+              block-size: 2rem;
+              display: block;
+            }
+          </style>
+
+          <slab-listbox label="Label">
+            ${Array.from(
+              { length: 20 },
+              (_, index) => html`<slab-option>${index}</slab-option>`,
+            )}
+          </slab-listbox>`,
+    );
+
+    const host = page.locator('slab-listbox');
+    const listbox = page.locator('[data-test="listbox"]');
+
+    // Loads without waiting for a frame, as from a cache.
+    await host.evaluate((element: Listbox) => {
+      let count = 0;
+
+      element.addEventListener('loadmore', async () => {
+        count++;
+        element.dataset.count = String(count);
+        element.busy = true;
+        await element.updateComplete;
+
+        // Only the first few, so it fails rather than hangs.
+        for (let index = 0; index < 20 && count < 5; index++) {
+          const option = document.createElement('slab-option');
+          option.textContent = `${count}-${index}`;
+          element.append(option);
+        }
+
+        element.busy = false;
+      });
+    });
+
+    await listbox.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '1');
+
+    // Long enough for it to have asked again.
+    await host.evaluate(async () => {
+      for (let frame = 0; frame < 10; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    });
+
+    await expect(host).toHaveAttribute('data-count', '1');
+
+    await listbox.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+
+    await expect(host).toHaveAttribute('data-count', '2');
+  },
+);
+
+test(
   'asks for more once when nothing more is loaded and its loading slot is tall',
   { tag: '@miscellaneous' },
   async ({ render, page, setProperty }) => {
