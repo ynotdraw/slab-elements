@@ -413,7 +413,6 @@ export default class Table extends LitElement {
       return;
     }
 
-    this.#areRowsStale = false;
     this.#waitForDefinitions();
 
     // Left alone until it's first busy, so an `aria-busy` of your own stays.
@@ -435,6 +434,9 @@ export default class Table extends LitElement {
       }
     }
 
+    // Not before now, since `#selectOnly()` can only use the rows found by the
+    // last update when none have come or gone since.
+    this.#areRowsStale = false;
     this.#updateRows();
 
     // Last, so it measures what's been rendered.
