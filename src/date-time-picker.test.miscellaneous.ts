@@ -837,3 +837,123 @@ test(
     await expect(page.locator('[data-test="calendar"]')).toBeVisible();
   },
 );
+
+test(
+  'closes when a "beforetoggle" listener makes it readonly',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+
+    await host.evaluate((element: DateTimePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        if (event.newState === 'open') {
+          element.open = true;
+          element.readonly = true;
+        }
+      });
+
+      element.addEventListener('toggle', (event) => {
+        element.dataset.toggled = event.newState;
+      });
+    });
+
+    await page.locator('[data-test="button"]').click();
+
+    await expect(host).toHaveAttribute('data-toggled', 'closed');
+    await expect(host).toHaveJSProperty('open', false);
+    await expect(page.locator('[data-test="calendar"]')).toBeHidden();
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      0,
+    );
+  },
+);
+
+test(
+  'opens when a "beforetoggle" listener moves it and sets `open`',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    const errors: Error[] = [];
+
+    page.on('pageerror', (error) => {
+      errors.push(error);
+    });
+
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+
+    await host.evaluate((element: DateTimePicker) => {
+      element.addEventListener(
+        'beforetoggle',
+        () => {
+          document.body.append(element);
+          element.open = true;
+        },
+        { once: true },
+      );
+    });
+
+    await setProperty(host, 'open', true);
+
+    await expect(page.locator('[data-test="calendar"]')).toBeVisible();
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      1,
+    );
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    expect(errors).toStrictEqual([]);
+  },
+);
+
+test(
+  'stays closed when a "beforetoggle" listener sets `open` and cancels',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    const errors: Error[] = [];
+
+    page.on('pageerror', (error) => {
+      errors.push(error);
+    });
+
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+
+    await host.evaluate((element: DateTimePicker) => {
+      element.addEventListener(
+        'beforetoggle',
+        (event) => {
+          event.preventDefault();
+          element.open = true;
+        },
+        { once: true },
+      );
+    });
+
+    const button = page.locator('[data-test="button"]');
+
+    await button.click();
+
+    await expect(host).toHaveJSProperty('open', false);
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      0,
+    );
+
+    await button.click();
+
+    await expect(page.locator('[data-test="calendar"]')).toBeVisible();
+    expect(errors).toStrictEqual([]);
+  },
+);

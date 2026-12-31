@@ -532,8 +532,6 @@ export default class DateRangePicker extends DateRangeField {
     // where a consumer can cancel an opening, as on a native popover.
     event.stopPropagation();
 
-    this.#isOpening = event.newState === 'open';
-
     const isCancelled = !this.dispatchEvent(
       new ToggleEvent('beforetoggle', {
         cancelable: event.cancelable,
@@ -543,11 +541,17 @@ export default class DateRangePicker extends DateRangeField {
     );
 
     if (isCancelled) {
-      this.#isOpening = false;
       event.preventDefault();
+
+      // A listener may have set it too.
+      this.open = false;
 
       return;
     }
+
+    // Set after the listeners have run, since one can move the picker, and
+    // it's still opening then, or remove it, and it isn't.
+    this.#isOpening = event.newState === 'open' && this.isConnected;
 
     // Now rather than in the next update, so it's in the popover as that
     // opens.
@@ -582,6 +586,12 @@ export default class DateRangePicker extends DateRangeField {
         oldState: event.oldState,
       }),
     );
+
+    // A listener can disable it or make it readonly while it's opening, too
+    // early for the popover to be closed.
+    if (this.#isButtonDisabled) {
+      this.hidePicker();
+    }
 
     const calendar = this.#calendarElementRef.value;
 
