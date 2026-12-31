@@ -1,6 +1,6 @@
-// What Calendar gets from `Intl`, each made once for every Calendar on the
-// page. Making a formatter takes far longer than formatting with one, and a
-// month of days needs the same few over and over.
+// Creating an `Intl` formatter is slow, and a Calendar uses the same few for
+// every day it renders. So each one is created once, then reused by every
+// Calendar on the page.
 
 const calendarSystems = new Map<string, string>();
 
@@ -22,8 +22,8 @@ function memoize<T>(cache: Map<string, T>, key: string, create: () => T): T {
 }
 
 /**
- * `calendar`, or else the locale's own, as `Intl` resolves it, so one it
- * doesn't know is the Gregorian.
+ * The calendar system to use, such as "gregory". Falls back to the locale's
+ * own when `calendar` is missing or isn't one the browser supports.
  */
 export function calendarSystemOf(locale?: string, calendar?: string): string {
   return memoize(calendarSystems, JSON.stringify([locale, calendar]), () => {
@@ -32,7 +32,7 @@ export function calendarSystemOf(locale?: string, calendar?: string): string {
     try {
       format = new Intl.DateTimeFormat(locale, { calendar });
     } catch {
-      // Not even the shape of a calendar's name, such as "not a calendar".
+      // `Intl` throws when `calendar` is malformed, such as "not a calendar".
       format = new Intl.DateTimeFormat(locale);
     }
 
@@ -50,9 +50,9 @@ export function dateFormatOf(
 }
 
 /**
- * A locale's first day of the week, from 0 for Sunday. `Intl` counts them from
- * 1 for Monday to 7 for Sunday. Older Safari has a `weekInfo` getter rather
- * than `getWeekInfo()`, and a browser with neither starts on Sunday.
+ * The locale's first day of the week, where 0 is Sunday. `Intl` uses 1 for
+ * Monday through 7 for Sunday, so 7 becomes 0. Older versions of Safari have
+ * `weekInfo` instead of `getWeekInfo()`. Browsers with neither get Sunday.
  */
 export function firstDayOf(locale?: string): number {
   return memoize(firstDays, String(locale), () => {
