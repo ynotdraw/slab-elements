@@ -9,4 +9,13 @@ export default [
     */
     ${visuallyHidden(":host([hide-label]) [part~='label']")}
   `,
+  css`
+    /*
+      As wide as the current time zone rather than the longest, so it doesn't
+      change width as the others are rendered. A width of your own wins.
+    */
+    :host(:not([time-zones])) [part~='time-zone'] {
+      field-sizing: content;
+    }
+  `,
 ];

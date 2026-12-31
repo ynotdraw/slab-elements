@@ -1857,3 +1857,86 @@ test(
     await expect(page.getByText('Taxes.pdf')).toBeVisible();
   },
 );
+
+test(
+  'keeps its select-all check box in step with rows selected programmatically',
+  { tag: '@miscellaneous' },
+  async ({ page, render, setProperty }) => {
+    await render(
+      () =>
+        html`<slab-table label="Label" multiple>
+          <slab-table-head>
+            <slab-table-row>
+              <slab-table-column-header>Name</slab-table-column-header>
+            </slab-table-row>
+          </slab-table-head>
+          <slab-table-body>
+            <slab-table-row data-test="one">
+              <slab-table-cell>One</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row data-test="two">
+              <slab-table-cell>Two</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    const selectAll = page.getByRole('checkbox').first();
+
+    await setProperty(page.locator('[data-test="one"]'), 'selected', true);
+    await expect(selectAll).toBeChecked({ indeterminate: true });
+
+    await setProperty(page.locator('[data-test="two"]'), 'selected', true);
+    await expect(selectAll).toBeChecked();
+
+    await setProperty(page.locator('[data-test="one"]'), 'selected', false);
+    await setProperty(page.locator('[data-test="two"]'), 'selected', false);
+    await expect(selectAll).not.toBeChecked();
+    await expect(selectAll).not.toBeChecked({ indeterminate: true });
+  },
+);
+
+test(
+  'selects one row at a time when rows are added as one is selected',
+  { tag: '@miscellaneous' },
+  async ({ page, render }) => {
+    await render(
+      () =>
+        html`<slab-table label="Label" selectable>
+          <slab-table-body>
+            <slab-table-row data-test="one" selected>
+              <slab-table-cell>One</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row data-test="two">
+              <slab-table-cell>Two</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>`,
+    );
+
+    // The click lands before the Table has updated for the added row.
+    await page.locator('[data-test="two"]').evaluate((row) => {
+      const added = document.createElement('slab-table-row');
+
+      added.toggleAttribute('selected', true);
+      added.dataset.test = 'three';
+      row.after(added);
+      row.shadowRoot?.querySelector('input')?.click();
+    });
+
+    await expect(page.locator('[data-test="one"]')).toHaveJSProperty(
+      'selected',
+      false,
+    );
+
+    await expect(page.locator('[data-test="two"]')).toHaveJSProperty(
+      'selected',
+      true,
+    );
+
+    await expect(page.locator('[data-test="three"]')).toHaveJSProperty(
+      'selected',
+      false,
+    );
+  },
+);

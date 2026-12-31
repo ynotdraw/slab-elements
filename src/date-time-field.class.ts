@@ -8,6 +8,7 @@ import {
 } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { property, state } from 'lit/decorators.js';
+import { guard } from 'lit/directives/guard.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
 import slab from './library/version.js';
@@ -31,6 +32,8 @@ import submitForm from './library/submit-form.js';
 // class is defined, and its fields read these.
 
 const day = 86_400_000;
+
+const minute = 60_000;
 
 const wallClockFormatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -113,6 +116,28 @@ function instantOf(wall: number, timeZone: string) {
   return candidates.length > 0 ? Math.min(...candidates) : wall - before;
 }
 
+// Every time zone's label for a language at one minute, shared by the fields
+// that show the same one, as those without a value do.
+let labels = { key: '', byTimeZone: new Map<string, string>() };
+
+// Such as "America/New York (GMT-5)", in a language's own words.
+function labelOf(timeZone: string, lang: string, time: number) {
+  const key = `${lang} ${Math.floor(time / minute)}`;
+
+  if (labels.key !== key) {
+    labels = { key, byTimeZone: new Map() };
+  }
+
+  let label = labels.byTimeZone.get(timeZone);
+
+  if (label === undefined) {
+    label = `${timeZone.replaceAll('_', ' ')} (${offsetLabel(timeZone, lang, time)})`;
+    labels.byTimeZone.set(timeZone, label);
+  }
+
+  return label;
+}
+
 // Such as "GMT-5", in a language's own words.
 function offsetLabel(timeZone: string, lang: string, time: number) {
   const key = `${lang} ${timeZone}`;
@@ -133,6 +158,19 @@ function offsetLabel(timeZone: string, lang: string, time: number) {
     .filter(({ type }) => type === 'timeZoneName')
     .map(({ value }) => value)
     .join('');
+}
+
+// Once the browser has nothing better to do, or after a second when it always
+// has.
+function whenIdle(callback: () => void) {
+  /* v8 ignore next 5 */
+  if (typeof globalThis.requestIdleCallback !== 'function') {
+    // Older Safari.
+    setTimeout(callback, 200);
+    return;
+  }
+
+  requestIdleCallback(callback, { timeout: 1000 });
 }
 
 function browserTimeZone() {
@@ -462,6 +500,12 @@ export default class DateTimeField extends LitElement {
     this.#inputElementRef.value?.click();
   }
 
+  override firstUpdated() {
+    whenIdle(() => {
+      this.isEveryTimeZoneRendered = true;
+    });
+  }
+
   override focus(options?: FocusOptions) {
     this.#inputElementRef.value?.focus(options);
   }
@@ -550,19 +594,13 @@ export default class DateTimeField extends LitElement {
             part="time-zone"
             ?disabled=${this.#isDisabled || this.readonly}
             @change=${this.#onSelectChangeOrInput}
+            @focus=${this.#onSelectFocusOrPointerDown}
             @input=${this.#onSelectChangeOrInput}
+            @pointerdown=${this.#onSelectFocusOrPointerDown}
             ${ref(this.#selectElementRef)}
           >
             <!-- The time zone select -->
-            ${this.#timeZoneOptions().map(
-              ({ label, timeZone }) =>
-                html`<option
-                  value=${timeZone}
-                  ?selected=${timeZone === this.#timeZone}
-                >
-                  ${label}
-                </option>`,
-            )}
+            ${this.#renderTimeZoneOptions()}
           </select>
         </div>
       </div>
@@ -788,6 +826,12 @@ export default class DateTimeField extends LitElement {
   @state()
   private isCheckingValidity = false;
 
+  // There are over 400, which take the browser many times longer to lay out than
+  // the rest of the field. So only the current one is rendered at first, and
+  // the others once the browser's idle or the select is about to be used.
+  @state()
+  private isEveryTimeZoneRendered = false;
+
   @state()
   private isFormDisabled = false;
 
@@ -832,6 +876,26 @@ export default class DateTimeField extends LitElement {
     return isKnownTimeZone(this.timeZone) ? this.timeZone : browserTimeZone();
   }
 
+  // The current one is always among them.
+  get #timeZonesShown() {
+    const current = this.#timeZone;
+
+    const listed = this.timeZones
+      ?.split(/\s+/)
+      .filter((timeZone) => isKnownTimeZone(timeZone));
+
+    // A list of the consumer's own is short, so it's never put off.
+    if (!listed?.length && !this.isEveryTimeZoneRendered) {
+      return [current];
+    }
+
+    const timeZones = listed?.length
+      ? listed
+      : Intl.supportedValuesOf('timeZone');
+
+    return timeZones.includes(current) ? timeZones : [current, ...timeZones];
+  }
+
   #onInputBlur() {
     // The input doesn't dispatch "input" when it's only partly filled in, so
     // this is the first the host hears of it.
@@ -867,6 +931,13 @@ export default class DateTimeField extends LitElement {
     this.#redispatch(event);
   }
 
+  // Before the browser opens its list or a key moves through it, so every time
+  // zone is there.
+  #onSelectFocusOrPointerDown() {
+    this.isEveryTimeZoneRendered = true;
+    this.performUpdate();
+  }
+
   // The analyzer's `add-events` plugin can't see events dispatched by a
   // native control inside a component, and reads their names from the
   // source. So each is dispatched by name from the host instead.
@@ -888,37 +959,34 @@ export default class DateTimeField extends LitElement {
     }
   }
 
+  // Each with its offset at the value's moment, or now when there's no value,
+  // since an offset changes with daylight saving time. Only when something
+  // they show has changed, rather than all of them for each key typed into the
+  // input.
+  #renderTimeZoneOptions() {
+    const current = this.#timeZone;
+    const isEvery = this.isEveryTimeZoneRendered;
+    const lang = langOf(this);
+    const time = this.valueAsDate?.getTime() ?? Date.now();
+
+    return guard(
+      [current, isEvery, lang, Math.floor(time / minute), this.timeZones],
+      () =>
+        this.#timeZonesShown.map(
+          (timeZone) =>
+            html`<option value=${timeZone} ?selected=${timeZone === current}>
+              ${labelOf(timeZone, lang, time)}
+            </option>`,
+        ),
+    );
+  }
+
   #setState(state: string, isActive: boolean) {
     if (isActive) {
       this.#internals.states.add(state);
     } else {
       this.#internals.states.delete(state);
     }
-  }
-
-  // Each with its offset at the value's moment, or now when there's no value,
-  // since an offset changes with daylight saving time.
-  #timeZoneOptions() {
-    const timeZone = this.#timeZone;
-
-    const listed = this.timeZones
-      ?.split(/\s+/)
-      .filter((zone) => isKnownTimeZone(zone));
-
-    const timeZones =
-      listed && listed.length > 0 ? listed : Intl.supportedValuesOf('timeZone');
-
-    const all = timeZones.includes(timeZone)
-      ? timeZones
-      : [timeZone, ...timeZones];
-
-    const lang = langOf(this);
-    const time = this.valueAsDate?.getTime() ?? Date.now();
-
-    return all.map((zone) => ({
-      label: `${zone.replaceAll('_', ' ')} (${offsetLabel(zone, lang, time)})`,
-      timeZone: zone,
-    }));
   }
 
   // Both are submitted, as an input and a select with names would be, and
