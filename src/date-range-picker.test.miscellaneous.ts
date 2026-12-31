@@ -625,3 +625,46 @@ test(
     await expect(calendar).toHaveCount(1);
   },
 );
+
+test(
+  'opens when a "beforetoggle" listener sets `open`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    const errors: Error[] = [];
+
+    page.on('pageerror', (error) => {
+      errors.push(error);
+    });
+
+    await render(
+      () =>
+        html`<slab-date-range-picker label="Label"></slab-date-range-picker>
+          <button data-test="show" type="button">Show</button>`,
+    );
+
+    const host = page.locator('slab-date-range-picker');
+
+    await host.evaluate((element: DateRangePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.open = event.newState === 'open';
+      });
+
+      document
+        .querySelector('[data-test="show"]')
+        ?.addEventListener('click', () => {
+          element.showPicker();
+        });
+    });
+
+    await page.locator('[data-test="show"]').click();
+
+    await expect(page.locator('[data-test="calendar"]')).toBeVisible();
+
+    await expect(
+      page.locator('slab-date-range-picker:state(open)'),
+    ).toHaveCount(1);
+
+    await expect(host).toHaveJSProperty('open', true);
+    expect(errors).toStrictEqual([]);
+  },
+);

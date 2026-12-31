@@ -459,7 +459,13 @@ export default class DateTimePicker extends DateTimeField {
 
     // The popover can't be opened before it's rendered, so an `open` set
     // before then is acted on here.
-    if (changes.has('open')) {
+    //
+    // A popover throws when it's opened while it's already opening, which it
+    // is when a "beforetoggle" listener sets `open`. So that waits for the
+    // next update, when the popover has opened.
+    if (changes.has('open') && this.#isOpening) {
+      this.requestUpdate('open', changes.get('open'));
+    } else if (changes.has('open')) {
       if (this.open) {
         this.#showPicker();
       } else {
@@ -522,6 +528,9 @@ export default class DateTimePicker extends DateTimeField {
   // The Calendar's own, for the text its month buttons show when they're
   // given no icon, since what's slotted from here replaces its fallback.
   #calendarStrings = new StringsController(this, calendarStrings);
+
+  // Whether its popover is opening, which is while "beforetoggle" is handled.
+  #isOpening = false;
 
   #popoverElementRef = createRef<HTMLDivElement>();
 
@@ -593,7 +602,9 @@ export default class DateTimePicker extends DateTimeField {
     // opens.
     if (event.newState === 'open') {
       this.isCalendarRendered = true;
+      this.#isOpening = true;
       this.performUpdate();
+      this.#isOpening = false;
     }
 
     const popover = this.#popoverElementRef.value;
