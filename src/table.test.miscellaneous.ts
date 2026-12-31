@@ -1940,3 +1940,63 @@ test(
     );
   },
 );
+
+test(
+  'keeps only its last selected row when `multiple` is unset as rows are moved in',
+  { tag: '@miscellaneous' },
+  async ({ page, render }) => {
+    await render(
+      () => html`
+        <slab-table data-test="to" label="to" multiple selectable>
+          <slab-table-body>
+            <slab-table-row data-test="one" selected>
+              <slab-table-cell>one</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row data-test="two" selected>
+              <slab-table-cell>two</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>
+        <slab-table data-test="from" label="from" multiple selectable>
+          <slab-table-body>
+            <slab-table-row data-test="three" selected>
+              <slab-table-cell>three</slab-table-cell>
+            </slab-table-row>
+            <slab-table-row data-test="four" selected>
+              <slab-table-cell>four</slab-table-cell>
+            </slab-table-row>
+          </slab-table-body>
+        </slab-table>
+      `,
+    );
+
+    await page.locator('[data-test="to"]').evaluate((element: Table) => {
+      const rows = document.querySelectorAll(
+        '[data-test="three"], [data-test="four"]',
+      );
+
+      element.querySelector('slab-table-body')?.append(...rows);
+      element.multiple = false;
+    });
+
+    await expect(page.locator('[data-test="one"]')).toHaveJSProperty(
+      'selected',
+      false,
+    );
+
+    await expect(page.locator('[data-test="two"]')).toHaveJSProperty(
+      'selected',
+      false,
+    );
+
+    await expect(page.locator('[data-test="three"]')).toHaveJSProperty(
+      'selected',
+      false,
+    );
+
+    await expect(page.locator('[data-test="four"]')).toHaveJSProperty(
+      'selected',
+      true,
+    );
+  },
+);
