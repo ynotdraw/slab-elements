@@ -452,13 +452,16 @@ test(
       return all.includes('Asia/Tokyo') ? all : ['Asia/Tokyo', ...all];
     });
 
-    await expect(
-      page
-        .locator('[data-test="time-zone"] option')
-        .evaluateAll((options: HTMLOptionElement[]) =>
-          options.map(({ value }) => value),
-        ),
-    ).resolves.toStrictEqual(timeZones);
+    // Polled, since they're not all there until the browser is idle.
+    await expect
+      .poll(() => {
+        return page
+          .locator('[data-test="time-zone"] option')
+          .evaluateAll((options: HTMLOptionElement[]) =>
+            options.map(({ value }) => value),
+          );
+      })
+      .toStrictEqual(timeZones);
   },
 );
 
@@ -608,5 +611,101 @@ test(
     );
 
     await expect(select).toHaveAccessibleName('Meeting Fuseau horaire');
+  },
+);
+
+test(
+  'renders the current time zone first and the others once the browser is idle',
+  { tag: '@miscellaneous' },
+  async ({ page, render }) => {
+    await page.addInitScript(() => {
+      const callbacks: (() => void)[] = [];
+
+      Object.assign(globalThis, {
+        requestIdleCallback: (callback: () => void) => {
+          callbacks.push(callback);
+        },
+        runIdleCallbacks: () => {
+          for (const callback of callbacks) {
+            callback();
+          }
+        },
+      });
+    });
+
+    await render(
+      () =>
+        html`<slab-date-time-field
+          label="Label"
+          time-zone="Asia/Tokyo"
+        ></slab-date-time-field>`,
+    );
+
+    const select = page.locator('[data-test="time-zone"]');
+    const options = select.locator('option');
+
+    await expect(options).toHaveText(['Asia/Tokyo (GMT+9)']);
+
+    const width = await select.evaluate(
+      (element) => element.getBoundingClientRect().width,
+    );
+
+    await page.evaluate(() => {
+      (
+        globalThis as unknown as { runIdleCallbacks: () => void }
+      ).runIdleCallbacks();
+    });
+
+    const count = await page.evaluate(
+      () => Intl.supportedValuesOf('timeZone').length,
+    );
+
+    await expect(options).toHaveCount(count);
+    await expect(select).toHaveValue('Asia/Tokyo');
+
+    // In a browser that can't size it to the current time zone, it's as wide as
+    // the longest.
+    const isSameWidth = await select.evaluate(
+      (element, width) =>
+        !CSS.supports('field-sizing', 'content') ||
+        element.getBoundingClientRect().width === width,
+      width,
+    );
+
+    expect(isSameWidth).toBe(true);
+  },
+);
+
+test(
+  'renders every time zone as soon as its select is about to be used',
+  { tag: '@miscellaneous' },
+  async ({ page, render }) => {
+    await page.addInitScript(() => {
+      globalThis.requestIdleCallback = () => 0;
+    });
+
+    await render(
+      () =>
+        html`<slab-date-time-field label="First"></slab-date-time-field>
+          <slab-date-time-field label="Second"></slab-date-time-field>`,
+    );
+
+    const selects = page.locator('[data-test="time-zone"]');
+
+    await expect(selects.first().locator('option')).toHaveCount(1);
+    await expect(selects.last().locator('option')).toHaveCount(1);
+
+    // Counted as each event ends, since the browser opens its list then.
+    const counts = await selects.evaluateAll((elements) => {
+      const [first, second] = elements as HTMLSelectElement[];
+
+      first?.focus();
+      second?.dispatchEvent(new PointerEvent('pointerdown'));
+
+      return [first?.options.length ?? 0, second?.options.length ?? 0];
+    });
+
+    expect(counts[0]).toBeGreaterThan(100);
+    expect(counts[1]).toBe(counts[0]);
   },
 );
