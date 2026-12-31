@@ -258,6 +258,7 @@ test(
             value="2026-09-28"
             calendar="hebrew"
             week-start="1"
+            open
           ></slab-date-picker>
         </div>`,
     );
@@ -551,5 +552,41 @@ test(
     });
 
     await expect(host).toHaveJSProperty('open', false);
+  },
+);
+
+test(
+  "doesn't render its calendar until it's first opened",
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () => html`<slab-date-picker label="Label"></slab-date-picker>`,
+    );
+
+    const host = page.locator('slab-date-picker');
+    const calendar = page.locator('[data-test="calendar"]');
+
+    await expect(calendar).toHaveCount(0);
+
+    // A cancelled opening isn't one.
+    await host.evaluate((element) => {
+      element.addEventListener(
+        'beforetoggle',
+        (event) => {
+          event.preventDefault();
+        },
+        { once: true },
+      );
+    });
+
+    await page.locator('[data-test="button"]').click();
+    await expect(calendar).toHaveCount(0);
+
+    await page.locator('[data-test="button"]').click();
+    await expect(calendar).toBeVisible();
+
+    await setProperty(host, 'open', false);
+    await expect(calendar).toBeHidden();
+    await expect(calendar).toHaveCount(1);
   },
 );

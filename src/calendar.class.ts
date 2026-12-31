@@ -13,6 +13,12 @@ import slab from './library/version.js';
 import StringsController, { calendarStrings } from './library/strings.js';
 import announce from './library/announce.js';
 import { localeOf } from './library/format.js';
+import {
+  calendarSystemOf,
+  dateFormatOf,
+  firstDayOf,
+  numberFormatOf,
+} from './library/calendar-formats.js';
 import calendarMonths from './library/calendar-months.js';
 import styles from './calendar.styles.js';
 
@@ -264,7 +270,7 @@ export default class Calendar extends LitElement {
     const days: DayContext = {
       formatDay: this.#format({ dateStyle: 'full' }),
       // In the language's own digits, such as Arabic-Indic ones in Arabic.
-      formatNumber: new Intl.NumberFormat(this.#locale),
+      formatNumber: numberFormatOf(this.#locale),
       highlight: this.#highlight,
       reach: this.#reach,
     };
@@ -537,18 +543,7 @@ export default class Calendar extends LitElement {
   // `calendar`, or else its language's, as `Intl` resolves it, so one it
   // doesn't know is the Gregorian.
   get #calendarSystem() {
-    let format: Intl.DateTimeFormat;
-
-    try {
-      format = new Intl.DateTimeFormat(this.#locale, {
-        calendar: this.calendar,
-      });
-    } catch {
-      // Not even the shape of a calendar's name, such as "not a calendar".
-      format = new Intl.DateTimeFormat(this.#locale);
-    }
-
-    return format.resolvedOptions().calendar;
+    return calendarSystemOf(this.#locale, this.calendar);
   }
 
   // For Intl.
@@ -560,27 +555,13 @@ export default class Calendar extends LitElement {
     return calendarMonths(this.#calendarSystem);
   }
 
-  // `week-start`, or else its language's first day of the week. `Intl` counts
-  // those from 1 for Monday to 7 for Sunday. Older Safari has a `weekInfo`
-  // getter rather than `getWeekInfo()`, and a browser with neither starts on
-  // Sunday.
+  // `week-start`, or else its language's first day of the week.
   get #weekStart() {
     if (Number.isInteger(this.weekStart)) {
       return ((Number(this.weekStart) % 7) + 7) % 7;
     }
 
-    const locale = new Intl.Locale(
-      new Intl.DateTimeFormat(this.#locale).resolvedOptions().locale,
-    ) as Intl.Locale & {
-      getWeekInfo?: () => { firstDay: number };
-      weekInfo?: { firstDay: number };
-    };
-
-    /* v8 ignore next */
-    const info = locale.getWeekInfo?.() ?? locale.weekInfo;
-
-    /* v8 ignore next */
-    return (info?.firstDay ?? 0) % 7;
+    return firstDayOf(this.#locale);
   }
 
   // Short and long weekday names, from `week-start`. January 1st, 2023, was a
@@ -718,7 +699,7 @@ export default class Calendar extends LitElement {
   }
 
   #format(options: Intl.DateTimeFormatOptions) {
-    return new Intl.DateTimeFormat(this.#locale, {
+    return dateFormatOf(this.#locale, {
       ...options,
       calendar: this.#calendarSystem,
       timeZone: 'UTC',
