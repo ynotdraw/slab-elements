@@ -9,6 +9,7 @@ import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import { when } from 'lit/directives/when.js';
 import popupPosition, {
   type PopupAlign,
   type PopupPlacement,
@@ -311,36 +312,40 @@ export default class DatePicker extends DateField {
         ${ref(this.#popoverElementRef)}
       >
         <!-- The popover the Calendar is in -->
-        <slab-calendar
-          calendar=${ifDefined(this.calendar)}
-          data-test="calendar"
-          exportparts="day, disabled, empty, grid, header, heading, month, month-heading, months, next, previous, selected, today, unavailable, weekday"
-          lang=${ifDefined(langOf(this) || undefined)}
-          max=${ifDefined(this.max)}
-          min=${ifDefined(this.min)}
-          months=${this.months}
-          part="calendar"
-          week-start=${ifDefined(this.weekStart)}
-          .isDateUnavailable=${this.isDateUnavailable}
-          .value=${this.value}
-          @change=${this.#onCalendarChange}
-          ${ref(this.#calendarElementRef)}
-        >
-          <slot name="previous-icon" slot="previous-icon">
-            <!--
-              An icon to show in the Calendar's previous month button in place of its text, such as an SVG. The button keeps its name.
-              @type {Element}
-            -->
-            ${calendar.calendarPreviousMonth}
-          </slot>
-          <slot name="next-icon" slot="next-icon">
-            <!--
-              An icon to show in the Calendar's next month button in place of its text, such as an SVG. The button keeps its name.
-              @type {Element}
-            -->
-            ${calendar.calendarNextMonth}
-          </slot>
-        </slab-calendar>
+        ${when(
+          this.isCalendarRendered,
+          () =>
+            html`<slab-calendar
+              calendar=${ifDefined(this.calendar)}
+              data-test="calendar"
+              exportparts="day, disabled, empty, grid, header, heading, month, month-heading, months, next, previous, selected, today, unavailable, weekday"
+              lang=${ifDefined(langOf(this) || undefined)}
+              max=${ifDefined(this.max)}
+              min=${ifDefined(this.min)}
+              months=${this.months}
+              part="calendar"
+              week-start=${ifDefined(this.weekStart)}
+              .isDateUnavailable=${this.isDateUnavailable}
+              .value=${this.value}
+              @change=${this.#onCalendarChange}
+              ${ref(this.#calendarElementRef)}
+            >
+              <slot name="previous-icon" slot="previous-icon">
+                <!--
+                  An icon to show in the Calendar's previous month button in place of its text, such as an SVG. The button keeps its name.
+                  @type {Element}
+                -->
+                ${calendar.calendarPreviousMonth}
+              </slot>
+              <slot name="next-icon" slot="next-icon">
+                <!--
+                  An icon to show in the Calendar's next month button in place of its text, such as an SVG. The button keeps its name.
+                  @type {Element}
+                -->
+                ${calendar.calendarNextMonth}
+              </slot>
+            </slab-calendar>`,
+        )}
       </div>`;
   }
 
@@ -395,6 +400,16 @@ export default class DatePicker extends DateField {
     }
   }
 
+  // An `open` set before its popover can be opened, so the Calendar is there by
+  // the time it is.
+  override willUpdate(changes: PropertyValues) {
+    super.willUpdate(changes);
+
+    if (this.open) {
+      this.isCalendarRendered = true;
+    }
+  }
+
   // Functional styles go in here rather than in `styles`, so a subclass that
   // sets its own `styles` keeps them.
   protected static override finalizeStyles(
@@ -410,6 +425,12 @@ export default class DatePicker extends DateField {
       this.renderOptions.creationScope = calendarRegistry.creationScope;
     }
   }
+
+  // Not until it's first opened, since a Calendar takes many times longer to
+  // render than the rest of the picker, and most are never opened. It stays
+  // rendered from then on.
+  @state()
+  private isCalendarRendered = false;
 
   // Date Field's own is private, and the button is disabled along with the
   // input.
@@ -479,6 +500,13 @@ export default class DatePicker extends DateField {
       event.preventDefault();
 
       return;
+    }
+
+    // Now rather than in the next update, so it's in the popover as that
+    // opens.
+    if (event.newState === 'open') {
+      this.isCalendarRendered = true;
+      this.performUpdate();
     }
 
     const popover = this.#popoverElementRef.value;
