@@ -13,7 +13,9 @@ const budget = {
   // Combobox, the largest, was about 15 KB when this was written, and about
   // 17 KB once each element carried only its own English strings. Raised to
   // 18.5 KB when icon slots for its built-in buttons took it just past 18 KB.
-  element: 18_500,
+  // Lowered to 16 KB when comments and indentation were taken out of templates,
+  // which left the largest, Data Grid, just under 15 KB.
+  element: 16_000,
 
   // Every element together, sharing what they share. About 89 KB for 79
   // elements when this was written, so a new element may need it raised.
@@ -35,7 +37,9 @@ const budget = {
   // Raised to 165 KB when Lightbox took it to about 163 KB.
   // Raised to 170 KB when Media Controls took it just past 165 KB.
   // Raised to 175 KB when links and loading in Menu took it just past 170 KB.
-  total: 175_000,
+  // Lowered to 145 KB when comments and indentation were taken out of
+  // templates, which left about 140 KB.
+  total: 145_000,
 };
 
 const directory = new URL('../../dist/', import.meta.url);
