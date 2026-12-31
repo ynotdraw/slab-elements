@@ -757,3 +757,83 @@ test(
     expect(errors).toStrictEqual([]);
   },
 );
+
+test(
+  'opens from its button when a "beforetoggle" listener sets `open`',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    const errors: Error[] = [];
+
+    page.on('pageerror', (error) => {
+      errors.push(error);
+    });
+
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+    const calendar = page.locator('[data-test="calendar"]');
+
+    await host.evaluate((element: DateTimePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.open = event.newState === 'open';
+      });
+    });
+
+    await page.locator('[data-test="button"]').click();
+
+    await expect(calendar).toBeVisible();
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      1,
+    );
+
+    await expect(host).toHaveJSProperty('open', true);
+
+    await setProperty(host, 'open', false);
+    await expect(calendar).toBeHidden();
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      0,
+    );
+
+    await setProperty(host, 'open', true);
+    await expect(calendar).toBeVisible();
+    expect(errors).toStrictEqual([]);
+  },
+);
+
+test(
+  'opens after being removed while it was opening',
+  { tag: '@miscellaneous' },
+  async ({ render, page, setProperty }) => {
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+
+    await host.evaluate((element: DateTimePicker) => {
+      const parent = element.parentElement;
+
+      element.addEventListener(
+        'beforetoggle',
+        () => {
+          element.remove();
+
+          setTimeout(() => {
+            parent?.append(element);
+          }, 0);
+        },
+        { once: true },
+      );
+    });
+
+    await page.locator('[data-test="button"]').click();
+    await expect(host).toHaveJSProperty('open', false);
+
+    await setProperty(host, 'open', true);
+    await expect(page.locator('[data-test="calendar"]')).toBeVisible();
+  },
+);

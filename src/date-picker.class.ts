@@ -239,6 +239,9 @@ export default class DatePicker extends DateField {
   override disconnectedCallback() {
     super.disconnectedCallback();
 
+    // A popover that's removed while it's opening never gets to "toggle".
+    this.#isOpening = false;
+
     // The browser closes its popover as it leaves the page, and doesn't say so.
     if (this.hasUpdated) {
       this.open = false;
@@ -383,11 +386,12 @@ export default class DatePicker extends DateField {
     // before then is acted on here.
     //
     // A popover throws when it's opened while it's already opening, which it
-    // is when a "beforetoggle" listener sets `open`. So that waits for the
-    // next update, when the popover has opened.
-    if (changes.has('open') && this.#isOpening) {
-      this.requestUpdate('open', changes.get('open'));
-    } else if (changes.has('open')) {
+    // is when a "beforetoggle" listener sets `open`. So that's left alone, and
+    // "toggle" sets `open` to match the popover.
+    if (
+      changes.has('open') &&
+      (!this.#isOpening || popover?.matches(':popover-open'))
+    ) {
       if (this.open) {
         this.#showPicker();
       } else {
@@ -451,7 +455,9 @@ export default class DatePicker extends DateField {
   // given no icon, since what's slotted from here replaces its fallback.
   #calendarStrings = new StringsController(this, calendarStrings);
 
-  // Whether its popover is opening, which is while "beforetoggle" is handled.
+  // Whether its popover is between "beforetoggle" and "toggle" as it opens.
+  // Clicking the button opens it natively, and an update can come before it's
+  // open.
   #isOpening = false;
 
   #popoverElementRef = createRef<HTMLDivElement>();
@@ -497,6 +503,8 @@ export default class DatePicker extends DateField {
     // where a consumer can cancel an opening, as on a native popover.
     event.stopPropagation();
 
+    this.#isOpening = event.newState === 'open';
+
     const isCancelled = !this.dispatchEvent(
       new ToggleEvent('beforetoggle', {
         cancelable: event.cancelable,
@@ -506,6 +514,7 @@ export default class DatePicker extends DateField {
     );
 
     if (isCancelled) {
+      this.#isOpening = false;
       event.preventDefault();
 
       return;
@@ -515,9 +524,7 @@ export default class DatePicker extends DateField {
     // opens.
     if (event.newState === 'open') {
       this.isCalendarRendered = true;
-      this.#isOpening = true;
       this.performUpdate();
-      this.#isOpening = false;
     }
 
     const popover = this.#popoverElementRef.value;
@@ -538,6 +545,7 @@ export default class DatePicker extends DateField {
     // `popovertarget`, but Playwright's role queries and ARIA snapshots, and
     // Axe, only read attributes.
     this.open = event.newState === 'open';
+    this.#isOpening = false;
 
     this.dispatchEvent(
       new ToggleEvent('toggle', {
