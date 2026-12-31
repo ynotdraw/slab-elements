@@ -162,7 +162,13 @@ export default class DataGrid extends Table {
   }
 
   override updated(changes: PropertyValues<this>) {
+    const areRowsStale = this.privateAreRowsStale;
+
     super.updated(changes);
+
+    if (!areRowsStale) {
+      return;
+    }
 
     // A treegrid once its rows nest, as the APG's is.
     this.setAttribute('role', this.privateIsTree ? 'treegrid' : 'grid');

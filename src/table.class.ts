@@ -302,6 +302,14 @@ export default class Table extends LitElement {
   }
 
   /**
+   * @internal Whether this update looks through its rows, as it does unless
+   * all that's changed is which of them are selected. Not public API.
+   */
+  protected get privateAreRowsStale(): boolean {
+    return this.#areRowsStale;
+  }
+
+  /**
    * @internal The row a `virtual` Table keeps in the accessibility tree
    * when it's scrolled away from: the one focus is in, which a Data Grid
    * makes its row with the Tab stop. Not public API.
@@ -383,7 +391,29 @@ export default class Table extends LitElement {
     </div>`;
   }
 
+  // Any update may be because of the rows, other than the one
+  // `#onSelectedChange` asks for.
+  override requestUpdate(
+    ...parameters: Parameters<LitElement['requestUpdate']>
+  ) {
+    // Its private fields aren't set until it's constructed.
+    if (this.hasUpdated) {
+      this.#areRowsStale = true;
+    }
+
+    super.requestUpdate(...parameters);
+  }
+
   override updated(changes: PropertyValues<this>) {
+    // Which rows are selected only shows on the rows themselves, which have
+    // updated on their own, and on the select-all check box.
+    if (!this.#areRowsStale) {
+      this.#updateSelectAll();
+
+      return;
+    }
+
+    this.#areRowsStale = false;
     this.#waitForDefinitions();
 
     // Left alone until it's first busy, so an `aria-busy` of your own stays.
@@ -418,6 +448,10 @@ export default class Table extends LitElement {
   // out. 10,000 rows took 10 to 25 seconds. Left out of layout, they take
   // well under one.
   override willUpdate() {
+    if (!this.#areRowsStale) {
+      return;
+    }
+
     this.#isPending = this.virtual && this.#undefinedParts.length > 0;
 
     if (this.#isPending) {
@@ -454,9 +488,17 @@ export default class Table extends LitElement {
   // from.
   #anchor?: TableRow;
 
+  // Whether the next update looks through the rows, which takes a while when
+  // there are thousands.
+  #areRowsStale = true;
+
   // Its own body rows, as of its last update, which a `virtual` Table looks
   // at each time it's scrolled.
   #bodyRowsCache: TableRow[] = [];
+
+  // Its first head row, as of its last update, which has the select-all check
+  // box.
+  #firstHeadRow?: TableRow;
 
   // The body row focus is in, which a `virtual` Table keeps in the
   // accessibility tree, and focused, when it's scrolled away from.
@@ -585,6 +627,27 @@ export default class Table extends LitElement {
     return this.selectable || this.multiple;
   }
 
+  // Counted from the rows as of its last update.
+  get #selectAll(): TableRowSelection {
+    let enabledCount = 0;
+    let selectedCount = 0;
+
+    for (const { disabled, selected } of this.#bodyRowsCache) {
+      if (!disabled) {
+        enabledCount++;
+        selectedCount += selected ? 1 : 0;
+      }
+    }
+
+    return {
+      kind: 'select-all',
+      checked: selectedCount > 0 && selectedCount === enabledCount,
+      disabled: enabledCount === 0,
+      indeterminate: selectedCount > 0 && selectedCount < enabledCount,
+      label: this.selectAllLabel ?? this.#strings.value.tableSelectAll,
+    };
+  }
+
   // Its own rows, rather than those of a Table in one of its Cells.
   get #rows() {
     return [...this.querySelectorAll('*')].filter(
@@ -691,12 +754,18 @@ export default class Table extends LitElement {
   #onSelectedChange = (event: Event) => {
     const row = event.target as TableRow;
 
-    if (!this.multiple && row.selected && this.#bodyRows.includes(row)) {
+    if (
+      !this.multiple &&
+      row.selected &&
+      row.parentElement instanceof TableBody &&
+      this.#isOwn(row)
+    ) {
       this.#selectOnly(row);
     }
 
-    // So the select-all check box follows.
-    this.requestUpdate();
+    // So the select-all check box follows. Not its own `requestUpdate()`,
+    // which would have every row looked through.
+    super.requestUpdate();
   };
 
   // Only one column is sorted at a time.
@@ -762,7 +831,18 @@ export default class Table extends LitElement {
   #selectOnly(selected: TableRow) {
     selected.selected = true;
 
-    for (const row of this.#bodyRows) {
+    // Rows that have come or gone since the last update aren't among those it
+    // found.
+    if (this.#observer.takeRecords().length > 0) {
+      this.requestUpdate();
+    }
+
+    const rows =
+      this.#areRowsStale || !this.isConnected
+        ? this.#bodyRows
+        : this.#bodyRowsCache;
+
+    for (const row of rows) {
       if (row !== selected) {
         row.selected = false;
       }
@@ -856,13 +936,13 @@ export default class Table extends LitElement {
 
     this.#updatePositions(rows, bodyRows);
 
-    const enabled = [...bodyRows].filter(({ disabled }) => !disabled);
-    const selectedCount = enabled.filter(({ selected }) => selected).length;
     const strings = this.#strings.value;
 
     const firstHeadRow = rows.find(
       (row) => row.parentElement instanceof TableHead,
     );
+
+    this.#firstHeadRow = firstHeadRow;
 
     for (const row of rows) {
       row.selectable = this.#isSelectable && bodyRows.has(row);
@@ -884,13 +964,7 @@ export default class Table extends LitElement {
           role: this.privateCellRole,
         };
       } else if (row === firstHeadRow && this.multiple) {
-        selection = {
-          kind: 'select-all',
-          checked: selectedCount > 0 && selectedCount === enabled.length,
-          disabled: enabled.length === 0,
-          indeterminate: selectedCount > 0 && selectedCount < enabled.length,
-          label: this.selectAllLabel ?? strings.tableSelectAll,
-        };
+        selection = this.#selectAll;
       } else if (row.parentElement instanceof TableHead) {
         selection = {
           kind: 'header',
@@ -902,6 +976,12 @@ export default class Table extends LitElement {
 
       row.privateSetSelection(selection);
       row.privateSetReorder(this.#reorderOf(row, bodyRows, strings));
+    }
+  }
+
+  #updateSelectAll() {
+    if (this.multiple) {
+      this.#firstHeadRow?.privateSetSelection(this.#selectAll);
     }
   }
 
