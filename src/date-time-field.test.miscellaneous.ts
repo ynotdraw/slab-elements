@@ -709,3 +709,45 @@ test(
     expect(counts[1]).toBe(counts[0]);
   },
 );
+
+test(
+  "doesn't change its select's width when `time-zones` is empty",
+  { tag: '@miscellaneous' },
+  async ({ page, render }) => {
+    await page.addInitScript(() => {
+      globalThis.requestIdleCallback = () => 0;
+    });
+
+    await render(
+      () =>
+        html`<slab-date-time-field
+          label="Label"
+          time-zone="Asia/Tokyo"
+          time-zones=""
+        ></slab-date-time-field>`,
+    );
+
+    const select = page.locator('[data-test="time-zone"]');
+    const options = select.locator('option');
+
+    await expect(options).toHaveText(['Asia/Tokyo (GMT+9)']);
+
+    const width = await select.evaluate(
+      (element) => element.getBoundingClientRect().width,
+    );
+
+    await select.focus();
+    await expect(options).not.toHaveCount(1);
+
+    // In a browser that can't size it to the current time zone, it's as wide as
+    // the longest.
+    const isSameWidth = await select.evaluate(
+      (element, width) =>
+        !CSS.supports('field-sizing', 'content') ||
+        element.getBoundingClientRect().width === width,
+      width,
+    );
+
+    expect(isSameWidth).toBe(true);
+  },
+);
