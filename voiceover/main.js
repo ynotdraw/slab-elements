@@ -127,6 +127,16 @@ for (const toast of container.querySelectorAll('slab-styled-toast')) {
   toast.duration = 30_000;
 }
 
+// Three weeks before today rather than the example's fixed date, whose text
+// changes as time passes: it became "last month", without the "ago" that its
+// script listens for.
+container
+  .querySelector('slab-styled-relative-time')
+  ?.setAttribute(
+    'datetime',
+    new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString(),
+  );
+
 const toggle = container.querySelector('#native-toggle');
 
 toggle?.addEventListener('click', () => {
