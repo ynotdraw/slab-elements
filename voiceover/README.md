@@ -42,8 +42,10 @@ filing an issue.
 GitHub sometimes has no Mac to give, and cancels a job that has waited 15
 minutes for one. The "Verify VoiceOver" check passes with a warning then, and
 fails when a job that got a Mac fails. Require that check, not the
-"VoiceOver (1/3)" ones, which still show as cancelled. To check what was
-missed, re-run the failed jobs.
+"VoiceOver (1/3)" ones, which still show as cancelled. They don't fail the run
+themselves, only through "Verify VoiceOver". The build badge in the main README
+follows the workflow that runs on pushes to main, so VoiceOver never changes
+it. To check what was missed, re-run the jobs that were cancelled.
 
 ## On your Mac
 

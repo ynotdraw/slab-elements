@@ -66,6 +66,9 @@ jobs:
     if: ${{ needs.changes.outputs.voiceover == 'true' }}
     runs-on: macos-15
     timeout-minutes: 45
+    # So the run doesn't fail when GitHub has no Mac. "Verify VoiceOver" still
+    # fails it when a job that got a Mac fails.
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:

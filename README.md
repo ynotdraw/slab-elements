@@ -7,7 +7,7 @@
 
 Headless Web Components · [slab-elements.dev](https://slab-elements.dev)
 
-[![Build status](https://img.shields.io/github/check-runs/ynotdraw/slab-elements/main)](https://github.com/ynotdraw/slab-elements/actions?query=branch%3Amain)
+[![Build status](https://img.shields.io/github/actions/workflow/status/ynotdraw/slab-elements/on-push-branch-main.yml?branch=main)](https://github.com/ynotdraw/slab-elements/actions/workflows/on-push-branch-main.yml?query=branch%3Amain)
 [![NPM version](https://img.shields.io/npm/v/slab-elements)](https://www.npmjs.com/package/slab-elements)
 [![NPM downloads](https://img.shields.io/npm/dm/slab-elements)](https://www.npmjs.com/package/slab-elements)
 [![License](https://img.shields.io/github/license/ynotdraw/slab-elements)](LICENSE)
