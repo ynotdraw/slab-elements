@@ -1892,12 +1892,12 @@
     "title": "QR Code",
     "steps": [
       {
-        "keys": ["Down", "VO+Right"],
+        "keys": ["Down", "VO+Right", "VO+Right"],
         "expect": ["Scan for this page"],
         "listen": "The address it holds, as an image, then the caption."
       },
       {
-        "keys": ["VO+Left", "VO+Left"],
+        "keys": ["VO+Left", "VO+Left", "VO+Left"],
         "expect": ["https://slab-elements.dev", "image"],
         "listen": "Back to the image, by the address it holds."
       }
@@ -1943,7 +1943,7 @@
     "steps": [
       {
         "keys": ["Down", "VO+Right"],
-        "expect": ["Footings poured", "ago"],
+        "expect": ["Footings poured", "3 weeks ago"],
         "listen": "Footings poured, and how long ago."
       }
     ]
