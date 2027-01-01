@@ -1,5 +1,19 @@
 # slab-elements
 
+## 1.9.1
+
+### Patch Changes
+
+- [#389](https://github.com/ynotdraw/slab-elements/pull/389) [`1578578`](https://github.com/ynotdraw/slab-elements/commit/1578578968a6c46a1be6bd99471e9384a57f1921) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Calendar, Date Picker, Date Range Picker and Date Time Picker render several times faster. Calendar reuses its date formatters, and a picker's Calendar isn't rendered until the picker is first opened. There's nothing to change, unless something of yours, such as a test, looks for the Calendar inside a picker that hasn't been opened.
+
+- [#398](https://github.com/ynotdraw/slab-elements/pull/398) [`266455f`](https://github.com/ynotdraw/slab-elements/commit/266455f35af124e4a66171aa13c27bb7a740e96c) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Date Picker, Date Range Picker and Date Time Picker no longer throw when their button is clicked and a "beforetoggle" listener sets `open`. They also match `:state(open)` when that happens. With such a listener, closing one now dispatches "toggle", and a half-picked range in Date Range Picker is dropped.
+
+  Date Time Picker no longer matches `:state(open)` after it's removed from the page while open, and shows the right time when its `value` is set while it's out of the page.
+
+- [#391](https://github.com/ynotdraw/slab-elements/pull/391) [`a8f9a37`](https://github.com/ynotdraw/slab-elements/commit/a8f9a37e24aa35c3d6316c63da253191202939dd) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Selecting a row in a Table or Data Grid no longer looks through every row, so it stays quick with thousands of them.
+
+- [#390](https://github.com/ynotdraw/slab-elements/pull/390) [`d1c24b1`](https://github.com/ynotdraw/slab-elements/commit/d1c24b10d737a3e741f2d5efac808a7f14dd92f6) Thanks [@ynotdraw](https://github.com/ynotdraw)! - Date Time Field and Date Time Picker render many times faster. Without `time-zones`, the time zone select renders the current time zone first, and the others once the browser is idle or the select is about to be used. So the select doesn't change width when they arrive, it's now as wide as the current time zone rather than the longest, in browsers that support `field-sizing`. For the width it had, set `field-sizing: fixed` on `::part(time-zone)`.
+
 ## 1.9.0
 
 ### Minor Changes
