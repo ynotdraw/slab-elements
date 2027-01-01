@@ -35,7 +35,7 @@ overrides:
 
   # ts-morph 28 asks for minimatch 10, whose fixes are only in 11. ts-morph 29
   # asks for 11 itself, so remove this with that upgrade.
-  '@ts-morph/common>minimatch': ^11.0.8
+  '@ts-morph/common>minimatch': ^11.0.25
 
   # SVGO, which Astro uses, asks for the majors before the fixed css-what, and
   # its css-select brings the domutils before the fixed one. Remove these once
