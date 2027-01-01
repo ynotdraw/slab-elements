@@ -957,3 +957,133 @@ test(
     expect(errors).toStrictEqual([]);
   },
 );
+
+test(
+  'dispatches "toggle" when it closes and a "beforetoggle" listener sets `open`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+
+    await host.evaluate((element: DateTimePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.open = event.newState === 'open';
+      });
+    });
+
+    await expect(host).toDispatchEvents(
+      () => page.locator('[data-test="button"]').click(),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => page.mouse.click(1, 1),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+    await expect(host).toHaveJSProperty('open', false);
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      0,
+    );
+  },
+);
+
+test(
+  'dispatches "toggle" when it closes and a "beforetoggle" listener makes it readonly',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-date-time-picker label="Label"></slab-date-time-picker>`,
+    );
+
+    const host = page.locator('slab-date-time-picker');
+
+    await host.evaluate((element: DateTimePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.readonly = event.newState === 'closed';
+      });
+    });
+
+    await expect(host).toDispatchEvents(
+      () => page.locator('[data-test="button"]').click(),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => page.mouse.click(1, 1),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+  },
+);
+
+test(
+  'does not match `:state(open)` after being removed while open',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-time-picker
+          label="Label"
+          open
+        ></slab-date-time-picker>`,
+    );
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      1,
+    );
+
+    await page
+      .locator('slab-date-time-picker')
+      .evaluate(async (element: DateTimePicker) => {
+        const parent = element.parentElement;
+
+        element.remove();
+        await element.updateComplete;
+        parent?.append(element);
+      });
+
+    await expect(page.locator('slab-date-time-picker')).toHaveJSProperty(
+      'open',
+      false,
+    );
+
+    await expect(page.locator('slab-date-time-picker:state(open)')).toHaveCount(
+      0,
+    );
+  },
+);
+
+test(
+  'shows the time of a value set while it was out of the page',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-time-picker
+          label="Label"
+          value="2026-09-14T09:30"
+        ></slab-date-time-picker>`,
+    );
+
+    await page
+      .locator('slab-date-time-picker')
+      .evaluate(async (element: DateTimePicker) => {
+        const parent = element.parentElement;
+
+        element.remove();
+        element.value = '2026-09-15T14:45';
+        await element.updateComplete;
+        parent?.append(element);
+        await element.updateComplete;
+      });
+
+    await expect(page.locator('[data-test="time"]')).toHaveValue('14:45');
+  },
+);
