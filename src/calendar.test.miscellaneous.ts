@@ -496,13 +496,13 @@ test(
     await render(
       () =>
         html`<div data-test="host" lang="fr"></div>
-          <slab-calendar month="2026-12"></slab-calendar>`,
+          <slab-calendar value="2026-12-15"></slab-calendar>`,
     );
 
     await page.locator('[data-test="host"]').evaluate((element) => {
       const calendar = document.createElement('slab-calendar');
 
-      calendar.setAttribute('month', '2026-12');
+      calendar.setAttribute('value', '2026-12-15');
       document.querySelector('slab-calendar')?.remove();
       element.attachShadow({ mode: 'open' }).append(calendar);
     });
