@@ -29,7 +29,7 @@ while IFS=$'\t' read -r result name; do
       echo "$name passed."
       ;;
     no-mac)
-      echo "::warning::$name never started, because GitHub had no Mac for it. Its components weren't checked. Re-run the cancelled jobs to try again."
+      echo "::warning::$name never started, because GitHub had no Mac for it. Its components weren't checked. Re-run the failed jobs to try again."
       ;;
     *)
       echo "::error::$name failed. Its summary has what VoiceOver said."
