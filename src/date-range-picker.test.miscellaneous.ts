@@ -873,3 +873,143 @@ test(
     expect(errors).toStrictEqual([]);
   },
 );
+
+test(
+  'dispatches "toggle" when it closes and a "beforetoggle" listener sets `open`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-range-picker label="Label"></slab-date-range-picker>`,
+    );
+
+    const host = page.locator('slab-date-range-picker');
+
+    await host.evaluate((element: DateRangePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.open = event.newState === 'open';
+      });
+    });
+
+    await expect(host).toDispatchEvents(
+      () => page.locator('[data-test="button"]').click(),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => page.mouse.click(1, 1),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+    await expect(host).toHaveJSProperty('open', false);
+
+    await expect(
+      page.locator('slab-date-range-picker:state(open)'),
+    ).toHaveCount(0);
+  },
+);
+
+test(
+  'dispatches "toggle" when it closes and a "beforetoggle" listener makes it readonly',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-range-picker label="Label"></slab-date-range-picker>`,
+    );
+
+    const host = page.locator('slab-date-range-picker');
+
+    await host.evaluate((element: DateRangePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.readonly = event.newState === 'closed';
+      });
+    });
+
+    await expect(host).toDispatchEvents(
+      () => page.locator('[data-test="button"]').click(),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => page.mouse.click(1, 1),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+  },
+);
+
+test(
+  'does not match `:state(open)` after being removed while open',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-range-picker
+          label="Label"
+          open
+        ></slab-date-range-picker>`,
+    );
+
+    await expect(
+      page.locator('slab-date-range-picker:state(open)'),
+    ).toHaveCount(1);
+
+    await page
+      .locator('slab-date-range-picker')
+      .evaluate(async (element: DateRangePicker) => {
+        const parent = element.parentElement;
+
+        element.remove();
+        await element.updateComplete;
+        parent?.append(element);
+      });
+
+    await expect(page.locator('slab-date-range-picker')).toHaveJSProperty(
+      'open',
+      false,
+    );
+
+    await expect(
+      page.locator('slab-date-range-picker:state(open)'),
+    ).toHaveCount(0);
+  },
+);
+
+test(
+  'drops a half-picked range when it closes and a "beforetoggle" listener sets `open`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () =>
+        html`<slab-date-range-picker
+          label="Label"
+          start-value="2026-09-14"
+          end-value="2026-09-18"
+        ></slab-date-range-picker>`,
+    );
+
+    await page
+      .locator('slab-date-range-picker')
+      .evaluate((element: DateRangePicker) => {
+        element.addEventListener('beforetoggle', (event) => {
+          element.open = event.newState === 'open';
+        });
+      });
+
+    await page.locator('[data-test="button"]').click();
+    await page.locator('[data-date="2026-09-21"]').click();
+    await page.mouse.click(1, 1);
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+
+    await page.locator('[data-test="button"]').click();
+    await expect(page.locator('[data-date="2026-09-14"]')).toBeFocused();
+
+    await expect(page.locator('[data-date="2026-09-21"]')).not.toHaveAttribute(
+      'part',
+      /selected/,
+    );
+  },
+);

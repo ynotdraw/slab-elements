@@ -812,3 +812,94 @@ test(
     expect(errors).toStrictEqual([]);
   },
 );
+
+test(
+  'dispatches "toggle" when it closes and a "beforetoggle" listener sets `open`',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-date-picker label="Label"></slab-date-picker>`,
+    );
+
+    const host = page.locator('slab-date-picker');
+
+    await host.evaluate((element: DatePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.open = event.newState === 'open';
+      });
+    });
+
+    await expect(host).toDispatchEvents(
+      () => page.locator('[data-test="button"]').click(),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => page.mouse.click(1, 1),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+    await expect(host).toHaveJSProperty('open', false);
+    await expect(page.locator('slab-date-picker:state(open)')).toHaveCount(0);
+  },
+);
+
+test(
+  'dispatches "toggle" when it closes and a "beforetoggle" listener makes it readonly',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-date-picker label="Label"></slab-date-picker>`,
+    );
+
+    const host = page.locator('slab-date-picker');
+
+    await host.evaluate((element: DatePicker) => {
+      element.addEventListener('beforetoggle', (event) => {
+        element.readonly = event.newState === 'closed';
+      });
+    });
+
+    await expect(host).toDispatchEvents(
+      () => page.locator('[data-test="button"]').click(),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(host).toDispatchEvents(
+      () => page.mouse.click(1, 1),
+      [{ type: 'toggle' }],
+    );
+
+    await expect(page.locator('[data-test="popover"]')).toBeHidden();
+  },
+);
+
+test(
+  'does not match `:state(open)` after being removed while open',
+  { tag: '@miscellaneous' },
+  async ({ render, page }) => {
+    await render(
+      () => html`<slab-date-picker label="Label" open></slab-date-picker>`,
+    );
+
+    await expect(page.locator('slab-date-picker:state(open)')).toHaveCount(1);
+
+    await page
+      .locator('slab-date-picker')
+      .evaluate(async (element: DatePicker) => {
+        const parent = element.parentElement;
+
+        element.remove();
+        await element.updateComplete;
+        parent?.append(element);
+      });
+
+    await expect(page.locator('slab-date-picker')).toHaveJSProperty(
+      'open',
+      false,
+    );
+
+    await expect(page.locator('slab-date-picker:state(open)')).toHaveCount(0);
+  },
+);

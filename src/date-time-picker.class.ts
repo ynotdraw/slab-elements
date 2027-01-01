@@ -275,11 +275,20 @@ export default class DateTimePicker extends DateTimeField {
   @property({ attribute: 'week-start', reflect: true, type: Number })
   weekStart?: number;
 
+  override connectedCallback() {
+    super.connectedCallback();
+
+    // A `value` or `step` set while it was out of the page isn't in its time
+    // input yet.
+    this.requestUpdate();
+  }
+
   override disconnectedCallback() {
     super.disconnectedCallback();
 
-    // A popover that's removed while it's opening never gets to "toggle".
-    this.#isOpening = false;
+    // A popover that's removed while it's opening or closing never gets to
+    // "toggle".
+    this.#nextState = undefined;
 
     // The browser closes its popover as it leaves the page, and doesn't say so.
     if (this.hasUpdated) {
@@ -301,7 +310,9 @@ export default class DateTimePicker extends DateTimeField {
   hidePicker(): void {
     const popover = this.#popoverElementRef.value;
 
-    if (popover?.matches(':popover-open')) {
+    // Hiding a popover that's already closing stops its "toggle" from being
+    // dispatched.
+    if (popover?.matches(':popover-open') && this.#nextState !== 'closed') {
       popover.hidePopover();
     }
   }
@@ -436,23 +447,28 @@ export default class DateTimePicker extends DateTimeField {
       button.popoverTargetElement = popover;
     }
 
-    /* v8 ignore next 3 */
-    if (!time) {
-      return;
+    if (changes.has('value')) {
+      this.#isTimeStale = true;
     }
 
-    // Also set here rather than in the template: lit-analyzer types `step` as
-    // a number, and the platform also takes "any".
-    if (this.step === undefined) {
-      time.removeAttribute('step');
-    } else {
-      time.setAttribute('step', this.step);
-    }
+    // There's no time input to reach while the picker is out of the page.
+    // It updates once it's put back.
+    if (time) {
+      // Also set here rather than in the template: lit-analyzer types `step`
+      // as a number, and the platform also takes "any".
+      if (this.step === undefined) {
+        time.removeAttribute('step');
+      } else {
+        time.setAttribute('step', this.step);
+      }
 
-    // Only when the value changes, so a time picked before a day, which
-    // leaves the value empty, stays in the time input until a day is picked.
-    if (changes.has('value') && time.value !== timeOf(this.value)) {
-      time.value = timeOf(this.value);
+      // Only when the value changes, so a time picked before a day, which
+      // leaves the value empty, stays in the time input until a day is picked.
+      if (this.#isTimeStale && time.value !== timeOf(this.value)) {
+        time.value = timeOf(this.value);
+      }
+
+      this.#isTimeStale = false;
     }
 
     // A picker left open can't be picked from once the field can't change.
@@ -463,12 +479,16 @@ export default class DateTimePicker extends DateTimeField {
     // The popover can't be opened before it's rendered, so an `open` set
     // before then is acted on here.
     //
-    // A popover throws when it's opened while it's already opening, which it
-    // is when a "beforetoggle" listener sets `open`. So that's left alone, and
-    // "toggle" sets `open` to match the popover.
+    // A "beforetoggle" listener can set `open` too, and an update can come
+    // before the popover has opened or closed. Showing it again then throws,
+    // and hiding it again stops its "toggle" from being dispatched. So it's
+    // left alone, and "toggle" sets `open` to match the popover.
+    const isPopoverOpen = popover?.matches(':popover-open') === true;
+
     if (
       changes.has('open') &&
-      (!this.#isOpening || popover?.matches(':popover-open'))
+      (this.#nextState === undefined ||
+        isPopoverOpen === (this.#nextState === 'open'))
     ) {
       if (this.open) {
         this.#showPicker();
@@ -533,10 +553,13 @@ export default class DateTimePicker extends DateTimeField {
   // given no icon, since what's slotted from here replaces its fallback.
   #calendarStrings = new StringsController(this, calendarStrings);
 
-  // Whether its popover is between "beforetoggle" and "toggle" as it opens.
-  // Clicking the button opens it natively, and an update can come before it's
-  // open.
-  #isOpening = false;
+  // Whether the value has changed since the time input was last set from it.
+  #isTimeStale = false;
+
+  // What its popover is changing to, from "beforetoggle" until "toggle". The
+  // platform opens and closes it on clicks and Escape, and an update can come
+  // before it has.
+  #nextState?: 'closed' | 'open';
 
   #popoverElementRef = createRef<HTMLDivElement>();
 
@@ -609,7 +632,9 @@ export default class DateTimePicker extends DateTimeField {
 
     // Set after the listeners have run, since one can move the picker, and
     // it's still opening then, or remove it, and it isn't.
-    this.#isOpening = event.newState === 'open' && this.isConnected;
+    if (this.isConnected) {
+      this.#nextState = event.newState === 'open' ? 'open' : 'closed';
+    }
 
     // Now rather than in the next update, so it's in the popover as that
     // opens.
@@ -635,7 +660,7 @@ export default class DateTimePicker extends DateTimeField {
     // `popovertarget`, but Playwright's role queries and ARIA snapshots, and
     // Axe, only read attributes.
     this.open = event.newState === 'open';
-    this.#isOpening = false;
+    this.#nextState = undefined;
 
     this.dispatchEvent(
       new ToggleEvent('toggle', {

@@ -253,8 +253,9 @@ export default class DateRangePicker extends DateRangeField {
   override disconnectedCallback() {
     super.disconnectedCallback();
 
-    // A popover that's removed while it's opening never gets to "toggle".
-    this.#isOpening = false;
+    // A popover that's removed while it's opening or closing never gets to
+    // "toggle".
+    this.#nextState = undefined;
 
     // The browser closes its popover as it leaves the page, and doesn't say so.
     if (this.hasUpdated) {
@@ -276,7 +277,9 @@ export default class DateRangePicker extends DateRangeField {
   hidePicker(): void {
     const popover = this.#popoverElementRef.value;
 
-    if (popover?.matches(':popover-open')) {
+    // Hiding a popover that's already closing stops its "toggle" from being
+    // dispatched.
+    if (popover?.matches(':popover-open') && this.#nextState !== 'closed') {
       popover.hidePopover();
     }
   }
@@ -400,12 +403,16 @@ export default class DateRangePicker extends DateRangeField {
     // The popover can't be opened before it's rendered, so an `open` set
     // before then is acted on here.
     //
-    // A popover throws when it's opened while it's already opening, which it
-    // is when a "beforetoggle" listener sets `open`. So that's left alone, and
-    // "toggle" sets `open` to match the popover.
+    // A "beforetoggle" listener can set `open` too, and an update can come
+    // before the popover has opened or closed. Showing it again then throws,
+    // and hiding it again stops its "toggle" from being dispatched. So it's
+    // left alone, and "toggle" sets `open` to match the popover.
+    const isPopoverOpen = popover?.matches(':popover-open') === true;
+
     if (
       changes.has('open') &&
-      (!this.#isOpening || popover?.matches(':popover-open'))
+      (this.#nextState === undefined ||
+        isPopoverOpen === (this.#nextState === 'open'))
     ) {
       if (this.open) {
         this.#showPicker();
@@ -470,10 +477,10 @@ export default class DateRangePicker extends DateRangeField {
   // given no icon, since what's slotted from here replaces its fallback.
   #calendarStrings = new StringsController(this, calendarStrings);
 
-  // Whether its popover is between "beforetoggle" and "toggle" as it opens.
-  // Clicking the button opens it natively, and an update can come before it's
-  // open.
-  #isOpening = false;
+  // What its popover is changing to, from "beforetoggle" until "toggle". The
+  // platform opens and closes it on clicks and Escape, and an update can come
+  // before it has.
+  #nextState?: 'closed' | 'open';
 
   #popoverElementRef = createRef<HTMLDivElement>();
 
@@ -551,7 +558,9 @@ export default class DateRangePicker extends DateRangeField {
 
     // Set after the listeners have run, since one can move the picker, and
     // it's still opening then, or remove it, and it isn't.
-    this.#isOpening = event.newState === 'open' && this.isConnected;
+    if (this.isConnected) {
+      this.#nextState = event.newState === 'open' ? 'open' : 'closed';
+    }
 
     // Now rather than in the next update, so it's in the popover as that
     // opens.
@@ -578,7 +587,7 @@ export default class DateRangePicker extends DateRangeField {
     // `popovertarget`, but Playwright's role queries and ARIA snapshots, and
     // Axe, only read attributes.
     this.open = event.newState === 'open';
-    this.#isOpening = false;
+    this.#nextState = undefined;
 
     this.dispatchEvent(
       new ToggleEvent('toggle', {
