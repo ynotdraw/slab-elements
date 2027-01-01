@@ -43,6 +43,10 @@ overrides:
   svgo>css-select: ^7.0.0
   svgo>css-what: ^8.1.0
 
+  # Miniflare, Wrangler's local runtime, pins the ws before the fixed one.
+  # Remove this once it asks for 8.23.4 or later.
+  miniflare>ws: ^8.23.4
+
   # The analyzer walks the AST and hands each node to our plugins, which import
   # their type guards from our own TypeScript. `SyntaxKind` values shift between
   # TypeScript releases, so a guard like `isDecorator` silently matches the
