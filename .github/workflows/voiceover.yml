@@ -135,12 +135,14 @@ jobs:
   verify-voiceover:
     name: Verify VoiceOver
     runs-on: ubuntu-latest
-    needs:
-      - changes
-      - voiceover
-    # Even when a Mac failed or never came. Without it, this would be skipped,
-    # and GitHub counts a skipped required check as a pass.
+    # Not "voiceover": this watches those jobs itself, so that it can stop
+    # waiting for a Mac before GitHub does.
+    needs: changes
+    # Even when "Changes" failed. Without it, this would be skipped, and GitHub
+    # counts a skipped required check as a pass.
     if: always()
+    # A Mac's 45 minutes, after up to 15 waiting for it, and some to spare.
+    timeout-minutes: 70
     permissions:
       actions: read
       contents: read
@@ -156,4 +158,6 @@ jobs:
         if: ${{ needs.changes.outputs.voiceover == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" | voiceover/verify.sh
+          # Six minutes on pull requests, where someone is waiting to merge.
+          MAC_LIMIT: ${{ github.event_name == 'pull_request' && '360' || '' }}
+        run: voiceover/verify.sh
